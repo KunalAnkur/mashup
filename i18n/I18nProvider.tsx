@@ -59,34 +59,26 @@ interface I18nProviderProps {
 }
 
 export function I18nProvider({ children, initialLocale }: I18nProviderProps) {
-  console.log('[I18nProvider] Initializing with initialLocale:', initialLocale);
-  
   const [locale, setLocaleState] = useState<Locale>(initialLocale || defaultLocale);
   const [messages, setMessages] = useState<Messages>(messagesByLocale[initialLocale || defaultLocale]);
 
-  // Read locale from cookie on mount (client-side only)
-  // Sync with cookie if it differs from current state (e.g., if cookie was set after initial render)
+  /**
+   * The server renders this in the default language, because every page here is prerendered at
+   * build time and one build cannot know a visitor's language. The real one is in the
+   * NEXT_LOCALE cookie, which the script at the top of <body> has already read (and, for a
+   * first visit, written from the browser's own languages) by the time this runs — so the
+   * translated text lands on the first mount rather than after a reload.
+   */
   useEffect(() => {
-    console.log('[I18nProvider] useEffect running, checking cookies...');
-    const cookies = document.cookie.split(";");
-    console.log('[I18nProvider] All cookies:', document.cookie);
-    const localeCookie = cookies.find((c) => c.trim().startsWith("NEXT_LOCALE="));
-    console.log('[I18nProvider] Found locale cookie:', localeCookie);
-    
-    if (localeCookie) {
-      const value = localeCookie.split("=")[1].trim() as Locale;
-      console.log('[I18nProvider] Cookie value:', value, 'Current locale:', locale);
-      // Update if cookie value is valid and different from current locale state
-      // This ensures client-side state matches cookie even if server-side initialLocale was different
-      if (locales.includes(value) && value !== locale) {
-        console.log('[I18nProvider] Updating locale from', locale, 'to', value);
-        setLocaleState(value);
-        setMessages(messagesByLocale[value]);
-      } else {
-        console.log('[I18nProvider] No update needed, locale matches or invalid');
-      }
-    } else {
-      console.log('[I18nProvider] No NEXT_LOCALE cookie found');
+    const localeCookie = document.cookie
+      .split(";")
+      .find((c) => c.trim().startsWith("NEXT_LOCALE="));
+    if (!localeCookie) return;
+
+    const value = decodeURIComponent(localeCookie.split("=")[1] ?? "").trim() as Locale;
+    if (locales.includes(value) && value !== locale) {
+      setLocaleState(value);
+      setMessages(messagesByLocale[value]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Only run on mount

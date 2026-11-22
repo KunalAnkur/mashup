@@ -71,6 +71,15 @@ const nextConfig: NextConfig = {
     },
   }, */
   images: {
+    /**
+     * An optimized image is re-validated by the browser as often as its source says to, and
+     * Next's floor for that is a minute. Files under /public answer `max-age=0`, so the
+     * optimizer passed that on and every <Image> came back to the CDN on each page view.
+     *
+     * A week is safe for all of these: /public changes only on a deploy, and the remote hosts
+     * below serve fixed URLs.
+     */
+    minimumCacheTTL: 604800,
     remotePatterns: [
       {
         protocol: "https",
@@ -93,6 +102,41 @@ const nextConfig: NextConfig = {
         hostname: "images.unsplash.com",
       },
     ],
+  },
+
+  /**
+   * Next serves everything under /public with `Cache-Control: public, max-age=0,
+   * must-revalidate`, so the browser re-asks for each of these on every page view. They are
+   * referenced from <head> and from constants/assets.ts, which made them a per-page-view cost
+   * for every visitor: in one 12h window on Vercel, /assets/logo-512.png accounted for 247
+   * requests, /android-chrome-512x512.png for 200 and /favicon.ico for 173, against ~5,700 for
+   * the whole app. The two PNGs are 276 KB each.
+   *
+   * /vad is in here for the same reason and a larger one: it is a vendored copy of the voice
+   * activity detection runtime, an 11 MB .wasm and a 2.2 MB model, which change only when that
+   * library is upgraded.
+   *
+   * A week of freshness with a month of stale-while-revalidate: new artwork ships on a deploy
+   * and reaches everyone within a week. /_next/static is left alone — Next already sends
+   * `immutable` there, because those filenames carry a content hash.
+   */
+  async headers() {
+    const cache = [
+      {
+        key: "Cache-Control",
+        value: "public, max-age=604800, stale-while-revalidate=2592000",
+      },
+    ];
+
+    return [
+      {
+        source:
+          "/:icon(favicon.ico|favicon-16x16.png|favicon-32x32.png|apple-touch-icon.png|android-chrome-192x192.png|android-chrome-512x512.png)",
+        headers: cache,
+      },
+      { source: "/assets/:path*", headers: cache },
+      { source: "/vad/:path*", headers: cache },
+    ];
   },
 };
 

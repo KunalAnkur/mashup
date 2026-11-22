@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { cookies, headers } from "next/headers";
-import { defaultLocale, locales, isRtlLocale, localeFromAcceptLanguage, type Locale } from "@/i18n/config";
+import { defaultLocale, locales, rtlLocales } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import * as constants from "../constants";
 import OrganizationSchema from "@/components/SEO/OrganizationSchema";
@@ -13,9 +12,6 @@ import "./globals.css";
 import ClientRoot from "./ClientRoot";
 
 const baseUrl = constants.seo.SITE_URL;
-
-// Force dynamic rendering to ensure cookies are read on every request
-export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -70,17 +66,59 @@ export const metadata: Metadata = {
   alternates: {
     canonical: baseUrl,
   },
+  // No entry for android-chrome-512x512.png here. It is a 276 KB image and it was listed with
+  // no `sizes`, which makes it a candidate for the tab icon: browsers fetched it on page views
+  // to draw it at 16px. favicon.ico and the two PNGs above cover every size a tab needs, and
+  // the 512px file is still served where its size is the point — the schema.org logo in
+  // components/SEO/OrganizationSchema.tsx.
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
       { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
       { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/android-chrome-512x512.png', type: 'image/png' },
     ],
     shortcut: '/favicon.ico',
     apple: '/apple-touch-icon.png',
   },
 };
+
+/**
+ * Sets <html lang> and dir from the visitor's own language, as the first thing the body runs.
+ *
+ * This used to be `await cookies()` in this layout, with `export const dynamic = 'force-dynamic'`
+ * above it. Those three lines were the only reason any page here was server-rendered: with them
+ * gone, 19 of the app's 20 routes prerender and are served from the CDN instead of running a
+ * function on every view (only /room/[roomId] still renders per request, which is right — room
+ * ids are not knowable at build time).
+ *
+ * It runs synchronously at the top of <body>, so the document is already in the right language
+ * and direction before anything paints — an Arabic visitor never sees a left-to-right frame.
+ * The translated *text* still arrives a moment later, when I18nProvider reads the same cookie on
+ * mount; it is the direction flip that is visible, and that is what this prevents.
+ *
+ * When there is no cookie yet it picks the first supported language the browser asks for and
+ * writes the cookie, which is what the old Accept-Language branch did on the server. Nothing
+ * reloads the page to apply it (the unused LocalePersistence component did), because
+ * I18nProvider reads that cookie on the same load.
+ */
+const setDocumentLanguage = `(function(){try{
+var supported=${JSON.stringify([...locales])},rtl=${JSON.stringify([...rtlLocales])};
+var m=document.cookie.match(/(?:^|;\\s*)NEXT_LOCALE=([^;]*)/);
+var locale=m&&m[1]?decodeURIComponent(m[1]).trim():"";
+if(supported.indexOf(locale)<0){
+  locale="";
+  var langs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""];
+  for(var i=0;i<langs.length;i++){
+    var code=String(langs[i]).toLowerCase().split("-")[0];
+    if(supported.indexOf(code)>=0){locale=code;break;}
+  }
+  if(locale){document.cookie="NEXT_LOCALE="+locale+";path=/;max-age=31536000;SameSite=Lax";}
+}
+if(!locale){locale=${JSON.stringify(defaultLocale)};}
+var el=document.documentElement;
+el.lang=locale;
+el.dir=rtl.indexOf(locale)>=0?"rtl":"ltr";
+}catch(e){}})();`;
 
 export default async function RootLayout({
   children,
@@ -89,41 +127,19 @@ export default async function RootLayout({
 }>) {
   const gaId = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID || 'G-KJN3WCKBHG';
   
-  // Get locale from cookie, fallback to default
-  let locale: Locale = defaultLocale;
-  
-  try {
-    const cookieStore = await cookies();
-    const localeCookie = cookieStore.get('NEXT_LOCALE');
-    
-    console.log('[layout.tsx] Server-side cookie check:');
-    console.log('[layout.tsx] - localeCookie:', localeCookie);
-    console.log('[layout.tsx] - localeCookie value:', localeCookie?.value);
-    
-    if (localeCookie?.value && locales.includes(localeCookie.value as Locale)) {
-      locale = localeCookie.value as Locale;
-      console.log('[layout.tsx] - Using cookie locale:', locale);
-    } else {
-      // No choice made yet: follow the browser's language when we have it. Not written to the
-      // cookie (a layout can't set one), so it is re-derived per request until the user picks a
-      // language in the selector, which then wins.
-      const headerStore = await headers();
-      locale = localeFromAcceptLanguage(headerStore.get('accept-language')) ?? defaultLocale;
-      console.log('[layout.tsx] - Using browser locale (Accept-Language):', locale);
-    }
-  } catch (error) {
-    console.log('[layout.tsx] - Cookie read error:', error);
-  }
-  
-  console.log('[layout.tsx] Final locale:', locale);
-  const isRtl = isRtlLocale(locale);
-
   return (
-    <html lang={locale} dir={isRtl ? "rtl" : "ltr"} data-scroll-behavior="smooth">
+    <html
+      lang={defaultLocale}
+      dir="ltr"
+      data-scroll-behavior="smooth"
+      // setDocumentLanguage rewrites lang/dir before React hydrates.
+      suppressHydrationWarning
+    >
       <body
         className="relative bg-primaryDark font-parkinsans antialiased text-smoothWhite"
         suppressHydrationWarning
       >
+        <script dangerouslySetInnerHTML={{ __html: setDocumentLanguage }} />
         <div className={appLayoutContentLayerClass}>
           <OrganizationSchema />
           <WebsiteSchema />
@@ -137,7 +153,7 @@ export default async function RootLayout({
               { name: "Home", url: baseUrl },
             ]}
           />
-          <I18nProvider initialLocale={locale}>
+          <I18nProvider>
             <ClientRoot>{children}</ClientRoot>
           </I18nProvider>
         </div>
