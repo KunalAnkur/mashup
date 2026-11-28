@@ -4,6 +4,7 @@ import GamesPreviewSection from "@/components/Onboard/GamesPreviewSection";
 // AFFILIATE GIFT (disabled) — the "For you" rail of affiliate products.
 // import ForYouTwoPanel from "@/components/Onboard/ForYouTwoPanel";
 import JoinRoomCard from "@/components/Onboard/JoinRoomCard";
+import PromoBanner from "@/components/Promo/PromoBanner";
 import { fetchDiscoverFeed } from "@/lib/discover/feed";
 import {
   dashHomeGridClass,
@@ -30,6 +31,8 @@ const Page = async () => {
             these four tiles are how; with the carousel on top they sat below the fold on a
             laptop and about one visitor in ten who saw a slide ever pressed one. The
             carousel still follows, as the answer to "what else can we do". */}
+        {/* The live discount campaign, when there is one; renders nothing otherwise. */}
+        <PromoBanner variant="bar" />
         <SourceSelection />
         <DiscoverCarousel slides={slides} />
         <GamesPreviewSection />

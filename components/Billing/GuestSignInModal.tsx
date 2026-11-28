@@ -17,6 +17,7 @@ import {
   modalDiscardActionButtonClass,
   modalSubtleCloseButtonClass,
 } from "@/components/UI";
+import PromoBanner from "@/components/Promo/PromoBanner";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { useAuthProviderMutation } from "@/lib/store/api/authApi";
 import { setGoogleUser, setUser } from "@/lib/store/slices/authSlice";
@@ -123,6 +124,8 @@ export default function GuestSignInModal({
               </div>
             </div>
           </div>
+
+          <PromoBanner variant="inline" className="mt-3" />
 
           <div className="mt-5 space-y-3">
             <GoogleButton
