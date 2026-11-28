@@ -769,5 +769,14 @@
     "invalidTitle": "This link doesn't work",
     "invalidMessage": "The unsubscribe link is broken or incomplete. You can turn emails off in your Movmash settings instead.",
     "backHome": "Go to Movmash"
+  },
+  "promo": {
+    "christmas": "Christmas gift",
+    "newyear": "New Year's gift",
+    "offer": "{percent}% off Couple Yearly",
+    "signInHint": "{percent}% off Couple Yearly with code {code}",
+    "daysLeft": "{days} days left",
+    "lastDay": "Last day",
+    "cta": "Get the deal"
   }
 }

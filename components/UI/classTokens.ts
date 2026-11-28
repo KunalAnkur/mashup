@@ -1687,3 +1687,32 @@ export const dashGuideCardExcerptClass =
  * play vs. read this about playing), not two rows of the same list.
  */
 export const dashGamesPageColClass = "flex flex-col gap-8";
+
+/* ── Promo banner (components/Promo/PromoBanner.tsx) ─────────────────────────────────────
+ * One live discount, three surfaces. None of them can be dismissed (owner's call): the
+ * campaign itself ends on its date. The full-strength brand gradient is reserved for the
+ * home strip; the modal line and the room pill are tinted so they sit inside their surface
+ * without competing with its own primary action. */
+
+/** Home top: a full-width strip in the brand gradient (no hover — it is not a button). */
+export const promoBarClass =
+  "flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 px-4 py-3.5 text-white sm:px-5";
+
+/** White button on the gradient strip. */
+export const promoBarCtaClass =
+  "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-bold text-pink-700 transition-opacity hover:opacity-90 max-sm:w-full";
+
+/** The code, set apart like a coupon. */
+export const promoCodeChipClass =
+  "rounded-md bg-white/15 px-1.5 py-0.5 font-mono text-[12px] font-bold tracking-wide";
+
+/** Guest sign-in modal: one tinted line above the Google button. */
+export const promoInlineClass =
+  "flex items-start gap-2.5 rounded-2xl bg-pink-500/10 p-3 text-xs leading-5 text-pink-100 ring-1 ring-pink-400/20";
+
+/** Room panel: a ~30px pill under the tabs, same footprint as PanelMobilePlanBar. */
+export const promoPillClass =
+  "flex w-full items-center gap-2 rounded-full bg-pink-500/10 px-3 py-1.5 ring-1 ring-pink-400/25 transition-colors hover:bg-pink-500/15";
+
+export const promoPillCtaClass =
+  "shrink-0 rounded-full bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 px-2 py-0.5 text-[10px] font-semibold text-white";

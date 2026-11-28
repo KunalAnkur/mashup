@@ -40,6 +40,7 @@ import { movmashThemeGradientClass } from "../UI/classTokens";
 import PanelCallSection from "./PanelCallSection";
 import WatchLimitIndicator from "./WatchLimitIndicator";
 import PanelMobilePlanBar from "./PanelMobilePlanBar";
+import PromoBanner from "@/components/Promo/PromoBanner";
 
 const mobileTabRailClass =
   "flex min-w-0 items-center gap-1 overflow-x-auto rounded-full bg-white/[0.035] p-1.5 backdrop-blur-xl scrollbar-hide";
@@ -464,6 +465,9 @@ const Panel = () => {
         </div>
 
         {/* ── Call section — below tabs, above chat ────────────────────── */}
+        {isJoined && (
+          <PromoBanner variant="pill" />
+        )}
         {isJoined && (
           <PanelMobilePlanBar />
         )}
