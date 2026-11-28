@@ -769,5 +769,14 @@
     "invalidTitle": "Bu link çalışmıyor",
     "invalidMessage": "Abonelikten çıkma linki bozuk ya da eksik. Mailleri Movmash ayarlarından da kapatabilirsin.",
     "backHome": "Movmash'e git"
+  },
+  "promo": {
+    "christmas": "Noel hediyesi",
+    "newyear": "Yılbaşı hediyesi",
+    "offer": "Couple Yıllık'ta %{percent} indirim",
+    "signInHint": "{code} koduyla Couple Yıllık'ta %{percent} indirim",
+    "daysLeft": "{days} gün kaldı",
+    "lastDay": "Son gün",
+    "cta": "Fırsatı yakala"
   }
 }

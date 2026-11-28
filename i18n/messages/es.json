@@ -769,5 +769,14 @@
     "invalidTitle": "Este enlace no funciona",
     "invalidMessage": "El enlace para darte de baja está roto o incompleto. También puedes desactivar los correos en los ajustes de Movmash.",
     "backHome": "Ir a Movmash"
+  },
+  "promo": {
+    "christmas": "Regalo de Navidad",
+    "newyear": "Regalo de Año Nuevo",
+    "offer": "{percent}% de descuento en Couple Anual",
+    "signInHint": "{percent}% de descuento en Couple Anual con el código {code}",
+    "daysLeft": "Quedan {days} días",
+    "lastDay": "Último día",
+    "cta": "Aprovechar"
   }
 }

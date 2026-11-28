@@ -769,5 +769,14 @@
     "invalidTitle": "هذا الرابط لا يعمل",
     "invalidMessage": "رابط إلغاء الاشتراك تالف أو غير مكتمل. يمكنك إيقاف الرسائل من إعدادات Movmash بدلاً من ذلك.",
     "backHome": "الذهاب إلى Movmash"
+  },
+  "promo": {
+    "christmas": "هدية عيد الميلاد",
+    "newyear": "هدية رأس السنة",
+    "offer": "خصم {percent}% على Couple السنوي",
+    "signInHint": "خصم {percent}% على Couple السنوي بالرمز {code}",
+    "daysLeft": "الأيام المتبقية: {days}",
+    "lastDay": "اليوم الأخير",
+    "cta": "احصل على العرض"
   }
 }
