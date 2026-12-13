@@ -1,0 +1,391 @@
+# Our space — Build Plan
+
+**Goal:** ship "Our space" for linked couples. That means linking, the Our space page, memories, streak, watchlist, movie night, important dates, the daily question, notifications and photos. It is built in guardian (data and API) and costume (pages), with a small hook in communication so that time spent watching together gets recorded.
+
+**Not in this plan:** the room redesign (paused). The only room work here is the **backend hook** that records "watched together". The visible room additions (name chip, Save moment button, link card, leave window) come back as Phase 7, once their designs are final.
+
+**Designs:** canvas https://claude.ai/artifact/WQHdxXk21aKAtUM8YvSnPQ. Final so far: Our space desktop/phone/RTL (v9), calendar dates, Memories (polaroid look), Add a memory, Watchlist as windows on Our space. **Still to design:** Games, the daily-question flow, the movie-night picker, notifications & settings, and the linking screens (invite, accept, edge cases). Backend work for those can start before the screens are final.
+
+---
+
+## 1. Rules the build must follow (all decided)
+
+| Area | Rule |
+|---|---|
+| Who | Our space is **free for everyone**. Linked couples land on Our space; everyone else lands on Home. |
+| Money | Unchanged: the 45-min free limit belongs to the **room host**. No cheap one-night pass. |
+| Linking | Invite by email (one-time link, max **3 email invites/day**, never reveal whether an email has an account) or copy/share the link. Link works **once**, expires in **7 days**. Accept needs Google sign-in. **One partner at a time.** |
+| Unlink | Either partner, instantly. Data is **hidden, not deleted**. The **same two accounts** relinking get everything back. A new partner starts empty. |
+| Together time | Recorded only when **both partners are signed in and in the same room**. Saved: date, minutes, source type (file / screen / YouTube / link / **game**), title. Nothing is detected from the video itself. |
+| Memory | A night becomes a memory after **10 min together**. Title = the typed name, otherwise YouTube title, file name, or "Screen share". **Game nights count too** ("Game night · Connect 4"). |
+| Streak | Counts **days in a row** with at least **20 min together** (watching **or playing a game**). The day ends at the **inviter's midnight**, with a nudge at **20:00 inviter time**. Missing a day resets it to 0. Every 7 days is celebrated as a week. |
+| Hours | Total plus per-source totals, from **watching only (games don't add hours)**. They **never go down**, even when a memory is deleted. |
+| Saved moment | Film name + minute only. **No image.** No ratings. |
+| Memories | Either partner can rename or delete ("Delete for both of you?"). Deleting never changes the streak or hours. |
+| Daily question | Either partner asks (own text or a suggestion). One open question per couple, for 24 h. Both answer. Your partner's answer is revealed after you answer. Answered pairs go to Memories. Unanswered questions expire. |
+| Watchlist | A plain shared list, with no hearts and no posters. Each title has a **source**: link/YouTube, file on a computer (name only, never uploaded), screen share, or decide later. Pick for us (2+ titles). Actions: Watch now, Make it movie night, Mark watched, Remove. Lives in **windows on Our space** (no separate page). |
+| Movie night | One at a time. Can be skipped. Shown in both partners' times. The email reminder can be turned off. A free host sees the "film is longer than 45 min" line linking to the normal monthly plan (**Couple, $5.99/mo**). |
+| Dates | Calendar pages: birthdays (each person adds their own), anniversary, visit, custom dates, plus New Year's Eve and Valentine's Day (each can be switched off for both of you). Bell reminder 3 days before. |
+| Notifications | In-app bell. Email is used **only** for the invite and the movie-night reminder. |
+| Accounts | There is **no account-deletion feature**, so Our space needs no deletion flow. Foreign keys still use `ON DELETE CASCADE`, so an admin delete through `DELETE /users/:id` leaves no orphan rows. |
+| Memories look | **Polaroid sample A** (wall). "Add a memory" **with an optional photo**. |
+| Release | **Everyone at once**, no beta group. |
+| Profile photo | The Google photo by default. Each person can upload their own photo, used only in Our space. |
+| Languages | Every string in en / tr / es / ar. Arabic must be correct right-to-left. Every phase ships with all 4 languages, RTL and the phone layout, never "later". |
+
+---
+
+## 2. How it fits the current system
+
+```
+costume (Next.js)                 guardian (REST + Postgres + Redis)            communication (Socket.IO)
+──────────────────                ─────────────────────────────────             ─────────────────────────
+/our-space pages  ──REST──►  /api/v1/our-space/*  (new module)  ◄──API key──  room presence heartbeat
+ourSpaceApi (RTK Query)        couple, invites, memories, ...                  (every 60 s per room)
+bell (polls)                   jobs: nudges, reminders                         saved moments (Phase 7)
+photo upload ──presigned──► S3 private bucket ──CloudFront signed URLs──► <img>
+```
+
+- **guardian owns all Our space data.** It is a new module following the existing layers: `routes → controllers → services → repositories → models`, with Joi schemas, CASL rules ("only members of this couple") and Winston logging.
+- **communication stays simple.** It doesn't know about couples. Every 60 s, per room, it reports *which signed-in users are present* and *what is playing*. guardian works out which of them are a couple. This reuses the existing `protectWithApiKey` and `guardian.service.ts` pattern (like `captureWatchTime`).
+- **costume:** a new `ourSpaceApi` RTK Query slice, `/our-space` routes, and sidebar/tab changes. Shared visual tokens go in `components/UI/classTokens.ts`, and strings in `i18n/messages/{en,tr,es,ar}.json`.
+- **Live status** ("Maya is watching · Join"): guardian keeps a Redis key per couple (TTL 150 s), refreshed by the heartbeat. The Our space page polls `GET /our-space/live` every 20 s while the tab is visible. That's enough for v1; we can move to a socket push later if needed.
+- **Jobs:** guardian already uses `setInterval` jobs (`expired-subscriptions.job.ts`). The new jobs follow that pattern and take a **Redis lock** (`SET NX EX`), so they stay safe if guardian ever runs more than one instance.
+- **Migrations:** dev auto-syncs (`sequelize.sync({ alter: true })`). Staging and production get one `ts-node` script per phase in `guardian/migrations/`, written with `CREATE TABLE IF NOT EXISTS`, same as today.
+- **Release:** everyone at once. We still keep a single **off switch** (`OUR_SPACE_ENABLED` env in guardian + `NEXT_PUBLIC_OUR_SPACE_ENABLED` in costume), so the feature can be hidden quickly if something breaks after launch.
+
+---
+
+## 3. Database design (guardian, Postgres)
+
+All tables use `id UUID`, snake_case and `created_at/updated_at`, like the existing ones. Foreign keys to `users` use `ON DELETE CASCADE` unless noted otherwise.
+
+### 3.1 Changes to existing tables
+
+| Table | Change | Why |
+|---|---|---|
+| `users` | + `timezone VARCHAR(64)` (IANA, e.g. `Europe/Istanbul`), set from the browser on login/visit | Partner times, the streak day, the 20:00 nudge, reminders |
+| `users` | + `locale VARCHAR(8)` (if not stored yet) | Email and notification language |
+
+### 3.2 New tables
+
+**`couples`**: one row per *pair of accounts*. It is reused when the same two accounts relink.
+
+| Column | Type | Notes |
+|---|---|---|
+| user_low_id, user_high_id | UUID | The two ids, sorted. **UNIQUE(user_low_id, user_high_id)**, so relinking finds the same row and the data comes back |
+| inviter_id | UUID | Whose midnight ends the streak day |
+| day_timezone | VARCHAR(64) | The inviter's timezone. Updated when the inviter's timezone changes |
+| status | ENUM active, unlinked | |
+| linked_at, unlinked_at | TIMESTAMPTZ | |
+| current_streak, best_streak | INT | Cached; recomputed from `streak_days` |
+| last_streak_day | DATE | |
+| total_seconds | BIGINT | Cached sum of together time (never decreases) |
+| seconds_by_source | JSONB | `{file, screen, youtube, url}` cached. Game time is **not** added here or to `total_seconds` |
+| show_new_year, show_valentines | BOOL | Holiday dates on/off for both |
+
+**`couple_members`**: enforces "one partner at a time".
+
+| Column | Notes |
+|---|---|
+| couple_id, user_id | |
+| is_active | **Partial unique index on `user_id` WHERE is_active**, so a user can't be in two active couples |
+| photo_key | Their own Our space photo in S3 (null = use the Google photo) |
+| email_movie_night | BOOL, default true |
+| last_seen_at | For "new" badges |
+
+**`couple_invites`**: email invites, share links, and later the in-room link request.
+
+| Column | Notes |
+|---|---|
+| inviter_id | |
+| channel | ENUM email, link, room |
+| email | Only for the email channel (used to send; never used to check for an account) |
+| target_user_id | Only for the room channel |
+| token_hash | SHA-256 of the token. The raw token exists only in the link |
+| status | ENUM pending, accepted, cancelled, expired |
+| expires_at | +7 days |
+| accepted_by, accepted_at | |
+
+Rate limit: count email invites per inviter in the last 24 h (max 3), plus a Redis counter as a fast check.
+
+**`link_prompt_dismissals`**: "Not now" on Door A / the room link card. Columns: `user_id, other_user_id, until` (+30 days).
+
+**`together_sessions`**: one row per continuous watch together. This is where hours come from.
+
+| Column | Notes |
+|---|---|
+| couple_id, room_id | |
+| started_at, last_beat_at, ended_at | A new session starts when there has been no heartbeat for more than 5 min |
+| seconds | +60 per heartbeat while both are present (game sessions are stored, but not added to the hour totals) |
+| source_type | ENUM file, screen, youtube, url, game |
+| auto_title | YouTube title / file name / "Screen share" |
+| local_date | Date in `day_timezone` when the session crossed 20 min (or its start date) |
+
+**`streak_days`**: `couple_id, day DATE, seconds`. **UNIQUE(couple_id, day)**. A day counts once it has 20 min of watching or playing together. The streak is computed from these rows, so no midnight job is needed.
+
+**`memories`**
+
+| Column | Notes |
+|---|---|
+| couple_id | |
+| kind | ENUM film_night, game_night, moment_group, question, day_together, other |
+| session_id | For film nights (null for added memories) |
+| question_id | For question memories |
+| title | Editable by either partner |
+| happened_on | DATE |
+| photo_key | Optional (Add a memory only) |
+| art_key | Preset painting when there is no photo |
+| created_by | null = created by the system |
+| deleted_at | Soft delete. **Deleting doesn't touch sessions, streak or hours** |
+
+**`saved_moments`**: `couple_id, session_id, memory_id, title, position_seconds, saved_by, created_at`.
+
+**`watchlist_items`**
+
+| Column | Notes |
+|---|---|
+| couple_id, added_by | |
+| title | Required |
+| source_type | ENUM url, youtube, file, screen, none |
+| url | url/youtube only. Validated with the existing url/youtube services (title + length preview) |
+| file_name, file_size | file only. **The file itself is never uploaded** |
+| file_owner_id | Whose computer has the file ("This file is on Maya's laptop") |
+| note | Optional, short |
+| status | ENUM active, watched, removed |
+| watched_at, sort_order | |
+
+**`movie_nights`**: `couple_id, watchlist_item_id (nullable), title, starts_at TIMESTAMPTZ, status ENUM planned, skipped, done, cancelled, reminder_sent_at`. A partial unique index on `couple_id WHERE status='planned'` keeps it to one at a time.
+
+**`important_dates`**
+
+| Column | Notes |
+|---|---|
+| couple_id | |
+| kind | ENUM birthday, anniversary, visit, custom (holidays are computed, not stored) |
+| owner_user_id | For birthdays: each person adds their own |
+| title, emoji | |
+| month, day, year | year is null for "every year" dates |
+| repeats_yearly | |
+| remind_days_before | Default 3 |
+
+The visit countdown is the next upcoming `visit` row.
+
+**`daily_questions`**: `couple_id, asked_by, text, suggestion_key (nullable), status ENUM open, done, expired, expires_at (+24 h)`. A partial unique index on `couple_id WHERE status='open'` allows only one open question.
+
+**`question_answers`**: `question_id, user_id, text`. **UNIQUE(question_id, user_id)**. The API hides the partner's answer until the caller has answered.
+
+**`notifications`**: `user_id, couple_id, type, payload JSONB, read_at, created_at`. Index on `(user_id, created_at DESC)`. Rows older than 90 days are pruned.
+
+**`media_uploads`**: `owner_user_id, couple_id, kind ENUM avatar, memory_photo, s3_key, content_type, bytes, width, height, status ENUM pending, ready, deleted`. Pending uploads older than 24 h are cleaned up by a job.
+
+Question suggestions are **not** a table: they're a JSON file per locale in guardian (or costume), so they're easy to translate.
+
+---
+
+## 4. API (guardian, `/api/v1/our-space`, Google-auth JWT)
+
+| Area | Endpoints |
+|---|---|
+| Me / overview | `GET /` returns everything the Our space page needs in **one call** (members, times, streak, visit, next movie night, today's question, up next ×10, recent memories ×8, next dates ×6, live status). `GET /status` is a light version for the sidebar ("linked?" + unread count) |
+| Linking | `POST /invites` (email or link) · `GET /invites/current` · `DELETE /invites/:id` · `GET /invites/preview/:token` (public: inviter name/photo, what is shared, state: valid/expired/used/own/already linked) · `POST /invites/:token/accept` · `POST /unlink` |
+| Members | `PATCH /members/me` (photo, email setting, timezone) |
+| Uploads | `POST /uploads` returns a presigned POST · `POST /uploads/:id/complete` checks, resizes and strips EXIF |
+| Live | `GET /live` |
+| Watchlist | `GET /watchlist?status=` · `POST /watchlist` · `PATCH /watchlist/:id` · `DELETE /watchlist/:id` · `POST /watchlist/:id/watched` · `POST /watchlist/pick` |
+| Movie night | `GET /movie-night` · `PUT /movie-night` · `POST /movie-night/skip` · `DELETE /movie-night` |
+| Dates | `GET /dates` · `POST /dates` · `PATCH /dates/:id` · `DELETE /dates/:id` · `PUT /dates/holidays` |
+| Question | `GET /questions/today` · `GET /questions/suggestions?locale=` · `POST /questions` · `POST /questions/:id/answer` |
+| Memories | `GET /memories?filter=&cursor=` · `GET /memories/:id` · `POST /memories` · `PATCH /memories/:id` · `DELETE /memories/:id` · `GET /memories/stats` (hours by source, counts) |
+| Bell | `GET /notifications?cursor=` · `POST /notifications/read` |
+| Internal (API key, called by communication) | `POST /internal/our-space/presence` with `{roomId, userIds[], source:{type,title}, at}` every 60 s per room · `POST /internal/our-space/moments` (Phase 7) · `GET /internal/our-space/pair?ids=` (Phase 7: is this pair linked, for the in-room UI) |
+
+Rate limits use the existing `express-rate-limit`. The strict ones are invites, uploads and questions.
+
+---
+
+## 5. Photos in S3: what gets uploaded and what doesn't
+
+| What | Uploaded? | Where | Size |
+|---|---|---|---|
+| Own Our space profile photo (optional) | **Yes**, by the user | private bucket `couples/{coupleId}/members/{userId}/avatar/{uuid}.webp` | 512 px + 128 px thumb |
+| "Add a memory" photo (optional, 1 per memory) | **Yes**, by the user | private bucket `couples/{coupleId}/memories/{memoryId}/{uuid}.webp` | 1600 px + 480 px thumb |
+| Google profile photo | No. Use the Google URL (optionally cache a copy later if Google URLs break) | — | — |
+| Film frames / screenshots / saved moments | **Never** (rule: name + minute only) | — | — |
+| "File on your computer" watchlist titles | **Never**. Only the name and size are stored | — | — |
+| Watchlist posters | None (colour tiles) | — | — |
+| Oil-painting banner, preset memory pictures, calendar art, game covers, email images | Yes, **once by us** | public assets bucket → `https://asset.movmash.com/our-space/...` | — |
+
+**Upload flow (direct to S3, never through our server):**
+1. The browser shrinks the photo first (canvas → JPEG/WebP, max 2400 px). This also converts iPhone HEIC when the browser can read it.
+2. `POST /uploads` creates a `media_uploads` row and returns a **presigned POST** (allowed types jpeg/png/webp, `content-length-range` ≤ 8 MB, fixed key).
+3. The browser uploads to S3.
+4. `POST /uploads/:id/complete`: guardian runs `HeadObject`, then **sharp** to resize to webp, **strip EXIF (removes GPS location)**, make the thumbnail, and delete the original. The row becomes `ready`.
+5. Photos are shown via **CloudFront signed URLs** (1 h expiry), created by guardian in API responses. Because the photos are private between two people, they need signed URLs, not public URLs.
+
+**Deleting:** delete a memory → its photo is deleted for both. Unlink → photos are kept (hidden), because relinking brings them back.
+
+**Cost:** about 1,000 couples × 20 photos × ~350 KB ≈ 7 GB, so roughly **$0.20/month** for storage. CloudFront transfer is small.
+
+---
+
+## 6. Third-party services
+
+| Service | Status | Used for |
+|---|---|---|
+| AWS S3 | Have (`movmash-assets`) | **New private bucket** (or prefix) for user photos. Create it in the region the backend ends up in (Frankfurt plan), not ap-south-2 |
+| AWS CloudFront | Have (`asset.movmash.com`) | New behaviour/distribution with a **trusted key group** for signed URLs on private media |
+| Resend | Have (`resend.client.ts`) | Invite email and movie-night reminder. New templates in `guardian/src/emails/templates`, in 4 languages |
+| Google sign-in | Have | Accepting an invite |
+| PostHog | Have | Events (`lib/analytics/events.ts`) |
+| Sanity | Have | Blog posts, which now live in Explore |
+| DodoPayments | Have | Phase 8 only: "Give Couple" needs a **one-time product** (today only subscriptions are sold) |
+| npm: `@aws-sdk/client-s3`, `@aws-sdk/s3-presigned-post`, `@aws-sdk/cloudfront-signer`, `sharp`, `luxon` (time zones) | New libraries, not services | Uploads, signed URLs, images, partner times and streak days |
+
+**Not needed for v1:** web push, a realtime service (polling + the existing Socket.IO is enough), image moderation (photos are only visible to the two partners), or a search service.
+
+---
+
+## 7. Phases
+
+Each phase ships **backend + frontend together**, with all 4 languages, RTL and phone, and jest e2e tests for the new guardian routes. We agree the API contract (request/response types) at the start of each phase so both sides can work at the same time.
+
+### Phase 0 · Foundations (~3–4 days)
+- **Backend:**
+  - `users.timezone`
+  - `couples`, `couple_members`, `notifications`, `media_uploads` tables and models
+  - CASL "couple member" rule
+  - Redis lock helper for jobs
+- **Infra:** private media bucket, CloudFront key group and signed-URL helper, upload presign + complete (sharp).
+- **Frontend:**
+  - `ourSpaceApi` slice
+  - send the browser timezone on login
+  - off switch env
+  - empty `/our-space` route
+- **Done when:** a test photo uploads, gets resized, has EXIF stripped and loads through a signed URL.
+
+### Phase 1 · Linking + empty Our space (~1.5 weeks)
+- **Backend:**
+  - invites (email + link, 3/day, 7 days, single use, token hash)
+  - public preview with every edge case (expired, used, own link, already linked)
+  - accept
+  - unlink / relink to the same `couples` row
+  - Resend invite email (4 languages)
+- **Frontend:**
+  - Our space empty state (day 1) and the "Link with someone" entry for non-linked users
+  - invite window (email + copy/share)
+  - accept page (Google sign-in, list of what's shared)
+  - unlink in settings
+  - sidebar (linked: Our space first, Home → "Explore"); phone tabs
+  - landing rule: linked users open Our space
+  - own profile photo upload
+- **Done when:** two accounts link, both see the empty space with photos and both clocks, and unlink → relink restores it.
+- *Needs final designs for:* the linking screens.
+
+### Phase 2 · Watching together: memories, streak, hours, live (~1.5 weeks)
+- **communication:** a per-room 60 s presence heartbeat to guardian (signed-in user ids + current source type/title, or the game being played), using the existing guardian-service pattern.
+- **Backend:**
+  - pair detection with a Redis cache of user→couple
+  - `together_sessions`, `streak_days`, cached totals
+  - auto film-night / game-night memory at 10 min, streak day at 20 min (inviter's day); games count for the streak, not for hours
+  - live status key
+  - 20:00 nudge job → bell
+- **Frontend:**
+  - streak card
+  - live "Maya is watching · Join" button (+ the 4 button states)
+  - Watch together source picker (the same 4 choices as Home + "Have a code?")
+  - bell (polling)
+  - memories row on Our space
+- **Done when:** watching 20+ min together creates a memory, lights the streak and shows live status to the partner.
+
+### Phase 3 · Watchlist (~1 week)
+- **Backend:** `watchlist_items` CRUD, source validation (reusing the url/youtube services), pick, watched → counter.
+- **Frontend:**
+  - "Up next for us" slider
+  - Add-a-title window (2 steps)
+  - See all window (tabs)
+  - Pick for us
+  - Watch now (opens a room with the saved source: link loads, file picker, screen picker)
+  - bell item "Maya added …"
+- **Done when:** both can add, pick and start a title in one tap.
+
+### Phase 4 · Movie night, dates, visit (~1.5 weeks)
+- **Backend:**
+  - `movie_nights` (one planned at a time, skip)
+  - reminder email job (Resend, can be turned off)
+  - `important_dates` + holidays
+  - 3-days-before bell job
+  - visit countdown
+- **Frontend:**
+  - movie-night ticket (both times, "starts in", Open our room)
+  - free-host 45-min line → Couple monthly plan ($5.99)
+  - calendar pages row + Add a date window + "on the day" state
+  - visit card
+- **Done when:** a planned night reminds both partners (email + bell), and a birthday shows on the calendar pages.
+- *Needs final designs for:* the movie-night picker, notifications & settings.
+
+### Phase 5 · Daily question (~1 week)
+- **Backend:**
+  - `daily_questions`, `question_answers`
+  - answer hidden until you've answered
+  - expiry
+  - answered pair → memory
+  - suggestion lists in 4 languages
+- **Frontend:** question card (ask, suggestions, answer, reveal) and the empty state with 3 suggestions.
+- *Needs final design for:* the question flow.
+
+### Phase 6 · Memories page (~1.5 weeks)
+- **Backend:** list with filters + cursor, add memory (photo optional), rename, delete for both, stats (hours by source).
+- **Frontend:**
+  - polaroid Memories page (**sample A**, the wall)
+  - Add a memory window with live polaroid preview
+  - memory detail
+  - "Watch it again"
+  - empty state
+  - phone layout
+- **Done when:** every memory type shows correctly; delete and rename sync for both partners.
+
+### Phase 7 · Room additions (after the room designs are final)
+- name chip, Save moment (+ screen-share minute ask), streak/time chips, chat lines
+- "Link while you watch" card + ♡ Link chip
+- leave window for couples
+- **communication:** moment events, and a pair check through the guardian internal API.
+
+### Phase 8 · Money moments + gift
+- "Give Maya Couple" gift card (1/3/6 months, one-time payment): **new DodoPayments one-time products + billing work**.
+- Gift button on birthday dates.
+
+### Ongoing in every phase
+- PostHog events
+- empty and loading states
+- Arabic RTL check
+- phone check
+- rate limits
+- e2e tests
+
+---
+
+## 8. Decisions
+
+**Decided (2026-12-14):**
+
+| # | Decision |
+|---|---|
+| D1 | Game nights count as **memories and streak days**, but **not hours** |
+| D3 | No account-deletion feature exists, so there's no deletion flow to build |
+| D4 | Memories page uses **polaroid sample A** (the wall) |
+| D5 | Couple monthly is **$5.99**. `guardian/scripts/seed-subscription-plans.ts` still says 3.99 (and its yearly price is worked out from 3.99), so the seed needs fixing |
+| D6 | "Add a memory" **includes the optional photo** |
+| D7 | Release to **everyone at once**, with an off switch only |
+
+**Still open:**
+
+| # | Question | Blocks |
+|---|---|---|
+| D2 | When two people link **in the middle of a film** (the in-room link card), should that film night, which started before they were linked, be saved as their first memory? **Decide when we redesign the room** (ask then). | Phase 7 |
+
+## 9. Order of work for the first week
+
+1. Phase 0 backend: tables, timezone, upload pipeline, signed URLs.
+2. Phase 0 frontend: `ourSpaceApi`, timezone, off switch, empty route.
+3. Phase 1 API contract written down, then the backend and frontend of linking in parallel.
