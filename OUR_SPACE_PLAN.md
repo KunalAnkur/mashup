@@ -148,8 +148,8 @@ Rate limit: count email invites per inviter in the last 24 h (max 3), plus a Red
 | couple_id, added_by | |
 | title | Required |
 | source_type | ENUM url, youtube, file, screen, none |
-| url | url/youtube only. Validated with the existing url/youtube services (title + length preview) |
-| file_name, file_size | file only. **The file itself is never uploaded** |
+| url | url/youtube only. Validated with the existing url/youtube services (title + length preview, saved in `duration_seconds`) |
+| file_name, file_size, duration_seconds | file only. The length is read by the browser when the file is picked. **The file itself is never uploaded** |
 | file_owner_id | Whose computer has the file ("This file is on Maya's laptop") |
 | note | Optional, short |
 | status | ENUM active, watched, removed |
@@ -243,6 +243,15 @@ Rate limits use the existing `express-rate-limit`. The strict ones are invites, 
 | npm: `@aws-sdk/client-s3`, `@aws-sdk/s3-presigned-post`, `@aws-sdk/cloudfront-signer`, `sharp`, `luxon` (time zones) | New libraries, not services | Uploads, signed URLs, images, partner times and streak days |
 
 **Not needed for v1:** web push, a realtime service (polling + the existing Socket.IO is enough), image moderation (photos are only visible to the two partners), or a search service.
+
+**No movie database in v1 (decided 2026-12-14):**
+- **Licences:** OMDb's data is non-commercial only (CC BY-NC 4.0), and TMDB's free API is non-commercial only, with commercial use needing a separate paid agreement. Movmash is commercial.
+- **Not needed:**
+  - Watchlist titles are typed (no posters, by design).
+  - YouTube and link titles and lengths come from the existing url/youtube services.
+  - For "file on this computer", the browser reads the video length from the file when it is picked, with no upload.
+  - For screen share or "decide later" the length is unknown, so the movie-night 45-min line is hidden.
+- **Later, if users ask for title search:** Wikidata (CC0, free for commercial use; names, years and lengths, no posters). Posters would need TMDB's paid licence.
 
 ---
 
