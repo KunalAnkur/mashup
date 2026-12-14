@@ -4,10 +4,11 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
-import { LuHouse, LuGamepad2, LuUserRound, LuLogIn } from "react-icons/lu";
+import { LuHouse, LuGamepad2, LuUserRound, LuLogIn, LuHeart } from "react-icons/lu";
 import { RootState } from "@/lib/store";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { trackCTAClicked } from "@/lib/analytics";
+import { useOurSpaceNav } from "@/components/OurSpace/useOurSpaceNav";
 import Logo from "../UI/Logo";
 import LoginDropdown from "../Header/LoginDropdown";
 import SidebarProfileMenu from "./SidebarProfileMenu";
@@ -43,6 +44,21 @@ const MobileDashboardBars = () => {
 
   const isHome = pathname === "/" && !profileSheetOpen;
   const isGames = pathname?.startsWith("/games");
+  const ourSpace = useOurSpaceNav();
+
+  const ourSpaceTab = (
+    <button
+      type="button"
+      onClick={() => {
+        setProfileSheetOpen(false);
+        router.push("/our-space");
+      }}
+      className={`${dashMobileTabItemClass} ${ourSpace.active && !profileSheetOpen ? dashMobileTabItemActiveClass : ""}`}
+    >
+      <LuHeart size={18} />
+      {t("ourSpace")}
+    </button>
+  );
 
   const goTab = (path: string, cta: Parameters<typeof trackCTAClicked>[0]) => {
     setProfileSheetOpen(false);
@@ -60,14 +76,16 @@ const MobileDashboardBars = () => {
       </div>
 
       <nav className={dashMobileBottombarClass}>
+        {ourSpace.linked ? ourSpaceTab : null}
         <button
           type="button"
           onClick={() => goTab("/", "create_room")}
           className={`${dashMobileTabItemClass} ${isHome ? dashMobileTabItemActiveClass : ""}`}
         >
           <LuHouse size={18} />
-          {t("home")}
+          {ourSpace.linked ? t("explore") : t("home")}
         </button>
+        {ourSpace.shown && !ourSpace.linked ? ourSpaceTab : null}
         <button
           type="button"
           onClick={() => goTab("/games", "games")}

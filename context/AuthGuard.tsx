@@ -13,6 +13,7 @@ import RoomPreparingSplash from "@/components/Container/RoomPreparingSplash";
 import GuestSignInModal from "@/components/Billing/GuestSignInModal";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { trackRoomCreated, trackRoomJoined } from "@/lib/analytics";
+import { ourSpaceEnabled } from "@/constants/common";
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   // const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
@@ -167,7 +168,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       // `/pricing` is deliberately not here. It is where the landing page's upgrade buttons
       // point, so a visitor who has never signed in must be able to read the plans first;
       // the sign-in prompt belongs on the checkout button, not in front of the price list.
-      const requiresAuthentication = pathname === "/subscription";
+      const requiresAuthentication =
+        pathname === "/subscription" || (ourSpaceEnabled && Boolean(pathname?.startsWith("/our-space")));
       const redirectParam = searchParams?.get("redirect");
       const safeRedirect =
         redirectParam && redirectParam.startsWith("/") ? redirectParam : null;

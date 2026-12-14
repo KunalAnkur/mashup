@@ -16,6 +16,7 @@ import {
   LuInfo,
   LuChevronRight,
   LuLogIn,
+  LuHeart,
 } from "react-icons/lu";
 import { LuSparkles } from "react-icons/lu";
 import { RootState } from "@/lib/store";
@@ -23,6 +24,7 @@ import { sidebarIllustration } from "@/constants/assets";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { useScreenShareSupport } from "@/hooks";
 import { trackCTAClicked } from "@/lib/analytics";
+import { useOurSpaceNav } from "@/components/OurSpace/useOurSpaceNav";
 import Logo from "../UI/Logo";
 import LoginDropdown from "../Header/LoginDropdown";
 import SidebarProfileMenu from "./SidebarProfileMenu";
@@ -90,6 +92,7 @@ const DashboardSidebar = () => {
   });
 
   const canScreenShare = useScreenShareSupport();
+  const ourSpace = useOurSpaceNav();
 
   const isHome = pathname === "/";
   const isGames = pathname?.startsWith("/games");
@@ -112,14 +115,17 @@ const DashboardSidebar = () => {
 
       <div className={dashRailScrollClass}>
         <nav className={dashNavClass}>
+          {/* Linked: Our space comes first and Home becomes "Explore" (OUR_SPACE_PLAN.md, Phase 1). */}
+          {ourSpace.linked ? <OurSpaceNavItem active={ourSpace.active} label={t("ourSpace")} /> : null}
           <button
             type="button"
             onClick={() => router.push("/")}
             className={`${dashNavItemBaseClass} ${isHome ? dashNavItemActiveClass : dashNavItemHoverClass}`}
           >
             <LuHouse size={18} className={isHome ? "text-pink-600" : undefined} />
-            {t("home")}
+            {ourSpace.linked ? t("explore") : t("home")}
           </button>
+          {ourSpace.shown && !ourSpace.linked ? <OurSpaceNavItem active={ourSpace.active} label={t("ourSpace")} /> : null}
 
           <button
             type="button"
@@ -273,6 +279,17 @@ const DashboardSidebar = () => {
     </aside>
   );
 };
+
+const OurSpaceNavItem = ({ active, label }: { active: boolean; label: string }) => (
+  <Link
+    href="/our-space"
+    aria-current={active ? "page" : undefined}
+    className={`${dashNavItemBaseClass} ${active ? dashNavItemActiveClass : dashNavItemHoverClass}`}
+  >
+    <LuHeart size={18} className={active ? "text-pink-600" : undefined} />
+    {label}
+  </Link>
+);
 
 const SidebarProfileTriggerSummary = () => {
   const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
