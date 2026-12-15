@@ -11,8 +11,10 @@ import {
   useMarkNotificationsReadMutation,
   type OurSpaceLive,
   type OurSpaceMember,
+  type ImportantDateKind,
   type OurSpaceNotification,
 } from "@/lib/store/api/ourSpaceApi";
+import { ourSpaceArt } from "@/constants/assets";
 import OurSpaceAvatar from "./OurSpaceAvatar";
 import { HEART_PATH } from "./OurSpaceHero";
 import { FLAME_PATH, usePhone, useSourceLabel } from "./OurSpaceTogether";
@@ -28,6 +30,7 @@ const KNOWN = new Set([
   "partner_added_title",
   "partner_added_date",
   "date_soon",
+  "partner_added_memory",
 ]);
 
 /** "now", "8:00 PM", "yesterday", "Dec 12", in the page's language. */
@@ -47,7 +50,7 @@ function when(created: string, locale: string, now: Date): string {
  * The bell on Our space: a red dot while something is new, a panel under it on desktop and a
  * screen of its own on phone. Opening it marks what it shows as read.
  */
-export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTitle, onOpenDate }: {
+export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTitle, onOpenDate, onOpenMemory }: {
   unread: number;
   partner: OurSpaceMember;
   live: OurSpaceLive;
@@ -57,6 +60,8 @@ export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTit
   onOpenTitle: (itemId: string) => void;
   /** A date note scrolls to "Coming up for us" with that page ringed. */
   onOpenDate: (key: string) => void;
+  /** "Theo added a memory" scrolls to it in Memories and makes it glow. */
+  onOpenMemory: (id: string) => void;
 }) {
   const t = useTranslations("ourSpace.bell");
   const locale = useLocale();
@@ -236,7 +241,7 @@ export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTit
     if (n.type === "partner_added_date" || n.type === "date_soon") {
       const p = n.payload ?? {};
       const item = {
-        kind: p.kind ?? "custom",
+        kind: (p.kind ?? "custom") as ImportantDateKind | "holiday",
         holiday: p.holiday ?? null,
         title: p.title ?? null,
         emoji: p.emoji ?? null,
@@ -275,6 +280,39 @@ export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTit
             {added ? "📅" : emojiOf(item)}
           </span>
           {text(title, added ? `${emojiOf(item)} ${what}${on ? ` · ${on}` : ""}` : on)}
+          {dot}
+        </button>
+      );
+    }
+
+    if (n.type === "partner_added_memory") {
+      const p = n.payload ?? {};
+      const picture = p.photo_thumb_url || (p.art_key ? ourSpaceArt[p.art_key] : ourSpaceArt.memory);
+      return (
+        <button
+          key={n.id}
+          type="button"
+          className={cls}
+          onClick={() => {
+            close();
+            if (p.memory_id) onOpenMemory(p.memory_id);
+          }}
+        >
+          {avatarOf(n, 40)}
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[14px] leading-snug">
+              <b>{t("addedMemory", { name })}</b>
+              <span className="text-[12.5px] text-[#a39da7]"> · {when(n.created_at, locale, now)}</span>
+            </span>
+            <span dir="auto" className={`${s.hand} truncate text-[20px] leading-tight text-[#fbcfe8]`}>
+              {p.title}
+            </span>
+          </span>
+          <span
+            className="h-11 w-[52px] shrink-0 rounded-md bg-[#2a1424] bg-cover bg-center shadow-[0_0_0_3px_#f7f1e8]"
+            style={{ backgroundImage: `url(${picture})` }}
+            aria-hidden="true"
+          />
           {dot}
         </button>
       );

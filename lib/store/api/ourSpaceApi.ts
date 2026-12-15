@@ -81,6 +81,31 @@ export interface OurSpaceMemory {
   seconds: number | null;
   /** "YYYY-MM-DD". */
   happened_on: string;
+  /** Who added it by hand; null = a night Movmash saved. Missing from an older guardian. */
+  created_by?: string | null;
+  /** One of our paintings, when there is no photo. */
+  art_key?: MemoryArt | null;
+  /** A film night added by hand. */
+  place?: MemoryPlace | null;
+  /** The added photo, signed links that last about an hour. */
+  photo_url?: string | null;
+  photo_thumb_url?: string | null;
+}
+
+/** What "Add a memory" can make. */
+export type AddedMemoryKind = "day_together" | "film_night" | "other";
+export type MemoryPlace = "cinema" | "home";
+/** Our paintings, in the order the window shows them. */
+export const MEMORY_ART = ["visit", "couch", "cinema", "hero", "memory"] as const;
+export type MemoryArt = (typeof MEMORY_ART)[number];
+
+export interface AddMemoryInput {
+  kind: AddedMemoryKind;
+  title: string;
+  happened_on: string;
+  art_key?: MemoryArt | null;
+  photo_upload_id?: string | null;
+  place?: MemoryPlace | null;
 }
 
 export type OurSpaceNotificationType =
@@ -90,7 +115,8 @@ export type OurSpaceNotificationType =
   | "streak_at_risk"
   | "partner_added_title"
   | "partner_added_date"
-  | "date_soon";
+  | "date_soon"
+  | "partner_added_memory";
 
 export type ImportantDateKind = "birthday" | "anniversary" | "visit" | "custom";
 export type HolidayKey = "new_year" | "valentines";
@@ -195,13 +221,17 @@ export interface OurSpaceNotification {
     /** partner_added_date, date_soon */
     date_id?: string;
     key?: string;
-    kind?: ImportantDateKind | "holiday";
+    kind?: ImportantDateKind | "holiday" | OurSpaceMemory["kind"];
     holiday?: HolidayKey | null;
     emoji?: string | null;
     owner_id?: string | null;
     occurs_on?: string | null;
     years?: number | null;
     days?: number;
+    /** partner_added_memory */
+    memory_id?: string;
+    art_key?: MemoryArt | null;
+    photo_thumb_url?: string | null;
   } | null;
   created_at: string;
   read: boolean;
@@ -386,6 +416,20 @@ export const ourSpaceApi = createApi({
       invalidatesTags: ["OurSpace"],
     }),
 
+    /** "Add a memory". */
+    addMemory: builder.mutation<OurSpaceMemory, AddMemoryInput>({
+      query: (body) => ({ url: "/memories", method: "POST", body }),
+      transformResponse: unwrap<OurSpaceMemory>,
+      invalidatesTags: ["OurSpace"],
+    }),
+
+    /** Delete for both; also the Undo right after adding. */
+    deleteMemory: builder.mutation<{ id: string }, string>({
+      query: (id) => ({ url: `/memories/${id}`, method: "DELETE" }),
+      transformResponse: unwrap<{ id: string }>,
+      invalidatesTags: ["OurSpace"],
+    }),
+
     /** Step 1 of a photo: a one-time form to post the file straight to the private bucket. */
     startUpload: builder.mutation<
       UploadForm,
@@ -491,6 +535,8 @@ export const {
   useGetNotificationsQuery,
   useLazyGetNotificationsQuery,
   useRenameMemoryMutation,
+  useAddMemoryMutation,
+  useDeleteMemoryMutation,
   useStartUploadMutation,
   useCompleteUploadMutation,
   useUpdateMeMutation,

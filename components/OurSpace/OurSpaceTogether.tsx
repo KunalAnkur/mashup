@@ -4,17 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ImSpinner2 } from "react-icons/im";
-import { LuArrowRight, LuBell, LuChevronDown, LuChevronUp, LuKeyRound, LuMoon, LuPlay } from "react-icons/lu";
+import { LuArrowRight, LuBell, LuChevronDown, LuChevronUp, LuKeyRound, LuMoon, LuPlay, LuPlus } from "react-icons/lu";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
-import { ourSpaceArt } from "@/constants/assets";
 import { useJoinRoom } from "@/hooks";
 import { Input, Modal } from "@/components/UI";
 import { useDropdownDismiss } from "@/components/UI/useDropdownDismiss";
 import { ACTION_THEMES, useWatchSourceActions } from "@/components/Onboard/SourceSelection";
 import { ROOM_CODE_LENGTH } from "@/utils/validation";
-import { showError } from "@/utils/toast";
 import {
-  useRenameMemoryMutation,
   type OurSpaceLive,
   type OurSpaceMember,
   type OurSpaceMemory,
@@ -22,7 +19,9 @@ import {
   type TogetherSource,
 } from "@/lib/store/api/ourSpaceApi";
 import OurSpaceAvatar from "./OurSpaceAvatar";
-import { firstName, shortDay } from "./format";
+import { AddedTag, memoryDay, memoryPicture } from "./OurSpaceAddMemory";
+import MemoryView from "./OurSpaceMemoryView";
+import { firstName } from "./format";
 import s from "./ourSpace.module.css";
 
 export const FLAME_PATH =
@@ -68,6 +67,11 @@ export function hoursMinutesText(locale: string, seconds: number): string {
   if (h === 0) return unit(locale, m, "minute", "narrow");
   if (m === 0) return unit(locale, h, "hour", "narrow");
   return `${unit(locale, h, "hour", "narrow")} ${unit(locale, m, "minute", "narrow")}`;
+}
+
+/** "61 hours" (whole hours, long units). */
+export function hoursText(locale: string, seconds: number): string {
+  return unit(locale, Math.floor(seconds / 3600), "hour", "long");
 }
 
 /** "file share", "YouTube", … for a source, in the page's language. */
@@ -467,101 +471,121 @@ export function StreakCard({ streak }: { streak: OurSpaceStreak }) {
 
 // ── Memories ─────────────────────────────────────────────────────────────────
 
-/** Names a memory: one field, Save. Empty goes back to what was on. */
-function RenameDialog({ memory, onClose }: { memory: OurSpaceMemory | null; onClose: () => void }) {
-  const t = useTranslations("ourSpace.together");
-  const tErr = useTranslations("ourSpace.errors");
-  const [rename, { isLoading }] = useRenameMemoryMutation();
-  const [value, setValue] = useState("");
-  useEffect(() => {
-    if (memory) setValue(memory.title ?? "");
-  }, [memory]);
+/** "Theo added a memory" opens it: the row scrolls to it and it glows for a moment. */
+export type MemoryFocus = { id: string; n: number };
 
-  const save = async () => {
-    if (!memory) return;
-    try {
-      await rename({ id: memory.id, title: value.trim() }).unwrap();
-      onClose();
-    } catch {
-      showError(tErr("generic"));
-    }
-  };
-
-  return (
-    <Modal open={memory !== null} onClose={() => !isLoading && onClose()} panelClassName="max-w-[400px]">
-      <form
-        className={`${s.window} !gap-4`}
-        onSubmit={(e) => {
-          e.preventDefault();
-          save();
-        }}
-      >
-        <b className="text-xl">{t("nameMemory")}</b>
-        <input
-          className={`${s.input} !flex-none`}
-          value={value}
-          maxLength={120}
-          dir="auto"
-          autoFocus
-          placeholder={t("namePlaceholder")}
-          onChange={(e) => setValue(e.target.value)}
-          disabled={isLoading}
-        />
-        <button type="submit" className={s.cta} disabled={isLoading}>
-          {isLoading ? <span className={s.spinner} /> : null}
-          {t("save")}
-        </button>
-      </form>
-    </Modal>
-  );
-}
-
-/** Film and game nights you had together, newest first, as polaroids. Tap one to name it. */
-export function MemoriesRow({ memories, totalSeconds }: { memories: OurSpaceMemory[]; totalSeconds: number }) {
+export function MemoriesRow({
+  memories,
+  totalSeconds,
+  meId,
+  partnerName,
+  fresh,
+  focus,
+  onAdd,
+}: {
+  memories: OurSpaceMemory[];
+  totalSeconds: number;
+  meId: string;
+  partnerName: string;
+  /** The memory just added (it may be older than the eight shown, so it is put first). */
+  fresh: OurSpaceMemory | null;
+  focus: MemoryFocus | null;
+  onAdd: () => void;
+}) {
   const t = useTranslations("ourSpace.together");
   const tEx = useTranslations("ourSpace.examples");
+  const tMem = useTranslations("ourSpace.memories");
   const locale = useLocale();
   const sourceLabel = useSourceLabel();
   const [editing, setEditing] = useState<OurSpaceMemory | null>(null);
-  if (memories.length === 0) return null;
+  const [focusGlow, setFocusGlow] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  const shown = fresh && !memories.some((m) => m.id === fresh.id) ? [fresh, ...memories] : memories;
+  const glowing = fresh?.id ?? focusGlow;
+
+  // A new memory or a bell note: bring it into view.
+  useEffect(() => {
+    const id = fresh?.id ?? null;
+    if (!id) return;
+    const el = sectionRef.current?.querySelector<HTMLElement>(`[data-memory="${id}"]`);
+    sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [fresh?.id]);
+  useEffect(() => {
+    if (!focus) return;
+    sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const el = sectionRef.current?.querySelector<HTMLElement>(`[data-memory="${focus.id}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    setFocusGlow(focus.id);
+    const timer = window.setTimeout(() => setFocusGlow(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [focus]);
+
+  if (shown.length === 0) return null;
 
   const hours = totalSeconds >= 3600
     ? unit(locale, Math.floor(totalSeconds / 3600), "hour", "long")
     : unit(locale, Math.max(1, Math.round(totalSeconds / 60)), "minute", "long");
   const tilts = ["-rotate-3", "rotate-2", "-rotate-[1.5deg]", "rotate-3"];
   const kindLabel = (m: OurSpaceMemory) => (m.kind === "game_night" ? t("gameNight") : t("filmNight"));
+  const partner = firstName(partnerName);
 
   return (
-    <section className="flex flex-col gap-3.5" aria-label={tEx("memoriesTitle")}>
-      <h2 className={`${s.h2} m-0 max-sm:!text-[20px]`}>
-        {tEx("memoriesTitle")}
-        {totalSeconds > 0 ? (
-          <span className="font-parkinsans text-[12px] font-normal text-[#a39da7] sm:text-[14px]"> · {t("hoursTogether", { time: hours })}</span>
-        ) : null}
-      </h2>
-      <div className={`${s.scrollRow} items-start gap-5 px-2 pb-4 pt-2.5 sm:gap-7`}>
-        {memories.map((m, i) => {
+    <section ref={sectionRef} className="flex flex-col gap-3.5" aria-label={tEx("memoriesTitle")}>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className={`${s.h2} m-0 max-sm:!text-[20px]`}>
+          {tEx("memoriesTitle")}
+          {totalSeconds > 0 ? (
+            <span className="font-parkinsans text-[12px] font-normal text-[#a39da7] sm:text-[14px]"> · {t("hoursTogether", { time: hours })}</span>
+          ) : null}
+        </h2>
+        <button type="button" aria-label={tMem("addMemory")} className={`${s.pill} shrink-0 max-sm:!px-2.5`} onClick={onAdd}>
+          <LuPlus size={15} aria-hidden="true" />
+          <span className="max-sm:hidden">{tEx("add")}</span>
+        </button>
+      </div>
+      <div className={`${s.scrollRow} items-start gap-5 px-2 pb-4 pt-4 sm:gap-7`}>
+        {shown.map((m, i) => {
+          const added = Boolean(m.created_by);
+          const mine = m.created_by === meId;
           const named = m.title || m.auto_title;
           const main = named || sourceLabel(m.source_type) || kindLabel(m);
-          const date = shortDay(`${m.happened_on}T12:00:00Z`, locale);
-          const detail = named
-            ? sourceLabel(m.source_type) || kindLabel(m)
-            : m.seconds
-              ? hoursMinutesText(locale, m.seconds)
-              : kindLabel(m);
+          const date = memoryDay(m.happened_on, locale);
+          const detail = added
+            ? mine
+              ? tMem("addedByYouLine")
+              : tMem("addedByThemLine", { name: partner })
+            : named
+              ? sourceLabel(m.source_type) || kindLabel(m)
+              : m.seconds
+                ? hoursMinutesText(locale, m.seconds)
+                : kindLabel(m);
+          const glow = glowing === m.id;
           return (
             <button
               key={m.id}
               type="button"
-              className={`${s.polaroid} ${tilts[i % tilts.length]} !w-[140px] cursor-pointer !p-2 !pb-0 text-start sm:!w-[200px] sm:!p-2.5 sm:!pb-0`}
+              data-memory={m.id}
+              className={`${s.polaroid} ${tilts[i % tilts.length]} ${glow ? s.amGlow : ""} !w-[140px] cursor-pointer !p-2 !pb-0 text-start sm:!w-[200px] sm:!p-2.5 sm:!pb-0`}
               onClick={() => setEditing(m)}
               aria-label={`${main} · ${date}${m.title ? "" : ` · ${t("addName")}`}`}
             >
+              {glow ? (
+                <>
+                  <span className={s.amSpark} style={{ insetInlineStart: -12, top: -8 }} aria-hidden="true">✦</span>
+                  <span className={s.amSpark} style={{ insetInlineEnd: -10, top: 30, fontSize: 13 }} aria-hidden="true">✦</span>
+                  <span className={s.amSpark} style={{ insetInlineStart: 40, top: -14, fontSize: 12 }} aria-hidden="true">✦</span>
+                </>
+              ) : null}
               <span
                 className="relative block h-[110px] bg-[#2a1424] bg-cover bg-center sm:h-[150px]"
-                style={{ backgroundImage: `url(${m.kind === "game_night" ? ourSpaceArt.ticket : ourSpaceArt.memory})` }}
+                style={{ backgroundImage: `url(${memoryPicture(m)})` }}
               >
-                {m.title ? null : (
+                {added ? (
+                  <AddedTag label={mine ? tMem("addedByYou") : tMem("addedByThem", { name: partner })} />
+                ) : m.title ? null : (
                   <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-[13px] font-bold text-white sm:text-sm">
                     {t("addName")}
                   </span>
@@ -576,8 +600,21 @@ export function MemoriesRow({ memories, totalSeconds }: { memories: OurSpaceMemo
             </button>
           );
         })}
+        <button
+          type="button"
+          className={`${s.polaroid} ${s.polaroidGhost} -rotate-2 !w-[140px] cursor-pointer !p-2 !pb-0 sm:!w-[200px] sm:!p-2.5 sm:!pb-0`}
+          onClick={onAdd}
+        >
+          <span className="flex h-[110px] flex-col items-center justify-center gap-2.5 rounded-sm bg-pink-400/[0.06] sm:h-[150px]">
+            <span className={s.plusCircle}>
+              <LuPlus size={22} />
+            </span>
+            <b className="px-1 text-center text-[13px] sm:text-[14px]">{tMem("addMemory")}</b>
+          </span>
+          <span className="h-[40px] sm:h-[46px]" />
+        </button>
       </div>
-      <RenameDialog memory={editing} onClose={() => setEditing(null)} />
+      <MemoryView memory={editing} meId={meId} partnerName={partnerName} onClose={() => setEditing(null)} />
     </section>
   );
 }

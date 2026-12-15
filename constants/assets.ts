@@ -22,6 +22,8 @@ const ourSpaceArt = {
   ticket: `${ourSpaceArtBase}/ticket.webp`,
   visit: `${ourSpaceArtBase}/visit.webp`,
   memory: `${ourSpaceArtBase}/memory.webp`,
+  cinema: `${ourSpaceArtBase}/cinema.webp`,
+  couch: `${ourSpaceArtBase}/couch.webp`,
 };
 
 export {

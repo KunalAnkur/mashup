@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { LuX } from "react-icons/lu";
@@ -14,6 +14,7 @@ import {
   useGetOurSpaceQuery,
   useGetOurSpaceStatusQuery,
   useMarkNotificationsReadMutation,
+  type OurSpaceMemory,
 } from "@/lib/store/api/ourSpaceApi";
 import { GameCard } from "@/components/Games/GameCard";
 import { useGameGallery } from "@/components/Games/useGameGallery";
@@ -25,7 +26,8 @@ import InviteDialog, { type InviteContext } from "./InviteDialog";
 import OurSpaceExamples from "./OurSpaceExamples";
 import OurSpaceBell from "./OurSpaceBell";
 import OurSpaceHero from "./OurSpaceHero";
-import { LiveControl, MemoriesRow, StreakCard } from "./OurSpaceTogether";
+import { LiveControl, MemoriesRow, StreakCard, type MemoryFocus } from "./OurSpaceTogether";
+import AddMemoryWindow, { AddedToast } from "./OurSpaceAddMemory";
 import { UpNext, WatchlistWindow, type WatchlistView } from "./OurSpaceWatchlist";
 import { DatesSection, DatesWindow, VisitCard, type DateFocus, type DatesView } from "./OurSpaceDates";
 import { firstName } from "./format";
@@ -157,6 +159,11 @@ export default function OurSpaceHome() {
   const [watchlist, setWatchlist] = useState<WatchlistView | null>(null);
   const [datesView, setDatesView] = useState<DatesView | null>(null);
   const [dateFocus, setDateFocus] = useState<DateFocus | null>(null);
+  const [addingMemory, setAddingMemory] = useState(false);
+  // The memory just added: first in the row with a sparkle, and the Undo toast.
+  const [freshMemory, setFreshMemory] = useState<OurSpaceMemory | null>(null);
+  const [memoryFocus, setMemoryFocus] = useState<MemoryFocus | null>(null);
+  const endFresh = useCallback(() => setFreshMemory(null), []);
 
   const myName = user?.name || user?.username || "";
   const myPhoto = user?.profile || null;
@@ -172,6 +179,7 @@ export default function OurSpaceHome() {
     // No visit yet: the example card's "Add your next visit" opens Add a date on Next visit.
     if (ctx === "visit") setDatesView({ kind: "add", preset: "visit" });
     if (ctx === "dates") setDatesView({ kind: "add" });
+    if (ctx === "memories") setAddingMemory(true);
   };
 
   const watchTonight = () => {
@@ -235,6 +243,7 @@ export default function OurSpaceHome() {
               }}
               onOpenTitle={(id) => setWatchlist({ kind: "list", highlight: id, fresh: true })}
               onOpenDate={(key) => setDateFocus((f) => ({ key, n: (f?.n ?? 0) + 1, from: "bell" }))}
+              onOpenMemory={(id) => setMemoryFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }))}
             />
           }
           action={
@@ -264,8 +273,16 @@ export default function OurSpaceHome() {
           playTogether={<PlayTogether />}
           streak={<StreakCard streak={data.streak} />}
           memories={
-            data.memories.length ? (
-              <MemoriesRow memories={data.memories} totalSeconds={data.hours.total_seconds} />
+            data.memories.length || freshMemory ? (
+              <MemoriesRow
+                memories={data.memories}
+                totalSeconds={data.hours.total_seconds}
+                meId={data.me.id}
+                partnerName={data.partner.name}
+                fresh={freshMemory}
+                focus={memoryFocus}
+                onAdd={() => setAddingMemory(true)}
+              />
             ) : undefined
           }
           upNext={
@@ -302,6 +319,17 @@ export default function OurSpaceHome() {
             onSaved={(key) => setDateFocus((f) => ({ key, n: (f?.n ?? 0) + 1, from: "save" }))}
           />
         ) : null}
+        <AddMemoryWindow
+          open={addingMemory}
+          onClose={() => setAddingMemory(false)}
+          onSaved={(memory) => {
+            setAddingMemory(false);
+            setFreshMemory(memory);
+          }}
+          partnerName={data.partner.name}
+          totalSeconds={data.hours.total_seconds}
+        />
+        {freshMemory ? <AddedToast memory={freshMemory} partnerName={data.partner.name} onDone={endFresh} /> : null}
       </>
     );
   } else {

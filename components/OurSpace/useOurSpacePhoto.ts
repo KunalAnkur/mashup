@@ -33,31 +33,27 @@ async function shrink(file: File): Promise<Blob> {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const problemOf = (e: unknown): PhotoError => {
+  const type = ourSpaceErrorType(e);
+  return type === "UPLOAD_LIMIT" ? "tooMany" : type === "PHOTO_INVALID" || type === "PHOTO_TOO_LARGE" ? "invalid" : "generic";
+};
+
 /**
- * Your own Our space photo: pick → shrink → post straight to the private bucket → guardian
- * checks it → it becomes your photo. `revertToGoogle` goes back to the Google photo.
+ * pick → shrink → post straight to the private bucket → guardian checks and stores it.
+ * Resolves with the upload id, or throws a PhotoError.
  */
-export function useOurSpacePhoto() {
+function usePhotoSender() {
   const [startUpload] = useStartUploadMutation();
   const [completeUpload] = useCompleteUploadMutation();
-  const [updateMe] = useUpdateMeMutation();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<PhotoError | null>(null);
-
-  /** Null when the photo is saved, otherwise what went wrong (also kept in `error`). */
-  const choose = async (file: File): Promise<PhotoError | null> => {
-    setBusy(true);
-    setError(null);
+  return async (kind: "avatar" | "memory_photo", file: File): Promise<string> => {
+    let blob: Blob;
     try {
-      let blob: Blob;
-      try {
-        blob = await shrink(file);
-      } catch {
-        setError("invalid");
-        return "invalid";
-      }
-
-      const form = await startUpload({ kind: "avatar", content_type: "image/jpeg", bytes: blob.size }).unwrap();
+      blob = await shrink(file);
+    } catch {
+      throw "invalid" as PhotoError;
+    }
+    try {
+      const form = await startUpload({ kind, content_type: "image/jpeg", bytes: blob.size }).unwrap();
       const body = new FormData();
       Object.entries(form.fields).forEach(([name, value]) => body.append(name, value));
       body.append("file", blob, "photo.jpg");
@@ -72,16 +68,68 @@ export function useOurSpacePhoto() {
         await wait(1200);
         await completeUpload(form.upload_id).unwrap();
       }
-      await updateMe({ photo_upload_id: form.upload_id }).unwrap();
+      return form.upload_id;
+    } catch (e) {
+      throw problemOf(e);
+    }
+  };
+}
+
+/**
+ * The photo on "Add a memory". It starts uploading as soon as it is picked, so Save is quick;
+ * `preview` is the local picture for the polaroid meanwhile.
+ */
+export function useMemoryPhoto() {
+  const send = usePhotoSender();
+  const [state, setState] = useState<{
+    file: File;
+    preview: string;
+    uploadId: string | null;
+    busy: boolean;
+    error: PhotoError | null;
+  } | null>(null);
+
+  const choose = (file: File) => {
+    const preview = URL.createObjectURL(file);
+    setState((old) => {
+      if (old) URL.revokeObjectURL(old.preview);
+      return { file, preview, uploadId: null, busy: true, error: null };
+    });
+    send("memory_photo", file).then(
+      (uploadId) => setState((cur) => (cur?.file === file ? { ...cur, uploadId, busy: false } : cur)),
+      (error: PhotoError) => setState((cur) => (cur?.file === file ? { ...cur, busy: false, error } : cur)),
+    );
+  };
+
+  const clear = () =>
+    setState((old) => {
+      if (old) URL.revokeObjectURL(old.preview);
+      return null;
+    });
+
+  return { photo: state, choose, clear };
+}
+
+/**
+ * Your own Our space photo: pick → shrink → post straight to the private bucket → guardian
+ * checks it → it becomes your photo. `revertToGoogle` goes back to the Google photo.
+ */
+export function useOurSpacePhoto() {
+  const send = usePhotoSender();
+  const [updateMe] = useUpdateMeMutation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<PhotoError | null>(null);
+
+  /** Null when the photo is saved, otherwise what went wrong (also kept in `error`). */
+  const choose = async (file: File): Promise<PhotoError | null> => {
+    setBusy(true);
+    setError(null);
+    try {
+      const uploadId = await send("avatar", file);
+      await updateMe({ photo_upload_id: uploadId }).unwrap();
       return null;
     } catch (e) {
-      const type = ourSpaceErrorType(e);
-      const problem: PhotoError =
-        type === "UPLOAD_LIMIT"
-          ? "tooMany"
-          : type === "PHOTO_INVALID" || type === "PHOTO_TOO_LARGE"
-            ? "invalid"
-            : "generic";
+      const problem: PhotoError = typeof e === "string" ? (e as PhotoError) : problemOf(e);
       setError(problem);
       return problem;
     } finally {

@@ -4,7 +4,7 @@
 
 **Not in this plan:** the room redesign (paused). The only room work here is the **backend hook** that records "watched together". The visible room additions (name chip, Save moment button, link card, leave window) come back as Phase 7, once their designs are final.
 
-## Where we are (updated 2026-12-15, evening)
+## Where we are (updated 2026-12-15, night)
 
 All work is on branch `our-space` in **costume, guardian and communication**, committed and pushed. Nothing is merged into `dev`/`main` and nothing is on the live site yet.
 
@@ -14,19 +14,19 @@ All work is on branch `our-space` in **costume, guardian and communication**, co
 | 1 · Linking | ✅ Done: invite (link + email), accept page, unlink/relink, sidebar + phone tabs, landing rule, own photo |
 | 2 · Watching together | ✅ Done: presence from rooms, streak, hours, auto memories, live "is watching · Join", source picker, bell, 20:00 nudge |
 | 3 · Watchlist | ✅ Done: Up next row, list window (poster shelf), add/edit, Pick for us, Watch now, mark watched |
-| 4 · Movie night, dates, visit | 🔨 **In progress.** Dates + visit: ✅ done in guardian and costume (uncommitted), checked in the browser. Movie night after "Add a memory" |
+| 4 · Movie night, dates, visit | 🔨 **In progress.** Dates + visit: ✅ done in guardian and costume, committed and pushed (2026-12-15). Movie night after "Add a memory" |
 | 5 · Daily question | ⏳ Not started. Flow must be drawn on the canvas first |
-| 6 · Memories page | ⏳ Not started. "Add a memory" comes right after dates + visit |
+| 6 · Memories page | 🔨 "Add a memory" ✅ built and tested in guardian and costume, **not committed yet** (2026-12-15). The Memories page itself (wall, filters, months) is not started |
 | 7 · Room additions | ⏳ Waits for the room designs |
 | 8 · Money moments + gift | ⏳ Not started |
 
 **Agreed order from here:**
 1. ~~Dates + visit.~~ Done.
-2. Add a memory.
+2. ~~Add a memory.~~ Done (waiting for her commit).
 3. Draw the movie-night picker and the daily-question flow on the canvas, get the OK, then build them.
 
 **Tests:**
-- guardian: `npx jest --runInBand test/our-space`, 288 passing (27 new in `dates.test.ts`).
+- guardian: `npx jest --runInBand test/our-space`, 297 passing (9 new in `memories.test.ts`).
 - communication: `test/our-space-presence.test.ts`, 23 passing.
 - Every screen is also checked in the browser in en/tr/es/ar (Arabic right-to-left), on desktop and at 375/360 px phone width.
 
@@ -82,6 +82,18 @@ All work is on branch `our-space` in **costume, guardian and communication**, co
 - Feb 29 falls on Feb 28 in other years. At most 60 days per couple.
 - Not in this part: "Plan a movie night" (comes with movie night) and "Give her Couple" (Phase 8) under the pages.
 
+**Add a memory (Phase 6, first part)**
+- Built from canvas boards AddMem-Desktop, AddMem-Phone, AddMem-States. Desktop: a 900 px window, live polaroid on the left. Phone: a sheet from the bottom with Take photo / Library and Save pinned at the bottom.
+- Kinds: a day together, a film night away from Movmash (place: cinema / home), something else. Name (max 120), a day (today or earlier, the adder's own clock), and either our painting (visit, couch, cinema, hero, memory; each kind has a default) or their own photo. Paintings are picked on desktop only; on phone the kind's default is used.
+- The photo uploads as soon as it is picked (kind `memory_photo`), so Save is quick. Only your own ready photo, and not one already on a memory.
+- After saving: the polaroid glows with sparkles and comes first in the row (even if older than the eight shown); a cream toast "Added to your memories · Maya can see it" with Undo stays 6 s.
+- Tapping any memory opens it (canvas board Memories-v1-Actions, "5 · Open a memory"): the big polaroid (full photo) and its details. Details are When / What / Added by for added memories, and When / Watched together / How for saved nights. Under them: **Rename** (typed right on the polaroid's caption, "Maya sees the new name too", board "2 · Add a name") and **Delete** (board "3 · Delete": "Delete for both of you?", Keep it / Delete for both). On phone it is a sheet from the bottom. Any memory can be deleted; deleting removes the photo from the bucket and takes back the partner's bell note. "Watch it again" from the board is not built yet (needs the room to start with that source).
+- Bell: `partner_added_memory`, "Theo added a memory", the name in handwriting and the photo/painting in a cream frame. Tapping it scrolls to the memory and makes it glow. No email. Added memories never change the streak or hours.
+- Ways in: the "+ Add" pill and the empty frame at the end of the Memories row, and the example card before any memory. "After a visit ends" and the Memories page's own button come with the Memories page.
+- Not yet: changing the picture of a saved memory (the boards mention it; it comes with the Memories page).
+- guardian: `services/our-space-memories.service.ts`, `POST /memories`, `DELETE /memories/:id`, memory view now has `created_by`, `art_key`, `place`, `photo_url`, `photo_thumb_url`. New column `memories.place` (`migrations/add-our-space-memory-place.ts`).
+- costume: `components/OurSpace/OurSpaceAddMemory.tsx`, `components/OurSpace/OurSpaceMemoryView.tsx` (open a memory), `MemoriesRow` in `OurSpaceTogether.tsx`, bell row, strings under `ourSpace.memories` in all 4 languages. Two new paintings: `cinema.webp`, `couch.webp`.
+
 **Plurals**
 - The i18n has no ICU, so count labels pick a key with `Intl.PluralRules`. Arabic has six forms.
 
@@ -93,8 +105,9 @@ All work is on branch `our-space` in **costume, guardian and communication**, co
 3. `migrations/create-our-space-together.ts`
 4. `migrations/create-our-space-watchlist.ts`
 5. `migrations/create-our-space-dates.ts`
+6. `migrations/add-our-space-memory-place.ts`
 
-**Upload the art:** the 4 webp files in `Movmash/our-space-art/` go to `asset.movmash.com/our-space/` (`NEXT_PUBLIC_OUR_SPACE_ART_BASE`).
+**Upload the art:** the 6 webp files in `Movmash/our-space-art/` (now also `cinema.webp` and `couch.webp`) go to `asset.movmash.com/our-space/` (`NEXT_PUBLIC_OUR_SPACE_ART_BASE`).
 
 **Set the env values on the live servers:**
 - guardian: `OUR_SPACE_ENABLED`, `OUR_SPACE_MEDIA_*` (bucket, region, CDN URL, access key, secret), `CLOUDFRONT_KEY_PAIR_ID`, `CLOUDFRONT_PRIVATE_KEY`.
