@@ -1013,7 +1013,20 @@
       "accepted": "{name} accepted your invite",
       "unlinked": "You're no longer linked with {name}",
       "addedTitle": "{name} added {title} to your list",
-      "tapToOpen": "tap to open"
+      "tapToOpen": "tap to open",
+      "addedDate": "{name} added a date",
+      "soonIs": {
+        "one": "{what} is in {count} day",
+        "other": "{what} is in {count} days"
+      },
+      "soonVisit": {
+        "one": "{count} day until you're together",
+        "other": "{count} days until you're together"
+      },
+      "soonYears": {
+        "one": "{what} in {count} day",
+        "other": "{what} in {count} days"
+      }
     },
     "watchlist": {
       "title": "Up next for us",
@@ -1101,6 +1114,82 @@
       "alreadyWatched": "You’ve already watched this. Put it back from the Watched tab.",
       "notEnough": "Pick for us needs two titles that are ready to watch.",
       "newTag": "NEW"
+    },
+    "dates": {
+      "title": "Coming up for us",
+      "addDate": "Add a date",
+      "add": "Add",
+      "prev": "Previous",
+      "next": "Next",
+      "close": "Close",
+      "edit": "Edit",
+      "delete": "Delete",
+      "keep": "Keep it",
+      "deleteTitle": "Delete for both of you?",
+      "hide": "Hide for both of you",
+      "showAgain": "Show it again",
+      "save": "Save",
+      "addBtn": "Add to our days",
+      "emptyTitle": "Your days, together",
+      "emptySub": "Fill in the blank pages. {name} adds their own birthday.",
+      "anotherDate": "Another date",
+      "myBirthday": "My birthday",
+      "theirBirthday": "{name}'s birthday",
+      "anniversary": "Our anniversary",
+      "yearsOfUs": {
+        "one": "{count} year of us",
+        "other": "{count} years of us"
+      },
+      "togetherAgain": "Together again",
+      "newYear": "New Year's Eve",
+      "valentines": "Valentine's Day",
+      "today": "today 🎉",
+      "tomorrow": "tomorrow",
+      "inDays": {
+        "one": "in {count} day",
+        "other": "in {count} days"
+      },
+      "todayBand": "TODAY",
+      "visitDays": {
+        "one": "day",
+        "other": "days"
+      },
+      "visitToday": "Today",
+      "visitTomorrow": "Tomorrow",
+      "youreTogether": "you're together",
+      "youreTogetherToday": "you're together 🎉",
+      "watchTonight": "Watch together tonight",
+      "kindBirthday": "My birthday",
+      "kindAnniversary": "Anniversary",
+      "kindVisit": "Next visit",
+      "kindOther": "Something else",
+      "day": "Day",
+      "month": "Month",
+      "year": "Year",
+      "name": "Name",
+      "namePlaceholder": "Our first call",
+      "picture": "Picture",
+      "everyYear": "Every year",
+      "errPassed": "That day has passed. Pick one ahead.",
+      "errFuture": "An anniversary can't be in the future.",
+      "errBirthday": "Your birthday is already on the pages.",
+      "errAnniversary": "Your anniversary is already on the pages.",
+      "errTooMany": "That's a lot of days. Delete one to add another.",
+      "errBadDate": "That day doesn't exist.",
+      "errName": "Give it a name.",
+      "onDay": {
+        "birthdayMine": "It's your birthday 🎂",
+        "birthdayTheirs": "It's {name}'s birthday 🎂",
+        "anniversary": "It's your anniversary 💞",
+        "years": {
+          "one": "{count} year of us today 💞",
+          "other": "{count} years of us today 💞"
+        },
+        "visit": "Together today ✈️",
+        "newYear": "It's New Year's Eve 🥂",
+        "valentines": "It's Valentine's Day 💌",
+        "custom": "Today: {title}"
+      }
     }
   }
 }

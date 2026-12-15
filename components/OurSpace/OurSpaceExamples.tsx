@@ -79,6 +79,8 @@ export default function OurSpaceExamples({
   streak,
   memories,
   upNext,
+  dates,
+  visit,
 }: {
   onTap: (ctx: InviteContext) => void;
   myName: string;
@@ -91,6 +93,10 @@ export default function OurSpaceExamples({
   memories?: ReactNode;
   /** Linked with titles on the list: the real "Up next for us", in place of the example one. */
   upNext?: ReactNode;
+  /** Linked: the real "Coming up for us" calendar pages. */
+  dates?: ReactNode;
+  /** Linked with a visit set: the real countdown. */
+  visit?: ReactNode;
 }) {
   const t = useTranslations("ourSpace.examples");
   const tOs = useTranslations("ourSpace");
@@ -200,6 +206,7 @@ export default function OurSpaceExamples({
           </section>
         )}
 
+        {visit ?? (
         <Tap ctx="visit" onTap={onTap} label={`${t("visitUntil")} · ${tOs("example")}`} className="min-h-[200px]">
           <div
             className={`absolute inset-0 bg-[#2a2033] bg-cover bg-center ${s.faded}`}
@@ -210,7 +217,6 @@ export default function OurSpaceExamples({
             className="absolute inset-0 bg-gradient-to-r from-[rgba(9,9,12,.85)] via-[rgba(9,9,12,.4)] via-[62%] to-[rgba(9,9,12,.15)] rtl:bg-gradient-to-l"
             aria-hidden="true"
           />
-          <ExampleChip corner />
           <div className="relative flex flex-col items-start gap-1.5 px-6 py-6 sm:px-7 sm:py-[26px]">
             <div className={`flex flex-col gap-1.5 ${s.faded}`}>
               <div className="flex items-baseline gap-2.5">
@@ -224,6 +230,7 @@ export default function OurSpaceExamples({
             </div>
           </div>
         </Tap>
+        )}
       </div>
 
       {/* Movie-night ticket */}
@@ -331,6 +338,7 @@ export default function OurSpaceExamples({
           </div>
         </Tap>
 
+        {dates ?? (
         <Tap ctx="dates" onTap={onTap} label={`${t("datesTitle")} · ${tOs("example")}`} className="flex flex-col gap-3 py-6 ps-6">
           <div
             className="pointer-events-none absolute inset-0"
@@ -365,6 +373,7 @@ export default function OurSpaceExamples({
           </div>
           <span className="relative pe-6 text-[13px] text-[#a39da7]">{t("datesNote")}</span>
         </Tap>
+        )}
       </div>
 
       {/* Up next */}

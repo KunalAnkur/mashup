@@ -1017,7 +1017,32 @@
       "accepted": "قَبِل {name} دعوتك",
       "unlinked": "لم تعد مرتبطًا بـ{name}",
       "addedTitle": "أضاف {name} ‏{title} إلى قائمتكما",
-      "tapToOpen": "اضغط للفتح"
+      "tapToOpen": "اضغط للفتح",
+      "addedDate": "أضاف {name} تاريخًا",
+      "soonIs": {
+        "zero": "{what} اليوم",
+        "one": "{what} بعد يوم واحد",
+        "two": "{what} بعد يومين",
+        "few": "{what} بعد {count} أيام",
+        "many": "{what} بعد {count} يومًا",
+        "other": "{what} بعد {count} يوم"
+      },
+      "soonVisit": {
+        "zero": "تلتقيان اليوم",
+        "one": "يوم واحد حتى تلتقيا",
+        "two": "يومان حتى تلتقيا",
+        "few": "{count} أيام حتى تلتقيا",
+        "many": "{count} يومًا حتى تلتقيا",
+        "other": "{count} يوم حتى تلتقيا"
+      },
+      "soonYears": {
+        "zero": "{what} اليوم",
+        "one": "{what} بعد يوم واحد",
+        "two": "{what} بعد يومين",
+        "few": "{what} بعد {count} أيام",
+        "many": "{what} بعد {count} يومًا",
+        "other": "{what} بعد {count} يوم"
+      }
     },
     "watchlist": {
       "title": "ما سنشاهده بعد ذلك",
@@ -1113,6 +1138,98 @@
       "alreadyWatched": "لقد شاهدتماه من قبل. أعيداه إلى القائمة من «تمت مشاهدته».",
       "notEnough": "تحتاج ميزة اختر لنا إلى عنوانين جاهزين للمشاهدة.",
       "newTag": "جديد"
+    },
+    "dates": {
+      "title": "ما ينتظرنا",
+      "addDate": "أضف تاريخًا",
+      "add": "إضافة",
+      "prev": "السابق",
+      "next": "التالي",
+      "close": "إغلاق",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "keep": "إبقاء",
+      "deleteTitle": "حذفه لكليكما؟",
+      "hide": "إخفاء لكليكما",
+      "showAgain": "إظهاره من جديد",
+      "save": "حفظ",
+      "addBtn": "أضفه إلى أيامنا",
+      "emptyTitle": "أيامكما، معًا",
+      "emptySub": "املآ الصفحات الفارغة. يضيف {name} عيد ميلاده بنفسه.",
+      "anotherDate": "تاريخ آخر",
+      "myBirthday": "عيد ميلادي",
+      "theirBirthday": "عيد ميلاد {name}",
+      "anniversary": "ذكرانا السنوية",
+      "yearsOfUs": {
+        "zero": "{count} سنة معًا",
+        "one": "سنة معًا",
+        "two": "سنتان معًا",
+        "few": "{count} سنوات معًا",
+        "many": "{count} سنة معًا",
+        "other": "{count} سنة معًا"
+      },
+      "togetherAgain": "معًا من جديد",
+      "newYear": "ليلة رأس السنة",
+      "valentines": "عيد الحب",
+      "today": "اليوم 🎉",
+      "tomorrow": "غدًا",
+      "inDays": {
+        "zero": "اليوم",
+        "one": "بعد يوم واحد",
+        "two": "بعد يومين",
+        "few": "بعد {count} أيام",
+        "many": "بعد {count} يومًا",
+        "other": "بعد {count} يوم"
+      },
+      "todayBand": "اليوم",
+      "visitDays": {
+        "zero": "يوم",
+        "one": "يوم",
+        "two": "يومان",
+        "few": "أيام",
+        "many": "يومًا",
+        "other": "يوم"
+      },
+      "visitToday": "اليوم",
+      "visitTomorrow": "غدًا",
+      "youreTogether": "تلتقيان",
+      "youreTogetherToday": "تلتقيان 🎉",
+      "watchTonight": "شاهدا معًا الليلة",
+      "kindBirthday": "عيد ميلادي",
+      "kindAnniversary": "الذكرى السنوية",
+      "kindVisit": "الزيارة القادمة",
+      "kindOther": "شيء آخر",
+      "day": "اليوم",
+      "month": "الشهر",
+      "year": "السنة",
+      "name": "الاسم",
+      "namePlaceholder": "أول مكالمة لنا",
+      "picture": "صورة",
+      "everyYear": "كل سنة",
+      "errPassed": "مضى هذا اليوم. اختر يومًا قادمًا.",
+      "errFuture": "لا يمكن أن تكون الذكرى السنوية في المستقبل.",
+      "errBirthday": "عيد ميلادك موجود في الصفحات بالفعل.",
+      "errAnniversary": "ذكراكما السنوية موجودة في الصفحات بالفعل.",
+      "errTooMany": "هذه أيام كثيرة. احذف واحدًا لتضيف آخر.",
+      "errBadDate": "هذا اليوم غير موجود.",
+      "errName": "اختر له اسمًا.",
+      "onDay": {
+        "birthdayMine": "اليوم عيد ميلادك 🎂",
+        "birthdayTheirs": "اليوم عيد ميلاد {name} 🎂",
+        "anniversary": "اليوم ذكراكما السنوية 💞",
+        "years": {
+          "zero": "اليوم {count} سنة معًا 💞",
+          "one": "اليوم سنة معًا 💞",
+          "two": "اليوم سنتان معًا 💞",
+          "few": "اليوم {count} سنوات معًا 💞",
+          "many": "اليوم {count} سنة معًا 💞",
+          "other": "اليوم {count} سنة معًا 💞"
+        },
+        "visit": "تلتقيان اليوم ✈️",
+        "newYear": "الليلة ليلة رأس السنة 🥂",
+        "valentines": "اليوم عيد الحب 💌",
+        "custom": "اليوم: {title}"
+      }
     }
   }
 }

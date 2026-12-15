@@ -27,6 +27,7 @@ import OurSpaceBell from "./OurSpaceBell";
 import OurSpaceHero from "./OurSpaceHero";
 import { LiveControl, MemoriesRow, StreakCard } from "./OurSpaceTogether";
 import { UpNext, WatchlistWindow, type WatchlistView } from "./OurSpaceWatchlist";
+import { DatesSection, DatesWindow, VisitCard, type DateFocus, type DatesView } from "./OurSpaceDates";
 import { firstName } from "./format";
 import s from "./ourSpace.module.css";
 
@@ -138,6 +139,14 @@ export default function OurSpaceHome() {
     lastLiveKey.current = liveKey;
     if (before && liveKey && before !== liveKey) dispatch(ourSpaceApi.util.invalidateTags(["OurSpace", "OurSpaceStatus"]));
   }, [liveKey, dispatch]);
+  // A new bell note (a date or a title the partner added) means the page has changed too.
+  const unread = status?.unread_count ?? 0;
+  const lastUnread = useRef(unread);
+  useEffect(() => {
+    const before = lastUnread.current;
+    lastUnread.current = unread;
+    if (unread > before) dispatch(ourSpaceApi.util.invalidateTags(["OurSpace"]));
+  }, [unread, dispatch]);
   // While you're together, minutes and the streak move every minute.
   useGetOurSpaceQuery(undefined, { skip: !token || !live?.together, pollingInterval: 60000, skipPollingIfUnfocused: true });
 
@@ -146,6 +155,8 @@ export default function OurSpaceHome() {
   const [dialog, setDialog] = useState<{ open: boolean; ctx: InviteContext | null }>({ open: false, ctx: null });
   const [guestOpen, setGuestOpen] = useState(false);
   const [watchlist, setWatchlist] = useState<WatchlistView | null>(null);
+  const [datesView, setDatesView] = useState<DatesView | null>(null);
+  const [dateFocus, setDateFocus] = useState<DateFocus | null>(null);
 
   const myName = user?.name || user?.username || "";
   const myPhoto = user?.profile || null;
@@ -158,6 +169,14 @@ export default function OurSpaceHome() {
     }
     // The example list's add tile and "Add a title" start the first title.
     if (ctx === "upNext") setWatchlist({ kind: "add", from: null });
+    // No visit yet: the example card's "Add your next visit" opens Add a date on Next visit.
+    if (ctx === "visit") setDatesView({ kind: "add", preset: "visit" });
+    if (ctx === "dates") setDatesView({ kind: "add" });
+  };
+
+  const watchTonight = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!live?.partner && !live?.me) setPickerOpen(true);
   };
 
   const openInvite = (ctx: InviteContext | null) => {
@@ -207,7 +226,7 @@ export default function OurSpaceHome() {
           partnerLive={Boolean(live?.partner)}
           bell={
             <OurSpaceBell
-              unread={status?.unread_count ?? 0}
+              unread={unread}
               partner={data.partner}
               live={live ?? data.live}
               // The picker belongs to the idle button; with a room going, the live bar is the way in.
@@ -215,6 +234,7 @@ export default function OurSpaceHome() {
                 if (!live?.partner && !live?.me) setPickerOpen(true);
               }}
               onOpenTitle={(id) => setWatchlist({ kind: "list", highlight: id, fresh: true })}
+              onOpenDate={(key) => setDateFocus((f) => ({ key, n: (f?.n ?? 0) + 1, from: "bell" }))}
             />
           }
           action={
@@ -254,8 +274,34 @@ export default function OurSpaceHome() {
               <UpNext page={data.watchlist} me={data.me} partner={data.partner} onOpen={setWatchlist} />
             ) : undefined
           }
+          dates={
+            data.dates ? (
+              <DatesSection
+                dates={data.dates}
+                me={data.me}
+                partner={data.partner}
+                focus={dateFocus}
+                onOpen={setDatesView}
+                onWatch={watchTonight}
+              />
+            ) : undefined
+          }
+          visit={(() => {
+            const next = data.dates?.items.find((i) => i.kind === "visit");
+            return next ? <VisitCard visit={next} onOpen={setDatesView} /> : undefined;
+          })()}
         />
         <WatchlistWindow view={watchlist} onChange={setWatchlist} me={data.me} partner={data.partner} />
+        {data.dates ? (
+          <DatesWindow
+            view={datesView}
+            onChange={setDatesView}
+            dates={data.dates}
+            me={data.me}
+            partner={data.partner}
+            onSaved={(key) => setDateFocus((f) => ({ key, n: (f?.n ?? 0) + 1, from: "save" }))}
+          />
+        ) : null}
       </>
     );
   } else {

@@ -88,7 +88,52 @@ export type OurSpaceNotificationType =
   | "partner_unlinked"
   | "partner_watching"
   | "streak_at_risk"
-  | "partner_added_title";
+  | "partner_added_title"
+  | "partner_added_date"
+  | "date_soon";
+
+export type ImportantDateKind = "birthday" | "anniversary" | "visit" | "custom";
+export type HolidayKey = "new_year" | "valentines";
+
+/** One calendar page ("Coming up for us"). */
+export interface ImportantDateView {
+  /** "d:<id>" for stored days, the holiday's key for New Year's Eve and Valentine's Day. */
+  key: string;
+  id: string | null;
+  kind: ImportantDateKind | "holiday";
+  holiday: HolidayKey | null;
+  title: string | null;
+  emoji: string | null;
+  month: number;
+  day: number;
+  year: number | null;
+  repeats_yearly: boolean;
+  /** Birthdays: whose it is. */
+  owner_id: string | null;
+  created_by: string | null;
+  /** "YYYY-MM-DD", the next time it comes on the viewer's clock. */
+  occurs_on: string;
+  /** Anniversary with a year: "2 years of us". */
+  years: number | null;
+  /** When the day was set: the visit bar fills from here. */
+  set_at: string | null;
+  can_edit: boolean;
+}
+
+export interface DatesOverview {
+  items: ImportantDateView[];
+  hidden: Record<HolidayKey, boolean>;
+  count: number;
+}
+
+export interface DateInput {
+  month: number;
+  day: number;
+  year?: number | null;
+  title?: string | null;
+  emoji?: string | null;
+  repeats_yearly?: boolean;
+}
 
 /** How a title will be watched. `none` = "Decide later" ("Needs a source"). */
 export type WatchlistSource = "url" | "youtube" | "file" | "screen" | "none";
@@ -147,6 +192,16 @@ export interface OurSpaceNotification {
     ends_at?: string;
     /** partner_added_title */
     item_id?: string;
+    /** partner_added_date, date_soon */
+    date_id?: string;
+    key?: string;
+    kind?: ImportantDateKind | "holiday";
+    holiday?: HolidayKey | null;
+    emoji?: string | null;
+    owner_id?: string | null;
+    occurs_on?: string | null;
+    years?: number | null;
+    days?: number;
   } | null;
   created_at: string;
   read: boolean;
@@ -170,6 +225,8 @@ export type OurSpaceOverview =
       memory_count: number;
       /** "Up next for us": the first 20 titles and every tab's count. Missing from an older guardian. */
       watchlist?: WatchlistPage;
+      /** The calendar pages and the visit countdown. Missing from an older guardian. */
+      dates?: DatesOverview;
     }
   | {
       linked: false;
@@ -392,6 +449,31 @@ export const ourSpaceApi = createApi({
       query: (excludeId) => ({ url: "/watchlist/pick", method: "POST", body: { exclude_id: excludeId } }),
       transformResponse: unwrap<{ item: WatchlistItem; ready_count: number }>,
     }),
+
+    addDate: builder.mutation<ImportantDateView, DateInput & { kind: ImportantDateKind }>({
+      query: (body) => ({ url: "/dates", method: "POST", body }),
+      transformResponse: unwrap<ImportantDateView>,
+      invalidatesTags: ["OurSpace"],
+    }),
+
+    updateDate: builder.mutation<ImportantDateView, Partial<DateInput> & { id: string }>({
+      query: ({ id, ...body }) => ({ url: `/dates/${id}`, method: "PATCH", body }),
+      transformResponse: unwrap<ImportantDateView>,
+      invalidatesTags: ["OurSpace"],
+    }),
+
+    deleteDate: builder.mutation<{ id: string; deleted: true }, string>({
+      query: (id) => ({ url: `/dates/${id}`, method: "DELETE" }),
+      transformResponse: unwrap<{ id: string; deleted: true }>,
+      invalidatesTags: ["OurSpace"],
+    }),
+
+    /** true = shown. Hides or brings back New Year's Eve / Valentine's Day for both. */
+    setHolidays: builder.mutation<{ hidden: Record<HolidayKey, boolean> }, Partial<Record<HolidayKey, boolean>>>({
+      query: (body) => ({ url: "/dates/holidays", method: "PUT", body }),
+      transformResponse: unwrap<{ hidden: Record<HolidayKey, boolean> }>,
+      invalidatesTags: ["OurSpace"],
+    }),
   }),
 });
 
@@ -418,4 +500,8 @@ export const {
   useRemoveWatchlistItemMutation,
   useMarkWatchlistItemWatchedMutation,
   usePickWatchlistItemMutation,
+  useAddDateMutation,
+  useUpdateDateMutation,
+  useDeleteDateMutation,
+  useSetHolidaysMutation,
 } = ourSpaceApi;

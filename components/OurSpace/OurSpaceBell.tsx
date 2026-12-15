@@ -16,10 +16,19 @@ import {
 import OurSpaceAvatar from "./OurSpaceAvatar";
 import { HEART_PATH } from "./OurSpaceHero";
 import { FLAME_PATH, usePhone, useSourceLabel } from "./OurSpaceTogether";
+import { bandOf, emojiOf, useDateWords } from "./OurSpaceDates";
 import { firstName, shortDay } from "./format";
 import s from "./ourSpace.module.css";
 
-const KNOWN = new Set(["link_accepted", "partner_unlinked", "partner_watching", "streak_at_risk", "partner_added_title"]);
+const KNOWN = new Set([
+  "link_accepted",
+  "partner_unlinked",
+  "partner_watching",
+  "streak_at_risk",
+  "partner_added_title",
+  "partner_added_date",
+  "date_soon",
+]);
 
 /** "now", "8:00 PM", "yesterday", "Dec 12", in the page's language. */
 function when(created: string, locale: string, now: Date): string {
@@ -38,7 +47,7 @@ function when(created: string, locale: string, now: Date): string {
  * The bell on Our space: a red dot while something is new, a panel under it on desktop and a
  * screen of its own on phone. Opening it marks what it shows as read.
  */
-export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTitle }: {
+export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTitle, onOpenDate }: {
   unread: number;
   partner: OurSpaceMember;
   live: OurSpaceLive;
@@ -46,12 +55,15 @@ export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTit
   onWatch: () => void;
   /** "Maya added … to your list" opens the list with that title marked. */
   onOpenTitle: (itemId: string) => void;
+  /** A date note scrolls to "Coming up for us" with that page ringed. */
+  onOpenDate: (key: string) => void;
 }) {
   const t = useTranslations("ourSpace.bell");
   const locale = useLocale();
   const router = useRouter();
   const phone = usePhone();
   const sourceLabel = useSourceLabel();
+  const dateWords = useDateWords(null, partner);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<OurSpaceNotification[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -216,6 +228,53 @@ export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTit
         >
           {avatarOf(n, 42)}
           {text(t("addedTitle", { name, title: n.payload?.title ?? "" }), t("tapToOpen"), when(n.created_at, locale, now))}
+          {dot}
+        </button>
+      );
+    }
+
+    if (n.type === "partner_added_date" || n.type === "date_soon") {
+      const p = n.payload ?? {};
+      const item = {
+        kind: p.kind ?? "custom",
+        holiday: p.holiday ?? null,
+        title: p.title ?? null,
+        emoji: p.emoji ?? null,
+        owner_id: p.owner_id ?? p.partner_id ?? null,
+        years: p.years ?? null,
+      } as const;
+      const what = dateWords.label(item);
+      const on = p.occurs_on ? shortDay(`${p.occurs_on}T12:00:00`, locale) : "";
+      const days = p.days ?? 3;
+      const plural = new Intl.PluralRules(locale).select(days);
+      const added = n.type === "partner_added_date";
+      const title = added
+        ? t("addedDate", { name })
+        : item.kind === "visit"
+          ? t(`soonVisit.${plural}`, { count: days })
+          : item.kind === "anniversary" && item.years
+            ? t(`soonYears.${plural}`, { what, count: days })
+            : t(`soonIs.${plural}`, { what, count: days });
+      const key = added ? (p.date_id ? `d:${p.date_id}` : null) : p.key ?? null;
+      const band = added ? "#7c3aed" : bandOf(item);
+      return (
+        <button
+          key={n.id}
+          type="button"
+          className={cls}
+          onClick={() => {
+            close();
+            if (key) onOpenDate(key);
+          }}
+        >
+          <span
+            className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full text-[18px]"
+            style={{ background: `${band}${added ? "33" : "2e"}` }}
+            aria-hidden="true"
+          >
+            {added ? "📅" : emojiOf(item)}
+          </span>
+          {text(title, added ? `${emojiOf(item)} ${what}${on ? ` · ${on}` : ""}` : on)}
           {dot}
         </button>
       );

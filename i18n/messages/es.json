@@ -1014,7 +1014,23 @@
       "accepted": "{name} aceptó tu invitación",
       "unlinked": "Ya no estás vinculado con {name}",
       "addedTitle": "{name} añadió {title} a vuestra lista",
-      "tapToOpen": "toca para abrir"
+      "tapToOpen": "toca para abrir",
+      "addedDate": "{name} añadió una fecha",
+      "soonIs": {
+        "one": "{what}: en {count} día",
+        "many": "{what}: en {count} días",
+        "other": "{what}: en {count} días"
+      },
+      "soonVisit": {
+        "one": "{count} día para volver a estar juntos",
+        "many": "{count} días para volver a estar juntos",
+        "other": "{count} días para volver a estar juntos"
+      },
+      "soonYears": {
+        "one": "{what} en {count} día",
+        "many": "{what} en {count} días",
+        "other": "{what} en {count} días"
+      }
     },
     "watchlist": {
       "title": "Lo próximo que veremos",
@@ -1104,6 +1120,86 @@
       "alreadyWatched": "Ya lo habéis visto. Devolvedlo a la lista desde «Visto».",
       "notEnough": "Elige por nosotros necesita dos títulos listos para ver.",
       "newTag": "NUEVO"
+    },
+    "dates": {
+      "title": "Lo que se viene",
+      "addDate": "Añadir una fecha",
+      "add": "Añadir",
+      "prev": "Anterior",
+      "next": "Siguiente",
+      "close": "Cerrar",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "keep": "Conservar",
+      "deleteTitle": "¿Eliminar para los dos?",
+      "hide": "Ocultar para los dos",
+      "showAgain": "Volver a mostrar",
+      "save": "Guardar",
+      "addBtn": "Añadir a nuestros días",
+      "emptyTitle": "Vuestros días, juntos",
+      "emptySub": "Rellenad las páginas en blanco. {name} añade su propio cumpleaños.",
+      "anotherDate": "Otra fecha",
+      "myBirthday": "Mi cumpleaños",
+      "theirBirthday": "Cumpleaños de {name}",
+      "anniversary": "Nuestro aniversario",
+      "yearsOfUs": {
+        "one": "{count} año juntos",
+        "many": "{count} años juntos",
+        "other": "{count} años juntos"
+      },
+      "togetherAgain": "Juntos otra vez",
+      "newYear": "Nochevieja",
+      "valentines": "San Valentín",
+      "today": "hoy 🎉",
+      "tomorrow": "mañana",
+      "inDays": {
+        "one": "en {count} día",
+        "many": "en {count} días",
+        "other": "en {count} días"
+      },
+      "todayBand": "HOY",
+      "visitDays": {
+        "one": "día",
+        "many": "días",
+        "other": "días"
+      },
+      "visitToday": "Hoy",
+      "visitTomorrow": "Mañana",
+      "youreTogether": "estaréis juntos",
+      "youreTogetherToday": "estáis juntos 🎉",
+      "watchTonight": "Ved algo juntos esta noche",
+      "kindBirthday": "Mi cumpleaños",
+      "kindAnniversary": "Aniversario",
+      "kindVisit": "Próxima visita",
+      "kindOther": "Otra cosa",
+      "day": "Día",
+      "month": "Mes",
+      "year": "Año",
+      "name": "Nombre",
+      "namePlaceholder": "Nuestra primera llamada",
+      "picture": "Imagen",
+      "everyYear": "Cada año",
+      "errPassed": "Ese día ya pasó. Elige uno más adelante.",
+      "errFuture": "Un aniversario no puede estar en el futuro.",
+      "errBirthday": "Tu cumpleaños ya está en las páginas.",
+      "errAnniversary": "Vuestro aniversario ya está en las páginas.",
+      "errTooMany": "Son muchos días. Elimina uno para añadir otro.",
+      "errBadDate": "Ese día no existe.",
+      "errName": "Ponle un nombre.",
+      "onDay": {
+        "birthdayMine": "Hoy es tu cumpleaños 🎂",
+        "birthdayTheirs": "Hoy es el cumpleaños de {name} 🎂",
+        "anniversary": "Hoy es vuestro aniversario 💞",
+        "years": {
+          "one": "Hoy cumplís {count} año juntos 💞",
+          "many": "Hoy cumplís {count} años juntos 💞",
+          "other": "Hoy cumplís {count} años juntos 💞"
+        },
+        "visit": "Hoy estáis juntos ✈️",
+        "newYear": "Hoy es Nochevieja 🥂",
+        "valentines": "Hoy es San Valentín 💌",
+        "custom": "Hoy: {title}"
+      }
     }
   }
 }

@@ -4,7 +4,119 @@
 
 **Not in this plan:** the room redesign (paused). The only room work here is the **backend hook** that records "watched together". The visible room additions (name chip, Save moment button, link card, leave window) come back as Phase 7, once their designs are final.
 
-**Designs:** canvas https://claude.ai/artifact/WQHdxXk21aKAtUM8YvSnPQ. Final so far: Our space desktop/phone/RTL (v9), calendar dates, Memories (polaroid look), Add a memory, Watchlist as windows on Our space. **Still to design:** Games, the daily-question flow, the movie-night picker, notifications & settings, and the linking screens (invite, accept, edge cases). Backend work for those can start before the screens are final.
+## Where we are (updated 2026-12-15, evening)
+
+All work is on branch `our-space` in **costume, guardian and communication**, committed and pushed. Nothing is merged into `dev`/`main` and nothing is on the live site yet.
+
+| Phase | State |
+|---|---|
+| 0 · Foundations | ✅ Done: timezone, couples tables, photo upload (S3 + CloudFront signed links), off switch |
+| 1 · Linking | ✅ Done: invite (link + email), accept page, unlink/relink, sidebar + phone tabs, landing rule, own photo |
+| 2 · Watching together | ✅ Done: presence from rooms, streak, hours, auto memories, live "is watching · Join", source picker, bell, 20:00 nudge |
+| 3 · Watchlist | ✅ Done: Up next row, list window (poster shelf), add/edit, Pick for us, Watch now, mark watched |
+| 4 · Movie night, dates, visit | 🔨 **In progress.** Dates + visit: ✅ done in guardian and costume (uncommitted), checked in the browser. Movie night after "Add a memory" |
+| 5 · Daily question | ⏳ Not started. Flow must be drawn on the canvas first |
+| 6 · Memories page | ⏳ Not started. "Add a memory" comes right after dates + visit |
+| 7 · Room additions | ⏳ Waits for the room designs |
+| 8 · Money moments + gift | ⏳ Not started |
+
+**Agreed order from here:**
+1. ~~Dates + visit.~~ Done.
+2. Add a memory.
+3. Draw the movie-night picker and the daily-question flow on the canvas, get the OK, then build them.
+
+**Tests:**
+- guardian: `npx jest --runInBand test/our-space`, 288 passing (27 new in `dates.test.ts`).
+- communication: `test/our-space-presence.test.ts`, 23 passing.
+- Every screen is also checked in the browser in en/tr/es/ar (Arabic right-to-left), on desktop and at 375/360 px phone width.
+
+### Changes made while building (these replace the older text below)
+
+**Live status**
+- Rooms report a join or a leave **the moment it happens**: a `live_only` report that counts no minutes, and `left_user_ids` clears the person at once.
+- The 60 s beat still counts the minutes.
+- The page checks `/live` every **10 s** (the plan said 20 s).
+- A room whose **host has left counts as over**: it is not reported, and everyone in it is cleared. Joining it would only show "Session ended".
+
+**Leaving a room**
+- Linked people go to **Our space**; everyone else goes to Explore (`components/Panel/Panel.tsx`).
+- The old "Failed to join room" pop-up after Leave is fixed: the room no longer re-joins on its way out (`context/RoomContext.tsx`).
+
+**Linked page**
+- Every section always shows. A section stays a faded "Example" card until it has real data, and tapping it starts that feature.
+- The visit card stays the example until a visit is added; then it is the real countdown.
+
+**Watchlist**
+- No hearts and no ratings; it is a plain shared list.
+- The same link can't be added twice (409 `ALREADY_ON_LIST` / `ALREADY_WATCHED`, also on edit and put back).
+- `thumbnail_url` holds YouTube/link pictures.
+- The list window is the **poster shelf** (canvas page f12, look A):
+  - 5 columns on desktop, 4 under 1024 px, 2 on phone.
+  - On phone, tapping a poster opens the menu.
+  - No subtitle line under the title.
+- "Make it movie night's film" waits for Phase 4.
+
+**Bell**
+- Polls; notes never go by email (email is only for the invite and the movie-night reminder).
+- Items carry the partner's name.
+
+**Streak**
+- The day boundary is the inviter's midnight; the nudge comes at 20:00 the couple's time, only when the streak would be lost.
+
+**Our choices inside Phase 2**
+- One session can span different sources in one room, but games split by game.
+- A night is named after what is on at 10 min.
+- Beats under 45 s apart are ignored.
+- One "is watching" note per person, per room, every 6 h.
+
+**Dates + visit (Phase 4, first part)**
+- Missing screens drawn on canvas page **"NEW · 13 Dates + visit"**: Add a date window (every kind), tap a page (Edit / Delete / Hide), the visit card's states, bell notes, phone, Arabic. Approved 2026-12-15.
+- costume (uncommitted): `components/OurSpace/OurSpaceDates.tsx` (pages row, visit card, Add a date / tap / delete windows), `ourSpaceApi` dates endpoints, bell notes in `OurSpaceBell.tsx`, strings under `ourSpace.dates` and `ourSpace.bell` in all 4 languages.
+- Day 1 (no stored date yet): "Your days, together" with "?" pages for my birthday and our anniversary, plus the holidays. The gold ring goes on the closest page; a bell note's page gets it instead.
+- On the day: the title becomes "It's Maya's birthday 🎂" (etc.), confetti, and "Watch together tonight" opens the Watch together picker.
+- After a save the row slides to the new or moved page. When the partner adds a date, the bell's new note also refreshes the page, so it shows without a reload. A one-time day (visit, "Every year" off) picked in a month already gone this year moves to next year by itself. Phone pages (150 wide) use a smaller name so two-line names (Turkish) still fit.
+- guardian (uncommitted): table `important_dates` (`migrations/create-our-space-dates.ts`), `services/our-space-dates.service.ts`, `jobs/date-reminders.job.ts`. Routes: `GET/POST /dates`, `PATCH/DELETE /dates/:id`, `PUT /dates/holidays`. `GET /` now also returns `dates` {items, hidden, count}.
+- Rules: each person adds and changes only their own birthday (day + month); one anniversary per couple (year optional, gives "2 years of us"); a visit is one full date, today or later, and the closest one is the countdown; own days have a name + picture, every year or one day only. New Year's Eve and Valentine's Day are not stored; either partner hides or brings them back for both.
+- "Today" is the viewer's own clock (`users.timezone`). The bar on the visit card fills from `set_at` (when the day was set or moved) to the day.
+- Bell: `partner_added_date` (on add, and when the day moves; a new name alone sends nothing) and `date_soon` 3 days before, from 09:00 on the couple's clock, once. A birthday's note only goes to the other person. No email.
+- Feb 29 falls on Feb 28 in other years. At most 60 days per couple.
+- Not in this part: "Plan a movie night" (comes with movie night) and "Give her Couple" (Phase 8) under the pages.
+
+**Plurals**
+- The i18n has no ICU, so count labels pick a key with `Intl.PluralRules`. Arabic has six forms.
+
+### Before launch (Ankur, on the live site; one list, at the end)
+
+**Run on the live database before the guardian deploy** (in order, skip any already run):
+1. `migrations/create-our-space-foundation.ts`
+2. `migrations/create-our-space-linking.ts`
+3. `migrations/create-our-space-together.ts`
+4. `migrations/create-our-space-watchlist.ts`
+5. `migrations/create-our-space-dates.ts`
+
+**Upload the art:** the 4 webp files in `Movmash/our-space-art/` go to `asset.movmash.com/our-space/` (`NEXT_PUBLIC_OUR_SPACE_ART_BASE`).
+
+**Set the env values on the live servers:**
+- guardian: `OUR_SPACE_ENABLED`, `OUR_SPACE_MEDIA_*` (bucket, region, CDN URL, access key, secret), `CLOUDFRONT_KEY_PAIR_ID`, `CLOUDFRONT_PRIVATE_KEY`.
+- costume: `NEXT_PUBLIC_OUR_SPACE_ENABLED`, `NEXT_PUBLIC_OUR_SPACE_ART_BASE`.
+
+**Rotate the CloudFront key and the IAM secret.** Both were pasted in a chat.
+
+**Fix the seed:** `scripts/seed-subscription-plans.ts` still prices Couple monthly at 3.99; it should be 5.99 (D5).
+
+**Old issues found along the way (not Our space):**
+- communication `test/room-capacity.test.ts` fails 6 tests on `dev` already. The seat logic changed and the test was not updated.
+- costume `context/AuthGuard.tsx` signs people out when verify-token fails for any reason, including the API being down.
+
+### Running it locally
+- Configs in `Movmash/.claude/launch.json`: `guardian-dev-nomail` (no email; logs the invite link), `communication-dev`, `costume-dev-ourspace`, `our-space-art`.
+- guardian does not reload on change: restart it after backend edits.
+- communication runs from `dist`: run `npx tsc -p .` (4 old errors in `activity.handler.ts` are harmless), then restart.
+- Tests use the local DB `movmash_test`. Photo tests use the live bucket; delete test photos afterwards.
+
+---
+
+**Designs:** canvas https://claude.ai/artifact/WQHdxXk21aKAtUM8YvSnPQ. Final so far: Our space desktop/phone/RTL (v9), calendar dates, Memories (polaroid look), Add a memory, Watchlist as windows on Our space. Since then also final: linking screens (page "Final · 10 Linking"), live button + source picker + bell (page f11), list window as a poster shelf (page f12, look A). **Still to design:** Games, the daily-question flow, the movie-night picker, notification settings. Backend work for those can start before the screens are final.
 
 ---
 
@@ -49,7 +161,7 @@ photo upload ──presigned──► S3 private bucket ──CloudFront signed 
 - **guardian owns all Our space data.** It is a new module following the existing layers: `routes → controllers → services → repositories → models`, with Joi schemas, CASL rules ("only members of this couple") and Winston logging.
 - **communication stays simple.** It doesn't know about couples. Every 60 s, per room, it reports *which signed-in users are present* and *what is playing*. guardian works out which of them are a couple. This reuses the existing `protectWithApiKey` and `guardian.service.ts` pattern (like `captureWatchTime`).
 - **costume:** a new `ourSpaceApi` RTK Query slice, `/our-space` routes, and sidebar/tab changes. Shared visual tokens go in `components/UI/classTokens.ts`, and strings in `i18n/messages/{en,tr,es,ar}.json`.
-- **Live status** ("Maya is watching · Join"): guardian keeps a Redis key per couple (TTL 150 s), refreshed by the heartbeat. The Our space page polls `GET /our-space/live` every 20 s while the tab is visible. That's enough for v1; we can move to a socket push later if needed.
+- **Live status** ("Maya is watching · Join"): guardian keeps a Redis key per couple (TTL 150 s), refreshed by the heartbeat and by an instant report on every join/leave. The Our space page polls `GET /our-space/live` every 10 s while the tab is visible. A room whose host has left is over.
 - **Jobs:** guardian already uses `setInterval` jobs (`expired-subscriptions.job.ts`). The new jobs follow that pattern and take a **Redis lock** (`SET NX EX`), so they stay safe if guardian ever runs more than one instance.
 - **Migrations:** dev auto-syncs (`sequelize.sync({ alter: true })`). Staging and production get one `ts-node` script per phase in `guardian/migrations/`, written with `CREATE TABLE IF NOT EXISTS`, same as today.
 - **Release:** everyone at once. We still keep a single **off switch** (`OUR_SPACE_ENABLED` env in guardian + `NEXT_PUBLIC_OUR_SPACE_ENABLED` in costume), so the feature can be hidden quickly if something breaks after launch.
@@ -259,7 +371,7 @@ Rate limits use the existing `express-rate-limit`. The strict ones are invites, 
 
 Each phase ships **backend + frontend together**, with all 4 languages, RTL and phone, and jest e2e tests for the new guardian routes. We agree the API contract (request/response types) at the start of each phase so both sides can work at the same time.
 
-### Phase 0 · Foundations (~3–4 days)
+### Phase 0 · Foundations (~3–4 days) ✅ done
 - **Backend:**
   - `users.timezone`
   - `couples`, `couple_members`, `notifications`, `media_uploads` tables and models
@@ -273,7 +385,7 @@ Each phase ships **backend + frontend together**, with all 4 languages, RTL and 
   - empty `/our-space` route
 - **Done when:** a test photo uploads, gets resized, has EXIF stripped and loads through a signed URL.
 
-### Phase 1 · Linking + empty Our space (~1.5 weeks)
+### Phase 1 · Linking + empty Our space (~1.5 weeks) ✅ done
 - **Backend:**
   - invites (email + link, 3/day, 7 days, single use, token hash)
   - public preview with every edge case (expired, used, own link, already linked)
@@ -291,7 +403,7 @@ Each phase ships **backend + frontend together**, with all 4 languages, RTL and 
 - **Done when:** two accounts link, both see the empty space with photos and both clocks, and unlink → relink restores it.
 - *Needs final designs for:* the linking screens.
 
-### Phase 2 · Watching together: memories, streak, hours, live (~1.5 weeks)
+### Phase 2 · Watching together: memories, streak, hours, live (~1.5 weeks) ✅ done
 - **communication:** a per-room 60 s presence heartbeat to guardian (signed-in user ids + current source type/title, or the game being played), using the existing guardian-service pattern.
 - **Backend:**
   - pair detection with a Redis cache of user→couple
@@ -307,7 +419,7 @@ Each phase ships **backend + frontend together**, with all 4 languages, RTL and 
   - memories row on Our space
 - **Done when:** watching 20+ min together creates a memory, lights the streak and shows live status to the partner.
 
-### Phase 3 · Watchlist (~1 week)
+### Phase 3 · Watchlist (~1 week) ✅ done
 - **Backend:** `watchlist_items` CRUD, source validation (reusing the url/youtube services), pick, watched → counter.
 - **Frontend:**
   - "Up next for us" slider
@@ -318,7 +430,7 @@ Each phase ships **backend + frontend together**, with all 4 languages, RTL and 
   - bell item "Maya added …"
 - **Done when:** both can add, pick and start a title in one tap.
 
-### Phase 4 · Movie night, dates, visit (~1.5 weeks)
+### Phase 4 · Movie night, dates, visit (~1.5 weeks) ⏭ next (dates + visit first)
 - **Backend:**
   - `movie_nights` (one planned at a time, skip)
   - reminder email job (Resend, can be turned off)
@@ -393,7 +505,7 @@ Each phase ships **backend + frontend together**, with all 4 languages, RTL and 
 |---|---|---|
 | D2 | When two people link **in the middle of a film** (the in-room link card), should that film night, which started before they were linked, be saved as their first memory? **Decide when we redesign the room** (ask then). | Phase 7 |
 
-## 9. Order of work for the first week
+## 9. Order of work for the first week (done; see "Where we are" at the top for what comes next)
 
 1. Phase 0 backend: tables, timezone, upload pipeline, signed URLs.
 2. Phase 0 frontend: `ourSpaceApi`, timezone, off switch, empty route.

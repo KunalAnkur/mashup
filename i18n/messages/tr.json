@@ -1013,7 +1013,20 @@
       "accepted": "{name} davetini kabul etti",
       "unlinked": "Artık {name} ile bağlı değilsin",
       "addedTitle": "{name}, listenize {title} ekledi",
-      "tapToOpen": "açmak için dokun"
+      "tapToOpen": "açmak için dokun",
+      "addedDate": "{name} bir tarih ekledi",
+      "soonIs": {
+        "one": "{what} {count} gün sonra",
+        "other": "{what} {count} gün sonra"
+      },
+      "soonVisit": {
+        "one": "Kavuşmanıza {count} gün kaldı",
+        "other": "Kavuşmanıza {count} gün kaldı"
+      },
+      "soonYears": {
+        "one": "{what}, {count} gün sonra",
+        "other": "{what}, {count} gün sonra"
+      }
     },
     "watchlist": {
       "title": "Sırada ne izleyeceğiz",
@@ -1101,6 +1114,82 @@
       "alreadyWatched": "Bunu zaten izlediniz. “İzlendi” sekmesinden listeye geri koyabilirsiniz.",
       "notEnough": "Bizim için seç, izlemeye hazır iki başlık ister.",
       "newTag": "YENİ"
+    },
+    "dates": {
+      "title": "Yaklaşan günlerimiz",
+      "addDate": "Tarih ekle",
+      "add": "Ekle",
+      "prev": "Önceki",
+      "next": "Sonraki",
+      "close": "Kapat",
+      "edit": "Düzenle",
+      "delete": "Sil",
+      "keep": "Kalsın",
+      "deleteTitle": "İkiniz için de silinsin mi?",
+      "hide": "İkiniz için de gizle",
+      "showAgain": "Yeniden göster",
+      "save": "Kaydet",
+      "addBtn": "Günlerimize ekle",
+      "emptyTitle": "Günleriniz, birlikte",
+      "emptySub": "Boş sayfaları doldurun. {name} kendi doğum gününü ekler.",
+      "anotherDate": "Başka bir tarih",
+      "myBirthday": "Doğum günüm",
+      "theirBirthday": "{name} doğum günü",
+      "anniversary": "Yıl dönümümüz",
+      "yearsOfUs": {
+        "one": "Birlikte {count} yıl",
+        "other": "Birlikte {count} yıl"
+      },
+      "togetherAgain": "Yeniden birlikte",
+      "newYear": "Yılbaşı gecesi",
+      "valentines": "Sevgililer Günü",
+      "today": "bugün 🎉",
+      "tomorrow": "yarın",
+      "inDays": {
+        "one": "{count} gün sonra",
+        "other": "{count} gün sonra"
+      },
+      "todayBand": "BUGÜN",
+      "visitDays": {
+        "one": "gün",
+        "other": "gün"
+      },
+      "visitToday": "Bugün",
+      "visitTomorrow": "Yarın",
+      "youreTogether": "kavuşuyorsunuz",
+      "youreTogetherToday": "kavuşuyorsunuz 🎉",
+      "watchTonight": "Bu akşam birlikte izleyin",
+      "kindBirthday": "Doğum günüm",
+      "kindAnniversary": "Yıl dönümü",
+      "kindVisit": "Sonraki buluşma",
+      "kindOther": "Başka bir şey",
+      "day": "Gün",
+      "month": "Ay",
+      "year": "Yıl",
+      "name": "Ad",
+      "namePlaceholder": "İlk görüntülü aramamız",
+      "picture": "Resim",
+      "everyYear": "Her yıl",
+      "errPassed": "Bu gün geçti. İleride bir gün seç.",
+      "errFuture": "Yıl dönümü gelecekte olamaz.",
+      "errBirthday": "Doğum günün zaten sayfalarda.",
+      "errAnniversary": "Yıl dönümünüz zaten sayfalarda.",
+      "errTooMany": "Çok fazla gün var. Yenisini eklemek için birini sil.",
+      "errBadDate": "Böyle bir gün yok.",
+      "errName": "Bir ad ver.",
+      "onDay": {
+        "birthdayMine": "Bugün senin doğum günün 🎂",
+        "birthdayTheirs": "Bugün {name} doğum günü 🎂",
+        "anniversary": "Bugün yıl dönümünüz 💞",
+        "years": {
+          "one": "Bugün birlikte {count}. yılınız 💞",
+          "other": "Bugün birlikte {count}. yılınız 💞"
+        },
+        "visit": "Bugün kavuşuyorsunuz ✈️",
+        "newYear": "Bugün yılbaşı gecesi 🥂",
+        "valentines": "Bugün Sevgililer Günü 💌",
+        "custom": "Bugün: {title}"
+      }
     }
   }
 }
