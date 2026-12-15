@@ -242,7 +242,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         // `/games` meant the first such page dispatched into silence, which is the
         // failure this comment already warned about.
         Boolean(pathname?.startsWith("/games")) ||
-        pathname === "/youtube";
+        pathname === "/youtube" ||
+        // Our space: "Watch now" on a watchlist title.
+        pathname === "/our-space";
 
       if (isRoomHandoffRoute && authState.isAuthenticated) {
         if (roomState.refer && hasPlaylist) {

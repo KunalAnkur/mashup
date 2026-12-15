@@ -33,6 +33,8 @@ interface ModalProps {
   panelClassName?: string;
   closeOnBackdropClick?: boolean;
   closeOnEscape?: boolean;
+  /** The dialog's name for screen readers, when it has no visible heading to point at. */
+  ariaLabel?: string;
 }
 
 const overlayBaseClass =
@@ -265,6 +267,7 @@ const Modal = ({
   panelClassName = "",
   closeOnBackdropClick = true,
   closeOnEscape = true,
+  ariaLabel,
 }: ModalProps) => {
   const [isMounted, setIsMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -376,6 +379,7 @@ const Modal = ({
             ref={panelRef}
             role="dialog"
             aria-modal="true"
+            aria-label={ariaLabel}
             tabIndex={-1}
             initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

@@ -152,6 +152,9 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
     // Sticky across disconnects, unlike `isJoined`: it records that this user was in the room
     // before the drop, which is what distinguishes "reconnecting" from "not joined yet".
     const hasJoinedRef = useRef(false);
+    // Set by the Leave button: the page is on its way out, so the auto-join must not fire again
+    // (it did, and the half-made join failed as the socket closed: "Failed to join room").
+    const leftRef = useRef(false);
 
     // The screen capture outlives this provider: it is acquired on /stream/screen before the room
     // exists, and MediaStreamProvider sits above the router in ClientRoot so it survives the
@@ -351,6 +354,7 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
         joinAttemptedRef.current = false;
         currentRoomRef.current = null;
         hasJoinedRef.current = false;
+        leftRef.current = true;
         // dispatch(exitRoom());
     }, [socket, roomId, roomState, dispatch]);
 
@@ -358,7 +362,7 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         console.log("Reconnection test - auto-join called", { roomId, socket, username, isConnected, isJoined, joinAttemptedRef: joinAttemptedRef.current });
         console.log("Reconnection test - auto-join condition", (roomId && socket && username && isConnected && !isJoined && !joinAttemptedRef.current));
-        if (roomId && socket && username && isConnected && !isJoined && !joinAttemptedRef.current) {
+        if (roomId && socket && username && isConnected && !isJoined && !joinAttemptedRef.current && !leftRef.current) {
             console.log("Reconnection test - auto-join calling joinRoom", { roomId, socket, username, isConnected, isJoined, joinAttemptedRef: joinAttemptedRef.current });
             joinRoom();
         }
@@ -368,6 +372,7 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         if (roomId !== currentRoomRef.current) {
             joinAttemptedRef.current = false;
+            leftRef.current = false;
             currentRoomRef.current = null;
             watchTimeRef.current = 0;
             hasJoinedRef.current = false;

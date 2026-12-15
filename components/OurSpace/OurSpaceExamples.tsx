@@ -67,21 +67,30 @@ function SectionHead({ title, action }: { title: string; action?: ReactNode }) {
 }
 
 /**
- * Everything Our space will hold, shown before linking as faded "Example" cards so people see
- * what they get. Nothing here is real or saved: every card and button opens the invite window,
- * with a line about what was tapped.
+ * Everything Our space holds, as faded "Example" cards so people see what they get. Before
+ * linking every card opens the invite window, with a line about what was tapped. Once linked,
+ * a section stays an example until it has something real, and a tap starts that feature.
  */
 export default function OurSpaceExamples({
   onTap,
   myName,
   myPhoto,
   playTogether,
+  streak,
+  memories,
+  upNext,
 }: {
   onTap: (ctx: InviteContext) => void;
   myName: string;
   myPhoto: string | null;
   /** Play together is real (games open as usual), so it is passed in. */
   playTogether: ReactNode;
+  /** Linked: the real streak card, in place of the example one. */
+  streak?: ReactNode;
+  /** Linked with memories: the real row, in place of the example one. */
+  memories?: ReactNode;
+  /** Linked with titles on the list: the real "Up next for us", in place of the example one. */
+  upNext?: ReactNode;
 }) {
   const t = useTranslations("ourSpace.examples");
   const tOs = useTranslations("ourSpace");
@@ -131,63 +140,65 @@ export default function OurSpaceExamples({
   return (
     <div className="flex flex-col gap-9 pb-12 pt-1.5 sm:px-2">
       {/* Streak and next visit */}
-      <div className="grid gap-[22px] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <section
-          aria-label={`${t("streakDays")} · ${tOs("example")}`}
-          className={`${s.card} cursor-pointer sm:flex sm:min-h-[200px]`}
-          style={{ background: "radial-gradient(circle at 10% 30%, rgba(249,115,22,.18), rgba(249,115,22,0) 50%), #120f16" }}
-          onClick={() => onTap("streak")}
-        >
-          <ExampleChip corner />
-          <button
-            type="button"
-            className="flex w-full flex-col gap-4 px-5 pb-5 pt-6 text-start sm:flex-row sm:items-center sm:gap-0 sm:px-[26px] sm:py-6"
-            aria-label={t("streakLine")}
+      <div className="grid gap-[22px] xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        {streak ?? (
+          <section
+            aria-label={`${t("streakDays")} · ${tOs("example")}`}
+            className={`${s.card} cursor-pointer sm:flex sm:min-h-[200px]`}
+            style={{ background: "radial-gradient(circle at 10% 30%, rgba(249,115,22,.18), rgba(249,115,22,0) 50%), #120f16" }}
+            onClick={() => onTap("streak")}
           >
-            <div className={`flex w-full items-center gap-3 sm:gap-6 ${s.faded}`}>
-              <div
-                className="flex h-[84px] w-[84px] shrink-0 flex-col items-center justify-center rounded-full sm:h-[112px] sm:w-[112px]"
-                style={{ background: "radial-gradient(circle, rgba(251,191,36,.28), rgba(251,191,36,0) 70%)" }}
-              >
-                <svg width="40" height="40" className="h-9 w-9 sm:h-10 sm:w-10" viewBox="0 0 24 24" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="os-flame" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#fde047" />
-                      <stop offset="1" stopColor="#f97316" />
-                    </linearGradient>
-                  </defs>
-                  <path fill="url(#os-flame)" d={FLAME} />
-                </svg>
-                <span className={`${s.serif} text-[32px] font-bold leading-[.95] sm:text-[40px]`}>12</span>
-                <span className="whitespace-nowrap text-[11px] text-[#d6cfda] sm:text-[12px]">{t("streakDays")}</span>
+            <ExampleChip corner />
+            <button
+              type="button"
+              className="flex w-full flex-col gap-4 px-5 pb-5 pt-6 text-start sm:flex-row sm:items-center sm:gap-0 sm:px-[26px] sm:py-6"
+              aria-label={t("streakLine")}
+            >
+              <div className={`flex w-full items-center gap-3 sm:gap-6 ${s.faded}`}>
+                <div
+                  className="flex h-[84px] w-[84px] shrink-0 flex-col items-center justify-center rounded-full sm:h-[112px] sm:w-[112px]"
+                  style={{ background: "radial-gradient(circle, rgba(251,191,36,.28), rgba(251,191,36,0) 70%)" }}
+                >
+                  <svg width="40" height="40" className="h-9 w-9 sm:h-10 sm:w-10" viewBox="0 0 24 24" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="os-flame" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stopColor="#fde047" />
+                        <stop offset="1" stopColor="#f97316" />
+                      </linearGradient>
+                    </defs>
+                    <path fill="url(#os-flame)" d={FLAME} />
+                  </svg>
+                  <span className={`${s.serif} text-[32px] font-bold leading-[.95] sm:text-[40px]`}>12</span>
+                  <span className="whitespace-nowrap text-[11px] text-[#d6cfda] sm:text-[12px]">{t("streakDays")}</span>
+                </div>
+                <div className="relative flex min-w-0 flex-1 justify-between">
+                  <span className="absolute inset-x-[13px] top-[12px] h-[3px] rounded-sm bg-white/[0.08] sm:inset-x-[22px] sm:top-[21px]" aria-hidden="true" />
+                  <span
+                    className="absolute start-[13px] top-[12px] h-[3px] w-1/2 rounded-sm bg-gradient-to-r sm:start-[22px] sm:top-[21px] from-amber-400 to-orange-500 rtl:bg-gradient-to-l"
+                    aria-hidden="true"
+                  />
+                  {weekdays.map((d, i) => (
+                    <span key={i} className="relative z-[1] flex flex-col items-center gap-1.5">
+                      {i < 4 ? (
+                        <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-gradient-to-b from-amber-400 to-orange-500 sm:h-11 sm:w-11">
+                          <svg width="22" height="22" className="h-3.5 w-3.5 sm:h-[22px] sm:w-[22px]" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#fff7ed" d={FLAME} />
+                          </svg>
+                        </span>
+                      ) : (
+                        <span className="h-[26px] w-[26px] rounded-full bg-[#1d1922] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.1)] sm:h-11 sm:w-11" />
+                      )}
+                      <span className="text-[11.5px] text-[#a39da7] sm:text-[12px]">{d}</span>
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="relative flex min-w-0 flex-1 justify-between">
-                <span className="absolute inset-x-[13px] top-[12px] h-[3px] rounded-sm bg-white/[0.08] sm:inset-x-[22px] sm:top-[21px]" aria-hidden="true" />
-                <span
-                  className="absolute start-[13px] top-[12px] h-[3px] w-1/2 rounded-sm bg-gradient-to-r sm:start-[22px] sm:top-[21px] from-amber-400 to-orange-500 rtl:bg-gradient-to-l"
-                  aria-hidden="true"
-                />
-                {weekdays.map((d, i) => (
-                  <span key={i} className="relative z-[1] flex flex-col items-center gap-1.5">
-                    {i < 4 ? (
-                      <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-gradient-to-b from-amber-400 to-orange-500 sm:h-11 sm:w-11">
-                        <svg width="22" height="22" className="h-3.5 w-3.5 sm:h-[22px] sm:w-[22px]" viewBox="0 0 24 24" aria-hidden="true">
-                          <path fill="#fff7ed" d={FLAME} />
-                        </svg>
-                      </span>
-                    ) : (
-                      <span className="h-[26px] w-[26px] rounded-full bg-[#1d1922] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.1)] sm:h-11 sm:w-11" />
-                    )}
-                    <span className="text-[11.5px] text-[#a39da7] sm:text-[12px]">{d}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-            <span className="text-[14.5px] font-semibold text-[#f1ebf3] sm:absolute sm:bottom-[22px] sm:start-[164px] sm:end-[26px] sm:text-[15px]">
-              {t("streakLine")}
-            </span>
-          </button>
-        </section>
+              <span className="text-[14.5px] font-semibold text-[#f1ebf3] sm:absolute sm:bottom-[22px] sm:start-[164px] sm:end-[26px] sm:text-[15px]">
+                {t("streakLine")}
+              </span>
+            </button>
+          </section>
+        )}
 
         <Tap ctx="visit" onTap={onTap} label={`${t("visitUntil")} · ${tOs("example")}`} className="min-h-[200px]">
           <div
@@ -357,99 +368,103 @@ export default function OurSpaceExamples({
       </div>
 
       {/* Up next */}
-      <section className="flex flex-col gap-3.5" aria-label={`${t("upNextTitle")} · ${tOs("example")}`}>
-        <SectionHead title={t("upNextTitle")} action={<Pill onClick={() => onTap("upNext")}>{t("addTitle")}</Pill>} />
-        <div className={`${s.scrollRow} pb-2.5 pt-1`}>
-          <button type="button" className={`${s.addTile} cursor-pointer`} onClick={() => onTap("upNext")}>
-            <span className={s.plusCircle}>
-              <LuPlus size={24} />
-            </span>
-            {t("addTitle")}
-            <span className="px-3.5 text-xs font-normal text-[#8f8994]">{t("addTitleHint")}</span>
-          </button>
-          <div className={`flex gap-4 ${s.faded} cursor-pointer`} onClick={() => onTap("upNext")} aria-hidden="true">
-            {tiles.map((tile) => (
-              <div key={tile.title} className={s.tile} style={{ background: tile.bg }}>
-                {tile.tag ? (
-                  <span className="absolute start-2.5 top-2.5 inline-flex h-6 items-center rounded-xl bg-black/45 px-2.5 text-[11px] font-semibold text-amber-200">
-                    ★ {t("movieNightTag")}
-                  </span>
-                ) : null}
-                <div className={s.tileText}>
-                  <b className={`${s.serif} text-[19px] leading-tight`}>{tile.title}</b>
-                  <span className="text-xs text-white/80">{tile.sub}</span>
+      {upNext ?? (
+        <section className="flex flex-col gap-3.5" aria-label={`${t("upNextTitle")} · ${tOs("example")}`}>
+          <SectionHead title={t("upNextTitle")} action={<Pill onClick={() => onTap("upNext")}>{t("addTitle")}</Pill>} />
+          <div className={`${s.scrollRow} pb-2.5 pt-1`}>
+            <button type="button" className={`${s.addTile} cursor-pointer`} onClick={() => onTap("upNext")}>
+              <span className={s.plusCircle}>
+                <LuPlus size={24} />
+              </span>
+              {t("addTitle")}
+              <span className="px-3.5 text-xs font-normal text-[#8f8994]">{t("addTitleHint")}</span>
+            </button>
+            <div className={`flex gap-4 ${s.faded} cursor-pointer`} onClick={() => onTap("upNext")} aria-hidden="true">
+              {tiles.map((tile) => (
+                <div key={tile.title} className={s.tile} style={{ background: tile.bg }}>
+                  {tile.tag ? (
+                    <span className="absolute start-2.5 top-2.5 inline-flex h-6 items-center rounded-xl bg-black/45 px-2.5 text-[11px] font-semibold text-amber-200">
+                      ★ {t("movieNightTag")}
+                    </span>
+                  ) : null}
+                  <div className={s.tileText}>
+                    <b className={`${s.serif} text-[19px] leading-tight`}>{tile.title}</b>
+                    <span className="text-xs text-white/80">{tile.sub}</span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {playTogether}
 
       {/* Memories */}
-      <section className="flex flex-col gap-3.5" aria-label={`${t("memoriesTitle")} · ${tOs("example")}`}>
-        <SectionHead title={t("memoriesTitle")} action={<Pill onClick={() => onTap("memories")}>{t("add")}</Pill>} />
-        <div className={`${s.scrollRow} items-start gap-7 px-2 py-2.5`}>
-          <button
-            type="button"
-            className={`${s.polaroid} ${s.polaroidGhost} -rotate-2 cursor-pointer`}
-            onClick={() => onTap("memories")}
-          >
-            <span className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-sm bg-pink-400/[0.06]">
-              <span className={s.plusCircle}>
-                <LuPlus size={22} />
+      {memories ?? (
+        <section className="flex flex-col gap-3.5" aria-label={`${t("memoriesTitle")} · ${tOs("example")}`}>
+          <SectionHead title={t("memoriesTitle")} action={<Pill onClick={() => onTap("memories")}>{t("add")}</Pill>} />
+          <div className={`${s.scrollRow} items-start gap-7 px-2 py-2.5`}>
+            <button
+              type="button"
+              className={`${s.polaroid} ${s.polaroidGhost} -rotate-2 cursor-pointer`}
+              onClick={() => onTap("memories")}
+            >
+              <span className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-sm bg-pink-400/[0.06]">
+                <span className={s.plusCircle}>
+                  <LuPlus size={22} />
+                </span>
+                <b className="text-[14px]">{t("addMemory")}</b>
               </span>
-              <b className="text-[14px]">{t("addMemory")}</b>
-            </span>
-            <span className="h-[46px]" />
-          </button>
-          <div className={`flex items-start gap-7 ${s.faded} cursor-pointer`} onClick={() => onTap("memories")} aria-hidden="true">
-            <div className={`${s.polaroid} -rotate-3`}>
-              <div className="h-[150px] bg-cover bg-center" style={{ backgroundImage: `url(${ourSpaceArt.memory})` }} />
-              <div className="px-1 pb-3 pt-2">
-                <div className={`${s.hand} text-2xl leading-none`}>{t("memFilm")}</div>
-                <div className="text-[11px] text-[#7a6f80]">
-                  {shortDay(addDays(today, -9), locale)} · {t("memFileShare")}
+              <span className="h-[46px]" />
+            </button>
+            <div className={`flex items-start gap-7 ${s.faded} cursor-pointer`} onClick={() => onTap("memories")} aria-hidden="true">
+              <div className={`${s.polaroid} -rotate-3`}>
+                <div className="h-[150px] bg-cover bg-center" style={{ backgroundImage: `url(${ourSpaceArt.memory})` }} />
+                <div className="px-1 pb-3 pt-2">
+                  <div className={`${s.hand} text-2xl leading-none`}>{t("memFilm")}</div>
+                  <div className="text-[11px] text-[#7a6f80]">
+                    {shortDay(addDays(today, -9), locale)} · {t("memFileShare")}
+                  </div>
+                </div>
+              </div>
+              <div className={`${s.polaroid} rotate-2`}>
+                <div className="flex h-[150px] flex-col items-center justify-center gap-1 bg-[#1a1424]">
+                  <span className="text-2xl text-amber-400">★</span>
+                  <span className={`${s.serif} text-[30px] font-bold text-white`} dir="ltr">
+                    1:42:10
+                  </span>
+                </div>
+                <div className="px-1 pb-3 pt-2">
+                  <div className={`${s.hand} text-2xl leading-none`}>{t("memOurMoment")}</div>
+                  <div className="text-[11px] text-[#7a6f80]">{t("memSavedByYou", { film: t("memFilm") })}</div>
+                </div>
+              </div>
+              <div className={`${s.polaroid} -rotate-[1.5deg]`}>
+                <div className="flex h-[150px]">
+                  <div className="flex flex-1 items-end bg-blue-500 p-2.5 font-bold text-white">{t("memBlue")}</div>
+                  <div className="flex flex-1 items-end justify-end bg-pink-500 p-2.5 font-bold text-white">{t("memPink")}</div>
+                </div>
+                <div className="px-1 pb-3 pt-2">
+                  <div className={`${s.hand} text-2xl leading-none`}>{t("memColours")}</div>
+                  <div className="text-[11px] text-[#7a6f80]">{shortDay(addDays(today, -10), locale)}</div>
+                </div>
+              </div>
+              <div className={`${s.polaroid} rotate-3`}>
+                <div className="relative h-[150px] bg-cover bg-center" style={{ backgroundImage: `url(${ourSpaceArt.ticket})` }}>
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-sm font-bold text-white">
+                    {t("memAddName")}
+                  </span>
+                </div>
+                <div className="px-1 pb-3 pt-2">
+                  <div className={`${s.hand} text-2xl leading-none`}>{t("memScreenShare")}</div>
+                  <div className="text-[11px] text-[#7a6f80]">{shortDay(addDays(today, -12), locale)}</div>
                 </div>
               </div>
             </div>
-            <div className={`${s.polaroid} rotate-2`}>
-              <div className="flex h-[150px] flex-col items-center justify-center gap-1 bg-[#1a1424]">
-                <span className="text-2xl text-amber-400">★</span>
-                <span className={`${s.serif} text-[30px] font-bold text-white`} dir="ltr">
-                  1:42:10
-                </span>
-              </div>
-              <div className="px-1 pb-3 pt-2">
-                <div className={`${s.hand} text-2xl leading-none`}>{t("memOurMoment")}</div>
-                <div className="text-[11px] text-[#7a6f80]">{t("memSavedByYou", { film: t("memFilm") })}</div>
-              </div>
-            </div>
-            <div className={`${s.polaroid} -rotate-[1.5deg]`}>
-              <div className="flex h-[150px]">
-                <div className="flex flex-1 items-end bg-blue-500 p-2.5 font-bold text-white">{t("memBlue")}</div>
-                <div className="flex flex-1 items-end justify-end bg-pink-500 p-2.5 font-bold text-white">{t("memPink")}</div>
-              </div>
-              <div className="px-1 pb-3 pt-2">
-                <div className={`${s.hand} text-2xl leading-none`}>{t("memColours")}</div>
-                <div className="text-[11px] text-[#7a6f80]">{shortDay(addDays(today, -10), locale)}</div>
-              </div>
-            </div>
-            <div className={`${s.polaroid} rotate-3`}>
-              <div className="relative h-[150px] bg-cover bg-center" style={{ backgroundImage: `url(${ourSpaceArt.ticket})` }}>
-                <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-sm font-bold text-white">
-                  {t("memAddName")}
-                </span>
-              </div>
-              <div className="px-1 pb-3 pt-2">
-                <div className={`${s.hand} text-2xl leading-none`}>{t("memScreenShare")}</div>
-                <div className="text-[11px] text-[#7a6f80]">{shortDay(addDays(today, -12), locale)}</div>
-              </div>
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

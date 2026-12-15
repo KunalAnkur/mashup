@@ -124,12 +124,14 @@
 
 /* ── Hero ───────────────────────────────────────────────────────────── */
 
+/* Not overflow: hidden, so the Watch together menu and the bell's panel can drop below it;
+   z-index keeps them over the cards that follow. The painting itself follows the radius. */
 .hero {
   position: relative;
+  z-index: 10;
   flex-shrink: 0;
   min-height: 400px;
   border-radius: 28px;
-  overflow: hidden;
   background-color: #1c1730;
   background-size: cover;
   background-position: center 55%;
@@ -137,6 +139,7 @@
 .heroShade {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: linear-gradient(
     180deg,
     rgba(9, 9, 12, 0.5) 0%,
@@ -165,6 +168,170 @@
   border: 2px dashed rgba(253, 230, 138, 0.7);
   background: rgba(20, 16, 26, 0.5);
   color: #fde68a;
+}
+
+/* ── Watching together: the live bar, the picker, the bell ─────────────── */
+
+@keyframes osPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(244, 63, 94, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0);
+  }
+}
+.liveDot {
+  border-radius: 50%;
+  background: #f43f5e;
+  animation: osPulse 1.6s infinite;
+  flex-shrink: 0;
+}
+.livebar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  padding: 8px 8px 8px 10px;
+  border-radius: 999px;
+  background: rgba(20, 10, 18, 0.55);
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 0 0 6px rgba(244, 63, 94, 0.12),
+    0 14px 40px rgba(225, 29, 72, 0.35);
+  box-sizing: border-box;
+}
+[dir="rtl"] .livebar {
+  padding: 8px 10px 8px 8px;
+}
+.livetag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: #e11d48;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  flex-shrink: 0;
+}
+.wbtn {
+  font: inherit;
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 21px;
+  background: #fff;
+  color: #1d1220;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.popover {
+  border-radius: 22px;
+  background: #151219;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  color: #f6f4f2;
+}
+.menuItem {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 0;
+  background: transparent;
+  color: #f6f4f2;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: start;
+  width: 100%;
+}
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+.menuChip {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  border-radius: 28px 28px 0 0;
+  background: #151219;
+  box-shadow:
+    0 -20px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 10px 12px calc(28px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #f6f4f2;
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  border: 0;
+  background: transparent;
+  width: 100%;
+}
+.noteNew {
+  background: rgba(244, 114, 182, 0.07);
+}
+button.note {
+  cursor: pointer;
+}
+button.note:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.tag {
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* ── Cards ──────────────────────────────────────────────────────────── */
@@ -602,7 +769,472 @@
   }
 }
 
+/* ── Watchlist windows (canvas f5: WLM-SeeAll, WLM-Add, WLM-States, WLM-Phone-*) ── */
+
+.w2 {
+  --wl-line: rgba(255, 255, 255, 0.08);
+  --wl-dim: #9a929e;
+  --wl-txt: #f3eee9;
+  --wl-cream: #f3e9dc;
+  color: var(--wl-txt);
+  font-family: var(--parkinsans);
+}
+.wlWin {
+  position: relative;
+  border-radius: 22px;
+  background: #141117;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7), inset 0 0 0 1px var(--wl-line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.wlH1 {
+  font-family: var(--os-serif), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.wlHd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 28px 18px;
+}
+.wlX {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--wl-txt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.wlBtn {
+  font: inherit;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--wl-line);
+  background: transparent;
+  color: var(--wl-txt);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wlBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.wlSolid {
+  background: var(--wl-cream);
+  color: #1b1418;
+  border-color: var(--wl-cream);
+}
+.wlSm {
+  height: 36px;
+  padding: 0 13px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.wlIb {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--wl-dim);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.wlIb[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--wl-txt);
+}
+.wlRow {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: 16px;
+  position: relative;
+}
+.wlRow + .wlRow {
+  box-shadow: 0 -1px 0 var(--wl-line);
+}
+/* Only with a real pointer: on touch screens a tapped row would stay lit. */
+@media (hover: hover) {
+  .wlRow:hover {
+    background: #1a161d;
+    box-shadow: none;
+  }
+  .wlRow:hover + .wlRow {
+    box-shadow: none;
+  }
+  /* Watch now turns solid on the row you are on. */
+  .wlRow:hover .wlWatch {
+    background: var(--wl-cream);
+    color: #1b1418;
+    border-color: var(--wl-cream);
+  }
+}
+.wlRow:focus-within {
+  background: #1a161d;
+  box-shadow: none;
+}
+.wlRow:focus-within + .wlRow {
+  box-shadow: none;
+}
+.wlRow:focus-within .wlWatch {
+  background: var(--wl-cream);
+  color: #1b1418;
+  border-color: var(--wl-cream);
+}
+.wlGl {
+  box-shadow: inset 0 0 0 1.5px rgba(243, 233, 220, 0.5) !important;
+  background: rgba(243, 233, 220, 0.04) !important;
+}
+.wlArt {
+  width: 64px;
+  height: 84px;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.wlIni {
+  font-family: var(--os-serif), Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+}
+.wlBadge {
+  position: absolute;
+  inset-inline-start: 5px;
+  bottom: 5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.wlTt {
+  font-family: var(--os-serif), Georgia, serif;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.wlSrc {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #cfc6cc;
+  margin-top: 6px;
+  min-width: 0;
+}
+.wlIco {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wlIcoWarn {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgba(233, 179, 132, 0.5);
+  color: #e9b384;
+}
+.wlFn {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  color: #bfb6bd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wlMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--wl-dim);
+  margin-top: 7px;
+}
+.wlNote {
+  font-family: var(--os-hand), cursive;
+  font-size: 20px;
+  color: #e9c9a8;
+  line-height: 1;
+  margin-top: 6px;
+}
+.wlWarn {
+  color: #e9b384;
+}
+.wlWarnBtn {
+  color: #e9b384;
+  border-color: rgba(233, 179, 132, 0.4);
+}
+.wlTabs {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--wl-line);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.wlTabs::-webkit-scrollbar {
+  display: none;
+}
+.wlTab {
+  font: inherit;
+  height: 34px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--wl-dim);
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wlTab[aria-selected="true"] {
+  color: var(--wl-txt);
+  border-color: var(--wl-txt);
+}
+.wlOpt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--wl-line);
+  background: transparent;
+  text-align: start;
+  width: 100%;
+  font: inherit;
+  color: var(--wl-txt);
+  cursor: pointer;
+  box-sizing: border-box;
+  border: 0;
+}
+.wlOpt b {
+  display: block;
+  font-size: 15px;
+}
+.wlOptSub {
+  display: block;
+  font-size: 12px;
+  color: var(--wl-dim);
+  margin-top: 2px;
+}
+.wlOpt[aria-checked="true"] {
+  box-shadow: inset 0 0 0 2px var(--wl-cream);
+  background: rgba(243, 233, 220, 0.04);
+}
+.wlOpt:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.wlOi {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wlRd {
+  margin-inline-start: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+.wlOpt[aria-checked="true"] .wlRd {
+  box-shadow: inset 0 0 0 6px var(--wl-cream);
+}
+.wlIn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #0f0d12;
+  box-shadow: inset 0 0 0 1px var(--wl-line);
+  font-size: 15px;
+  color: var(--wl-txt);
+  box-sizing: border-box;
+  min-width: 0;
+}
+.wlIn:focus-within,
+.wlInOn {
+  box-shadow: inset 0 0 0 1.5px var(--wl-cream);
+}
+.wlIn input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.wlStep {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wl-dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wlSm2 {
+  font-size: 12px;
+  color: var(--wl-dim);
+}
+.wlErr {
+  font-size: 13px;
+  color: #f0a3b8;
+}
+.wlTip {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: #d8cfd3;
+  line-height: 1.45;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(243, 233, 220, 0.05);
+}
+.wlMnu {
+  position: absolute;
+  inset-inline-end: 22px;
+  top: 64px;
+  width: 250px;
+  border-radius: 14px;
+  background: #1d1921;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--wl-line);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+}
+.wlMnu button {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--wl-txt);
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+.wlMnu button:hover,
+.wlMnu button:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+.wlNew {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: rgba(224, 69, 123, 0.16);
+  color: #f3a6c1;
+  font-size: 11px;
+  font-weight: 700;
+  margin-inline-start: 8px;
+  vertical-align: 4px;
+  font-family: var(--parkinsans);
+}
+.wlFade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 90px;
+  background: linear-gradient(180deg, rgba(20, 17, 23, 0), #141117);
+  pointer-events: none;
+}
+.wlGrab {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+/* Phone: the list is a full-height sheet, the other windows sheets from the bottom. */
+@media (max-width: 639px) {
+  .wlRow {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 14px;
+    padding: 12px 4px;
+  }
+  .wlRow .wlTt {
+    font-size: 17px;
+  }
+  .wlTabs {
+    gap: 16px;
+  }
+}
+
+/* Up next arrows (desktop). */
+.arw {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: #1d1922;
+  color: #f6f4f2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.arw:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .liveDot {
+    animation: none;
+  }
   .tappable,
   .tappable:hover {
     transition: none;
@@ -610,5 +1242,300 @@
   }
   .spinner {
     animation-duration: 2.4s;
+  }
+}
+
+/* ── List window · poster shelf (canvas page f12, board WL2-A-Shelf) ───────── */
+.shWin {
+  border-radius: 30px;
+  background: #141017;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.shX {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cfc8d4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.shChips {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 23px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.shChips::-webkit-scrollbar {
+  display: none;
+}
+.shChip {
+  font: inherit;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 19px;
+  border: 0;
+  background: transparent;
+  color: #a39da7;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.shChip b {
+  font-weight: 600;
+  color: #7d7682;
+}
+.shChip[aria-selected="true"] {
+  background: #f6efe6;
+  color: #1d1220;
+}
+.shChip[aria-selected="true"] b {
+  color: #8a7a72;
+}
+.shGhost,
+.shCream {
+  font: inherit;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 21px;
+  border: 0;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.shGhost {
+  background: rgba(244, 114, 182, 0.12);
+  color: #f9a8d4;
+  font-weight: 600;
+}
+.shCream {
+  background: #f6efe6;
+  color: #1d1220;
+  font-weight: 700;
+}
+.shGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px;
+}
+.shCard {
+  position: relative;
+  min-width: 0;
+}
+.shPoster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px;
+  box-sizing: border-box;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+  background-size: cover;
+  background-position: center;
+}
+.shPoster.shPic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 30%, rgba(0, 0, 0, 0.72));
+}
+.shNeeds {
+  background: #1b1720;
+  box-shadow: none;
+  outline: 1.5px dashed rgba(255, 255, 255, 0.2);
+  outline-offset: -1.5px;
+}
+.shMarked {
+  outline: 2px solid #f472b6;
+  outline-offset: 3px;
+}
+.shNm {
+  position: relative;
+  font-family: var(--os-serif), Georgia, serif;
+  font-size: 22px;
+  line-height: 1.08;
+  font-weight: 600;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.shSrc {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  height: 28px;
+  max-width: calc(100% - 64px);
+  padding: 0 10px;
+  border-radius: 14px;
+  background: rgba(10, 8, 12, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.shWho {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+  line-height: 0;
+}
+.shOver {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 8, 14, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.shCard:hover .shOver,
+.shCard:focus-within .shOver,
+.shOpen .shOver {
+  opacity: 1;
+}
+.shPlay {
+  font: inherit;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  border: 0;
+  background: #fff;
+  color: #1d1220;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.shDots {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.shMeta {
+  padding: 12px 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: #a39da7;
+  min-width: 0;
+}
+.shAdd {
+  font: inherit;
+  aspect-ratio: 2 / 3;
+  border-radius: 18px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.03);
+  color: #cfc8d4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.shPlus {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(244, 114, 182, 0.14);
+  color: #f9a8d4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* The poster itself is the button that opens a title's actions on phones. */
+.shTap {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 18px;
+}
+.shRound {
+  position: absolute;
+  bottom: 12px;
+  inset-inline-end: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  color: #1d1220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1;
+}
+@media (max-width: 1023px) {
+  .shGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .shGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .shPoster {
+    padding: 12px;
+    border-radius: 16px;
+  }
+  .shNm {
+    font-size: 18px;
+    padding-inline-end: 40px;
+  }
+  .shChip {
+    height: 34px;
+    padding: 0 13px;
+    font-size: 13px;
   }
 }

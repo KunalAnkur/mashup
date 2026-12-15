@@ -45,6 +45,115 @@ export interface OurSpaceMember {
   is_inviter: boolean;
 }
 
+export type TogetherSource = "file" | "screen" | "youtube" | "url" | "game";
+
+/** Who is in a room right now. guardian forgets a room ~2.5 min after its last heartbeat. */
+export interface OurSpaceLive {
+  partner: { room_id: string; source_type: TogetherSource | null; title: string | null; since: string } | null;
+  /** This account in a room (another tab or device). */
+  me: { room_id: string } | null;
+  /** Both in the same room. */
+  together: boolean;
+}
+
+export interface OurSpaceStreak {
+  current: number;
+  best: number;
+  /** "YYYY-MM-DD" on the couple's clock (the inviter's timezone). */
+  today: string;
+  today_seconds: number;
+  today_done: boolean;
+  goal_seconds: number;
+  /** When today ends on the couple's clock. */
+  ends_at: string;
+  /** Monday to Sunday of this week. */
+  week: { day: string; done: boolean }[];
+}
+
+export interface OurSpaceMemory {
+  id: string;
+  kind: "film_night" | "game_night" | "moment_group" | "question" | "day_together" | "other";
+  /** What one of them typed; null = not named yet. */
+  title: string | null;
+  /** What was on: the YouTube or file title, the game. */
+  auto_title: string | null;
+  source_type: TogetherSource | null;
+  seconds: number | null;
+  /** "YYYY-MM-DD". */
+  happened_on: string;
+}
+
+export type OurSpaceNotificationType =
+  | "link_accepted"
+  | "partner_unlinked"
+  | "partner_watching"
+  | "streak_at_risk"
+  | "partner_added_title";
+
+/** How a title will be watched. `none` = "Decide later" ("Needs a source"). */
+export type WatchlistSource = "url" | "youtube" | "file" | "screen" | "none";
+
+export interface WatchlistItem {
+  id: string;
+  title: string;
+  source_type: WatchlistSource;
+  url: string | null;
+  thumbnail_url: string | null;
+  /** file only: only the name, size and length are kept; the file never leaves the computer. */
+  file_name: string | null;
+  file_size: number | null;
+  duration_seconds: number | null;
+  /** Whose computer has the file. */
+  file_owner_id: string | null;
+  note: string | null;
+  status: "active" | "watched";
+  watched_at: string | null;
+  added_by: string | null;
+  created_at: string;
+}
+
+export interface WatchlistCounts {
+  active: number;
+  ready: number;
+  needs_source: number;
+  watched: number;
+}
+
+export interface WatchlistPage {
+  items: WatchlistItem[];
+  counts: WatchlistCounts;
+}
+
+/** What Add (step 2) and Edit send. A link's `source_type` may be "url"; guardian decides YouTube. */
+export interface WatchlistSourceInput {
+  source_type: WatchlistSource;
+  url?: string | null;
+  file_name?: string | null;
+  file_size?: number | null;
+  duration_seconds?: number | null;
+}
+
+export interface OurSpaceNotification {
+  id: string;
+  /** One of OurSpaceNotificationType; unknown types are skipped by the bell. */
+  type: string;
+  payload: {
+    partner_id?: string;
+    room_id?: string;
+    source_type?: TogetherSource | null;
+    title?: string | null;
+    day?: string;
+    streak?: number;
+    ends_at?: string;
+    /** partner_added_title */
+    item_id?: string;
+  } | null;
+  created_at: string;
+  read: boolean;
+  /** Name of the person the note is about (payload.partner_id). */
+  partner_name: string | null;
+}
+
 export type OurSpaceOverview =
   | {
       linked: true;
@@ -53,6 +162,14 @@ export type OurSpaceOverview =
       partner: OurSpaceMember;
       /** "Maya accepted your invite", shown to the inviter until closed. */
       accepted_notice: { id: string } | null;
+      live: OurSpaceLive;
+      streak: OurSpaceStreak;
+      hours: { total_seconds: number };
+      /** Newest first, at most 8. */
+      memories: OurSpaceMemory[];
+      memory_count: number;
+      /** "Up next for us": the first 20 titles and every tab's count. Missing from an older guardian. */
+      watchlist?: WatchlistPage;
     }
   | {
       linked: false;
@@ -128,7 +245,7 @@ export const ourSpaceApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ["OurSpaceStatus", "OurSpace"],
+  tagTypes: ["OurSpaceStatus", "OurSpace", "OurSpaceBell", "Watchlist"],
   endpoints: (builder) => ({
     getOurSpaceStatus: builder.query<OurSpaceStatus, void>({
       query: () => "/status",
@@ -185,11 +302,31 @@ export const ourSpaceApi = createApi({
       invalidatesTags: ["OurSpace", "OurSpaceStatus"],
     }),
 
-    /** Closes notes such as "You're no longer linked with Theo". */
+    /** Closes notes such as "You're no longer linked with Theo", and the bell's red dot. */
     markNotificationsRead: builder.mutation<{ updated: number }, string[]>({
       query: (ids) => ({ url: "/notifications/read", method: "POST", body: { ids } }),
       transformResponse: unwrap<{ updated: number }>,
-      invalidatesTags: ["OurSpace", "OurSpaceStatus"],
+      invalidatesTags: ["OurSpace", "OurSpaceStatus", "OurSpaceBell"],
+    }),
+
+    /** Who is in a room right now. The page asks every 20 s while it is in view. */
+    getLive: builder.query<OurSpaceLive, void>({
+      query: () => "/live",
+      transformResponse: unwrap<OurSpaceLive>,
+    }),
+
+    /** The bell, newest first, 20 a page. Pass the previous page's next_cursor for more. */
+    getNotifications: builder.query<{ items: OurSpaceNotification[]; next_cursor: string | null }, string | null>({
+      query: (cursor) => (cursor ? `/notifications?cursor=${encodeURIComponent(cursor)}` : "/notifications"),
+      transformResponse: unwrap<{ items: OurSpaceNotification[]; next_cursor: string | null }>,
+      providesTags: ["OurSpaceBell"],
+    }),
+
+    /** Names a memory; an empty title goes back to the automatic one. */
+    renameMemory: builder.mutation<OurSpaceMemory, { id: string; title: string }>({
+      query: ({ id, title }) => ({ url: `/memories/${id}`, method: "PATCH", body: { title } }),
+      transformResponse: unwrap<OurSpaceMemory>,
+      invalidatesTags: ["OurSpace"],
     }),
 
     /** Step 1 of a photo: a one-time form to post the file straight to the private bucket. */
@@ -213,6 +350,48 @@ export const ourSpaceApi = createApi({
       transformResponse: unwrap<OurSpaceMember>,
       invalidatesTags: ["OurSpace"],
     }),
+
+    // ── Watchlist ──
+
+    /** One tab of the See all window ("active" covers All, Ready and Needs a source). */
+    getWatchlist: builder.query<WatchlistPage, "active" | "watched">({
+      query: (status) => `/watchlist?status=${status}`,
+      transformResponse: unwrap<WatchlistPage>,
+      providesTags: ["Watchlist"],
+    }),
+
+    addWatchlistItem: builder.mutation<WatchlistItem, { title: string; note?: string | null } & WatchlistSourceInput>({
+      query: (body) => ({ url: "/watchlist", method: "POST", body }),
+      transformResponse: unwrap<WatchlistItem>,
+      invalidatesTags: ["Watchlist", "OurSpace"],
+    }),
+
+    updateWatchlistItem: builder.mutation<
+      WatchlistItem,
+      { id: string; title?: string; note?: string | null; status?: "active" } & Partial<WatchlistSourceInput>
+    >({
+      query: ({ id, ...body }) => ({ url: `/watchlist/${id}`, method: "PATCH", body }),
+      transformResponse: unwrap<WatchlistItem>,
+      invalidatesTags: ["Watchlist", "OurSpace"],
+    }),
+
+    removeWatchlistItem: builder.mutation<{ id: string; removed: true }, string>({
+      query: (id) => ({ url: `/watchlist/${id}`, method: "DELETE" }),
+      transformResponse: unwrap<{ id: string; removed: true }>,
+      invalidatesTags: ["Watchlist", "OurSpace"],
+    }),
+
+    markWatchlistItemWatched: builder.mutation<WatchlistItem, string>({
+      query: (id) => ({ url: `/watchlist/${id}/watched`, method: "POST" }),
+      transformResponse: unwrap<WatchlistItem>,
+      invalidatesTags: ["Watchlist", "OurSpace"],
+    }),
+
+    /** A random ready title. "Pick again" passes the last pick so it doesn't come straight back. */
+    pickWatchlistItem: builder.mutation<{ item: WatchlistItem; ready_count: number }, string | null>({
+      query: (excludeId) => ({ url: "/watchlist/pick", method: "POST", body: { exclude_id: excludeId } }),
+      transformResponse: unwrap<{ item: WatchlistItem; ready_count: number }>,
+    }),
   }),
 });
 
@@ -226,7 +405,17 @@ export const {
   useAcceptInviteMutation,
   useUnlinkMutation,
   useMarkNotificationsReadMutation,
+  useGetLiveQuery,
+  useGetNotificationsQuery,
+  useLazyGetNotificationsQuery,
+  useRenameMemoryMutation,
   useStartUploadMutation,
   useCompleteUploadMutation,
   useUpdateMeMutation,
+  useGetWatchlistQuery,
+  useAddWatchlistItemMutation,
+  useUpdateWatchlistItemMutation,
+  useRemoveWatchlistItemMutation,
+  useMarkWatchlistItemWatchedMutation,
+  usePickWatchlistItemMutation,
 } = ourSpaceApi;

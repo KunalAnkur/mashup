@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { LuX } from "react-icons/lu";
@@ -10,6 +10,7 @@ import {
   ourSpaceApi,
   ourSpaceErrorType,
   useCancelInviteMutation,
+  useGetLiveQuery,
   useGetOurSpaceQuery,
   useGetOurSpaceStatusQuery,
   useMarkNotificationsReadMutation,
@@ -22,7 +23,10 @@ import { showError, showSuccess } from "@/utils/toast";
 import { ourSpaceFontVars } from "./fonts";
 import InviteDialog, { type InviteContext } from "./InviteDialog";
 import OurSpaceExamples from "./OurSpaceExamples";
+import OurSpaceBell from "./OurSpaceBell";
 import OurSpaceHero from "./OurSpaceHero";
+import { LiveControl, MemoriesRow, StreakCard } from "./OurSpaceTogether";
+import { UpNext, WatchlistWindow, type WatchlistView } from "./OurSpaceWatchlist";
 import { firstName } from "./format";
 import s from "./ourSpace.module.css";
 
@@ -102,20 +106,59 @@ export default function OurSpaceHome() {
     pollingInterval: waiting ? 15000 : 0,
     refetchOnFocus: true,
   });
-  const { data: status, refetch: refetchStatus } = useGetOurSpaceStatusQuery(undefined, { skip: !token || isGuest });
+  const linked = Boolean(data?.linked);
+  // The bell's red dot and who is in a room: asked again now and then while the page is in view.
+  const { data: status, refetch: refetchStatus } = useGetOurSpaceStatusQuery(undefined, {
+    skip: !token || isGuest,
+    pollingInterval: linked ? 30000 : 0,
+    skipPollingIfUnfocused: true,
+    refetchOnFocus: true,
+  });
+  // Rooms report joins and leaves the moment they happen; this is how soon the page hears it.
+  const { data: liveNow } = useGetLiveQuery(undefined, {
+    skip: !token || !linked,
+    pollingInterval: 10000,
+    skipPollingIfUnfocused: true,
+    refetchOnFocus: true,
+  });
+  const live = liveNow ?? (data?.linked ? data.live : null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const dispatch = useDispatch();
   useEffect(() => {
     setWaiting(Boolean(data && !data.linked && data.invite));
     // Linked or unlinked since the sidebar last asked: let it catch up.
     if (data && status && data.linked !== status.linked) refetchStatus();
   }, [data, status, refetchStatus]);
+  // Someone came or went: today's minutes, the streak and memories may have moved, and a
+  // "Maya is watching" note may be waiting.
+  const liveKey = live ? `${live.partner?.room_id ?? ""}|${live.me?.room_id ?? ""}|${live.together}` : "";
+  const lastLiveKey = useRef(liveKey);
+  useEffect(() => {
+    const before = lastLiveKey.current;
+    lastLiveKey.current = liveKey;
+    if (before && liveKey && before !== liveKey) dispatch(ourSpaceApi.util.invalidateTags(["OurSpace", "OurSpaceStatus"]));
+  }, [liveKey, dispatch]);
+  // While you're together, minutes and the streak move every minute.
+  useGetOurSpaceQuery(undefined, { skip: !token || !live?.together, pollingInterval: 60000, skipPollingIfUnfocused: true });
+
   const [markRead] = useMarkNotificationsReadMutation();
   const [cancelInvite] = useCancelInviteMutation();
   const [dialog, setDialog] = useState<{ open: boolean; ctx: InviteContext | null }>({ open: false, ctx: null });
   const [guestOpen, setGuestOpen] = useState(false);
+  const [watchlist, setWatchlist] = useState<WatchlistView | null>(null);
 
   const myName = user?.name || user?.username || "";
   const myPhoto = user?.profile || null;
+
+  // Linked: a tap on a section starts that feature. The streak's way in is watching together.
+  const openFeature = (ctx: InviteContext) => {
+    if (ctx === "streak") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!live?.partner && !live?.me) setPickerOpen(true);
+    }
+    // The example list's add tile and "Add a title" start the first title.
+    if (ctx === "upNext") setWatchlist({ kind: "add", from: null });
+  };
 
   const openInvite = (ctx: InviteContext | null) => {
     if (isGuest) setGuestOpen(true);
@@ -156,19 +199,63 @@ export default function OurSpaceHome() {
   } else if (data.linked) {
     content = (
       <>
-        <OurSpaceHero mode="linked" me={data.me} partner={data.partner} linkedAt={data.couple.linked_at} />
-        <div className="flex flex-col gap-9 pb-12">
-          {data.accepted_notice ? (
+        <OurSpaceHero
+          mode="linked"
+          me={data.me}
+          partner={data.partner}
+          linkedAt={data.couple.linked_at}
+          partnerLive={Boolean(live?.partner)}
+          bell={
+            <OurSpaceBell
+              unread={status?.unread_count ?? 0}
+              partner={data.partner}
+              live={live ?? data.live}
+              // The picker belongs to the idle button; with a room going, the live bar is the way in.
+              onWatch={() => {
+                if (!live?.partner && !live?.me) setPickerOpen(true);
+              }}
+              onOpenTitle={(id) => setWatchlist({ kind: "list", highlight: id, fresh: true })}
+            />
+          }
+          action={
+            <LiveControl
+              live={live ?? data.live}
+              me={data.me}
+              partner={data.partner}
+              todaySeconds={data.streak.today_seconds}
+              pickerOpen={pickerOpen}
+              onPickerChange={setPickerOpen}
+            />
+          }
+        />
+        {data.accepted_notice ? (
+          <div>
             <Notice
               title={t("notices.acceptedTitle", { name: firstName(data.partner.name) })}
               body={t("notices.acceptedBody")}
               onClose={() => closeNote(data.accepted_notice!.id)}
             />
-          ) : null}
-          <div className="sm:px-2">
-            <PlayTogether />
           </div>
-        </div>
+        ) : null}
+        <OurSpaceExamples
+          onTap={openFeature}
+          myName={myName}
+          myPhoto={myPhoto}
+          playTogether={<PlayTogether />}
+          streak={<StreakCard streak={data.streak} />}
+          memories={
+            data.memories.length ? (
+              <MemoriesRow memories={data.memories} totalSeconds={data.hours.total_seconds} />
+            ) : undefined
+          }
+          upNext={
+            // Optional so the page still works against a guardian without the watchlist yet.
+            data.watchlist && (data.watchlist.counts.active > 0 || data.watchlist.counts.watched > 0) ? (
+              <UpNext page={data.watchlist} me={data.me} partner={data.partner} onOpen={setWatchlist} />
+            ) : undefined
+          }
+        />
+        <WatchlistWindow view={watchlist} onChange={setWatchlist} me={data.me} partner={data.partner} />
       </>
     );
   } else {

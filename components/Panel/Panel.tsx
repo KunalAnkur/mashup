@@ -41,6 +41,8 @@ import PanelCallSection from "./PanelCallSection";
 import WatchLimitIndicator from "./WatchLimitIndicator";
 import PanelMobilePlanBar from "./PanelMobilePlanBar";
 import PromoBanner from "@/components/Promo/PromoBanner";
+import { ourSpaceEnabled } from "@/constants/common";
+import { useGetOurSpaceStatusQuery } from "@/lib/store/api/ourSpaceApi";
 
 const mobileTabRailClass =
   "flex min-w-0 items-center gap-1 overflow-x-auto rounded-full bg-white/[0.035] p-1.5 backdrop-blur-xl scrollbar-hide";
@@ -72,6 +74,12 @@ const Panel = () => {
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
   const router = useRouter();
   const roomState = useSelector((state: RootState) => state.room);
+  const auth = useSelector((state: RootState) => state.auth);
+  // Linked couples leave the room for Our space; everyone else for Explore.
+  const { data: ourSpace } = useGetOurSpaceStatusQuery(undefined, {
+    skip: !ourSpaceEnabled || !auth.isAuthenticated || Boolean(auth.user?.isGuestUser),
+  });
+  const leaveTo = ourSpace?.linked ? "/our-space" : "/";
   const host = roomState.host;
   const dispatch = useDispatch();
 
@@ -218,11 +226,11 @@ const Panel = () => {
     try {
       leaveRoom();
       setShowLeaveConfirm(false);
-      router.push("/");
+      router.push(leaveTo);
     } catch {
       showError(tToast("failedToLeaveRoom"), tToast("errorLeavingRoom"));
       dispatch(exitRoom());
-      router.push("/");
+      router.push(leaveTo);
       setShowLeaveConfirm(false);
     }
   };

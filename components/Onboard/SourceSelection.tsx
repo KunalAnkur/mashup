@@ -47,7 +47,7 @@ import {
  * The triplet is the gradient's lighter stop: it is used at low alpha over a near-black
  * surface, where the darker stop barely registers.
  */
-const ACTION_THEMES: Record<string, { gradient: string; rgb: string }> = {
+export const ACTION_THEMES: Record<string, { gradient: string; rgb: string }> = {
   screenShare: { gradient: "linear-gradient(145deg,#38bdf8,#0284c7)", rgb: "56 189 248" },
   fileShare: { gradient: "linear-gradient(145deg,#a78bfa,#7c3aed)", rgb: "167 139 250" },
   addUrl: { gradient: "linear-gradient(145deg,#f472b6,#db2777)", rgb: "244 114 182" },
@@ -55,23 +55,13 @@ const ACTION_THEMES: Record<string, { gradient: string; rgb: string }> = {
   join: { gradient: "linear-gradient(145deg,#34d399,#059669)", rgb: "52 211 153" },
 };
 
-const SourceSelection = () => {
-  const t = useTranslations("home");
+/**
+ * The ways to start watching, as data, so a row (Home) or a menu (Our space's "Watch together")
+ * is one loop and both open exactly the same pages.
+ */
+export function useWatchSourceActions() {
   const router = useRouter();
   const canScreenShare = useScreenShareSupport();
-
-  /** The join cell shows its field only once asked — see dashJoinTileClass. */
-  const [joinOpen, setJoinOpen] = useState(false);
-  const {
-    roomId,
-    isJoining,
-    joinError,
-    isJoinDisabled,
-    inputRef,
-    handleRoomIdChange,
-    handleJoinRoom,
-    handleKeyDown,
-  } = useJoinRoom();
 
   const handleOnScreenShareSelection = useCallback(() => {
     trackCTAClicked("stream");
@@ -111,6 +101,26 @@ const SourceSelection = () => {
     { key: "addUrl", Icon: LuLink2, onClick: handleOnURLSelection },
     { key: "youtube", Icon: LuYoutube, onClick: handleOnYouTubeSelection },
   ];
+
+  return actions;
+}
+
+const SourceSelection = () => {
+  const t = useTranslations("home");
+  const actions = useWatchSourceActions();
+
+  /** The join cell shows its field only once asked — see dashJoinTileClass. */
+  const [joinOpen, setJoinOpen] = useState(false);
+  const {
+    roomId,
+    isJoining,
+    joinError,
+    isJoinDisabled,
+    inputRef,
+    handleRoomIdChange,
+    handleJoinRoom,
+    handleKeyDown,
+  } = useJoinRoom();
 
   return (
     <section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LuCamera, LuClock3, LuMail, LuPlus, LuSettings } from "react-icons/lu";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { ourSpaceArt } from "@/constants/assets";
@@ -225,7 +225,18 @@ type HeroProps =
       onOpen: () => void;
       onCancel: () => void;
     }
-  | { mode: "linked"; me: OurSpaceMember; partner: OurSpaceMember; linkedAt: string | null };
+  | {
+      mode: "linked";
+      me: OurSpaceMember;
+      partner: OurSpaceMember;
+      linkedAt: string | null;
+      /** The bell, top right next to the gear. */
+      bell?: ReactNode;
+      /** Under the two photos: Watch together, or the live bar. */
+      action?: ReactNode;
+      /** Your person is in a room right now: a red dot on their photo. */
+      partnerLive?: boolean;
+    };
 
 /**
  * The top of Our space: the painting, both of you with your clocks, and what to do next.
@@ -258,7 +269,7 @@ export default function OurSpaceHero(props: HeroProps) {
 
   return (
     <header
-      className={`${s.hero} flex flex-col ${props.mode === "linked" ? "!min-h-[360px]" : ""} max-sm:!min-h-0`}
+      className={`${s.hero} flex flex-col max-sm:!min-h-0`}
       style={{ backgroundImage: `url(${ourSpaceArt.hero})` }}
     >
       <div className={s.heroShade} aria-hidden="true" />
@@ -269,7 +280,10 @@ export default function OurSpaceHero(props: HeroProps) {
           <p className="mt-0.5 text-[13px] text-[#f1ebf3]">{subtitle}</p>
         </div>
         {props.mode === "linked" ? (
-          <CoupleMenu partnerName={firstName(props.partner.name)} />
+          <div className="flex shrink-0 items-center gap-2">
+            {props.bell}
+            <CoupleMenu partnerName={firstName(props.partner.name)} />
+          </div>
         ) : null}
       </div>
 
@@ -320,13 +334,19 @@ export default function OurSpaceHero(props: HeroProps) {
         <div className="relative flex w-[44%] flex-col items-center gap-3">
           {props.mode === "linked" ? (
             <>
-              <span className={`block rounded-full ${s.theirRing}`}>
+              <span className={`relative block rounded-full ${s.theirRing}`}>
                 <OurSpaceAvatar
                   name={props.partner.name}
                   photoUrl={props.partner.photo_url}
                   size={96}
                   className="max-sm:!h-[76px] max-sm:!w-[76px]"
                 />
+                {props.partnerLive ? (
+                  <span
+                    className={`${s.liveDot} absolute bottom-0.5 end-0 h-[18px] w-[18px] shadow-[0_0_0_3px_#09090c] max-sm:h-[15px] max-sm:w-[15px]`}
+                    aria-hidden="true"
+                  />
+                ) : null}
               </span>
               <ClockChip timeZone={props.partner.timezone} now={now} />
             </>
@@ -365,6 +385,12 @@ export default function OurSpaceHero(props: HeroProps) {
           )}
         </div>
       </div>
+
+      {props.mode === "linked" && props.action ? (
+        <div className="relative mt-auto flex flex-col items-center gap-2.5 px-2 pb-5 pt-4 text-center sm:px-4 sm:pb-[18px]">
+          {props.action}
+        </div>
+      ) : null}
 
       {props.mode !== "linked" ? (
         <div className="relative mt-auto flex flex-col items-center gap-2.5 px-5 pb-5 pt-4 text-center">
