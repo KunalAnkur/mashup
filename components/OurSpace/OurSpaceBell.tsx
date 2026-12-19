@@ -19,6 +19,7 @@ import OurSpaceAvatar from "./OurSpaceAvatar";
 import { HEART_PATH } from "./OurSpaceHero";
 import { FLAME_PATH, usePhone, useSourceLabel } from "./OurSpaceTogether";
 import { bandOf, emojiOf, useDateWords } from "./OurSpaceDates";
+import { useQuestionText } from "./OurSpaceQuestion";
 import { firstName, shortDay } from "./format";
 import s from "./ourSpace.module.css";
 
@@ -31,6 +32,12 @@ const KNOWN = new Set([
   "partner_added_date",
   "date_soon",
   "partner_added_memory",
+  "partner_planned_movie_night",
+  "partner_changed_movie_night",
+  "partner_cancelled_movie_night",
+  "movie_night_soon",
+  "partner_asked_question",
+  "partner_answered_question",
 ]);
 
 /** "now", "8:00 PM", "yesterday", "Dec 12", in the page's language. */
@@ -50,7 +57,17 @@ function when(created: string, locale: string, now: Date): string {
  * The bell on Our space: a red dot while something is new, a panel under it on desktop and a
  * screen of its own on phone. Opening it marks what it shows as read.
  */
-export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTitle, onOpenDate, onOpenMemory }: {
+export default function OurSpaceBell({
+  unread,
+  partner,
+  live,
+  onWatch,
+  onOpenTitle,
+  onOpenDate,
+  onOpenMemory,
+  onOpenMovieNight,
+  onOpenQuestion,
+}: {
   unread: number;
   partner: OurSpaceMember;
   live: OurSpaceLive;
@@ -62,6 +79,10 @@ export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTit
   onOpenDate: (key: string) => void;
   /** "Theo added a memory" scrolls to it in Memories and makes it glow. */
   onOpenMemory: (id: string) => void;
+  /** A movie-night note scrolls to the ticket. */
+  onOpenMovieNight: () => void;
+  /** A question note scrolls to the question card. */
+  onOpenQuestion: () => void;
 }) {
   const t = useTranslations("ourSpace.bell");
   const locale = useLocale();
@@ -69,6 +90,7 @@ export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTit
   const phone = usePhone();
   const sourceLabel = useSourceLabel();
   const dateWords = useDateWords(null, partner);
+  const questionText = useQuestionText();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<OurSpaceNotification[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -214,6 +236,76 @@ export default function OurSpaceBell({ unread, partner, live, onWatch, onOpenTit
             </svg>
           </span>
           {text(t("streakEnds", { count: n.payload?.streak ?? 0 }), t("streakEndsSub"))}
+          {dot}
+        </button>
+      );
+    }
+
+    if (n.type.endsWith("movie_night") || n.type === "movie_night_soon") {
+      const p = n.payload ?? {};
+      const at = p.starts_at ? new Date(p.starts_at) : null;
+      const time = at ? new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(at) : "";
+      const weekday = at ? new Intl.DateTimeFormat(locale, { weekday: "short" }).format(at) : "";
+      const soon = n.type === "movie_night_soon";
+      const title = soon
+        ? t("mnSoon")
+        : n.type === "partner_planned_movie_night"
+          ? t("mnPlanned", { name })
+          : n.type === "partner_changed_movie_night"
+            ? t("mnChanged", { name })
+            : t("mnCancelled", { name });
+      const sub = !at
+        ? p.title ?? ""
+        : soon
+          ? `${p.title ?? ""} · ${at.toDateString() === now.toDateString() ? time : `${weekday} ${time}`}`
+          : n.type === "partner_planned_movie_night"
+            ? `${p.title ?? ""} · ${weekday} ${time}`
+            : n.type === "partner_changed_movie_night"
+              ? t("mnNow", { when: `${shortDay(at, locale)} · ${time}` })
+              : `${p.title ?? ""} · ${shortDay(at, locale)}`;
+      return (
+        <button
+          key={n.id}
+          type="button"
+          className={cls}
+          onClick={() => {
+            close();
+            onOpenMovieNight();
+          }}
+        >
+          {soon ? (
+            <span
+              className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-pink-400 to-rose-600 text-[19px] shadow-[0_4px_14px_rgba(225,29,72,.35)]"
+              aria-hidden="true"
+            >
+              🎟️
+            </span>
+          ) : (
+            avatarOf(n, 42)
+          )}
+          {text(title, sub)}
+          {dot}
+        </button>
+      );
+    }
+
+    if (n.type === "partner_asked_question" || n.type === "partner_answered_question") {
+      const p = n.payload ?? {};
+      const asked = n.type === "partner_asked_question";
+      const title = asked ? t("qAsked", { name }) : p.both ? t("qAnsweredToo", { name }) : t("qAnswered", { name });
+      const sub = asked ? questionText(p.text ?? "", p.suggestion_key) : p.both ? t("qSeeBoth") : t("qAnswerToSee");
+      return (
+        <button
+          key={n.id}
+          type="button"
+          className={cls}
+          onClick={() => {
+            close();
+            onOpenQuestion();
+          }}
+        >
+          {avatarOf(n, 42)}
+          {text(title, sub, when(n.created_at, locale, now))}
           {dot}
         </button>
       );

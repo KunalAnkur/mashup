@@ -15,11 +15,6 @@ function fmt(locale: string, options: Intl.DateTimeFormatOptions, date: Date) {
   return new Intl.DateTimeFormat(locale, options).format(date);
 }
 
-function ExampleChip({ corner = false }: { corner?: boolean }) {
-  const t = useTranslations("ourSpace");
-  return <span className={`${s.exampleChip} ${corner ? s.cornerChip : ""}`}>{t("example")}</span>;
-}
-
 /** On phones only the plus shows, so the heading keeps its room; the row below has the same add tile. */
 function Pill({ children, onClick }: { children: string; onClick: () => void }) {
   return (
@@ -59,7 +54,6 @@ function SectionHead({ title, action }: { title: string; action?: ReactNode }) {
     <div className="flex items-center justify-between gap-3">
       <span className="flex min-w-0 items-center gap-2.5">
         <h2 className={`${s.h2} m-0 min-w-0 leading-tight max-sm:!text-[20px] sm:truncate`}>{title}</h2>
-        <ExampleChip />
       </span>
       {action}
     </div>
@@ -81,6 +75,8 @@ export default function OurSpaceExamples({
   upNext,
   dates,
   visit,
+  movieNight,
+  question,
 }: {
   onTap: (ctx: InviteContext) => void;
   myName: string;
@@ -97,6 +93,10 @@ export default function OurSpaceExamples({
   dates?: ReactNode;
   /** Linked with a visit set: the real countdown. */
   visit?: ReactNode;
+  /** Linked with a night planned: the real ticket. */
+  movieNight?: ReactNode;
+  /** Linked: the real "Today's question" card. */
+  question?: ReactNode;
 }) {
   const t = useTranslations("ourSpace.examples");
   const tOs = useTranslations("ourSpace");
@@ -154,7 +154,6 @@ export default function OurSpaceExamples({
             style={{ background: "radial-gradient(circle at 10% 30%, rgba(249,115,22,.18), rgba(249,115,22,0) 50%), #120f16" }}
             onClick={() => onTap("streak")}
           >
-            <ExampleChip corner />
             <button
               type="button"
               className="flex w-full flex-col gap-4 px-5 pb-5 pt-6 text-start sm:flex-row sm:items-center sm:gap-0 sm:px-[26px] sm:py-6"
@@ -234,7 +233,9 @@ export default function OurSpaceExamples({
       </div>
 
       {/* Movie-night ticket */}
+      {movieNight ?? (
       <section
+        data-movie-ticket=""
         aria-label={`${t("ticketPlan")} · ${tOs("example")}`}
         className={`${s.ticket} cursor-pointer`}
         onClick={() => onTap("movieNight")}
@@ -252,7 +253,6 @@ export default function OurSpaceExamples({
           <div className="relative flex flex-1 flex-col justify-between gap-5 px-4 py-6 sm:px-8">
             <span className="flex items-center justify-between gap-3">
               <span className="text-[11px] font-bold tracking-[.14em] text-pink-200 sm:text-xs sm:tracking-[.32em]">{t("ticketAdmit")}</span>
-              <ExampleChip />
             </span>
             <div className={`flex flex-col gap-4 ${s.faded}`}>
               <span className={`${s.serif} text-[30px] font-bold leading-tight sm:text-[40px]`}>{t("ticketFilm")}</span>
@@ -290,9 +290,11 @@ export default function OurSpaceExamples({
           <div className={`${s.barcode} max-lg:hidden`} aria-hidden="true" />
         </div>
       </section>
+      )}
 
       {/* Today's question and the dates */}
       <div className="grid items-stretch gap-[22px] xl:grid-cols-[minmax(0,540px)_minmax(0,1fr)]">
+        {question ?? (
         <Tap
           ctx="question"
           onTap={onTap}
@@ -311,7 +313,6 @@ export default function OurSpaceExamples({
               </span>
               <b className="text-[15px]">{t("questionTitle")}</b>
             </span>
-            <ExampleChip />
           </div>
           <div className={`relative flex flex-col gap-5 ${s.faded}`}>
             <div className={`${s.serif} text-[26px] font-semibold leading-tight sm:text-[32px]`}>{t("questionText")}</div>
@@ -337,6 +338,7 @@ export default function OurSpaceExamples({
             <Pill onClick={() => onTap("question")}>{t("askOwn")}</Pill>
           </div>
         </Tap>
+        )}
 
         {dates ?? (
         <Tap ctx="dates" onTap={onTap} label={`${t("datesTitle")} · ${tOs("example")}`} className="flex flex-col gap-3 py-6 ps-6">

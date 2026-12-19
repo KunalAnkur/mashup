@@ -30,7 +30,7 @@ import s from "./ourSpace.module.css";
  */
 
 export type DatesView =
-  | { kind: "add"; preset?: ImportantDateKind | HolidayKey | null }
+  | { kind: "add"; preset?: ImportantDateKind | HolidayKey | null; only?: boolean }
   | { kind: "edit"; item: ImportantDateView }
   | { kind: "tap"; item: ImportantDateView }
   | { kind: "confirm"; item: ImportantDateView };
@@ -620,9 +620,10 @@ export function DatesWindow({
   onSaved: (key: string) => void;
 }) {
   const t = useTranslations("ourSpace.dates");
+  const tEx = useTranslations("ourSpace.examples");
   const phone = usePhone();
   const label =
-    view?.kind === "add" ? t("addDate") : view?.kind === "edit" ? t("edit") : view?.kind === "confirm" ? t("deleteTitle") : t("title");
+    view?.kind === "add" ? (view.only && view.preset === "visit" ? tEx("addVisit") : t("addDate")) : view?.kind === "edit" ? t("edit") : view?.kind === "confirm" ? t("deleteTitle") : t("title");
   const narrow = view?.kind === "tap" || view?.kind === "confirm";
   return (
     <Modal
@@ -630,7 +631,7 @@ export function DatesWindow({
       onClose={() => onChange(null)}
       ariaLabel={label}
       overlayClassName={`!bg-[rgba(6,5,8,.72)] !backdrop-blur-[3px] max-sm:!items-end max-sm:!p-0`}
-      panelClassName={`${ourSpaceFontVars} ${narrow ? "sm:max-w-[400px]" : "sm:max-w-[660px]"} max-sm:!max-w-none`}
+      panelClassName={`${ourSpaceFontVars} ${narrow ? "sm:max-w-[400px]" : view?.kind === "add" && view.only ? "sm:max-w-[560px]" : "sm:max-w-[660px]"} max-sm:!max-w-none`}
     >
       {view?.kind === "add" || view?.kind === "edit" ? (
         <AddDate
@@ -700,6 +701,7 @@ function AddDate({
   onSaved: (key: string) => void;
 }) {
   const t = useTranslations("ourSpace.dates");
+  const tEx = useTranslations("ourSpace.examples");
   const tErr = useTranslations("ourSpace.errors");
   const locale = useLocale();
   const { label, left } = useDateWords(me.id, partner);
@@ -710,7 +712,9 @@ function AddDate({
   const hasMyBirthday = dates.items.some((i) => i.kind === "birthday" && i.owner_id === me.id);
   const hasAnniversary = dates.items.some((i) => i.kind === "anniversary");
   const hiddenHolidays = (Object.keys(dates.hidden) as HolidayKey[]).filter((k) => dates.hidden[k]);
-  const choices: { id: Kind | HolidayKey; emoji: string; text: string; back?: boolean }[] = editing
+  // Opened for one kind (the countdown's "Add your next visit"): no other kinds to pick.
+  const only = view.kind === "add" && view.only && view.preset ? view.preset : null;
+  const choices: { id: Kind | HolidayKey; emoji: string; text: string; back?: boolean }[] = editing || only
     ? []
     : [
         ...(!hasMyBirthday ? [{ id: "birthday" as const, emoji: "🎂", text: t("kindBirthday") }] : []),
@@ -721,7 +725,7 @@ function AddDate({
       ];
   const preset = view.kind === "add" ? view.preset ?? null : null;
   const [choice, setChoice] = useState<Kind | HolidayKey>(
-    editing ? editing.kind : preset && choices.some((c) => c.id === preset) ? preset : choices[0]?.id ?? "custom",
+    editing ? editing.kind : only ? only : preset && choices.some((c) => c.id === preset) ? preset : choices[0]?.id ?? "custom",
   );
   const kind: Kind = choice === "new_year" || choice === "valentines" ? "holiday" : (choice as Kind);
   const holiday: HolidayKey | null = kind === "holiday" ? (choice as HolidayKey) : null;
@@ -873,7 +877,15 @@ function AddDate({
           </div>
         </>
       ) : null}
-      <div className="grid gap-2.5" style={{ gridTemplateColumns: showsYear ? (phone ? "74px 1fr 96px" : "92px 1fr 112px") : phone ? "74px 1fr" : "92px 1fr" }}>
+      {/* Beside the page the day, month and year stand one under another; with a name and pictures
+          above them (own days) they share a row. */}
+      <div
+        className="grid gap-2.5"
+        style={{
+          gridTemplateColumns:
+            kind !== "custom" && !phone ? "1fr" : showsYear ? (phone ? "74px 1fr 96px" : "92px 1fr 112px") : phone ? "74px 1fr" : "92px 1fr",
+        }}
+      >
         <Select
           label={t("day")}
           value={String(Math.min(day, maxDay))}
@@ -917,7 +929,9 @@ function AddDate({
     >
       {phone ? <span className={s.dtGrab} aria-hidden="true" /> : null}
       <div className="flex items-center justify-between gap-3">
-        <h2 className={`${s.serif} m-0 text-[28px] font-semibold max-sm:!text-2xl`}>{editing ? t("edit") : t("addDate")}</h2>
+        <h2 className={`${s.serif} m-0 text-[28px] font-semibold max-sm:!text-2xl`}>
+          {editing ? t("edit") : only === "visit" ? tEx("addVisit") : t("addDate")}
+        </h2>
         <button type="button" className={s.dtX} aria-label={t("close")} onClick={() => onChange(null)}>
           <Ic size={18}>{CLOSE}</Ic>
         </button>

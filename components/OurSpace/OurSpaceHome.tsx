@@ -15,6 +15,8 @@ import {
   useGetOurSpaceStatusQuery,
   useMarkNotificationsReadMutation,
   type OurSpaceMemory,
+  type QuestionIdea,
+  type WatchlistItem,
 } from "@/lib/store/api/ourSpaceApi";
 import { GameCard } from "@/components/Games/GameCard";
 import { useGameGallery } from "@/components/Games/useGameGallery";
@@ -26,10 +28,13 @@ import InviteDialog, { type InviteContext } from "./InviteDialog";
 import OurSpaceExamples from "./OurSpaceExamples";
 import OurSpaceBell from "./OurSpaceBell";
 import OurSpaceHero from "./OurSpaceHero";
-import { LiveControl, MemoriesRow, StreakCard, type MemoryFocus } from "./OurSpaceTogether";
+import { LiveControl, MemoriesRow, StreakCard, useTicker, type MemoryFocus } from "./OurSpaceTogether";
 import AddMemoryWindow, { AddedToast } from "./OurSpaceAddMemory";
 import { UpNext, WatchlistWindow, type WatchlistView } from "./OurSpaceWatchlist";
 import { DatesSection, DatesWindow, VisitCard, type DateFocus, type DatesView } from "./OurSpaceDates";
+import { MovieNightTicket, MovieNightWindow, type MovieNightView } from "./OurSpaceMovieNight";
+import { useWatchNow } from "./OurSpaceWatchlist";
+import { AskQuestionWindow, QuestionCard } from "./OurSpaceQuestion";
 import { firstName } from "./format";
 import s from "./ourSpace.module.css";
 
@@ -164,6 +169,15 @@ export default function OurSpaceHome() {
   const [freshMemory, setFreshMemory] = useState<OurSpaceMemory | null>(null);
   const [memoryFocus, setMemoryFocus] = useState<MemoryFocus | null>(null);
   const endFresh = useCallback(() => setFreshMemory(null), []);
+  const [movieView, setMovieView] = useState<MovieNightView | null>(null);
+  // The Ask window; `idea` is the one tapped on the card.
+  const [asking, setAsking] = useState<{ idea: QuestionIdea | null } | null>(null);
+  const router = useRouter();
+  const watchNow = useWatchNow();
+  // A page left open: the ticket goes back to the example 3 h after the start, without a reload.
+  const minute = useTicker(60_000);
+  const movieNight =
+    data?.linked && data.movie_night && new Date(data.movie_night.ends_at).getTime() > minute.getTime() ? data.movie_night : null;
 
   const myName = user?.name || user?.username || "";
   const myPhoto = user?.profile || null;
@@ -176,11 +190,33 @@ export default function OurSpaceHome() {
     }
     // The example list's add tile and "Add a title" start the first title.
     if (ctx === "upNext") setWatchlist({ kind: "add", from: null });
-    // No visit yet: the example card's "Add your next visit" opens Add a date on Next visit.
-    if (ctx === "visit") setDatesView({ kind: "add", preset: "visit" });
+    // No visit yet: the countdown card opens Add a date for the visit only.
+    if (ctx === "visit") setDatesView({ kind: "add", preset: "visit", only: true });
     if (ctx === "dates") setDatesView({ kind: "add" });
     if (ctx === "memories") setAddingMemory(true);
+    if (ctx === "movieNight") setMovieView({ kind: "plan" });
+    if (ctx === "question") setAsking({ idea: null });
   };
+
+  // The ticket's "Open our room": join whoever is in a room, else start the night's title.
+  const openRoomForNight = () => {
+    if (live?.partner) return router.push(`/room/${encodeURIComponent(live.partner.room_id)}`);
+    if (live?.me) return router.push(`/room/${encodeURIComponent(live.me.room_id)}`);
+    const night = movieNight;
+    const item = night?.item;
+    // A file on the other laptop is theirs to start; "Decide later" has nothing to start.
+    const meId = data?.linked ? data.me.id : null;
+    if (item && !(item.source_type === "file" && item.file_owner_id !== meId)) {
+      if (watchNow({ ...item, title: night!.title } as unknown as WatchlistItem)) return;
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setPickerOpen(true);
+  };
+
+  const showQuestion = () =>
+    document.querySelector("[data-question-card]")?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  const showTicket = () => document.querySelector("[data-movie-ticket]")?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   const watchTonight = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -244,6 +280,8 @@ export default function OurSpaceHome() {
               onOpenTitle={(id) => setWatchlist({ kind: "list", highlight: id, fresh: true })}
               onOpenDate={(key) => setDateFocus((f) => ({ key, n: (f?.n ?? 0) + 1, from: "bell" }))}
               onOpenMemory={(id) => setMemoryFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }))}
+              onOpenMovieNight={showTicket}
+              onOpenQuestion={showQuestion}
             />
           }
           action={
@@ -279,6 +317,11 @@ export default function OurSpaceHome() {
                 totalSeconds={data.hours.total_seconds}
                 meId={data.me.id}
                 partnerName={data.partner.name}
+                photos={{
+                  me: data.me.photo_thumb_url || data.me.photo_url,
+                  partner: data.partner.photo_thumb_url || data.partner.photo_url,
+                  myName: data.me.name,
+                }}
                 fresh={freshMemory}
                 focus={memoryFocus}
                 onAdd={() => setAddingMemory(true)}
@@ -307,8 +350,42 @@ export default function OurSpaceHome() {
             const next = data.dates?.items.find((i) => i.kind === "visit");
             return next ? <VisitCard visit={next} onOpen={setDatesView} /> : undefined;
           })()}
+          question={<QuestionCard me={data.me} partner={data.partner} onAsk={(idea) => setAsking({ idea: idea ?? null })} />}
+          movieNight={
+            movieNight ? (
+              <MovieNightTicket
+                night={movieNight}
+                me={data.me}
+                partner={data.partner}
+                partnerInRoom={Boolean(live?.partner)}
+                onOpen={() => setMovieView({ kind: "night" })}
+                onRoom={openRoomForNight}
+              />
+            ) : undefined
+          }
         />
-        <WatchlistWindow view={watchlist} onChange={setWatchlist} me={data.me} partner={data.partner} />
+        <WatchlistWindow
+          view={watchlist}
+          onChange={setWatchlist}
+          me={data.me}
+          partner={data.partner}
+          onMovieNight={data.movie_night !== undefined ? (item) => setMovieView({ kind: "plan", item }) : undefined}
+        />
+        <AskQuestionWindow
+          open={asking !== null}
+          idea={asking?.idea ?? null}
+          onClose={() => setAsking(null)}
+          partner={data.partner}
+        />
+        <MovieNightWindow
+          view={movieView}
+          onChange={setMovieView}
+          night={movieNight}
+          me={data.me}
+          partner={data.partner}
+          titles={(data.watchlist?.items ?? []).filter((i) => i.status === "active")}
+          onRoom={openRoomForNight}
+        />
         {data.dates ? (
           <DatesWindow
             view={datesView}

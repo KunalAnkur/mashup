@@ -21,6 +21,7 @@ import {
 import OurSpaceAvatar from "./OurSpaceAvatar";
 import { AddedTag, memoryDay, memoryPicture } from "./OurSpaceAddMemory";
 import MemoryView from "./OurSpaceMemoryView";
+import { QuestionPaper, useQuestionText } from "./OurSpaceQuestion";
 import { firstName } from "./format";
 import s from "./ourSpace.module.css";
 
@@ -482,11 +483,14 @@ export function MemoriesRow({
   fresh,
   focus,
   onAdd,
+  photos,
 }: {
   memories: OurSpaceMemory[];
   totalSeconds: number;
   meId: string;
   partnerName: string;
+  /** Faces for a question memory's answers. */
+  photos?: { me: string | null; partner: string | null; myName: string };
   /** The memory just added (it may be older than the eight shown, so it is put first). */
   fresh: OurSpaceMemory | null;
   focus: MemoryFocus | null;
@@ -495,8 +499,10 @@ export function MemoriesRow({
   const t = useTranslations("ourSpace.together");
   const tEx = useTranslations("ourSpace.examples");
   const tMem = useTranslations("ourSpace.memories");
+  const tQ = useTranslations("ourSpace.question");
   const locale = useLocale();
   const sourceLabel = useSourceLabel();
+  const questionText = useQuestionText();
   const [editing, setEditing] = useState<OurSpaceMemory | null>(null);
   const [focusGlow, setFocusGlow] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -548,6 +554,30 @@ export function MemoriesRow({
       </div>
       <div className={`${s.scrollRow} items-start gap-5 px-2 pb-4 pt-4 sm:gap-7`}>
         {shown.map((m, i) => {
+          if (m.kind === "question" && m.question) {
+            const glow = glowing === m.id;
+            const text = questionText(m.question.text, m.question.suggestion_key);
+            const asker = m.question.asked_by === meId ? tQ("youAsked") : tQ("theyAsked", { name: partner });
+            const date = memoryDay(m.happened_on, locale);
+            return (
+              <button
+                key={m.id}
+                type="button"
+                data-memory={m.id}
+                className={`${s.polaroid} ${tilts[i % tilts.length]} ${glow ? s.amGlow : ""} !w-[140px] cursor-pointer !p-2 !pb-0 text-start sm:!w-[200px] sm:!p-2.5 sm:!pb-0`}
+                onClick={() => setEditing(m)}
+                aria-label={`${tQ("title")} · ${text} · ${date}`}
+              >
+                <QuestionPaper text={text} className="h-[110px] sm:h-[150px]" />
+                <span className="block px-0.5 pb-2.5 pt-1.5 sm:px-1 sm:pb-3 sm:pt-2">
+                  <span className={`${s.hand} block truncate text-[20px] leading-none sm:text-2xl`}>{tQ("title")}</span>
+                  <span className="block truncate text-[10px] text-[#7a6f80] sm:text-[11px]">
+                    {date} · {asker}
+                  </span>
+                </span>
+              </button>
+            );
+          }
           const added = Boolean(m.created_by);
           const mine = m.created_by === meId;
           const named = m.title || m.auto_title;
@@ -614,7 +644,7 @@ export function MemoriesRow({
           <span className="h-[40px] sm:h-[46px]" />
         </button>
       </div>
-      <MemoryView memory={editing} meId={meId} partnerName={partnerName} onClose={() => setEditing(null)} />
+      <MemoryView memory={editing} meId={meId} partnerName={partnerName} photos={photos} onClose={() => setEditing(null)} />
     </section>
   );
 }

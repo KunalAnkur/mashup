@@ -4,9 +4,9 @@
 
 **Not in this plan:** the room redesign (paused). The only room work here is the **backend hook** that records "watched together". The visible room additions (name chip, Save moment button, link card, leave window) come back as Phase 7, once their designs are final.
 
-## Where we are (updated 2026-12-15, night)
+## Where we are (updated 2026-12-19)
 
-All work is on branch `our-space` in **costume, guardian and communication**, committed and pushed. Nothing is merged into `dev`/`main` and nothing is on the live site yet.
+All work is on branch `our-space` in **costume, guardian and communication**. Everything up to "Add a memory" is committed and pushed; **movie night (with her review fixes) and the daily question are built and tested, staged but not committed yet** (2026-12-19). Nothing is merged into `dev`/`main` and nothing is on the live site yet.
 
 | Phase | State |
 |---|---|
@@ -14,19 +14,21 @@ All work is on branch `our-space` in **costume, guardian and communication**, co
 | 1 · Linking | ✅ Done: invite (link + email), accept page, unlink/relink, sidebar + phone tabs, landing rule, own photo |
 | 2 · Watching together | ✅ Done: presence from rooms, streak, hours, auto memories, live "is watching · Join", source picker, bell, 20:00 nudge |
 | 3 · Watchlist | ✅ Done: Up next row, list window (poster shelf), add/edit, Pick for us, Watch now, mark watched |
-| 4 · Movie night, dates, visit | 🔨 **In progress.** Dates + visit: ✅ done in guardian and costume, committed and pushed (2026-12-15). Movie night after "Add a memory" |
-| 5 · Daily question | ⏳ Not started. Flow must be drawn on the canvas first |
-| 6 · Memories page | 🔨 "Add a memory" ✅ built and tested in guardian and costume, **not committed yet** (2026-12-15). The Memories page itself (wall, filters, months) is not started |
+| 4 · Movie night, dates, visit | ✅ Dates + visit: done, committed and pushed (2026-12-15). Movie night: ✅ built in guardian and costume from canvas page "NEW · 14 Movie night", tested (2026-12-18), her review fixes done (2026-12-19), **staged, not committed yet** |
+| 5 · Daily question | ✅ Built in guardian and costume from canvas page "NEW · 15 Daily question" (boards DQ-1..DQ-5), tested (2026-12-19), **staged, not committed yet** |
+| 6 · Memories page | 🔨 "Add a memory" and opening a memory ✅ done, committed and pushed. The Memories page itself (wall, filters, months) is not started |
 | 7 · Room additions | ⏳ Waits for the room designs |
 | 8 · Money moments + gift | ⏳ Not started |
 
 **Agreed order from here:**
 1. ~~Dates + visit.~~ Done.
-2. ~~Add a memory.~~ Done (waiting for her commit).
-3. Draw the movie-night picker and the daily-question flow on the canvas, get the OK, then build them.
+2. ~~Add a memory.~~ Done.
+3. ~~Movie night.~~ Done (waiting for her commit).
+4. ~~Daily question.~~ Done (waiting for her commit).
+5. Next: her pick (Memories page, or the room additions once their designs exist).
 
 **Tests:**
-- guardian: `npx jest --runInBand test/our-space`, 297 passing (9 new in `memories.test.ts`).
+- guardian: `npx jest --runInBand test/our-space`, 332 passing (21 in `questions.test.ts`).
 - communication: `test/our-space-presence.test.ts`, 23 passing.
 - Every screen is also checked in the browser in en/tr/es/ar (Arabic right-to-left), on desktop and at 375/360 px phone width.
 
@@ -43,7 +45,7 @@ All work is on branch `our-space` in **costume, guardian and communication**, co
 - The old "Failed to join room" pop-up after Leave is fixed: the room no longer re-joins on its way out (`context/RoomContext.tsx`).
 
 **Linked page**
-- Every section always shows. A section stays a faded "Example" card until it has real data, and tapping it starts that feature.
+- Every section always shows. A section stays a faded example card until it has real data, and tapping it starts that feature. No "Example" badge anywhere (her call 2026-12-19); the fading alone says it.
 - The visit card stays the example until a visit is added; then it is the real countdown.
 
 **Watchlist**
@@ -72,6 +74,7 @@ All work is on branch `our-space` in **costume, guardian and communication**, co
 **Dates + visit (Phase 4, first part)**
 - Missing screens drawn on canvas page **"NEW · 13 Dates + visit"**: Add a date window (every kind), tap a page (Edit / Delete / Hide), the visit card's states, bell notes, phone, Arabic. Approved 2026-12-15.
 - costume (uncommitted): `components/OurSpace/OurSpaceDates.tsx` (pages row, visit card, Add a date / tap / delete windows), `ourSpaceApi` dates endpoints, bell notes in `OurSpaceBell.tsx`, strings under `ourSpace.dates` and `ourSpace.bell` in all 4 languages.
+- The visit countdown card (example) opens **"Add your next visit"**: only the visit, no other kinds, in a narrower window (her call 2026-12-19). Beside the calendar page day, month and year stand one under another (birthday, anniversary and visit); "Something else" keeps them in one row under its name. On phones they stay in one row under the page.
 - Day 1 (no stored date yet): "Your days, together" with "?" pages for my birthday and our anniversary, plus the holidays. The gold ring goes on the closest page; a bell note's page gets it instead.
 - On the day: the title becomes "It's Maya's birthday 🎂" (etc.), confetti, and "Watch together tonight" opens the Watch together picker.
 - After a save the row slides to the new or moved page. When the partner adds a date, the bell's new note also refreshes the page, so it shows without a reload. A one-time day (visit, "Every year" off) picked in a month already gone this year moves to next year by itself. Phone pages (150 wide) use a smaller name so two-line names (Turkish) still fit.
@@ -94,6 +97,37 @@ All work is on branch `our-space` in **costume, guardian and communication**, co
 - guardian: `services/our-space-memories.service.ts`, `POST /memories`, `DELETE /memories/:id`, memory view now has `created_by`, `art_key`, `place`, `photo_url`, `photo_thumb_url`. New column `memories.place` (`migrations/add-our-space-memory-place.ts`).
 - costume: `components/OurSpace/OurSpaceAddMemory.tsx`, `components/OurSpace/OurSpaceMemoryView.tsx` (open a memory), `MemoriesRow` in `OurSpaceTogether.tsx`, bell row, strings under `ourSpace.memories` in all 4 languages. Two new paintings: `cinema.webp`, `couch.webp`.
 
+**Movie night (Phase 4, last part)**
+- Built from canvas page **"NEW · 14 Movie night"** (boards MN-1 Plan, MN-2 Ticket, MN-3 Bell, MN-4 Phone, MN-5 Arabic).
+- One planned night per couple. Planning again changes it (the window says "Change movie night"). The start is one moment (UTC); each person sees it on their own clock, both times shown in the window and on the ticket.
+- The ticket: with nothing planned, the faded example (A). Planned: title, the length chip (files only), DATE / YOU / partner, "STARTS IN 2d 4h" (B). On the day: "ADMIT TWO · TONIGHT", hours and minutes (C). From 15 min before until 3 h after: "ADMIT TWO · NOW", "IT'S TIME"; if the partner is in a room, their face and "Join Maya" (D). A free viewer and a title longer than 45 min: the "Free rooms stop at 45 min a day" line with "Get Couple · price/mo"; the price comes from the plan list, so it is right on the live site (E). 3 h after the start the ticket goes back to A, also on a page left open.
+- Tap the ticket: Open our room / Change / Call it off ("Call off movie night?", Keep it / Call it off).
+- "Open our room": joins the partner's room, or your own if you are in one; otherwise starts the night's title the way Watch now does (link → room with it, screen → screen share, your own file → file picker). A file on the partner's computer, "Decide later" and a typed title open the Watch together picker.
+- Ways in: the example ticket, and **"Make it movie night"** in a title's ⋯ menu in the list window (that title comes chosen).
+- The plan window (reworked after her review 2026-12-19, quieter than board MN-1): titles as poster rows with no boxes, a pink check on the chosen one; "+ Something not on our list" opens a name and an optional link (YouTube or any page, "youtu.be/…" works without https). Left empty, it folds back to the plain "+" line and the earlier title. A typed title is **added to "Up next"** (with its link, else "Decide later") and planned with it, so "Open our room" can start it; a full list plans it by name only. One "When?" with the day chips and the time; the partner's time is one plain line ("That's 9:30 AM for Maya."), shown only when their clock reads differently. No email switch and no "Maya gets a note" line. Day chips: Tonight, Tomorrow, the next 2 days, and "Other day" (a calendar up to 60 days ahead). Times every 30 min (a planned night keeps its own time). Changing the day keeps the time unless it has passed. After 11:30 PM "Tonight" is greyed out and the window opens on Tomorrow.
+- Bell: `partner_planned_movie_night`, `partner_changed_movie_night` (only when the time or title changes), `partner_cancelled_movie_night` go to the other person; `movie_night_soon` goes to both. Tapping one scrolls to the ticket.
+- Email "Movie night in 1 hour: {title}", in each person's own language and clock, from the job `jobs/movie-night-reminders.job.ts` (every minute, once per night). A night planned less than an hour ahead gets no reminder. **It always goes, one hour before, to both** (her call 2026-12-19): no switch, no "Turn them off" link. The old Phase 0 setting `couple_members.email_movie_night` (and `email_movie_night` on `PATCH /members/me`) is no longer read; it can be dropped later.
+- The email's language: the page now sends the app language with the timezone (`PATCH /me/timezone` gets `locale`), saved in the new column `couple_members.locale`.
+- guardian: table `movie_nights` (`migrations/create-our-space-movie-night.ts`, also adds `couple_members.locale`), `services/our-space-movie-night.service.ts`, `repositories/movie-night.repo.ts`, `emails/our-space-movie-night.ts` + template. Routes: `GET/PUT/DELETE /movie-night`. `GET /` now also returns `movie_night` and `movie_night_mail`. "Skip" from the old API list was not needed (calling off covers it).
+- costume: `components/OurSpace/OurSpaceMovieNight.tsx` (ticket + windows), wiring in `OurSpaceHome.tsx`, `OurSpaceExamples.tsx`, `OurSpaceBell.tsx`, `OurSpaceWatchlist.tsx` (menu item; `Art` and `toLink` are shared with the plan window), `OurSpaceTimezoneSync.tsx` (sends the language), strings under `ourSpace.movieNight` (+ bell, watchlist) in all 4 languages.
+
+**Daily question**
+- Built from canvas page **"NEW · 15 Daily question"** (boards DQ-1 Card, DQ-2 Ask, DQ-3 Bell + memory, DQ-4 Phone, DQ-5 Arabic).
+- **Each of them asks one question a day** (her call 2026-12-20): one every 24 h per person, so the card holds at most two, the older first. A question can't be changed or taken back. It stays **24 h** from when it was asked, then goes away quietly (no note); its asker can ask the next one from then. Nothing is asked on its own: with no question on the card it offers 3 of our 40 ideas ("Other ideas" shows 3 more) and "Write your own"; with one on it, "Ask a question" sits in the card's header while you still can, else "Next question in 5h". The window's button says **"Ask now"**.
+- **Two questions are a slider, not a taller card** (her call 2026-12-20): one question at a time, swipe or tap a dot for the other; the card takes the height of the one on screen. It opens on the newest question still waiting for your answer, and jumps only when a question comes or goes, never on a routine check.
+- **Live:** the card asks guardian every 5 s while the page is in front (and on coming back to it), so the partner's question and answers show up without a reload. Your own question or answer lands on the card the moment guardian takes it. When the partner's answer completes a pair, the Memories row reloads too.
+- Tapping an idea opens the Ask window with it in the box; it can be changed. An idea sent as it is keeps its key, so each person reads it in their own language; changed words are sent as typed. Ideas this couple already asked come last.
+- Each answers once and cannot edit it. The other's answer is blurred with "Answer to see it" until you answer too ("your turn" shows when they answered first). The blur is not their words: guardian does not send them before you answer.
+- When both answer: "Saved to your memories". The answered pair stays on the card until its 24 h are up.
+- Memory: a `question` memory is made when the second answer lands, dated on the couple's day. In the Memories row it is a paper card with the question ("Today's question" · date · who asked); opening it shows both answers; "Delete for both" only (no rename). Deleting it does not bring the question back.
+- Bell: `partner_asked_question` (the question as the second line) and `partner_answered_question` ("Maya answered · Answer to see it", or "Maya answered too · See both answers"). Tapping one scrolls to the card. No emails.
+- A double tap on Ask sends one question; an answer refused (ran out of time, answered from another tab) shows a short message and reloads the card.
+- guardian: tables `daily_questions` + `question_answers`, and a foreign key + unique index on `memories.question_id` (`migrations/create-our-space-questions.ts`); `services/our-space-question.service.ts`, `services/our-space-question-ideas.ts` (the 40 ideas in 4 languages), `repositories/question.repo.ts`. Routes: `GET /questions/today` (`{questions, next_ask_at}`; reading never writes), `GET /questions/ideas?locale=`, `POST /questions` (409 `ASKED_TODAY`), `POST /questions/:id/answer`. The database keeps one open question per asker (unique index `daily_questions_one_open_each`). Memories carry `question` with both answers.
+- costume: `components/OurSpace/OurSpaceQuestion.tsx` (card, Ask window, paper card), wiring in `OurSpaceHome.tsx`, `OurSpaceExamples.tsx`, `OurSpaceBell.tsx`, `OurSpaceTogether.tsx` (Memories row), `OurSpaceMemoryView.tsx`; strings under `ourSpace.question` (+ bell) in all 4 languages.
+
+**Up next tiles** (her call 2026-12-20)
+- A tile on Our space no longer opens the big window. Hover (a tap on phones) shows **Watch now** (or "Add source" for a title with nothing to play) and an **Edit** pencil on the tile itself. Only **See all** opens the window, and it now shows on phones too.
+
 **Plurals**
 - The i18n has no ICU, so count labels pick a key with `Intl.PluralRules`. Arabic has six forms.
 
@@ -106,6 +140,8 @@ All work is on branch `our-space` in **costume, guardian and communication**, co
 4. `migrations/create-our-space-watchlist.ts`
 5. `migrations/create-our-space-dates.ts`
 6. `migrations/add-our-space-memory-place.ts`
+7. `migrations/create-our-space-movie-night.ts`
+8. `migrations/create-our-space-questions.ts`
 
 **Upload the art:** the 6 webp files in `Movmash/our-space-art/` (now also `cinema.webp` and `couch.webp`) go to `asset.movmash.com/our-space/` (`NEXT_PUBLIC_OUR_SPACE_ART_BASE`).
 

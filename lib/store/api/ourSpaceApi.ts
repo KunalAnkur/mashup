@@ -90,6 +90,14 @@ export interface OurSpaceMemory {
   /** The added photo, signed links that last about an hour. */
   photo_url?: string | null;
   photo_thumb_url?: string | null;
+  /** A question memory: the question and both answers, oldest answer first. */
+  question?: {
+    id: string;
+    text: string;
+    suggestion_key: string | null;
+    asked_by: string | null;
+    answers: { user_id: string; text: string }[];
+  } | null;
 }
 
 /** What "Add a memory" can make. */
@@ -230,6 +238,15 @@ export interface OurSpaceNotification {
     days?: number;
     /** partner_added_memory */
     memory_id?: string;
+    /** partner_planned_movie_night, …changed…, …cancelled…, movie_night_soon */
+    movie_night_id?: string;
+    starts_at?: string;
+    /** partner_asked_question, partner_answered_question */
+    question_id?: string;
+    text?: string;
+    suggestion_key?: string | null;
+    /** partner_answered_question: true when you had answered already ("See both answers"). */
+    both?: boolean;
     art_key?: MemoryArt | null;
     photo_thumb_url?: string | null;
   } | null;
@@ -237,6 +254,62 @@ export interface OurSpaceNotification {
   read: boolean;
   /** Name of the person the note is about (payload.partner_id). */
   partner_name: string | null;
+}
+
+/** The ticket's planned night (canvas page "14 Movie night"). Times are moments (ISO). */
+export interface MovieNight {
+  id: string;
+  title: string;
+  starts_at: string;
+  /** 3 h after the start: the ticket goes back to "Plan a movie night" then. */
+  ends_at: string;
+  created_by: string | null;
+  /** From "Up next": how "Open our room" starts it. null = a title typed in the window. */
+  item: {
+    id: string;
+    source_type: WatchlistSource;
+    url: string | null;
+    thumbnail_url: string | null;
+    file_name: string | null;
+    file_size: number | null;
+    file_owner_id: string | null;
+    duration_seconds: number | null;
+  } | null;
+}
+
+export interface MovieNightInput {
+  starts_at: string;
+  watchlist_item_id?: string | null;
+  title?: string | null;
+}
+
+/** A question of the day (canvas page "15 Daily question"). */
+export interface OurSpaceQuestion {
+  id: string;
+  text: string;
+  /** One of our ideas, unchanged: show it in the viewer's language. */
+  suggestion_key: string | null;
+  asked_by: string | null;
+  created_at: string;
+  expires_at: string;
+  status: "open" | "done";
+  mine: { text: string; answered_at: string } | null;
+  /** Their text only once you have answered. */
+  theirs: { answered: boolean; text: string | null; answered_at: string | null };
+}
+
+/** The card: each of them asks one question a day, so at most two, oldest first. */
+export interface OurSpaceQuestionsToday {
+  questions: OurSpaceQuestion[];
+  /** When you can ask again; null when you can ask now. */
+  next_ask_at: string | null;
+}
+
+export interface QuestionIdea {
+  key: string;
+  text: string;
+  /** This couple asked it before: the card offers it last. */
+  asked: boolean;
 }
 
 export type OurSpaceOverview =
@@ -257,6 +330,8 @@ export type OurSpaceOverview =
       watchlist?: WatchlistPage;
       /** The calendar pages and the visit countdown. Missing from an older guardian. */
       dates?: DatesOverview;
+      /** The planned movie night, or null. Missing from an older guardian. */
+      movie_night?: MovieNight | null;
     }
   | {
       linked: false;
@@ -332,7 +407,7 @@ export const ourSpaceApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ["OurSpaceStatus", "OurSpace", "OurSpaceBell", "Watchlist"],
+  tagTypes: ["OurSpaceStatus", "OurSpace", "OurSpaceBell", "Watchlist", "OurSpaceQuestions"],
   endpoints: (builder) => ({
     getOurSpaceStatus: builder.query<OurSpaceStatus, void>({
       query: () => "/status",
@@ -341,8 +416,8 @@ export const ourSpaceApi = createApi({
     }),
 
     /** The browser's IANA timezone (e.g. "Europe/Istanbul"); see OurSpaceTimezoneSync. */
-    updateTimezone: builder.mutation<TimezoneResult, string>({
-      query: (timezone) => ({ url: "/me/timezone", method: "PATCH", body: { timezone } }),
+    updateTimezone: builder.mutation<TimezoneResult, { timezone: string; locale: string }>({
+      query: (body) => ({ url: "/me/timezone", method: "PATCH", body }),
       transformResponse: unwrap<TimezoneResult>,
     }),
 
@@ -452,6 +527,79 @@ export const ourSpaceApi = createApi({
       invalidatesTags: ["OurSpace"],
     }),
 
+    // ── Movie night ──
+
+    /** "Plan it": a new night, or a change to the planned one. */
+    planMovieNight: builder.mutation<MovieNight, MovieNightInput>({
+      query: (body) => ({ url: "/movie-night", method: "PUT", body }),
+      transformResponse: (response: { data: { movie_night: MovieNight } }) => response.data.movie_night,
+      invalidatesTags: ["OurSpace"],
+    }),
+
+    /** "Call it off", for both. */
+    cancelMovieNight: builder.mutation<{ id: string; cancelled: true }, void>({
+      query: () => ({ url: "/movie-night", method: "DELETE" }),
+      transformResponse: unwrap<{ id: string; cancelled: true }>,
+      invalidatesTags: ["OurSpace"],
+    }),
+
+    // ── Today's question ──
+
+    /** Every idea in the page's language, shuffled, the ones this couple already asked last. */
+    getQuestionIdeas: builder.query<QuestionIdea[], string>({
+      query: (locale) => ({ url: "/questions/ideas", params: { locale } }),
+      // No tag: other changes on the page shouldn't reshuffle the ideas on screen. The ask window refetches.
+      transformResponse: (response: { data: { ideas: QuestionIdea[] } }) => response.data.ideas,
+    }),
+
+    /** The card. The page asks again every few seconds, so the partner's moves show up on their own. */
+    getQuestions: builder.query<OurSpaceQuestionsToday, void>({
+      query: () => "/questions/today",
+      transformResponse: (response: { data: OurSpaceQuestionsToday }) => response.data,
+      providesTags: ["OurSpaceQuestions"],
+    }),
+
+    /** The new question goes straight onto the card from the answer; no waiting for the next check. */
+    askQuestion: builder.mutation<OurSpaceQuestion, { text: string; suggestion_key?: string | null }>({
+      query: (body) => ({ url: "/questions", method: "POST", body }),
+      transformResponse: (response: { data: { question: OurSpaceQuestion } }) => response.data.question,
+      async onQueryStarted(_, { dispatch, queryFulfilled }): Promise<void> {
+        try {
+          const { data: question } = await queryFulfilled;
+          dispatch(
+            ourSpaceApi.util.updateQueryData("getQuestions", undefined, (draft) => {
+              if (!draft.questions.some((q) => q.id === question.id)) draft.questions.push(question);
+              draft.next_ask_at = question.expires_at;
+            })
+          );
+        } catch {
+          // Refused (already asked today, from another tab): the card reloads to show why.
+          dispatch(ourSpaceApi.util.invalidateTags(["OurSpaceQuestions"]));
+        }
+      },
+    }),
+
+    /** The answer goes straight onto the card. The second answer makes a memory: the page reloads. */
+    answerQuestion: builder.mutation<OurSpaceQuestion, { id: string; text: string }>({
+      query: ({ id, text }) => ({ url: `/questions/${id}/answer`, method: "POST", body: { text } }),
+      transformResponse: (response: { data: { question: OurSpaceQuestion } }) => response.data.question,
+      async onQueryStarted(_, { dispatch, queryFulfilled }): Promise<void> {
+        try {
+          const { data: question } = await queryFulfilled;
+          dispatch(
+            ourSpaceApi.util.updateQueryData("getQuestions", undefined, (draft) => {
+              const i = draft.questions.findIndex((q) => q.id === question.id);
+              if (i >= 0) draft.questions[i] = question;
+            })
+          );
+          if (question.status === "done") dispatch(ourSpaceApi.util.invalidateTags(["OurSpace"]));
+        } catch {
+          // Refused (ran out of time, answered elsewhere): the card reloads to show why.
+          dispatch(ourSpaceApi.util.invalidateTags(["OurSpaceQuestions"]));
+        }
+      },
+    }),
+
     // ── Watchlist ──
 
     /** One tab of the See all window ("active" covers All, Ready and Needs a source). */
@@ -550,4 +698,10 @@ export const {
   useUpdateDateMutation,
   useDeleteDateMutation,
   useSetHolidaysMutation,
+  usePlanMovieNightMutation,
+  useCancelMovieNightMutation,
+  useGetQuestionIdeasQuery,
+  useGetQuestionsQuery,
+  useAskQuestionMutation,
+  useAnswerQuestionMutation,
 } = ourSpaceApi;

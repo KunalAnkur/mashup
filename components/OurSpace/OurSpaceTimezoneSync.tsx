@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
+import { useLocale } from "@/i18n/I18nProvider";
 import type { RootState } from "@/lib/store";
 import { useUpdateTimezoneMutation } from "@/lib/store/api/ourSpaceApi";
 import { ourSpaceEnabled } from "@/constants/common";
@@ -16,7 +17,7 @@ function browserTimezone(): string | null {
 }
 
 /**
- * Tells guardian the signed-in person's timezone, on sign-in and on every visit. Our space uses
+ * Tells guardian the signed-in person's timezone (and the app language), on sign-in and on every visit. Our space uses
  * it for the partner's clock, the streak day and reminders.
  *
  * Sent once per page load per account (and again if the device's timezone changes, e.g. after
@@ -27,6 +28,8 @@ function browserTimezone(): string | null {
 export default function OurSpaceTimezoneSync() {
   const token = useSelector((state: RootState) => state.auth.token);
   const isGuest = useSelector((state: RootState) => Boolean(state.auth.user?.isGuestUser));
+  // The app language goes along: the movie-night email is written in it.
+  const locale = useLocale();
   const [updateTimezone] = useUpdateTimezoneMutation();
   const lastSent = useRef<string | null>(null);
 
@@ -35,17 +38,17 @@ export default function OurSpaceTimezoneSync() {
     const timezone = browserTimezone();
     if (!timezone) return;
 
-    const sentFor = `${token}|${timezone}`;
+    const sentFor = `${token}|${timezone}|${locale}`;
     if (lastSent.current === sentFor) return;
     lastSent.current = sentFor;
 
-    updateTimezone(timezone)
+    updateTimezone({ timezone, locale })
       .unwrap()
       .catch(() => {
         // Not worth bothering the user. Forget it, so the next sign-in or visit sends it again.
         lastSent.current = null;
       });
-  }, [token, isGuest, updateTimezone]);
+  }, [token, isGuest, locale, updateTimezone]);
 
   return null;
 }

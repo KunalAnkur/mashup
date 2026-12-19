@@ -112,6 +112,12 @@ const LATER = (
   </>
 );
 const CHECK = <path d="M5 12.5l4.5 4.5L19 7.5" />;
+const TICKET = (
+  <>
+    <path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v8a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2z" />
+    <path d="M9 6v12" strokeDasharray="2 2" />
+  </>
+);
 const EDIT = (
   <>
     <path d="M4 20h4L19 9l-4-4L4 16z" />
@@ -177,7 +183,7 @@ function useWho(me: OurSpaceMember, partner: OurSpaceMember) {
       : { mine: false, name: firstName(partner.name), photo: partner.photo_thumb_url || partner.photo_url };
 }
 
-function Art({ item, width, height, radius = 8 }: { item: WatchlistItem; width: number; height: number; radius?: number }) {
+export function Art({ item, width, height, radius = 8 }: { item: WatchlistItem; width: number; height: number; radius?: number }) {
   const locale = useLocale();
   if (item.thumbnail_url) {
     return (
@@ -287,8 +293,15 @@ export function UpNext({
 }) {
   const t = useTranslations("ourSpace.watchlist");
   const who = useWho(me, partner);
+  const watchNow = useWatchNow();
   const rowRef = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false, pages: 1, page: 0 });
+
+  // A title with nothing to play yet opens its source step instead.
+  const start = (item: WatchlistItem) => {
+    if (item.source_type === "none") onOpen({ kind: "edit", item, step: 2, from: null });
+    else watchNow(item);
+  };
 
   const measure = useCallback(() => {
     const el = rowRef.current;
@@ -333,8 +346,7 @@ export function UpNext({
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            // Phones open the list from a tile; with only watched titles left there is none, so it shows.
-            className={`${s.pill} !bg-transparent !px-1.5 !text-[#f6f4f2] !shadow-none ${page.counts.active > 0 ? "max-sm:!hidden" : ""}`}
+            className={`${s.pill} !bg-transparent !px-1.5 !text-[#f6f4f2] !shadow-none max-sm:!h-9 max-sm:!text-[13px]`}
             onClick={() => onOpen({ kind: "list" })}
           >
             {t("seeAll")}
@@ -370,14 +382,15 @@ export function UpNext({
           {t("add")}
         </button>
         {page.items.map((item, index) => (
-          <button
+          // Hover (a tap on phones, which focuses the tile) shows its buttons; only See all opens the list.
+          <div
             key={item.id}
-            type="button"
             role="listitem"
-            className={`${s.tile} snap-start cursor-pointer border-0 p-0 text-start text-inherit max-sm:!basis-[120px] max-sm:!rounded-2xl`}
+            tabIndex={-1}
+            aria-label={item.title}
+            className={`${s.tile} snap-start outline-none max-sm:!basis-[120px] max-sm:!rounded-2xl`}
             // By place in the row, so neighbours never share a colour.
             style={{ background: TILE_GRADIENTS[index % TILE_GRADIENTS.length] }}
-            onClick={() => onOpen({ kind: "list", highlight: item.id })}
           >
             <span className={`${s.tileText} max-sm:!p-2.5`}>
               <b className={`${s.serif} line-clamp-3 text-[19px] leading-[1.1] max-sm:!text-[15px]`}>
@@ -385,7 +398,22 @@ export function UpNext({
               </b>
               <span className="text-xs text-white/[.82] max-sm:!text-[10px]">{sub(item)}</span>
             </span>
-          </button>
+            <div className={s.tileOver}>
+              <button type="button" className={s.shPlay} onClick={() => start(item)}>
+                {item.source_type === "none" ? null : <Ic size={14}>{PLAY}</Ic>}
+                {item.source_type === "none" ? t("addSource") : t("watchNow")}
+              </button>
+              <button
+                type="button"
+                className={s.shDots}
+                aria-label={`${t("edit")} · ${item.title}`}
+                title={t("edit")}
+                onClick={() => onOpen({ kind: "edit", item, step: 1, from: null })}
+              >
+                <Ic size={17}>{EDIT}</Ic>
+              </button>
+            </div>
+          </div>
         ))}
       </div>
       {edge.pages > 1 ? (
@@ -410,11 +438,14 @@ export function WatchlistWindow({
   onChange,
   me,
   partner,
+  onMovieNight,
 }: {
   view: WatchlistView | null;
   onChange: (view: WatchlistView | null) => void;
   me: OurSpaceMember;
   partner: OurSpaceMember;
+  /** "Make it movie night" in a title's ⋯ menu: the plan window with that title chosen. */
+  onMovieNight?: (item: WatchlistItem) => void;
 }) {
   const t = useTranslations("ourSpace.watchlist");
   const phone = usePhone();
@@ -442,7 +473,15 @@ export function WatchlistWindow({
       panelClassName={`${ourSpaceFontVars} ${s.w2} ${width} max-sm:!max-w-none`}
     >
       {view?.kind === "list" && !empty ? (
-        <ListView highlight={view.highlight ?? null} fresh={Boolean(view.fresh)} me={me} partner={partner} phone={phone} onChange={onChange} />
+        <ListView
+          highlight={view.highlight ?? null}
+          fresh={Boolean(view.fresh)}
+          me={me}
+          partner={partner}
+          phone={phone}
+          onChange={onChange}
+          onMovieNight={onMovieNight}
+        />
       ) : null}
       {view?.kind === "list" && empty ? <EmptyView phone={phone} onAdd={() => onChange({ kind: "add", from: "list" })} /> : null}
       {view?.kind === "add" ? (
@@ -478,6 +517,7 @@ function ListView({
   partner,
   phone,
   onChange,
+  onMovieNight,
 }: {
   highlight: string | null;
   fresh: boolean;
@@ -485,6 +525,7 @@ function ListView({
   partner: OurSpaceMember;
   phone: boolean;
   onChange: (view: WatchlistView | null) => void;
+  onMovieNight?: (item: WatchlistItem) => void;
 }) {
   const t = useTranslations("ourSpace.watchlist");
   const tErr = useTranslations("ourSpace.errors");
@@ -739,6 +780,20 @@ function ListView({
                         {t("watchTogether")}
                       </button>
                     ) : null}
+                    {!isWatched && onMovieNight ? (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMenu(null);
+                          onChange(null);
+                          onMovieNight(item);
+                        }}
+                      >
+                        <Ic>{TICKET}</Ic>
+                        {t("makeMovieNight")}
+                      </button>
+                    ) : null}
                     {isWatched ? (
                       <button type="button" role="menuitem" onClick={() => act(() => update({ id: item.id, status: "active" }).unwrap())}>
                         <Ic>{UNDO}</Ic>
@@ -826,7 +881,7 @@ function EmptyView({ phone, onAdd }: { phone: boolean; onAdd: () => void }) {
 const looksLikeLink = (text: string) => /^(https?:\/\/|www\.|(m\.)?youtube\.com\/|youtu\.be\/)/i.test(text.trim());
 
 /** "youtu.be/x" → "https://youtu.be/x"; null when it can't be a web address. */
-function toLink(text: string): string | null {
+export function toLink(text: string): string | null {
   const raw = text.trim();
   if (!raw) return null;
   try {

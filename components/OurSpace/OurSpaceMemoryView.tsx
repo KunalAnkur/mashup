@@ -14,6 +14,8 @@ import { AddedTag } from "./OurSpaceAddMemory";
 import { hoursMinutesText, usePhone, useSourceLabel } from "./OurSpaceTogether";
 import { ourSpaceFontVars } from "./fonts";
 import { firstName, shortDay } from "./format";
+import OurSpaceAvatar from "./OurSpaceAvatar";
+import { QuestionPaper, useQuestionText } from "./OurSpaceQuestion";
 import s from "./ourSpace.module.css";
 
 function Ic({ size = 16, children }: { size?: number; children: ReactNode }) {
@@ -58,18 +60,23 @@ export default function MemoryView({
   memory,
   meId,
   partnerName,
+  photos,
   onClose,
 }: {
   memory: OurSpaceMemory | null;
   meId: string;
   partnerName: string;
+  /** Faces for a question memory's answers. */
+  photos?: { me: string | null; partner: string | null; myName: string };
   onClose: () => void;
 }) {
   const t = useTranslations("ourSpace.memories");
   const tTo = useTranslations("ourSpace.together");
   const tErr = useTranslations("ourSpace.errors");
+  const tQ = useTranslations("ourSpace.question");
   const locale = useLocale();
   const phone = usePhone();
+  const questionText = useQuestionText();
   const sourceLabel = useSourceLabel();
   const [rename, { isLoading: renaming }] = useRenameMemoryMutation();
   const [remove, { isLoading: removing }] = useDeleteMemoryMutation();
@@ -94,7 +101,12 @@ export default function MemoryView({
   const lower = (text: string) => text.charAt(0).toLocaleLowerCase(locale) + text.slice(1);
   const kindName = (x: OurSpaceMemory) =>
     x.kind === "game_night" ? tTo("gameNight") : tTo("filmNight");
-  const main = m ? m.title || m.auto_title || sourceLabel(m.source_type) || kindName(m) : "";
+  const q = m?.kind === "question" ? m.question ?? null : null;
+  const main = q
+    ? questionText(q.text, q.suggestion_key)
+    : m
+      ? m.title || m.auto_title || sourceLabel(m.source_type) || kindName(m)
+      : "";
   const date = m ? shortDay(`${m.happened_on}T12:00:00Z`, locale) : "";
 
   const save = async () => {
@@ -226,10 +238,14 @@ export default function MemoryView({
       <div className="flex items-center gap-4">
         <div className="w-[90px] shrink-0">
           <div className={`${s.polaroid} !w-auto`}>
-            <div className="h-[70px] rounded-[2px] bg-[#2a1424] bg-cover bg-center" style={{ backgroundImage: `url(${bigPicture(m)})` }} />
+            {q ? (
+              <QuestionPaper text={main} className="h-[70px] !p-2 [&_.line-clamp-4]:!text-[10px]" />
+            ) : (
+              <div className="h-[70px] rounded-[2px] bg-[#2a1424] bg-cover bg-center" style={{ backgroundImage: `url(${bigPicture(m)})` }} />
+            )}
             <div style={{ padding: "9px 4px 12px" }}>
               <div dir="auto" className={`${s.hand} truncate text-base leading-none`}>
-                {main}
+                {q ? tQ("title") : main}
               </div>
             </div>
           </div>
@@ -295,7 +311,7 @@ export default function MemoryView({
       onClose={close}
       ariaLabel={main}
       overlayClassName="!bg-[rgba(6,4,9,.74)] !backdrop-blur-[5px] max-sm:!items-end max-sm:!p-0"
-      panelClassName={`${ourSpaceFontVars} ${mode === "delete" ? "sm:max-w-[440px]" : "sm:max-w-[760px]"} max-sm:!max-w-none`}
+      panelClassName={`${ourSpaceFontVars} ${mode === "delete" ? "sm:max-w-[440px]" : q ? "sm:max-w-[480px]" : "sm:max-w-[760px]"} max-sm:!max-w-none`}
     >
       <div
         className={`${s.dtWin} gap-[18px] p-[26px] max-sm:!rounded-b-none max-sm:!px-5 max-sm:!pb-7 max-sm:!pt-2.5 max-h-[calc(100dvh-32px)] overflow-y-auto max-sm:max-h-[calc(100dvh-70px)]`}
@@ -304,6 +320,54 @@ export default function MemoryView({
         {phone ? <span className={s.dtGrab} aria-hidden="true" /> : null}
         {mode === "delete" ? (
           deleteContent
+        ) : q && m ? (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13px] text-[#a39da7]">
+                {date} · {q.asked_by === meId ? tQ("youAsked") : tQ("theyAsked", { name: partner })}
+              </span>
+              {closeButton(34)}
+            </div>
+            <h2 dir="auto" className={`${s.serif} m-0 break-words text-[26px] font-semibold leading-tight`}>
+              {main}
+            </h2>
+            <div className="flex flex-col gap-3.5">
+              {[...q.answers]
+                .sort((a, b) => Number(b.user_id === q.asked_by) - Number(a.user_id === q.asked_by))
+                .map((a) => {
+                  const mine = a.user_id === meId;
+                  return (
+                    <div key={a.user_id} className="grid grid-cols-[40px_minmax(0,1fr)] items-start gap-3">
+                      <OurSpaceAvatar
+                        name={mine ? photos?.myName ?? "" : partnerName}
+                        photoUrl={(mine ? photos?.me : photos?.partner) ?? null}
+                        size={40}
+                      />
+                      <div className="min-w-0">
+                        <div dir="auto" className="mb-1.5 text-[13px] font-bold text-[#ede7f0]">
+                          {mine ? t("you") : partner}
+                        </div>
+                        <div
+                          dir="auto"
+                          className="whitespace-pre-wrap break-words rounded-[6px_18px_18px_18px] bg-[#221a28] px-4 py-3.5 text-[15px] leading-snug rtl:rounded-[18px_6px_18px_18px]"
+                        >
+                          {a.text}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                className="cursor-pointer border-0 bg-transparent p-0 text-[14px] font-semibold text-[#fca5a5]"
+                onClick={() => setMode("delete")}
+              >
+                {t("deleteBoth")}
+              </button>
+            </div>
+          </>
         ) : (
           <>
             <div className="flex items-center justify-between gap-3">
