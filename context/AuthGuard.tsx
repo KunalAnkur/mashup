@@ -50,9 +50,14 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         //   console.error("Failed to fetch subscription:", error);
         // }
       }
-    } catch {
-      dispatch(logout());
-      dispatch(clearSubscription());
+    } catch (error) {
+      // Only the server refusing the token signs out. A server that is down, restarting or busy
+      // (no answer, 5xx, 429) must not end everyone's session; the next visit checks again.
+      const status = (error as { status?: unknown })?.status;
+      if (typeof status === "number" && status >= 400 && status < 500 && status !== 429) {
+        dispatch(logout());
+        dispatch(clearSubscription());
+      }
     }
   };
 
