@@ -959,7 +959,8 @@
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
-      "network": "No connection. Check it and try again."
+      "network": "No connection. Check it and try again.",
+      "memoryGone": "This memory was deleted."
     },
     "together": {
       "watchTogether": "Watch together",
@@ -1260,7 +1261,13 @@
       "renameHint": "{name} sees the new name too",
       "saveName": "Save",
       "deleteBody": "“{title}” goes away for you and {name}. Your hours together and your streak stay the same.",
-      "deleteBoth": "Delete for both"
+      "deleteBoth": "Delete for both",
+      "seeAll": "See all",
+      "filterAll": "All",
+      "filterNights": "Nights together",
+      "filterQuestions": "Questions",
+      "filterAdded": "Added",
+      "emptyFilter": "Nothing here yet"
     },
     "movieNight": {
       "plan": "Plan a movie night",

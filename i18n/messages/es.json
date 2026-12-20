@@ -959,7 +959,8 @@
     },
     "errors": {
       "generic": "Algo salió mal. Inténtalo de nuevo.",
-      "network": "Sin conexión. Revísala e inténtalo de nuevo."
+      "network": "Sin conexión. Revísala e inténtalo de nuevo.",
+      "memoryGone": "Este recuerdo se ha eliminado."
     },
     "together": {
       "watchTogether": "Ver juntos",
@@ -1270,7 +1271,13 @@
       "renameHint": "{name} también ve el nombre nuevo",
       "saveName": "Guardar",
       "deleteBody": "“{title}” desaparece para ti y para {name}. Vuestras horas juntos y vuestra racha no cambian.",
-      "deleteBoth": "Borrar para los dos"
+      "deleteBoth": "Borrar para los dos",
+      "seeAll": "Ver todo",
+      "filterAll": "Todo",
+      "filterNights": "Noches juntos",
+      "filterQuestions": "Preguntas",
+      "filterAdded": "Añadidos",
+      "emptyFilter": "Aún no hay nada aquí"
     },
     "movieNight": {
       "plan": "Planear una noche de cine",

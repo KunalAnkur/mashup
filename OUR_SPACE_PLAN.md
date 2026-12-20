@@ -4,9 +4,9 @@
 
 **Not in this plan:** the room redesign (paused). The only room work here is the **backend hook** that records "watched together". The visible room additions (name chip, Save moment button, link card, leave window) come back as Phase 7, once their designs are final.
 
-## Where we are (updated 2026-12-19)
+## Where we are (updated 2026-12-20)
 
-All work is on branch `our-space` in **costume, guardian and communication**. Everything up to "Add a memory" is committed and pushed; **movie night (with her review fixes) and the daily question are built and tested, staged but not committed yet** (2026-12-19). Nothing is merged into `dev`/`main` and nothing is on the live site yet.
+All work is on branch `our-space` in **costume, guardian and communication**. Everything through movie night and the daily question is committed and pushed (2026-12-20: guardian 74b6e5e, costume 07624e2). Nothing is merged into `dev`/`main` and nothing is on the live site yet.
 
 | Phase | State |
 |---|---|
@@ -14,25 +14,42 @@ All work is on branch `our-space` in **costume, guardian and communication**. Ev
 | 1 · Linking | ✅ Done: invite (link + email), accept page, unlink/relink, sidebar + phone tabs, landing rule, own photo |
 | 2 · Watching together | ✅ Done: presence from rooms, streak, hours, auto memories, live "is watching · Join", source picker, bell, 20:00 nudge |
 | 3 · Watchlist | ✅ Done: Up next row, list window (poster shelf), add/edit, Pick for us, Watch now, mark watched |
-| 4 · Movie night, dates, visit | ✅ Dates + visit: done, committed and pushed (2026-12-15). Movie night: ✅ built in guardian and costume from canvas page "NEW · 14 Movie night", tested (2026-12-18), her review fixes done (2026-12-19), **staged, not committed yet** |
-| 5 · Daily question | ✅ Built in guardian and costume from canvas page "NEW · 15 Daily question" (boards DQ-1..DQ-5), tested (2026-12-19), **staged, not committed yet** |
-| 6 · Memories page | 🔨 "Add a memory" and opening a memory ✅ done, committed and pushed. The Memories page itself (wall, filters, months) is not started |
+| 4 · Movie night, dates, visit | ✅ Dates + visit: done, committed and pushed (2026-12-15). Movie night: ✅ built in guardian and costume from canvas page "NEW · 14 Movie night", tested (2026-12-18), her review fixes done (2026-12-19), committed and pushed (2026-12-20) |
+| 5 · Daily question | ✅ Built in guardian and costume from canvas page "NEW · 15 Daily question" (boards DQ-1..DQ-5), tested, her review fixes done (one question each a day, live card, slider), committed and pushed (2026-12-20) |
+| 6 · Memories | ✅ "Add a memory" and opening a memory: committed and pushed. **See all window** (not a page, her call 2026-12-20): built in guardian and costume from canvas page "NEW · 17 Memories · See all" (boards MS-1..MS-4) and tested (2026-12-20), **not committed yet** (she commits). Page "NEW · 16 Memories page" (MP-1..MP-5) is not used |
 | 7 · Room additions | ⏳ Waits for the room designs |
 | 8 · Money moments + gift | ⏳ Not started |
 
 **Agreed order from here:**
 1. ~~Dates + visit.~~ Done.
 2. ~~Add a memory.~~ Done.
-3. ~~Movie night.~~ Done (waiting for her commit).
-4. ~~Daily question.~~ Done (waiting for her commit).
-5. Next: her pick (Memories page, or the room additions once their designs exist).
+3. ~~Movie night.~~ Done.
+4. ~~Daily question.~~ Done.
+5. ~~Memories See all window.~~ Built and tested 2026-12-20, waiting for her commit. "Watch it again" (needs the room to keep the link, a communication change) is still left out.
+6. Next: Phase 7 waits for the room designs; Phase 8 (money moments + gift) after that.
 
 **Tests:**
-- guardian: `npx jest --runInBand test/our-space`, 332 passing (21 in `questions.test.ts`).
+- guardian: `npx jest --runInBand test/our-space`, 343 passing (21 in `questions.test.ts`, 11 in `memories-list.test.ts`).
 - communication: `test/our-space-presence.test.ts`, 23 passing.
 - Every screen is also checked in the browser in en/tr/es/ar (Arabic right-to-left), on desktop and at 375/360 px phone width.
 
 ### Changes made while building (these replace the older text below)
+
+**Memories See all window (2026-12-20)**
+- guardian: `GET /our-space/memories?filter=all|nights|questions|added&cursor=<memory id>` gives 20 a page, newest first (date, then time added, then id), plus `next_cursor` and the count for each filter. A deleted memory still works as a cursor; another couple's memory gives 400. No new table or migration.
+- costume: `OurSpaceMemoriesWindow.tsx`. "See all" sits next to "+ Add" on the Memories row and shows once there is a memory. Filters with counts, month headings (the year added when it isn't this year), 5 columns (4 under 1024 px, 2 on the phone sheet with Add pinned at the bottom), more loads on scroll, skeletons while loading, "Try again" on an error. Tapping a polaroid opens the same memory window on top; renaming, deleting and adding update the list and the row. A new memory glows in its place; if the filter hides it, the list switches to All.
+- Shared fixes: only the top window answers Esc/Tab (`Modal.tsx`), and the "added" toast is portaled to the body so it shows over windows.
+- Second test pass (her "every scenario" check, 2026-12-20) found and fixed:
+  - Paging lost memories when many were written in the same millisecond: Postgres keeps microseconds, a JavaScript Date doesn't, so the page edge is now compared inside the database (test added).
+  - "Theo added a memory" in the bell did nothing when the memory wasn't among the 8 on the row (an older date): See all now opens, loads pages until it finds it, scrolls to it and makes it glow.
+  - Keyboard focus fell onto the page after a delete, on "Delete for both?" and after renaming: it now stays in the window ("Keep it" gets the focus, then the button you came from). Tab can no longer leave an open window.
+  - After adding a memory, the list jumped back to it each time an older page loaded while scrolling; it scrolls to it once now.
+- Third pass (the partner changes memories while the window is open, 2026-12-20):
+  - Before: the row caught a partner's new memory (bell count), the open window never did, and a partner's rename or delete reached neither (no bell note).
+  - Now `GET /our-space/status` also gives `memories_changed_at` (newest `updated_at` of the couple's memories, deleted ones too). The page already asks every 30 s; when it moves, the row and the window reload. Tested: add, rename, delete by Theo show for Maya within about 15–30 s, counts too; the list doesn't jump when one is added above where you are.
+  - An open memory shows the partner's new name; a rename being typed is kept. Saving a rename of a memory the partner just deleted says "This memory was deleted." and closes; deleting it too just closes.
+  - Messages (errors, notices) now render in the body above open windows (`app/ClientRoot.tsx`); before, they showed dimmed behind any window in the app.
+- Final check (2026-12-20): all 343 guardian tests; communication untouched; costume type-check and lint add no new errors (the old ones in other files stay); production build OK; no console or hydration errors. The shared window changes were also tried outside Memories: "Join with a code" (Tab stays in, Esc closes, focus back on the button) and Up next's list and add windows. A message on a page with no window open shows as before.
 
 **Live status**
 - Rooms report a join or a leave **the moment it happens**: a `live_only` report that counts no minutes, and `left_user_ids` clears the person at once.
@@ -92,8 +109,8 @@ All work is on branch `our-space` in **costume, guardian and communication**. Ev
 - After saving: the polaroid glows with sparkles and comes first in the row (even if older than the eight shown); a cream toast "Added to your memories · Maya can see it" with Undo stays 6 s.
 - Tapping any memory opens it (canvas board Memories-v1-Actions, "5 · Open a memory"): the big polaroid (full photo) and its details. Details are When / What / Added by for added memories, and When / Watched together / How for saved nights. Under them: **Rename** (typed right on the polaroid's caption, "Maya sees the new name too", board "2 · Add a name") and **Delete** (board "3 · Delete": "Delete for both of you?", Keep it / Delete for both). On phone it is a sheet from the bottom. Any memory can be deleted; deleting removes the photo from the bucket and takes back the partner's bell note. "Watch it again" from the board is not built yet (needs the room to start with that source).
 - Bell: `partner_added_memory`, "Theo added a memory", the name in handwriting and the photo/painting in a cream frame. Tapping it scrolls to the memory and makes it glow. No email. Added memories never change the streak or hours.
-- Ways in: the "+ Add" pill and the empty frame at the end of the Memories row, and the example card before any memory. "After a visit ends" and the Memories page's own button come with the Memories page.
-- Not yet: changing the picture of a saved memory (the boards mention it; it comes with the Memories page).
+- Ways in: the "+ Add" pill and the empty frame at the end of the Memories row, and the example card before any memory. "After a visit ends" and the See all window's own button come with the See all window.
+- Not yet: changing the picture of a saved memory (the boards mention it; not in the See all window either).
 - guardian: `services/our-space-memories.service.ts`, `POST /memories`, `DELETE /memories/:id`, memory view now has `created_by`, `art_key`, `place`, `photo_url`, `photo_thumb_url`. New column `memories.place` (`migrations/add-our-space-memory-place.ts`).
 - costume: `components/OurSpace/OurSpaceAddMemory.tsx`, `components/OurSpace/OurSpaceMemoryView.tsx` (open a memory), `MemoriesRow` in `OurSpaceTogether.tsx`, bell row, strings under `ourSpace.memories` in all 4 languages. Two new paintings: `cinema.webp`, `couch.webp`.
 
@@ -418,7 +435,7 @@ Rate limits use the existing `express-rate-limit`. The strict ones are invites, 
 
 ## 7. Phases
 
-Each phase ships **backend + frontend together**, with all 4 languages, RTL and phone, and jest e2e tests for the new guardian routes. We agree the API contract (request/response types) at the start of each phase so both sides can work at the same time.
+Each phase ships **backend + frontend together**, with all 4 languages, RTL and phone, and jest e2e tests for the new guardian routes. **Rule (owner, 2026-12-20): nothing new is done until it is tested properly:** jest for every new route (errors and both partners), and every click, window and state tried in the browser in en/tr/es/ar, desktop and 375/360 px, plus type-check and build. See MOVMASH.md §0.1 rule 8. We agree the API contract (request/response types) at the start of each phase so both sides can work at the same time.
 
 ### Phase 0 · Foundations (~3–4 days) ✅ done
 - **Backend:**
@@ -504,10 +521,10 @@ Each phase ships **backend + frontend together**, with all 4 languages, RTL and 
 - **Frontend:** question card (ask, suggestions, answer, reveal) and the empty state with 3 suggestions.
 - *Needs final design for:* the question flow.
 
-### Phase 6 · Memories page (~1.5 weeks)
+### Phase 6 · Memories (~1.5 weeks)
 - **Backend:** list with filters + cursor, add memory (photo optional), rename, delete for both, stats (hours by source).
 - **Frontend:**
-  - polaroid Memories page (**sample A**, the wall)
+  - See all window on the Memories row (polaroids, same window as Up next's list; no separate page)
   - Add a memory window with live polaroid preview
   - memory detail
   - "Watch it again"
@@ -543,7 +560,7 @@ Each phase ships **backend + frontend together**, with all 4 languages, RTL and 
 |---|---|
 | D1 | Game nights count as **memories and streak days**, but **not hours** |
 | D3 | No account-deletion feature exists, so there's no deletion flow to build |
-| D4 | Memories page uses **polaroid sample A** (the wall) |
+| D4 | Memories use **polaroid sample A**; all memories open in a **See all window**, not a page (2026-12-20) |
 | D5 | Couple monthly is **$5.99**. `guardian/scripts/seed-subscription-plans.ts` still says 3.99 (and its yearly price is worked out from 3.99), so the seed needs fixing |
 | D6 | "Add a memory" **includes the optional photo** |
 | D7 | Release to **everyone at once**, with an off switch only |

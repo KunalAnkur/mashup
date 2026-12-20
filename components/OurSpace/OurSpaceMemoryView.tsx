@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { Modal } from "@/components/UI";
 import { ourSpaceArt } from "@/constants/assets";
@@ -17,6 +17,9 @@ import { firstName, shortDay } from "./format";
 import OurSpaceAvatar from "./OurSpaceAvatar";
 import { QuestionPaper, useQuestionText } from "./OurSpaceQuestion";
 import s from "./ourSpace.module.css";
+
+/** The memory isn't there any more (deleted by the partner while it was open). */
+const isGone = (error: unknown) => (error as { status?: unknown } | null)?.status === 404;
 
 function Ic({ size = 16, children }: { size?: number; children: ReactNode }) {
   return (
@@ -62,6 +65,7 @@ export default function MemoryView({
   partnerName,
   photos,
   onClose,
+  onDeleted,
 }: {
   memory: OurSpaceMemory | null;
   meId: string;
@@ -69,6 +73,8 @@ export default function MemoryView({
   /** Faces for a question memory's answers. */
   photos?: { me: string | null; partner: string | null; myName: string };
   onClose: () => void;
+  /** Right after a delete, before the lists reload: lets a list drop the card at once. */
+  onDeleted?: (id: string) => void;
 }) {
   const t = useTranslations("ourSpace.memories");
   const tTo = useTranslations("ourSpace.together");
@@ -82,15 +88,32 @@ export default function MemoryView({
   const [remove, { isLoading: removing }] = useDeleteMemoryMutation();
   const [mode, setMode] = useState<"view" | "rename" | "delete">("view");
   const [value, setValue] = useState("");
-  // The open memory stays on screen while the window closes.
+  // The open memory stays on screen while the window closes. A newer copy of the same memory
+  // (the partner renamed it) shows at once, without leaving a rename you're typing.
   const [shown, setShown] = useState<OurSpaceMemory | null>(memory);
   useEffect(() => {
+    if (memory) setShown(memory);
+  }, [memory]);
+  useEffect(() => {
     if (memory) {
-      setShown(memory);
       setValue(memory.title ?? "");
       setMode("view");
     }
-  }, [memory]);
+    // Only when another memory opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [memory?.id]);
+  // Back from renaming or from "Delete for both?", the button that started it gets the focus
+  // again (the field or the question it was on is gone), unless something else already has it.
+  const renameRef = useRef<HTMLButtonElement>(null);
+  const deleteRef = useRef<HTMLButtonElement>(null);
+  const lastMode = useRef(mode);
+  useEffect(() => {
+    const was = lastMode.current;
+    lastMode.current = mode;
+    if (mode !== "view" || (document.activeElement && document.activeElement !== document.body)) return;
+    if (was === "rename") renameRef.current?.focus();
+    if (was === "delete") deleteRef.current?.focus();
+  }, [mode]);
   const busy = renaming || removing;
   const close = () => !busy && onClose();
 
@@ -117,8 +140,12 @@ export default function MemoryView({
       await rename({ id: m.id, title }).unwrap();
       setShown({ ...m, title: title || null });
       setMode("view");
-    } catch {
-      showError(tErr("generic"));
+    } catch (error) {
+      if (!isGone(error)) return showError(tErr("generic"));
+      // The partner deleted it meanwhile.
+      showError(tErr("memoryGone"));
+      onDeleted?.(m.id);
+      onClose();
     }
   };
 
@@ -126,10 +153,12 @@ export default function MemoryView({
     if (!m) return;
     try {
       await remove(m.id).unwrap();
-      onClose();
-    } catch {
-      showError(tErr("generic"));
+    } catch (error) {
+      // Already deleted by the partner: what you asked for is done.
+      if (!isGone(error)) return showError(tErr("generic"));
     }
+    onDeleted?.(m.id);
+    onClose();
   };
 
   const rows: [string, string][] = [];
@@ -258,6 +287,7 @@ export default function MemoryView({
           className={`${s.pill} !h-12 flex-1 justify-center !bg-white/[0.06] !text-[#f6f4f2]`}
           onClick={() => setMode("view")}
           disabled={busy}
+          autoFocus
         >
           {t("keep")}
         </button>
@@ -276,11 +306,18 @@ export default function MemoryView({
 
   const actions = (
     <div className="mt-5 flex gap-2.5">
-      <button type="button" className={`${s.pill} !h-[46px]`} onClick={() => setMode("rename")} disabled={mode === "rename"}>
+      <button
+        ref={renameRef}
+        type="button"
+        className={`${s.pill} !h-[46px]`}
+        onClick={() => setMode("rename")}
+        disabled={mode === "rename"}
+      >
         <Ic size={15}>{PEN}</Ic>
         {t("rename")}
       </button>
       <button
+        ref={deleteRef}
         type="button"
         aria-label={t("delete")}
         className={`${s.pill} !h-[46px] !w-[46px] justify-center !bg-[rgba(225,29,72,.12)] !p-0 !text-[#fb7185]`}
@@ -360,6 +397,7 @@ export default function MemoryView({
             </div>
             <div className="flex justify-end">
               <button
+                ref={deleteRef}
                 type="button"
                 className="cursor-pointer border-0 bg-transparent p-0 text-[14px] font-semibold text-[#fca5a5]"
                 onClick={() => setMode("delete")}

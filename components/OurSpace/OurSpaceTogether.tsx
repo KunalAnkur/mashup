@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ImSpinner2 } from "react-icons/im";
@@ -483,6 +483,7 @@ export function MemoriesRow({
   fresh,
   focus,
   onAdd,
+  onSeeAll,
   photos,
 }: {
   memories: OurSpaceMemory[];
@@ -495,14 +496,13 @@ export function MemoriesRow({
   fresh: OurSpaceMemory | null;
   focus: MemoryFocus | null;
   onAdd: () => void;
+  /** "See all": every memory, in a window like Up next's. */
+  onSeeAll: () => void;
 }) {
   const t = useTranslations("ourSpace.together");
   const tEx = useTranslations("ourSpace.examples");
   const tMem = useTranslations("ourSpace.memories");
-  const tQ = useTranslations("ourSpace.question");
   const locale = useLocale();
-  const sourceLabel = useSourceLabel();
-  const questionText = useQuestionText();
   const [editing, setEditing] = useState<OurSpaceMemory | null>(null);
   const [focusGlow, setFocusGlow] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -535,8 +535,6 @@ export function MemoriesRow({
     ? unit(locale, Math.floor(totalSeconds / 3600), "hour", "long")
     : unit(locale, Math.max(1, Math.round(totalSeconds / 60)), "minute", "long");
   const tilts = ["-rotate-3", "rotate-2", "-rotate-[1.5deg]", "rotate-3"];
-  const kindLabel = (m: OurSpaceMemory) => (m.kind === "game_night" ? t("gameNight") : t("filmNight"));
-  const partner = firstName(partnerName);
 
   return (
     <section ref={sectionRef} className="flex flex-col gap-3.5" aria-label={tEx("memoriesTitle")}>
@@ -547,89 +545,33 @@ export function MemoriesRow({
             <span className="font-parkinsans text-[12px] font-normal text-[#a39da7] sm:text-[14px]"> · {t("hoursTogether", { time: hours })}</span>
           ) : null}
         </h2>
-        <button type="button" aria-label={tMem("addMemory")} className={`${s.pill} shrink-0 max-sm:!px-2.5`} onClick={onAdd}>
-          <LuPlus size={15} aria-hidden="true" />
-          <span className="max-sm:hidden">{tEx("add")}</span>
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            className={`${s.pill} !bg-transparent !px-1.5 !text-[#f6f4f2] !shadow-none max-sm:!h-9 max-sm:!text-[13px]`}
+            onClick={onSeeAll}
+          >
+            {tMem("seeAll")}
+          </button>
+          <button type="button" aria-label={tMem("addMemory")} className={`${s.pill} shrink-0 max-sm:!px-2.5`} onClick={onAdd}>
+            <LuPlus size={15} aria-hidden="true" />
+            <span className="max-sm:hidden">{tEx("add")}</span>
+          </button>
+        </div>
       </div>
       <div className={`${s.scrollRow} items-start gap-5 px-2 pb-4 pt-4 sm:gap-7`}>
-        {shown.map((m, i) => {
-          if (m.kind === "question" && m.question) {
-            const glow = glowing === m.id;
-            const text = questionText(m.question.text, m.question.suggestion_key);
-            const asker = m.question.asked_by === meId ? tQ("youAsked") : tQ("theyAsked", { name: partner });
-            const date = memoryDay(m.happened_on, locale);
-            return (
-              <button
-                key={m.id}
-                type="button"
-                data-memory={m.id}
-                className={`${s.polaroid} ${tilts[i % tilts.length]} ${glow ? s.amGlow : ""} !w-[140px] cursor-pointer !p-2 !pb-0 text-start sm:!w-[200px] sm:!p-2.5 sm:!pb-0`}
-                onClick={() => setEditing(m)}
-                aria-label={`${tQ("title")} · ${text} · ${date}`}
-              >
-                <QuestionPaper text={text} className="h-[110px] sm:h-[150px]" />
-                <span className="block px-0.5 pb-2.5 pt-1.5 sm:px-1 sm:pb-3 sm:pt-2">
-                  <span className={`${s.hand} block truncate text-[20px] leading-none sm:text-2xl`}>{tQ("title")}</span>
-                  <span className="block truncate text-[10px] text-[#7a6f80] sm:text-[11px]">
-                    {date} · {asker}
-                  </span>
-                </span>
-              </button>
-            );
-          }
-          const added = Boolean(m.created_by);
-          const mine = m.created_by === meId;
-          const named = m.title || m.auto_title;
-          const main = named || sourceLabel(m.source_type) || kindLabel(m);
-          const date = memoryDay(m.happened_on, locale);
-          const detail = added
-            ? mine
-              ? tMem("addedByYouLine")
-              : tMem("addedByThemLine", { name: partner })
-            : named
-              ? sourceLabel(m.source_type) || kindLabel(m)
-              : m.seconds
-                ? hoursMinutesText(locale, m.seconds)
-                : kindLabel(m);
-          const glow = glowing === m.id;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              data-memory={m.id}
-              className={`${s.polaroid} ${tilts[i % tilts.length]} ${glow ? s.amGlow : ""} !w-[140px] cursor-pointer !p-2 !pb-0 text-start sm:!w-[200px] sm:!p-2.5 sm:!pb-0`}
-              onClick={() => setEditing(m)}
-              aria-label={`${main} · ${date}${m.title ? "" : ` · ${t("addName")}`}`}
-            >
-              {glow ? (
-                <>
-                  <span className={s.amSpark} style={{ insetInlineStart: -12, top: -8 }} aria-hidden="true">✦</span>
-                  <span className={s.amSpark} style={{ insetInlineEnd: -10, top: 30, fontSize: 13 }} aria-hidden="true">✦</span>
-                  <span className={s.amSpark} style={{ insetInlineStart: 40, top: -14, fontSize: 12 }} aria-hidden="true">✦</span>
-                </>
-              ) : null}
-              <span
-                className="relative block h-[110px] bg-[#2a1424] bg-cover bg-center sm:h-[150px]"
-                style={{ backgroundImage: `url(${memoryPicture(m)})` }}
-              >
-                {added ? (
-                  <AddedTag label={mine ? tMem("addedByYou") : tMem("addedByThem", { name: partner })} />
-                ) : m.title ? null : (
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-[13px] font-bold text-white sm:text-sm">
-                    {t("addName")}
-                  </span>
-                )}
-              </span>
-              <span className="block px-0.5 pb-2.5 pt-1.5 sm:px-1 sm:pb-3 sm:pt-2">
-                <span dir="auto" className={`${s.hand} block truncate text-[20px] leading-none sm:text-2xl`}>{main}</span>
-                <span className="block truncate text-[10px] text-[#7a6f80] sm:text-[11px]">
-                  {date} · {detail}
-                </span>
-              </span>
-            </button>
-          );
-        })}
+        {shown.map((m, i) => (
+          <MemoryPolaroid
+            key={m.id}
+            memory={m}
+            meId={meId}
+            partnerName={partnerName}
+            glow={glowing === m.id}
+            look="row"
+            className={tilts[i % tilts.length]}
+            onOpen={() => setEditing(m)}
+          />
+        ))}
         <button
           type="button"
           className={`${s.polaroid} ${s.polaroidGhost} -rotate-2 !w-[140px] cursor-pointer !p-2 !pb-0 sm:!w-[200px] sm:!p-2.5 sm:!pb-0`}
@@ -644,8 +586,128 @@ export function MemoriesRow({
           <span className="h-[40px] sm:h-[46px]" />
         </button>
       </div>
-      <MemoryView memory={editing} meId={meId} partnerName={partnerName} photos={photos} onClose={() => setEditing(null)} />
+      <MemoryView
+        // The newest copy, so a rename by the partner shows in the open memory too.
+        memory={editing ? shown.find((m) => m.id === editing.id) ?? editing : null}
+        meId={meId}
+        partnerName={partnerName}
+        photos={photos}
+        onClose={() => setEditing(null)}
+      />
     </section>
   );
 }
 
+/** Sizes of a memory polaroid: in the row on Our space, and in the See all window's grid. */
+const POLAROID_LOOK = {
+  row: {
+    frame: "!w-[140px] !p-2 !pb-0 sm:!w-[200px] sm:!p-2.5 sm:!pb-0",
+    picture: "h-[110px] sm:h-[150px]",
+    caption: "px-0.5 pb-2.5 pt-1.5 sm:px-1 sm:pb-3 sm:pt-2",
+    main: "text-[20px] sm:text-2xl",
+  },
+  grid: {
+    frame: "!w-auto min-w-0 !p-2.5 !pb-0",
+    picture: "h-[112px] sm:h-[128px]",
+    caption: "px-1 pb-3 pt-2",
+    main: "text-[20px] sm:text-[22px]",
+  },
+} as const;
+
+/** One memory as a polaroid: its picture (or the question on paper), a hand-written name and a small line. */
+export function MemoryPolaroid({
+  memory: m,
+  meId,
+  partnerName,
+  glow,
+  look,
+  className = "",
+  style,
+  onOpen,
+}: {
+  memory: OurSpaceMemory;
+  meId: string;
+  partnerName: string;
+  /** Just added or opened from the bell: a pink glow and sparkles. */
+  glow: boolean;
+  look: keyof typeof POLAROID_LOOK;
+  /** The tilt. */
+  className?: string;
+  style?: CSSProperties;
+  onOpen: () => void;
+}) {
+  const t = useTranslations("ourSpace.together");
+  const tMem = useTranslations("ourSpace.memories");
+  const tQ = useTranslations("ourSpace.question");
+  const locale = useLocale();
+  const sourceLabel = useSourceLabel();
+  const questionText = useQuestionText();
+  const size = POLAROID_LOOK[look];
+  const partner = firstName(partnerName);
+  const date = memoryDay(m.happened_on, locale);
+  const frame = `${s.polaroid} ${className} ${glow ? s.amGlow : ""} ${size.frame} cursor-pointer text-start`;
+  const sparkles = glow ? (
+    <>
+      <span className={s.amSpark} style={{ insetInlineStart: -12, top: -8 }} aria-hidden="true">✦</span>
+      <span className={s.amSpark} style={{ insetInlineEnd: -10, top: 30, fontSize: 13 }} aria-hidden="true">✦</span>
+      <span className={s.amSpark} style={{ insetInlineStart: 40, top: -14, fontSize: 12 }} aria-hidden="true">✦</span>
+    </>
+  ) : null;
+
+  if (m.kind === "question" && m.question) {
+    const text = questionText(m.question.text, m.question.suggestion_key);
+    const asker = m.question.asked_by === meId ? tQ("youAsked") : tQ("theyAsked", { name: partner });
+    return (
+      <button type="button" data-memory={m.id} className={frame} style={style} onClick={onOpen} aria-label={`${tQ("title")} · ${text} · ${date}`}>
+        {sparkles}
+        <QuestionPaper text={text} className={size.picture} />
+        <span className={`block ${size.caption}`}>
+          <span className={`${s.hand} block truncate leading-none ${size.main}`}>{tQ("title")}</span>
+          <span className="block truncate text-[10px] text-[#7a6f80] sm:text-[11px]">
+            {date} · {asker}
+          </span>
+        </span>
+      </button>
+    );
+  }
+
+  const kindLabel = m.kind === "game_night" ? t("gameNight") : t("filmNight");
+  const added = Boolean(m.created_by);
+  const mine = m.created_by === meId;
+  const named = m.title || m.auto_title;
+  const main = named || sourceLabel(m.source_type) || kindLabel;
+  const detail = added
+    ? mine
+      ? tMem("addedByYouLine")
+      : tMem("addedByThemLine", { name: partner })
+    : named
+      ? sourceLabel(m.source_type) || kindLabel
+      : m.seconds
+        ? hoursMinutesText(locale, m.seconds)
+        : kindLabel;
+  return (
+    <button
+      type="button"
+      data-memory={m.id}
+      className={frame}
+      style={style}
+      onClick={onOpen}
+      aria-label={`${main} · ${date}${m.title ? "" : ` · ${t("addName")}`}`}
+    >
+      {sparkles}
+      <span className={`relative block bg-[#2a1424] bg-cover bg-center ${size.picture}`} style={{ backgroundImage: `url(${memoryPicture(m)})` }}>
+        {added ? (
+          <AddedTag label={mine ? tMem("addedByYou") : tMem("addedByThem", { name: partner })} />
+        ) : m.title ? null : (
+          <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-[13px] font-bold text-white sm:text-sm">{t("addName")}</span>
+        )}
+      </span>
+      <span className={`block ${size.caption}`}>
+        <span dir="auto" className={`${s.hand} block truncate leading-none ${size.main}`}>{main}</span>
+        <span className="block truncate text-[10px] text-[#7a6f80] sm:text-[11px]">
+          {date} · {detail}
+        </span>
+      </span>
+    </button>
+  );
+}

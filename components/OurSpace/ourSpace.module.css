@@ -2041,7 +2041,8 @@ button.note:hover {
   left: 50%;
   bottom: 32px;
   transform: translateX(-50%);
-  z-index: 60;
+  /* Above the windows (Modal is 9999): adding from Memories · See all shows it over the list. */
+  z-index: 10000;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2119,4 +2120,48 @@ button.note:hover {
   font-weight: 700;
   display: flex;
   align-items: center;
+}
+
+/* ── Memories · See all (canvas page "NEW · 17 Memories · See all", MS-1..MS-4) ── */
+.msGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 34px 24px;
+  padding: 4px 4px 0;
+}
+.msSkel {
+  border-radius: 4px;
+  padding: 10px 10px 0;
+  background: rgba(247, 241, 232, 0.06);
+}
+.msSkel i {
+  display: block;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05));
+  background-size: 200% 100%;
+  animation: msShimmer 1.4s ease-in-out infinite;
+}
+@keyframes msShimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msSkel i {
+    animation: none;
+  }
+}
+@media (max-width: 1023px) {
+  .msGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .msGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
+  }
 }

@@ -16,6 +16,8 @@ export interface OurSpaceStatus {
   couple_id: string | null;
   /** The bell's count. */
   unread_count: number;
+  /** When the couple's memories last changed, by either partner. */
+  memories_changed_at?: string | null;
 }
 
 export interface TimezoneResult {
@@ -98,6 +100,16 @@ export interface OurSpaceMemory {
     asked_by: string | null;
     answers: { user_id: string; text: string }[];
   } | null;
+}
+
+/** The Memories See all window's filters: nights saved from a room, daily questions, ones added by hand. */
+export type MemoryFilter = "all" | "nights" | "questions" | "added";
+
+/** One page of the See all window, newest first. `next_cursor` is null on the last page. */
+export interface MemoryPage {
+  items: OurSpaceMemory[];
+  next_cursor: string | null;
+  counts: Record<MemoryFilter, number>;
 }
 
 /** What "Add a memory" can make. */
@@ -407,7 +419,7 @@ export const ourSpaceApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ["OurSpaceStatus", "OurSpace", "OurSpaceBell", "Watchlist", "OurSpaceQuestions"],
+  tagTypes: ["OurSpaceStatus", "OurSpace", "OurSpaceBell", "Watchlist", "OurSpaceQuestions", "OurSpaceMemories"],
   endpoints: (builder) => ({
     getOurSpaceStatus: builder.query<OurSpaceStatus, void>({
       query: () => "/status",
@@ -484,25 +496,40 @@ export const ourSpaceApi = createApi({
       providesTags: ["OurSpaceBell"],
     }),
 
+    /** The See all window: 20 memories a page, one cache per filter. A change to any memory reloads the pages. */
+    getMemories: builder.infiniteQuery<MemoryPage, MemoryFilter, string | null>({
+      infiniteQueryOptions: {
+        initialPageParam: null,
+        getNextPageParam: (last) => last.next_cursor,
+      },
+      query: ({ queryArg, pageParam }) => ({
+        url: "/memories",
+        params: pageParam ? { filter: queryArg, cursor: pageParam } : { filter: queryArg },
+      }),
+      transformResponse: unwrap<MemoryPage>,
+      providesTags: ["OurSpaceMemories"],
+    }),
+
     /** Names a memory; an empty title goes back to the automatic one. */
     renameMemory: builder.mutation<OurSpaceMemory, { id: string; title: string }>({
       query: ({ id, title }) => ({ url: `/memories/${id}`, method: "PATCH", body: { title } }),
       transformResponse: unwrap<OurSpaceMemory>,
-      invalidatesTags: ["OurSpace"],
+      // Also when it fails: a 404 means the partner deleted it, so the lists are behind.
+      invalidatesTags: () => ["OurSpace", "OurSpaceMemories"],
     }),
 
     /** "Add a memory". */
     addMemory: builder.mutation<OurSpaceMemory, AddMemoryInput>({
       query: (body) => ({ url: "/memories", method: "POST", body }),
       transformResponse: unwrap<OurSpaceMemory>,
-      invalidatesTags: ["OurSpace"],
+      invalidatesTags: ["OurSpace", "OurSpaceMemories"],
     }),
 
     /** Delete for both; also the Undo right after adding. */
     deleteMemory: builder.mutation<{ id: string }, string>({
       query: (id) => ({ url: `/memories/${id}`, method: "DELETE" }),
       transformResponse: unwrap<{ id: string }>,
-      invalidatesTags: ["OurSpace"],
+      invalidatesTags: () => ["OurSpace", "OurSpaceMemories"],
     }),
 
     /** Step 1 of a photo: a one-time form to post the file straight to the private bucket. */
@@ -592,7 +619,7 @@ export const ourSpaceApi = createApi({
               if (i >= 0) draft.questions[i] = question;
             })
           );
-          if (question.status === "done") dispatch(ourSpaceApi.util.invalidateTags(["OurSpace"]));
+          if (question.status === "done") dispatch(ourSpaceApi.util.invalidateTags(["OurSpace", "OurSpaceMemories"]));
         } catch {
           // Refused (ran out of time, answered elsewhere): the card reloads to show why.
           dispatch(ourSpaceApi.util.invalidateTags(["OurSpaceQuestions"]));
@@ -682,6 +709,7 @@ export const {
   useGetLiveQuery,
   useGetNotificationsQuery,
   useLazyGetNotificationsQuery,
+  useGetMemoriesInfiniteQuery,
   useRenameMemoryMutation,
   useAddMemoryMutation,
   useDeleteMemoryMutation,

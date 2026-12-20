@@ -30,6 +30,7 @@ import OurSpaceBell from "./OurSpaceBell";
 import OurSpaceHero from "./OurSpaceHero";
 import { LiveControl, MemoriesRow, StreakCard, useTicker, type MemoryFocus } from "./OurSpaceTogether";
 import AddMemoryWindow, { AddedToast } from "./OurSpaceAddMemory";
+import MemoriesWindow from "./OurSpaceMemoriesWindow";
 import { UpNext, WatchlistWindow, type WatchlistView } from "./OurSpaceWatchlist";
 import { DatesSection, DatesWindow, VisitCard, type DateFocus, type DatesView } from "./OurSpaceDates";
 import { MovieNightTicket, MovieNightWindow, type MovieNightView } from "./OurSpaceMovieNight";
@@ -154,6 +155,17 @@ export default function OurSpaceHome() {
     lastUnread.current = unread;
     if (unread > before) dispatch(ourSpaceApi.util.invalidateTags(["OurSpace"]));
   }, [unread, dispatch]);
+  // A memory added, renamed or deleted by either of you (no bell note for most of these):
+  // the row and the See all window reload.
+  const memoriesMark = status?.memories_changed_at;
+  const lastMemoriesMark = useRef(memoriesMark);
+  useEffect(() => {
+    const before = lastMemoriesMark.current;
+    lastMemoriesMark.current = memoriesMark;
+    if (before !== undefined && memoriesMark !== undefined && before !== memoriesMark) {
+      dispatch(ourSpaceApi.util.invalidateTags(["OurSpace", "OurSpaceMemories"]));
+    }
+  }, [memoriesMark, dispatch]);
   // While you're together, minutes and the streak move every minute.
   useGetOurSpaceQuery(undefined, { skip: !token || !live?.together, pollingInterval: 60000, skipPollingIfUnfocused: true });
 
@@ -165,6 +177,9 @@ export default function OurSpaceHome() {
   const [datesView, setDatesView] = useState<DatesView | null>(null);
   const [dateFocus, setDateFocus] = useState<DateFocus | null>(null);
   const [addingMemory, setAddingMemory] = useState(false);
+  const [allMemories, setAllMemories] = useState(false);
+  // A memory from the bell that isn't on the row (only the newest show there): See all finds it.
+  const [allMemoriesFocus, setAllMemoriesFocus] = useState<MemoryFocus | null>(null);
   // The memory just added: first in the row with a sparkle, and the Undo toast.
   const [freshMemory, setFreshMemory] = useState<OurSpaceMemory | null>(null);
   const [memoryFocus, setMemoryFocus] = useState<MemoryFocus | null>(null);
@@ -279,7 +294,14 @@ export default function OurSpaceHome() {
               }}
               onOpenTitle={(id) => setWatchlist({ kind: "list", highlight: id, fresh: true })}
               onOpenDate={(key) => setDateFocus((f) => ({ key, n: (f?.n ?? 0) + 1, from: "bell" }))}
-              onOpenMemory={(id) => setMemoryFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }))}
+              onOpenMemory={(id) => {
+                if (data.memories.some((m) => m.id === id)) {
+                  setMemoryFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }));
+                } else {
+                  setAllMemoriesFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }));
+                  setAllMemories(true);
+                }
+              }}
               onOpenMovieNight={showTicket}
               onOpenQuestion={showQuestion}
             />
@@ -325,6 +347,7 @@ export default function OurSpaceHome() {
                 fresh={freshMemory}
                 focus={memoryFocus}
                 onAdd={() => setAddingMemory(true)}
+                onSeeAll={() => setAllMemories(true)}
               />
             ) : undefined
           }
@@ -396,6 +419,23 @@ export default function OurSpaceHome() {
             onSaved={(key) => setDateFocus((f) => ({ key, n: (f?.n ?? 0) + 1, from: "save" }))}
           />
         ) : null}
+        <MemoriesWindow
+          open={allMemories}
+          onClose={() => {
+            setAllMemories(false);
+            setAllMemoriesFocus(null);
+          }}
+          onAdd={() => setAddingMemory(true)}
+          meId={data.me.id}
+          partnerName={data.partner.name}
+          photos={{
+            me: data.me.photo_thumb_url || data.me.photo_url,
+            partner: data.partner.photo_thumb_url || data.partner.photo_url,
+            myName: data.me.name,
+          }}
+          fresh={freshMemory}
+          focus={allMemoriesFocus}
+        />
         <AddMemoryWindow
           open={addingMemory}
           onClose={() => setAddingMemory(false)}

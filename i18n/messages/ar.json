@@ -959,7 +959,8 @@
     },
     "errors": {
       "generic": "حدث خطأ ما. حاول مرة أخرى.",
-      "network": "لا يوجد اتصال. تحقق منه وحاول مرة أخرى."
+      "network": "لا يوجد اتصال. تحقق منه وحاول مرة أخرى.",
+      "memoryGone": "تم حذف هذه الذكرى."
     },
     "together": {
       "watchTogether": "شاهدا معًا",
@@ -1300,7 +1301,13 @@
       "renameHint": "يرى {name} الاسم الجديد أيضًا",
       "saveName": "حفظ",
       "deleteBody": "تختفي «{title}» عندك وعند {name}. ساعاتكما معًا وسلسلتكما تبقى كما هي.",
-      "deleteBoth": "احذفها لكلينا"
+      "deleteBoth": "احذفها لكلينا",
+      "seeAll": "عرض الكل",
+      "filterAll": "الكل",
+      "filterNights": "ليالٍ معًا",
+      "filterQuestions": "الأسئلة",
+      "filterAdded": "من إضافتكما",
+      "emptyFilter": "لا شيء هنا بعد"
     },
     "movieNight": {
       "plan": "خطّط لليلة فيلم",

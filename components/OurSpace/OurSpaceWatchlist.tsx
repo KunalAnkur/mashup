@@ -48,7 +48,7 @@ export type WatchlistView =
 
 // ── Small pieces ─────────────────────────────────────────────────────────────
 
-function Ic({ size = 16, children, className = "" }: { size?: number; children: ReactNode; className?: string }) {
+export function Ic({ size = 16, children, className = "" }: { size?: number; children: ReactNode; className?: string }) {
   return (
     <svg
       width={size}
@@ -68,8 +68,8 @@ function Ic({ size = 16, children, className = "" }: { size?: number; children: 
 }
 
 const PLAY = <path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none" />;
-const PLUS = <path d="M12 5v14M5 12h14" />;
-const CLOSE = <path d="M6 6l12 12M18 6L6 18" />;
+export const PLUS = <path d="M12 5v14M5 12h14" />;
+export const CLOSE = <path d="M6 6l12 12M18 6L6 18" />;
 const DICE = (
   <>
     <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -505,7 +505,7 @@ export function WatchlistWindow({
 }
 
 /** A phone sheet's frame: grab bar, rounded top, from the bottom. */
-const sheet = (phone: boolean, full = false) =>
+export const sheet = (phone: boolean, full = false) =>
   phone
     ? `!rounded-b-none !rounded-t-[24px] ${full ? "h-[calc(100dvh-44px)]" : "!bg-[#16131a] !shadow-none"}`
     : "";

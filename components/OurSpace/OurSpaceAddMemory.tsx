@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { Modal } from "@/components/UI";
@@ -508,7 +509,9 @@ export function AddedToast({ memory, partnerName, onDone }: { memory: OurSpaceMe
     return () => window.clearTimeout(id);
   }, [memory.id, onDone]);
 
-  return (
+  // On <body>: the page sits in its own layer (z-10), under any open window, so a toast inside it
+  // would be hidden behind Memories · See all when a memory is added from there.
+  return createPortal(
     <div className={`${s.amToast} ${ourSpaceFontVars}`} role="status">
       <Ic className="text-[#16a34a]">{CHECK}</Ic>
       <span className="min-w-0">{t("saved", { name: firstName(partnerName) })}</span>
@@ -526,6 +529,7 @@ export function AddedToast({ memory, partnerName, onDone }: { memory: OurSpaceMe
       >
         {t("undo")}
       </button>
-    </div>
+    </div>,
+    document.body
   );
 }

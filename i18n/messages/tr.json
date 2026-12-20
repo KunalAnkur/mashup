@@ -959,7 +959,8 @@
     },
     "errors": {
       "generic": "Bir şeyler ters gitti. Lütfen tekrar dene.",
-      "network": "İnternet bağlantısı yok. Kontrol edip tekrar dene."
+      "network": "İnternet bağlantısı yok. Kontrol edip tekrar dene.",
+      "memoryGone": "Bu anı silinmiş."
     },
     "together": {
       "watchTogether": "Birlikte izle",
@@ -1260,7 +1261,13 @@
       "renameHint": "{name} da yeni adı görür",
       "saveName": "Kaydet",
       "deleteBody": "“{title}” ikinizden de silinir. Birlikte geçirdiğiniz saatler ve seriniz aynı kalır.",
-      "deleteBoth": "İkimiz için sil"
+      "deleteBoth": "İkimiz için sil",
+      "seeAll": "Tümünü gör",
+      "filterAll": "Tümü",
+      "filterNights": "Birlikte geceler",
+      "filterQuestions": "Sorular",
+      "filterAdded": "Eklenenler",
+      "emptyFilter": "Burada henüz bir şey yok"
     },
     "movieNight": {
       "plan": "Film gecesi planla",
