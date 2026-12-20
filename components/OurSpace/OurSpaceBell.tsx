@@ -22,6 +22,7 @@ import { bandOf, emojiOf, useDateWords } from "./OurSpaceDates";
 import { useQuestionText } from "./OurSpaceQuestion";
 import { firstName, shortDay } from "./format";
 import s from "./ourSpace.module.css";
+import { trackOurSpace } from "@/lib/analytics";
 
 const KNOWN = new Set([
   "link_accepted",
@@ -207,6 +208,7 @@ export default function OurSpaceBell({
               className={`${s.smallBtn} !h-[34px] !px-3.5`}
               onClick={() => {
                 close();
+                trackOurSpace("our_space_partner_joined", { via: "bell" });
                 router.push(`/room/${encodeURIComponent(roomId!)}`);
               }}
             >

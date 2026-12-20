@@ -27,6 +27,7 @@ import { subscriptionPlanApi } from "./api/subscriptionPlanApi";
 import { billingApi } from "./api/billingApi";
 import { activityPreferencesApi } from "./api/activityPreferencesApi";
 import { ourSpaceApi } from "./api/ourSpaceApi";
+import { ourSpaceAnalytics } from "./ourSpaceAnalytics";
 
 // 1. Combine reducers
 const rootReducer = combineReducers({
@@ -76,7 +77,7 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
       },
-    }).prepend(accountChange.middleware).concat(
+    }).prepend(accountChange.middleware, ourSpaceAnalytics.middleware).concat(
       authApi.middleware,
       roomApi.middleware,
       userApi.middleware,

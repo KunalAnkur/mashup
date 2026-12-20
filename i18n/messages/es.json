@@ -1094,6 +1094,8 @@
       "edit": "Editar",
       "remove": "Quitar",
       "putBack": "Devolver a la lista",
+      "removedToast": "“{title}” quitado de la lista",
+      "undo": "Deshacer",
       "emptyTitle": "Aún no hay nada en vuestra lista",
       "emptyText": "Añade una película, una serie o un enlace que haya encontrado alguno de los dos. Los dos lo veréis aquí.",
       "emptyCta": "Añadir el primer título",

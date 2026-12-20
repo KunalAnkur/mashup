@@ -24,6 +24,7 @@ import MemoryView from "./OurSpaceMemoryView";
 import { QuestionPaper, useQuestionText } from "./OurSpaceQuestion";
 import { firstName } from "./format";
 import s from "./ourSpace.module.css";
+import { trackOurSpace } from "@/lib/analytics";
 
 export const FLAME_PATH =
   "M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2.6 1.3-4.4 2.6-5.6.2 2.2 1.2 3.4 2.4 3.6C10.6 8.4 10 5.2 12 2z";
@@ -98,6 +99,9 @@ export function useSourceLabel() {
 
 // ── Watch together ▾ ─────────────────────────────────────────────────────────
 
+// The menu's choices, named like a title's source in the events.
+const MENU_SOURCE: Record<string, string> = { screenShare: "screen", fileShare: "file", addUrl: "url", youtube: "youtube" };
+
 /** The same four choices as Home, as a menu under the button (desktop) or a sheet (phone). */
 function SourcePicker({ open, onClose, anchorRef }: {
   open: boolean;
@@ -133,6 +137,7 @@ function SourcePicker({ open, onClose, anchorRef }: {
       className={`${s.menuItem} ${phone ? "!h-[62px] !text-[16px]" : ""}`}
       onClick={() => {
         onClose();
+        trackOurSpace("our_space_watch_started", { via: "menu", source: MENU_SOURCE[key] });
         onClick();
       }}
     >
@@ -299,7 +304,10 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
             <span className="shrink-0 whitespace-pre">{what ? " · " : ""}{minutesText(locale, since)}</span>
           </span>
         </span>
-        <button type="button" className={`${s.wbtn} max-sm:!h-[38px] max-sm:!px-4 max-sm:!text-[13.5px]`} onClick={() => router.push(roomPath(live.partner!.room_id))}>
+        <button type="button" className={`${s.wbtn} max-sm:!h-[38px] max-sm:!px-4 max-sm:!text-[13.5px]`} onClick={() => {
+          trackOurSpace("our_space_partner_joined", { via: "live" });
+          router.push(roomPath(live.partner!.room_id));
+        }}>
           {t("join")}
         </button>
       </div>

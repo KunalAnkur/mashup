@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from "react";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import { useDispatch } from "react-redux";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { Modal } from "@/components/UI";
+import { useDropdownDismiss } from "@/components/UI/useDropdownDismiss";
 import { useFileContext } from "@/context/FileContext";
 import { setPlaylist, setRefers } from "@/lib/store/slices/roomSlice";
 import { useGetUrlMetadataMutation } from "@/lib/store/api/urlApi";
@@ -30,6 +32,7 @@ import { usePhone } from "./OurSpaceTogether";
 import { ourSpaceFontVars } from "./fonts";
 import { firstName } from "./format";
 import s from "./ourSpace.module.css";
+import { trackOurSpace } from "@/lib/analytics";
 
 /**
  * The watchlist (canvas f5): "Up next for us" on Our space, and its windows: See all (tabs),
@@ -233,9 +236,11 @@ export function useWatchNow() {
         };
         dispatch(setPlaylist([entry]));
         dispatch(setRefers({ refer: true }));
+        trackOurSpace("our_space_watch_started", { via: "title", source: item.source_type });
         return true;
       }
       if (item.source_type === "screen") {
+        trackOurSpace("our_space_watch_started", { via: "title", source: "screen" });
         router.push("/stream/screen");
         return true;
       }
@@ -268,6 +273,7 @@ export function useWatchNow() {
             ]),
           );
           dispatch(setRefers({ refer: true }));
+          trackOurSpace("our_space_watch_started", { via: "title", source: "file" });
         };
         input.click();
         return true;
@@ -285,17 +291,53 @@ export function UpNext({
   me,
   partner,
   onOpen,
+  onMovieNight,
 }: {
   page: WatchlistPage;
   me: OurSpaceMember;
   partner: OurSpaceMember;
   onOpen: (view: WatchlistView) => void;
+  /** "Make it movie night" in a tile's ⋯ menu. */
+  onMovieNight?: (item: WatchlistItem) => void;
 }) {
   const t = useTranslations("ourSpace.watchlist");
   const who = useWho(me, partner);
   const watchNow = useWatchNow();
   const rowRef = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false, pages: 1, page: 0 });
+  // The ⋯ menu lives on <body>: the tile clips its overflow and the row scrolls sideways.
+  const [menu, setMenu] = useState<{ item: WatchlistItem; at: DOMRect } | null>(null);
+  const [menuPos, setMenuPos] = useState<CSSProperties>({ visibility: "hidden" });
+  const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const [removed, setRemoved] = useState<WatchlistItem | null>(null);
+  const clearRemoved = useCallback(() => setRemoved(null), []);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  useDropdownDismiss({ isOpen: menu !== null, onClose: closeMenu, refs: [menuRef, triggerRef] });
+
+  // Under the ⋯ button, or above it when there is no room below; always inside the screen.
+  useLayoutEffect(() => {
+    if (!menu || !menuRef.current) return;
+    const { width, height } = menuRef.current.getBoundingClientRect();
+    const below = menu.at.bottom + 8;
+    const top = below + height <= window.innerHeight - 8 ? below : Math.max(8, menu.at.top - height - 8);
+    const left = Math.min(Math.max(8, menu.at.left + menu.at.width / 2 - width / 2), window.innerWidth - width - 8);
+    setMenuPos({ top, left });
+  }, [menu]);
+
+  // The page or the row moving would leave the menu floating away from its tile.
+  useEffect(() => {
+    if (!menu) return;
+    const row = rowRef.current;
+    window.addEventListener("resize", closeMenu);
+    window.addEventListener("scroll", closeMenu, true);
+    row?.addEventListener("scroll", closeMenu);
+    return () => {
+      window.removeEventListener("resize", closeMenu);
+      window.removeEventListener("scroll", closeMenu, true);
+      row?.removeEventListener("scroll", closeMenu);
+    };
+  }, [menu, closeMenu]);
 
   // A title with nothing to play yet opens its source step instead.
   const start = (item: WatchlistItem) => {
@@ -406,11 +448,17 @@ export function UpNext({
               <button
                 type="button"
                 className={s.shDots}
-                aria-label={`${t("edit")} · ${item.title}`}
-                title={t("edit")}
-                onClick={() => onOpen({ kind: "edit", item, step: 1, from: null })}
+                aria-label={`${t("more")} · ${item.title}`}
+                aria-haspopup="menu"
+                aria-expanded={menu?.item.id === item.id}
+                onClick={(e) => {
+                  if (menu?.item.id === item.id) return setMenu(null);
+                  triggerRef.current = e.currentTarget;
+                  setMenuPos({ visibility: "hidden" });
+                  setMenu({ item, at: e.currentTarget.getBoundingClientRect() });
+                }}
               >
-                <Ic size={17}>{EDIT}</Ic>
+                <Ic size={18}>{DOTS}</Ic>
               </button>
             </div>
           </div>
@@ -427,6 +475,24 @@ export function UpNext({
           ))}
         </div>
       ) : null}
+      {menu
+        ? createPortal(
+            <div className={`${s.w2} ${ourSpaceFontVars}`}>
+              <TitleMenu
+                ref={menuRef}
+                item={menu.item}
+                style={{ position: "fixed", width: 230, zIndex: 60, ...menuPos }}
+                onClose={closeMenu}
+                onWatch={() => start(menu.item)}
+                onMovieNight={onMovieNight ? () => onMovieNight(menu.item) : undefined}
+                onEdit={() => onOpen({ kind: "edit", item: menu.item, step: 1, from: null })}
+                onRemoved={setRemoved}
+              />
+            </div>,
+            document.body,
+          )
+        : null}
+      {removed ? <RemovedToast item={removed} onDone={clearRemoved} /> : null}
     </section>
   );
 }
@@ -452,6 +518,10 @@ export function WatchlistWindow({
   const { data: active } = useGetWatchlistQuery("active", { skip: view === null });
   const empty = Boolean(active && active.counts.active === 0 && active.counts.watched === 0);
   const [addStep, setAddStep] = useState<1 | 2>(1);
+  // Kept here, not in the list: removing the last title turns the list into the empty window,
+  // and Undo has to outlive that (and the window closing).
+  const [removed, setRemoved] = useState<WatchlistItem | null>(null);
+  const clearRemoved = useCallback(() => setRemoved(null), []);
 
   const kind = view === null ? null : view.kind === "list" && empty ? "empty" : view.kind;
   const step = view?.kind === "edit" ? view.step : addStep;
@@ -465,42 +535,46 @@ export function WatchlistWindow({
   const label = kind === "list" || kind === "empty" ? t("title") : kind === "pick" ? t("pick") : view?.kind === "edit" ? t("edit") : t("add");
 
   return (
-    <Modal
-      open={view !== null}
-      onClose={() => onChange(null)}
-      ariaLabel={label}
-      overlayClassName={`!items-start !bg-[rgba(6,5,8,.72)] !backdrop-blur-[3px] ${top} max-sm:!items-end max-sm:!p-0`}
-      panelClassName={`${ourSpaceFontVars} ${s.w2} ${width} max-sm:!max-w-none`}
-    >
-      {view?.kind === "list" && !empty ? (
-        <ListView
-          highlight={view.highlight ?? null}
-          fresh={Boolean(view.fresh)}
-          me={me}
-          partner={partner}
-          phone={phone}
-          onChange={onChange}
-          onMovieNight={onMovieNight}
-        />
-      ) : null}
-      {view?.kind === "list" && empty ? <EmptyView phone={phone} onAdd={() => onChange({ kind: "add", from: "list" })} /> : null}
-      {view?.kind === "add" ? (
-        <AddView key="add" mode="add" from={view.from} step={addStep} onStep={setAddStep} phone={phone} onChange={onChange} />
-      ) : null}
-      {view?.kind === "edit" ? (
-        <AddView
-          key={`edit-${view.item.id}`}
-          mode="edit"
-          item={view.item}
-          from={view.from}
-          step={view.step}
-          onStep={(next) => onChange({ ...view, step: next })}
-          phone={phone}
-          onChange={onChange}
-        />
-      ) : null}
-      {view?.kind === "pick" ? <PickView from={view.from} me={me} partner={partner} phone={phone} onChange={onChange} /> : null}
-    </Modal>
+    <>
+      <Modal
+        open={view !== null}
+        onClose={() => onChange(null)}
+        ariaLabel={label}
+        overlayClassName={`!items-start !bg-[rgba(6,5,8,.72)] !backdrop-blur-[3px] ${top} max-sm:!items-end max-sm:!p-0`}
+        panelClassName={`${ourSpaceFontVars} ${s.w2} ${width} max-sm:!max-w-none`}
+      >
+        {view?.kind === "list" && !empty ? (
+          <ListView
+            highlight={view.highlight ?? null}
+            fresh={Boolean(view.fresh)}
+            me={me}
+            partner={partner}
+            phone={phone}
+            onChange={onChange}
+            onMovieNight={onMovieNight}
+            onRemoved={setRemoved}
+          />
+        ) : null}
+        {view?.kind === "list" && empty ? <EmptyView phone={phone} onAdd={() => onChange({ kind: "add", from: "list" })} /> : null}
+        {view?.kind === "add" ? (
+          <AddView key="add" mode="add" from={view.from} step={addStep} onStep={setAddStep} phone={phone} onChange={onChange} />
+        ) : null}
+        {view?.kind === "edit" ? (
+          <AddView
+            key={`edit-${view.item.id}`}
+            mode="edit"
+            item={view.item}
+            from={view.from}
+            step={view.step}
+            onStep={(next) => onChange({ ...view, step: next })}
+            phone={phone}
+            onChange={onChange}
+          />
+        ) : null}
+        {view?.kind === "pick" ? <PickView from={view.from} me={me} partner={partner} phone={phone} onChange={onChange} /> : null}
+      </Modal>
+      {removed ? <RemovedToast item={removed} onDone={clearRemoved} /> : null}
+    </>
   );
 }
 
@@ -518,6 +592,7 @@ function ListView({
   phone,
   onChange,
   onMovieNight,
+  onRemoved,
 }: {
   highlight: string | null;
   fresh: boolean;
@@ -526,18 +601,15 @@ function ListView({
   phone: boolean;
   onChange: (view: WatchlistView | null) => void;
   onMovieNight?: (item: WatchlistItem) => void;
+  onRemoved: (item: WatchlistItem) => void;
 }) {
   const t = useTranslations("ourSpace.watchlist");
-  const tErr = useTranslations("ourSpace.errors");
   const locale = useLocale();
   const who = useWho(me, partner);
   const watchNow = useWatchNow();
   const [tab, setTab] = useState<"all" | "ready" | "needs" | "watched">("all");
   const { data: active } = useGetWatchlistQuery("active");
   const { data: watched } = useGetWatchlistQuery("watched", { skip: tab !== "watched" });
-  const [markWatched] = useMarkWatchlistItemWatchedMutation();
-  const [update] = useUpdateWatchlistItemMutation();
-  const [remove] = useRemoveWatchlistItemMutation();
   const [menu, setMenu] = useState<string | null>(null);
   const [menuUp, setMenuUp] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -577,15 +649,6 @@ function ListView({
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, [menu]);
-
-  const act = async (run: () => Promise<unknown>) => {
-    setMenu(null);
-    try {
-      await run();
-    } catch (e) {
-      showError(ourSpaceErrorType(e) === "ALREADY_ON_LIST" ? t("alreadyOnList") : tErr("generic"));
-    }
-  };
 
   const start = (item: WatchlistItem) => {
     if (item.source_type === "none") {
@@ -762,10 +825,9 @@ function ListView({
                   ) : null}
                 </div>
                 {open ? (
-                  <div
+                  <TitleMenu
                     ref={menuRef}
-                    role="menu"
-                    className={s.wlMnu}
+                    item={item}
                     style={{
                       width: 230,
                       top: "58%",
@@ -773,55 +835,19 @@ function ListView({
                       insetInlineEnd: toEnd ? 8 : "auto",
                       ...(menuUp ? { top: "auto", bottom: "calc(42% + 8px)" } : {}),
                     }}
-                  >
-                    {!needs ? (
-                      <button type="button" role="menuitem" onClick={() => start(item)}>
-                        <Ic>{PLAY}</Ic>
-                        {t("watchTogether")}
-                      </button>
-                    ) : null}
-                    {!isWatched && onMovieNight ? (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setMenu(null);
-                          onChange(null);
-                          onMovieNight(item);
-                        }}
-                      >
-                        <Ic>{TICKET}</Ic>
-                        {t("makeMovieNight")}
-                      </button>
-                    ) : null}
-                    {isWatched ? (
-                      <button type="button" role="menuitem" onClick={() => act(() => update({ id: item.id, status: "active" }).unwrap())}>
-                        <Ic>{UNDO}</Ic>
-                        {t("putBack")}
-                      </button>
-                    ) : (
-                      <button type="button" role="menuitem" onClick={() => act(() => markWatched(item.id).unwrap())}>
-                        <Ic>{CHECK}</Ic>
-                        {t("markWatched")}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setMenu(null);
-                        onChange({ kind: "edit", item, step: 1, from: "list" });
-                      }}
-                    >
-                      <Ic>{EDIT}</Ic>
-                      {t("edit")}
-                    </button>
-                    <div className="mx-1.5 my-1 h-px bg-[var(--wl-line)]" />
-                    <button type="button" role="menuitem" style={{ color: "#f0a3b8" }} onClick={() => act(() => remove(item.id).unwrap())}>
-                      <Ic>{TRASH}</Ic>
-                      {t("remove")}
-                    </button>
-                  </div>
+                    onClose={() => setMenu(null)}
+                    onWatch={() => start(item)}
+                    onMovieNight={
+                      onMovieNight
+                        ? () => {
+                            onChange(null);
+                            onMovieNight(item);
+                          }
+                        : undefined
+                    }
+                    onEdit={() => onChange({ kind: "edit", item, step: 1, from: "list" })}
+                    onRemoved={onRemoved}
+                  />
                 ) : null}
               </div>
             );
@@ -849,6 +875,160 @@ function ListView({
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * A title's ⋯ menu, the same in the Up next row and in See all: Watch now, Make it movie night,
+ * Mark as watched (Put back once watched), Edit, Remove (with Undo). Positioning is the caller's.
+ */
+function TitleMenu({
+  ref,
+  item,
+  style,
+  onClose,
+  onWatch,
+  onMovieNight,
+  onEdit,
+  onRemoved,
+}: {
+  ref: RefObject<HTMLDivElement>;
+  item: WatchlistItem;
+  style: CSSProperties;
+  onClose: () => void;
+  onWatch: () => void;
+  onMovieNight?: () => void;
+  onEdit: () => void;
+  onRemoved: (item: WatchlistItem) => void;
+}) {
+  const t = useTranslations("ourSpace.watchlist");
+  const tErr = useTranslations("ourSpace.errors");
+  const [markWatched] = useMarkWatchlistItemWatchedMutation();
+  const [update] = useUpdateWatchlistItemMutation();
+  const [remove] = useRemoveWatchlistItemMutation();
+  const needs = item.source_type === "none";
+  const isWatched = item.status === "watched";
+  // The ⋯ that opened the menu, read once as it opens (an effect would run again in Strict Mode,
+  // after focus has already moved into the menu).
+  const [opener] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null));
+
+  // Like any menu button: the first item takes focus (only drawn for the keyboard), and closing
+  // with Esc or Tab gives it back to the ⋯ that opened it.
+  // Waits while the row's menu is still being placed (hidden), since a hidden item can't take focus.
+  const hidden = style.visibility === "hidden";
+  useEffect(() => {
+    if (!hidden) ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+  }, [hidden, ref]);
+
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const go = (i: number) => items[(i + items.length) % items.length]?.focus();
+    if (e.key === "ArrowDown") go(at + 1);
+    else if (e.key === "ArrowUp") go(at - 1);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(items.length - 1);
+    else if (e.key === "Escape" || e.key === "Tab") {
+      // Esc closes only the menu, not the window it sits in.
+      e.stopPropagation();
+      onClose();
+      opener?.focus();
+    } else return;
+    e.preventDefault();
+  };
+
+  const act = async (run: () => Promise<unknown>) => {
+    onClose();
+    try {
+      await run();
+    } catch (e) {
+      showError(ourSpaceErrorType(e) === "ALREADY_ON_LIST" ? t("alreadyOnList") : tErr("generic"));
+    }
+  };
+  const then = (run: () => void) => () => {
+    onClose();
+    run();
+  };
+
+  return (
+    <div ref={ref} role="menu" className={s.wlMnu} style={style} onKeyDown={onKeyDown}>
+      {!needs ? (
+        <button type="button" role="menuitem" onClick={then(onWatch)}>
+          <Ic>{PLAY}</Ic>
+          {t("watchTogether")}
+        </button>
+      ) : null}
+      {!isWatched && onMovieNight ? (
+        <button type="button" role="menuitem" onClick={then(onMovieNight)}>
+          <Ic>{TICKET}</Ic>
+          {t("makeMovieNight")}
+        </button>
+      ) : null}
+      {isWatched ? (
+        <button type="button" role="menuitem" onClick={() => act(() => update({ id: item.id, status: "active" }).unwrap())}>
+          <Ic>{UNDO}</Ic>
+          {t("putBack")}
+        </button>
+      ) : (
+        <button type="button" role="menuitem" onClick={() => act(() => markWatched(item.id).unwrap())}>
+          <Ic>{CHECK}</Ic>
+          {t("markWatched")}
+        </button>
+      )}
+      <button type="button" role="menuitem" onClick={then(onEdit)}>
+        <Ic>{EDIT}</Ic>
+        {t("edit")}
+      </button>
+      <div className="mx-1.5 my-1 h-px bg-[var(--wl-line)]" />
+      <button
+        type="button"
+        role="menuitem"
+        style={{ color: "#f0a3b8" }}
+        onClick={() =>
+          act(async () => {
+            await remove(item.id).unwrap();
+            onRemoved(item);
+          })
+        }
+      >
+        <Ic>{TRASH}</Ic>
+        {t("remove")}
+      </button>
+    </div>
+  );
+}
+
+/** "Removed · Undo" for a few seconds: the list is shared, so one slip shouldn't cost you both a title. */
+function RemovedToast({ item, onDone }: { item: WatchlistItem; onDone: () => void }) {
+  const t = useTranslations("ourSpace.watchlist");
+  const tErr = useTranslations("ourSpace.errors");
+  const [update, { isLoading }] = useUpdateWatchlistItemMutation();
+  useEffect(() => {
+    const id = window.setTimeout(onDone, 6000);
+    return () => window.clearTimeout(id);
+  }, [item.id, onDone]);
+
+  // On <body>, above the open window (same layer as the memories toast).
+  return createPortal(
+    <div className={`${s.amToast} ${ourSpaceFontVars}`} role="status">
+      <Ic className="text-[#16a34a]">{CHECK}</Ic>
+      <span className="min-w-0 truncate">{t("removedToast", { title: item.title })}</span>
+      <button
+        type="button"
+        disabled={isLoading}
+        onClick={async () => {
+          try {
+            await update({ id: item.id, status: "active" }).unwrap();
+            onDone();
+          } catch (e) {
+            showError(ourSpaceErrorType(e) === "ALREADY_ON_LIST" ? t("alreadyOnList") : tErr("generic"));
+          }
+        }}
+      >
+        {t("undo")}
+      </button>
+    </div>,
+    document.body,
   );
 }
 

@@ -914,6 +914,41 @@ export const trackCheckoutFailed = (status?: string) => {
   logEvent("checkout_failed", { plan_slug: planSlug, status });
 };
 
+// ============ OUR SPACE EVENTS ============
+
+/**
+ * Our space (couples). Most of these fire from lib/store/ourSpaceAnalytics.ts when the server
+ * accepts the change, so a refused or failed request is never counted. No titles, answers,
+ * names or emails are sent: only what kind of thing happened.
+ */
+type OurSpaceEventProps = {
+  our_space_invite_created: { channel: "email" | "link" };
+  our_space_invite_viewed: { state: string; signed_in: boolean };
+  our_space_linked: { restored: boolean };
+  our_space_unlinked: Record<string, never>;
+  our_space_memory_added: { kind: string; has_photo: boolean };
+  our_space_memory_deleted: Record<string, never>;
+  our_space_title_added: { source: string };
+  our_space_title_picked: Record<string, never>;
+  our_space_title_watched: { source: string };
+  our_space_date_added: { kind: string };
+  our_space_movie_night_planned: { from_list: boolean };
+  our_space_movie_night_cancelled: Record<string, never>;
+  our_space_question_asked: { from_idea: boolean };
+  our_space_question_answered: { completed: boolean };
+  /** A room is being started from Our space: the Watch together menu, or a title's Watch now. */
+  our_space_watch_started: { via: "menu" | "title"; source: string };
+  /** Going into the room the partner is in. */
+  our_space_partner_joined: { via: "live" | "bell" | "ticket" };
+};
+
+export type OurSpaceEvent = keyof OurSpaceEventProps;
+
+export const trackOurSpace = <E extends OurSpaceEvent>(event: E, props: OurSpaceEventProps[E]) => {
+  safeCapture(event, props);
+  logEvent(event, props);
+};
+
 // ============ ERROR TRACKING ============
 
 /** Track errors - use this for important errors */
@@ -1090,6 +1125,9 @@ export const analytics = {
   trackCheckoutStarted,
   trackCheckoutCompleted,
   trackCheckoutFailed,
+
+  // Our space
+  trackOurSpace,
 
   // Error
   trackError,

@@ -1089,6 +1089,8 @@
       "edit": "Edit",
       "remove": "Remove",
       "putBack": "Put back on the list",
+      "removedToast": "“{title}” removed",
+      "undo": "Undo",
       "emptyTitle": "Nothing on your list yet",
       "emptyText": "Add a film, a show, or a link one of you found. You’ll both see it here.",
       "emptyCta": "Add the first title",

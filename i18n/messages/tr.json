@@ -1089,6 +1089,8 @@
       "edit": "Düzenle",
       "remove": "Kaldır",
       "putBack": "Listeye geri koy",
+      "removedToast": "“{title}” listeden çıkarıldı",
+      "undo": "Geri al",
       "emptyTitle": "Listeniz henüz boş",
       "emptyText": "Bir film, bir dizi ya da birinizin bulduğu bir bağlantı ekleyin. İkiniz de burada göreceksiniz.",
       "emptyCta": "İlk başlığı ekle",

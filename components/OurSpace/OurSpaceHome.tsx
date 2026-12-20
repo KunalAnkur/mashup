@@ -38,6 +38,7 @@ import { useWatchNow } from "./OurSpaceWatchlist";
 import { AskQuestionWindow, QuestionCard } from "./OurSpaceQuestion";
 import { firstName } from "./format";
 import s from "./ourSpace.module.css";
+import { trackOurSpace } from "@/lib/analytics";
 
 /** Games open exactly as on the Games page: no invite needed, before or after linking. */
 function PlayTogether() {
@@ -215,7 +216,10 @@ export default function OurSpaceHome() {
 
   // The ticket's "Open our room": join whoever is in a room, else start the night's title.
   const openRoomForNight = () => {
-    if (live?.partner) return router.push(`/room/${encodeURIComponent(live.partner.room_id)}`);
+    if (live?.partner) {
+      trackOurSpace("our_space_partner_joined", { via: "ticket" });
+      return router.push(`/room/${encodeURIComponent(live.partner.room_id)}`);
+    }
     if (live?.me) return router.push(`/room/${encodeURIComponent(live.me.room_id)}`);
     const night = movieNight;
     const item = night?.item;
@@ -354,7 +358,13 @@ export default function OurSpaceHome() {
           upNext={
             // Optional so the page still works against a guardian without the watchlist yet.
             data.watchlist && (data.watchlist.counts.active > 0 || data.watchlist.counts.watched > 0) ? (
-              <UpNext page={data.watchlist} me={data.me} partner={data.partner} onOpen={setWatchlist} />
+              <UpNext
+                page={data.watchlist}
+                me={data.me}
+                partner={data.partner}
+                onOpen={setWatchlist}
+                onMovieNight={data.movie_night !== undefined ? (item) => setMovieView({ kind: "plan", item }) : undefined}
+              />
             ) : undefined
           }
           dates={

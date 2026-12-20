@@ -6,7 +6,7 @@
 
 ## Where we are (updated 2026-12-20)
 
-All work is on branch `our-space` in **costume, guardian and communication**. Everything through movie night and the daily question is committed and pushed (2026-12-20: guardian 74b6e5e, costume 07624e2). Nothing is merged into `dev`/`main` and nothing is on the live site yet.
+All work is on branch `our-space` in **costume, guardian and communication**. Everything through the Memories See all window is committed and pushed (2026-12-20: guardian d2480a7, costume 36a8106; communication c430694). Nothing is merged into `dev`/`main` and nothing is on the live site yet.
 
 | Phase | State |
 |---|---|
@@ -16,7 +16,7 @@ All work is on branch `our-space` in **costume, guardian and communication**. Ev
 | 3 · Watchlist | ✅ Done: Up next row, list window (poster shelf), add/edit, Pick for us, Watch now, mark watched |
 | 4 · Movie night, dates, visit | ✅ Dates + visit: done, committed and pushed (2026-12-15). Movie night: ✅ built in guardian and costume from canvas page "NEW · 14 Movie night", tested (2026-12-18), her review fixes done (2026-12-19), committed and pushed (2026-12-20) |
 | 5 · Daily question | ✅ Built in guardian and costume from canvas page "NEW · 15 Daily question" (boards DQ-1..DQ-5), tested, her review fixes done (one question each a day, live card, slider), committed and pushed (2026-12-20) |
-| 6 · Memories | ✅ "Add a memory" and opening a memory: committed and pushed. **See all window** (not a page, her call 2026-12-20): built in guardian and costume from canvas page "NEW · 17 Memories · See all" (boards MS-1..MS-4) and tested (2026-12-20), **not committed yet** (she commits). Page "NEW · 16 Memories page" (MP-1..MP-5) is not used |
+| 6 · Memories | ✅ "Add a memory" and opening a memory: committed and pushed. **See all window** (not a page, her call 2026-12-20): built in guardian and costume from canvas page "NEW · 17 Memories · See all" (boards MS-1..MS-4), tested, committed and pushed (2026-12-20). Page "NEW · 16 Memories page" (MP-1..MP-5) is not used |
 | 7 · Room additions | ⏳ Waits for the room designs |
 | 8 · Money moments + gift | ⏳ Not started |
 
@@ -25,8 +25,9 @@ All work is on branch `our-space` in **costume, guardian and communication**. Ev
 2. ~~Add a memory.~~ Done.
 3. ~~Movie night.~~ Done.
 4. ~~Daily question.~~ Done.
-5. ~~Memories See all window.~~ Built and tested 2026-12-20, waiting for her commit. "Watch it again" (needs the room to keep the link, a communication change) is still left out.
-6. Next: Phase 7 waits for the room designs; Phase 8 (money moments + gift) after that.
+5. ~~Memories See all window.~~ Done, pushed 2026-12-20. "Watch it again" (needs the room to keep the link, a communication change) is still left out.
+6. ~~PostHog events.~~ Built and tested 2026-12-20, not committed yet (see "PostHog events" below).
+7. Next: Phase 7 waits for the room designs; Phase 8 (money moments + gift) after that.
 
 **Tests:**
 - guardian: `npx jest --runInBand test/our-space`, 343 passing (21 in `questions.test.ts`, 11 in `memories-list.test.ts`).
@@ -34,6 +35,47 @@ All work is on branch `our-space` in **costume, guardian and communication**. Ev
 - Every screen is also checked in the browser in en/tr/es/ar (Arabic right-to-left), on desktop and at 375/360 px phone width.
 
 ### Changes made while building (these replace the older text below)
+
+**Full click-through, round 1 (2026-12-20, not committed)**
+Tested by hand with a fresh couple (Ava + Ben): linking (every invite state), dates, Up next (all sources, bad link,
+duplicate link, edit, mark watched, put back, Pick for us), movie night (title not on the list, other day).
+Found and fixed:
+- guardian: a moved date replaced the partner's "added a date" note only by adding a second one; a deleted date left
+  its note. Now the old note goes (`deleteByPayload`), with tests.
+- guardian + costume: Remove on a title had no way back. Now "“Title” removed · Undo" for 6 s (PATCH status active
+  also finds a just-removed title; a link already back on the list gets 409). The toast lives in WatchlistWindow and
+  UpNext, so it survives the list emptying or the window closing.
+- costume: the movie night ticket opened only with a mouse. Now focusable, Enter/Space open it.
+- costume (asked by Zümra): Up next tiles show ⋯ instead of the pencil, with the same menu as See all. The menu is one
+  shared `TitleMenu`; on the row it is portaled (the tile clips) and placed inside the screen. Arrow keys, Home/End,
+  Esc (closes only the menu) and Tab work, and focus goes back to the ⋯.
+Round 2, same day: today's question (both ask, hidden until answered, saved as a memory), movie night change /
+call off / keep, memories (bad photo, open, question memory), live card, bell, streak states, en/tr/es/ar with ar on a
+375 px phone (every window fits and closes; chip rows scroll sideways by design), server down / back, unlink and
+link again ("Welcome back", everything returns). Found and fixed:
+- guardian: "Maya answered · Answer to see it" stayed in his bell after he answered too. Now removed in the same
+  transaction (`deleteByPayload` takes a transaction), with a test.
+- guardian: "Theo added X to your list" kept the old name after a rename. A rename now updates the note's title
+  (`findByPayload`), with a test.
+- costume (app-wide, `context/AuthGuard.tsx`): when the server could not be reached at page load (deploy, restart,
+  5xx, 429) every user was signed out. Now only a 4xx answer to /verify-token signs out; Our space shows
+  "We couldn't load Our space · Try again" and comes back by itself.
+Not tested: a real photo upload (the local .env points at the real S3 bucket), the free-plan 45-min line (needs a
+long file), a real phone. Both Pick for us and Add a title have no X on phones by design (tap outside closes).
+Test accounts Ava and Ben and all their data are deleted; Maya and Theo stay for her own testing.
+
+**PostHog events (2026-12-20)**
+- 16 events, all named `our_space_…`, defined with their properties in `lib/analytics/events.ts` (OUR SPACE EVENTS, `trackOurSpace`).
+- Most are sent from `lib/store/ourSpaceAnalytics.ts`, a listener on the store: only once the server has accepted the change, from whichever window made it. A refused or failed request sends nothing (tested).
+  - Linking: `invite_created` (channel), `invite_viewed` (state, signed_in; once per invite per visit), `linked` (restored), `unlinked`.
+  - Memories: `memory_added` (kind, has_photo), `memory_deleted`.
+  - Up next: `title_added` (source), `title_picked`, `title_watched` (source).
+  - Dates and movie night: `date_added` (kind), `movie_night_planned` (from_list), `movie_night_cancelled`.
+  - Daily question: `question_asked` (from_idea), `question_answered` (completed = both answered).
+- Three are sent from the buttons, because no request marks them: `watch_started` (via menu or title, source), `partner_joined` (via live, bell or ticket).
+- No titles, answers, names or emails are sent.
+- Tested in the browser (2026-12-20): every event fired once with the right properties, as Maya and as Theo, including unlink and relink. A failed save sent nothing. Production build OK. Not tested: `has_photo: true` (needs a photo upload) and `signed_in: false` (opening an invite signed out); both are the same one line as the cases that were tested.
+- Locally the PostHog key is off, so events only show in the console as `📊 [Analytics] our_space_…`. On the live site they go to PostHog once `NEXT_PUBLIC_OUR_SPACE_ENABLED` is on.
 
 **Memories See all window (2026-12-20)**
 - guardian: `GET /our-space/memories?filter=all|nights|questions|added&cursor=<memory id>` gives 20 a page, newest first (date, then time added, then id), plus `next_cursor` and the count for each filter. A deleted memory still works as a cursor; another couple's memory gives 400. No new table or migration.

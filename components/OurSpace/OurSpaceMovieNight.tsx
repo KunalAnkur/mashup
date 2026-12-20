@@ -280,7 +280,20 @@ export function MovieNightTicket({
   const button = joining ? t("joinName", { name: firstName(partner.name) }) : t("openRoom");
 
   return (
-    <section data-movie-ticket="" aria-label={`${admit} · ${night.title}`} className={`${s.ticket} cursor-pointer`} onClick={onOpen}>
+    // The whole ticket opens its window (Change, Call it off). Focusable too, so the keyboard gets there.
+    <section
+      data-movie-ticket=""
+      aria-label={`${admit} · ${night.title}`}
+      tabIndex={0}
+      className={`${s.ticket} cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#f9a8d4]`}
+      onClick={onOpen}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
+    >
       <div className={s.ticketMain}>
         <div
           className="absolute inset-0 bg-[#2a1424] bg-cover"
