@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { LuCrown } from "react-icons/lu";
 import Avatar from "@/components/UI/Avatar";
 import { panelCardSurfaceClass } from "../panelCardStyles";
@@ -24,6 +25,8 @@ type ParticipantCardProps = {
   isCurrentUser: boolean;
   isHost: boolean;
   youLabel: string;
+  /** A small action at the end of the row (Our space's Link button). */
+  action?: ReactNode;
 };
 
 const ParticipantCard = ({
@@ -35,6 +38,7 @@ const ParticipantCard = ({
   isCurrentUser,
   isHost,
   youLabel,
+  action,
 }: ParticipantCardProps) => {
   return (
     <div
@@ -64,7 +68,7 @@ const ParticipantCard = ({
               {displayName}
             </p>
 
-            {isCurrentUser || isHost ? (
+            {isCurrentUser || isHost || action ? (
               <div className={participantBadgeRowClass}>
                 {isCurrentUser ? (
                   <span className={currentUserBadgeClass}>
@@ -78,6 +82,8 @@ const ParticipantCard = ({
                     {hostLabel}
                   </span>
                 ) : null}
+
+                {action}
               </div>
             ) : null}
           </div>

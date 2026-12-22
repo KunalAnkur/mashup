@@ -350,7 +350,40 @@ export type OurSpaceOverview =
       invite: OurSpaceInvite | null;
       /** "You're no longer linked with Theo", shown until closed. */
       unlinked_notice: { id: string; partner_name: string } | null;
+      /** "Maya wants to link with you", asked in a room. Missing from an older guardian. */
+      room_request?: RoomRequest | null;
     };
+
+export interface RoomRequest {
+  id: string;
+  from: { id: string; name: string; photo_url: string | null };
+  expires_at: string;
+}
+
+export interface RoomLinkPerson {
+  id: string;
+  name: string;
+  /** The room's People tab knows people by username. */
+  username: string;
+  photo_url: string | null;
+}
+
+/** The "link while you watch" card in a room's chat (and the Link button on the People tab). */
+/** The streak line in a room: only while both partners are in it. Numbers move once a minute. */
+export type RoomTogether =
+  | { together: false }
+  | {
+      together: true;
+      streak: { current: number; today_seconds: number; today_done: boolean; goal_seconds: number };
+    };
+
+export type RoomLink =
+  | { state: "none" }
+  | { state: "ask"; other: RoomLinkPerson }
+  | { state: "sent"; request_id: string; other: RoomLinkPerson }
+  | { state: "asked"; request_id: string; other: RoomLinkPerson }
+  /** `restored` comes only with the answer that linked them: true when they had been linked before. */
+  | { state: "linked"; couple_id: string; other: RoomLinkPerson; restored?: boolean };
 
 export type InvitePreviewState =
   | "valid"
@@ -419,7 +452,7 @@ export const ourSpaceApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ["OurSpaceStatus", "OurSpace", "OurSpaceBell", "Watchlist", "OurSpaceQuestions", "OurSpaceMemories"],
+  tagTypes: ["OurSpaceStatus", "OurSpace", "OurSpaceBell", "Watchlist", "OurSpaceQuestions", "OurSpaceMemories", "RoomLink"],
   endpoints: (builder) => ({
     getOurSpaceStatus: builder.query<OurSpaceStatus, void>({
       query: () => "/status",
@@ -481,6 +514,82 @@ export const ourSpaceApi = createApi({
       query: (ids) => ({ url: "/notifications/read", method: "POST", body: { ids } }),
       transformResponse: unwrap<{ updated: number }>,
       invalidatesTags: ["OurSpace", "OurSpaceStatus", "OurSpaceBell"],
+    }),
+
+    /** What the link card shows in this room. Asked every 15 s while two people who aren't linked watch. */
+    getRoomLink: builder.query<RoomLink, string>({
+      query: (roomId) => `/room-link?room_id=${encodeURIComponent(roomId)}`,
+      transformResponse: unwrap<RoomLink>,
+      providesTags: ["RoomLink"],
+    }),
+
+    /** "Link with Theo". Answers "sent", or "linked" when Theo had asked first. */
+    requestRoomLink: builder.mutation<RoomLink, string>({
+      query: (roomId) => ({ url: "/room-link/requests", method: "POST", body: { room_id: roomId } }),
+      transformResponse: unwrap<RoomLink>,
+      async onQueryStarted(roomId, { dispatch, queryFulfilled }): Promise<void> {
+        try {
+          const { data } = await queryFulfilled;
+          // updateQueryData, not upsertQueryData: an upsert runs transformResponse (unwrap) again.
+          dispatch(ourSpaceApi.util.updateQueryData("getRoomLink", roomId, () => data));
+          if (data.state === "linked") dispatch(ourSpaceApi.util.invalidateTags(["OurSpace", "OurSpaceStatus"]));
+        } catch {
+          // The card says so (its caller unwraps the result).
+        }
+      },
+    }),
+
+    /** Accept, in the room (`roomId`, so the minutes before count) or from the Our space page (null). */
+    acceptRoomLink: builder.mutation<RoomLink, { id: string; roomId: string | null }>({
+      query: ({ id, roomId }) => ({ url: `/room-link/requests/${id}/accept`, method: "POST", body: { room_id: roomId } }),
+      transformResponse: unwrap<RoomLink>,
+      async onQueryStarted({ roomId }, { dispatch, queryFulfilled }): Promise<void> {
+        try {
+          const { data } = await queryFulfilled;
+          if (roomId) dispatch(ourSpaceApi.util.updateQueryData("getRoomLink", roomId, () => data));
+        } catch {
+          // The card says so (its caller unwraps the result).
+        }
+      },
+      invalidatesTags: ["OurSpace", "OurSpaceStatus"],
+    }),
+
+    /** "Cancel" on Request sent. */
+    cancelRoomLink: builder.mutation<void, { id: string; roomId: string }>({
+      query: ({ id }) => ({ url: `/room-link/requests/${id}`, method: "DELETE" }),
+      invalidatesTags: ["RoomLink"],
+    }),
+
+    /**
+     * "Not now": the first card for 30 days, or one request (`requestId`): in rooms only, or with
+     * `place: "page"` on the Our space page too.
+     */
+    dismissRoomLink: builder.mutation<
+      void,
+      { userId: string; requestId?: string; roomId: string | null; place?: "room" | "page" }
+    >({
+      query: ({ userId, requestId, place }) => ({
+        url: "/room-link/dismiss",
+        method: "POST",
+        body: { user_id: userId, request_id: requestId ?? null, place: place ?? "room" },
+      }),
+      async onQueryStarted({ roomId }, { dispatch, queryFulfilled }) {
+        // Gone at once; the server agrees on the next ask.
+        const patch = roomId
+          ? dispatch(ourSpaceApi.util.updateQueryData("getRoomLink", roomId, () => ({ state: "none" }) as RoomLink))
+          : null;
+        try {
+          await queryFulfilled;
+        } catch {
+          patch?.undo();
+        }
+      },
+    }),
+
+    /** The streak line in a room. Asked every 30 s by a linked person in a room. */
+    getRoomTogether: builder.query<RoomTogether, string>({
+      query: (roomId) => `/room-together?room_id=${encodeURIComponent(roomId)}`,
+      transformResponse: unwrap<RoomTogether>,
     }),
 
     /** Who is in a room right now. The page asks every 20 s while it is in view. */
@@ -697,6 +806,12 @@ export const ourSpaceApi = createApi({
 });
 
 export const {
+  useGetRoomTogetherQuery,
+  useGetRoomLinkQuery,
+  useRequestRoomLinkMutation,
+  useAcceptRoomLinkMutation,
+  useCancelRoomLinkMutation,
+  useDismissRoomLinkMutation,
   useGetOurSpaceStatusQuery,
   useUpdateTimezoneMutation,
   useGetOurSpaceQuery,

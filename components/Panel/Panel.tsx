@@ -40,6 +40,7 @@ import { movmashThemeGradientClass } from "../UI/classTokens";
 import PanelCallSection from "./PanelCallSection";
 import WatchLimitIndicator from "./WatchLimitIndicator";
 import PanelMobilePlanBar from "./PanelMobilePlanBar";
+import { RoomStreakBar } from "@/components/OurSpace/RoomStreakBar";
 import PromoBanner from "@/components/Promo/PromoBanner";
 import { ourSpaceEnabled } from "@/constants/common";
 import { useGetOurSpaceStatusQuery } from "@/lib/store/api/ourSpaceApi";
@@ -481,6 +482,9 @@ const Panel = () => {
         )}
         {isJoined && (
           <PanelCallSection />
+        )}
+        {isJoined && (
+          <RoomStreakBar />
         )}
         {isJoined && (
           <WatchLimitIndicator />

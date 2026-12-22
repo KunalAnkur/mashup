@@ -27,6 +27,7 @@ import { ourSpaceFontVars } from "./fonts";
 import InviteDialog, { type InviteContext } from "./InviteDialog";
 import OurSpaceExamples from "./OurSpaceExamples";
 import OurSpaceBell from "./OurSpaceBell";
+import { RoomRequestNotice } from "./RoomLinkCard";
 import OurSpaceHero from "./OurSpaceHero";
 import { LiveControl, MemoriesRow, StreakCard, useTicker, type MemoryFocus } from "./OurSpaceTogether";
 import AddMemoryWindow, { AddedToast } from "./OurSpaceAddMemory";
@@ -483,6 +484,11 @@ export default function OurSpaceHome() {
         ) : (
           <OurSpaceHero mode="empty" myName={myName} myPhoto={myPhoto} onLink={() => openInvite(null)} />
         )}
+        {data.room_request ? (
+          <div>
+            <RoomRequestNotice request={data.room_request} />
+          </div>
+        ) : null}
         {data.unlinked_notice ? (
           <div>
             <Notice

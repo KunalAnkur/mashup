@@ -924,7 +924,12 @@ export const trackCheckoutFailed = (status?: string) => {
 type OurSpaceEventProps = {
   our_space_invite_created: { channel: "email" | "link" };
   our_space_invite_viewed: { state: string; signed_in: boolean };
-  our_space_linked: { restored: boolean };
+  /** `via`: the invite page, or a room (the link card, or its Accept on the Our space page). */
+  our_space_linked: { restored: boolean; via: "invite" | "room" };
+  /** "Link with Theo" in a room's chat or People tab. */
+  our_space_room_link_requested: { from: "chat" | "people" };
+  /** "Not now" on the first card (`ask`) or on "Maya wants to link with you" (`asked`). */
+  our_space_room_link_dismissed: { step: "ask" | "asked" };
   our_space_unlinked: Record<string, never>;
   our_space_memory_added: { kind: string; has_photo: boolean };
   our_space_memory_deleted: Record<string, never>;

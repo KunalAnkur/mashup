@@ -5,6 +5,7 @@ import { RootState } from "@/lib/store";
 import { useRoomContext, UserInfo } from "@/context/RoomContext";
 import { LuUsers } from "react-icons/lu";
 import { useTranslations } from "@/i18n/I18nProvider";
+import { RoomLinkChip } from "@/components/OurSpace/RoomLinkCard";
 import ParticipantCard from "./PeopleTab/ParticipantCard";
 
 const DEFAULT_DISPLAY_NAME = "User";
@@ -142,6 +143,7 @@ const PeopleTab = () => {
                     isCurrentUser={isCurrentUser}
                     isHost={participant.host}
                     youLabel={tCommon("you")}
+                    action={isCurrentUser ? null : <RoomLinkChip username={participant.username} />}
                   />
                 );
               })}

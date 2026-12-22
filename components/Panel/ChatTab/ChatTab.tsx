@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { useSelector } from "react-redux";
@@ -24,6 +24,8 @@ import { TypingIndicator } from "./TypingIndicator";
 import { EmptyState } from "./EmptyState";
 import { ChatInput } from "./ChatInput";
 import { ReactionBar } from "./ReactionBar";
+import { RoomLinkCard, useRoomLink } from "@/components/OurSpace/RoomLinkCard";
+import { RoomStreakLine, useRoomTogether } from "@/components/OurSpace/RoomStreakBar";
 
 import { useChatMessages } from "./hooks/useChatMessages";
 import { useMessagePlacement } from "./hooks/useMessagePlacement";
@@ -128,6 +130,38 @@ const ChatTab = () => {
       localStorage.setItem("pinnedReactions", JSON.stringify(pinnedReactions));
     }
   }, [pinnedReactions]);
+
+  // Our space puts two things in the chat like messages: the "Watching with Theo? · Link" card,
+  // and the "20 min together · today counts" line. Each stays after the message that was last
+  // when it appeared, and later messages go below it.
+  const roomLink = useRoomLink();
+  const roomLinkShown = roomLink.view.state !== "none";
+  const roomLinkSpot = useChatSpot(roomLinkShown, messages);
+  const roomTogether = useRoomTogether();
+  const streakLineShown = roomTogether.countedHere !== null;
+  const streakLineSpot = useChatSpot(streakLineShown, messages);
+  useLayoutEffect(() => {
+    const container = messagesContainerRef.current;
+    if ((roomLinkShown || streakLineShown) && container && shouldAutoScrollRef.current) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }, [roomLinkShown, roomLink.view.state, streakLineShown]);
+  const ourSpaceItems = [
+    roomLinkShown && {
+      spot: roomLinkSpot,
+      node: <RoomLinkCard key="our-space-room-link" view={roomLink.view} roomId={roomLink.roomId} />,
+    },
+    streakLineShown && {
+      spot: streakLineSpot,
+      node: <RoomStreakLine key="our-space-streak-line" goalMinutes={roomTogether.countedHere ?? 0} />,
+    },
+  ].filter((item): item is { spot: ChatSpot; node: JSX.Element } => Boolean(item));
+  const ourSpaceAt = (where: "top" | "end" | string) =>
+    ourSpaceItems
+      .filter(({ spot }) =>
+        where === "top" ? spot.after === null : where === "end" ? !spot.anchored : spot.after === where
+      )
+      .map(({ node }) => node);
 
   // Auto-scroll on new messages
   useLayoutEffect(() => {
@@ -544,12 +578,16 @@ const ChatTab = () => {
         onScroll={handleMessagesScroll}
         className="flex-1 flex flex-col gap-2 md:gap-3 overflow-y-auto pr-1 md:pr-2 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent"
       >
-        {messages.length === 0 && isJoined && !isLoading && (
+        {messages.length === 0 && isJoined && !isLoading && ourSpaceItems.length === 0 && (
           <EmptyState message={t("noMessages")} />
         )}
 
+        {ourSpaceAt("top")}
+
         {messages.map((msg, i) => {
           if (!msg || !msg.message) return null;
+          const after = msg.id ? ourSpaceAt(msg.id) : [];
+          const withLinkCard = (node: ReactNode) => (after.length > 0 ? [node, ...after] : node);
 
           const isCurrentUser = isCurrentUserMessage(msg);
           const isSystemMessage = msg.type === "system";
@@ -560,7 +598,7 @@ const ChatTab = () => {
             const displayName = getSystemMessageDisplayName(msg, isCurrentUser, user);
             const displayMessage = translateSystemMessage(msg, isCurrentUser, user, t, tCommon);
 
-            return (
+            return withLinkCard(
               <SystemMessage
                 key={msg.id || i}
                 message={msg}
@@ -590,7 +628,7 @@ const ChatTab = () => {
               : t("pinMessage");
           const selectedMessageReaction = getCurrentUserReaction(msg, currentReactionOwnerKey);
 
-          return (
+          return withLinkCard(
             <UserMessage
               key={msg.id || i}
               message={msg}
@@ -626,6 +664,8 @@ const ChatTab = () => {
             />
           );
         })}
+
+        {ourSpaceAt("end")}
 
         <TypingIndicator typingDisplayNames={typingDisplayNames} t={t} />
       </div>
@@ -817,6 +857,19 @@ const ChatTab = () => {
     </div>
   );
 };
+
+/** Where an Our space item sits in the chat: after the message that was last when it appeared. */
+type ChatSpot = { after: string | null | undefined; anchored: boolean };
+
+function useChatSpot(shown: boolean, messages: ({ id?: string } | null | undefined)[]): ChatSpot {
+  const [after, setAfter] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (shown && after === undefined) setAfter(messages.at(-1)?.id ?? null);
+    else if (!shown && after !== undefined) setAfter(undefined);
+  }, [shown, after, messages]);
+  // null = it came first; a message id no longer in the list (scrolled out, deleted) = at the end.
+  return { after, anchored: after === null || (after !== undefined && messages.some((m) => m?.id === after)) };
+}
 
 export default ChatTab;
 

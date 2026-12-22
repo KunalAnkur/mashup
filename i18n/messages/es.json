@@ -1359,6 +1359,36 @@
       "hours": "{n} h",
       "minutes": "{n} min",
       "errAskedToday": "Ya hiciste la pregunta de hoy."
+    },
+    "roomLink": {
+      "askTitle": "¿Viendo con {name}? 💞",
+      "askBody": "Conéctense y esta noche cuenta: una racha, sus recuerdos y una lista compartida.",
+      "link": "Conectar con {name}",
+      "notNow": "Ahora no",
+      "sentTitle": "Solicitud enviada",
+      "sentBody": "{name} la ve ahora en el chat. Nada cambia hasta que diga que sí.",
+      "cancel": "Cancelar",
+      "askedTitle": "{name} quiere conectar contigo 💞",
+      "askedBody": "Compartirían noches juntos, una racha y una lista. No sus chats ni su plan.",
+      "accept": "Aceptar",
+      "linkedTitle": "Ya están conectados",
+      "linkedBody": "Esta noche es su primera noche juntos. Nuestro espacio los espera al salir de la sala.",
+      "acceptedLine": "aceptó · Ya están conectados",
+      "chip": "Conectar",
+      "chipSent": "Enviada",
+      "chipLabel": "Conectar con {name}",
+      "failed": "No funcionó. Inténtalo de nuevo.",
+      "gone": "Esta solicitud ya no funciona.",
+      "pageTitle": "{name} quiere conectar contigo 💞",
+      "pageBody": "Te lo pidió mientras veían algo juntos. Compartirían noches juntos, una racha y una lista."
+    },
+    "roomStreak": {
+      "label": "Su racha",
+      "start": "Empiecen su racha",
+      "progress": "{minutes}/{goal} min hoy",
+      "progressLabel": "Minutos juntos hoy",
+      "done": "Hoy cuenta",
+      "line": "{goal} min juntos · hoy cuenta para su racha"
     }
   }
 }

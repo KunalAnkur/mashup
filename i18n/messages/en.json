@@ -1349,6 +1349,36 @@
       "hours": "{n}h",
       "minutes": "{n}m",
       "errAskedToday": "You've already asked today's question."
+    },
+    "roomLink": {
+      "askTitle": "Watching with {name}? 💞",
+      "askBody": "Link up and tonight counts: a streak, your memories and a shared list.",
+      "link": "Link with {name}",
+      "notNow": "Not now",
+      "sentTitle": "Request sent",
+      "sentBody": "{name} sees it in the chat now. Nothing changes until {name} says yes.",
+      "cancel": "Cancel",
+      "askedTitle": "{name} wants to link with you 💞",
+      "askedBody": "You'd share nights together, a streak and a list. Not your chats or your plan.",
+      "accept": "Accept",
+      "linkedTitle": "You're linked",
+      "linkedBody": "Tonight is your first night together. Our space is waiting when you leave the room.",
+      "acceptedLine": "accepted · You're linked",
+      "chip": "Link",
+      "chipSent": "Sent",
+      "chipLabel": "Link with {name}",
+      "failed": "That didn't work. Try again.",
+      "gone": "This request doesn't work anymore.",
+      "pageTitle": "{name} wants to link with you 💞",
+      "pageBody": "Asked while you watched together. You'd share nights together, a streak and a list."
+    },
+    "roomStreak": {
+      "label": "Your streak",
+      "start": "Start your streak",
+      "progress": "{minutes}/{goal} min today",
+      "progressLabel": "Minutes together today",
+      "done": "Today counts",
+      "line": "{goal} min together · today counts for your streak"
     }
   }
 }

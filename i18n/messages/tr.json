@@ -1349,6 +1349,36 @@
       "hours": "{n} sa",
       "minutes": "{n} dk",
       "errAskedToday": "Bugünün sorusunu zaten sordun."
+    },
+    "roomLink": {
+      "askTitle": "{name} ile mi izliyorsun? 💞",
+      "askBody": "Bağlanın, bu gece sayılsın: seri, anılarınız ve ortak bir liste.",
+      "link": "{name} ile bağlan",
+      "notNow": "Şimdi değil",
+      "sentTitle": "İstek gönderildi",
+      "sentBody": "{name} şu an sohbette görüyor. {name} evet diyene kadar hiçbir şey değişmez.",
+      "cancel": "Vazgeç",
+      "askedTitle": "{name} seninle bağlanmak istiyor 💞",
+      "askedBody": "Birlikte gecelerinizi, serinizi ve bir listeyi paylaşırsınız. Sohbetlerinizi ya da planınızı değil.",
+      "accept": "Kabul et",
+      "linkedTitle": "Artık bağlısınız",
+      "linkedBody": "Bu gece birlikte ilk geceniz. Odadan çıkınca Bizim alanımız sizi bekliyor.",
+      "acceptedLine": "kabul etti · Artık bağlısınız",
+      "chip": "Bağlan",
+      "chipSent": "Gönderildi",
+      "chipLabel": "{name} ile bağlan",
+      "failed": "Olmadı. Tekrar dene.",
+      "gone": "Bu istek artık geçerli değil.",
+      "pageTitle": "{name} seninle bağlanmak istiyor 💞",
+      "pageBody": "Birlikte izlerken sordu. Birlikte gecelerinizi, serinizi ve bir listeyi paylaşırsınız."
+    },
+    "roomStreak": {
+      "label": "Seriniz",
+      "start": "Serinizi başlatın",
+      "progress": "bugün {minutes}/{goal} dk",
+      "progressLabel": "Bugün birlikte geçen dakika",
+      "done": "Bugün sayıldı",
+      "line": "{goal} dk birlikte · bugün serinize sayıldı"
     }
   }
 }

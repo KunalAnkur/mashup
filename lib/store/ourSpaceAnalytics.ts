@@ -30,7 +30,31 @@ on({
 
 on({
   matcher: api.acceptInvite.matchFulfilled,
-  effect: ({ payload }) => trackOurSpace("our_space_linked", { restored: payload.restored }),
+  effect: ({ payload }) => trackOurSpace("our_space_linked", { restored: payload.restored, via: "invite" }),
+});
+
+// A room request, or both pressing Link at once (the second press links them).
+on({
+  matcher: api.requestRoomLink.matchFulfilled,
+  effect: ({ payload }) => {
+    if (payload.state === "linked") trackOurSpace("our_space_linked", { restored: Boolean(payload.restored), via: "room" });
+  },
+});
+
+on({
+  matcher: api.acceptRoomLink.matchFulfilled,
+  effect: ({ payload }) => {
+    // A double click gets the same answer again without `restored`: count the first only.
+    if (payload.state === "linked" && payload.restored !== undefined) {
+      trackOurSpace("our_space_linked", { restored: payload.restored, via: "room" });
+    }
+  },
+});
+
+on({
+  matcher: api.dismissRoomLink.matchFulfilled,
+  effect: ({ meta }) =>
+    trackOurSpace("our_space_room_link_dismissed", { step: meta.arg.originalArgs.requestId ? "asked" : "ask" }),
 });
 
 on({
