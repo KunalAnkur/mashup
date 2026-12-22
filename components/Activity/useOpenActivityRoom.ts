@@ -3,8 +3,10 @@
 import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
+import { getCatalogEntry } from "@movmash/arcade-client";
 
 import { RootState } from "@/lib/store";
+import { useI18n } from "@/i18n/I18nProvider";
 import { setPlaylist, setRefers } from "@/lib/store/slices/roomSlice";
 import type { Playlist } from "@/types/storeTypes";
 
@@ -25,9 +27,13 @@ export function useOpenActivityRoom() {
   const dispatch = useDispatch();
   const router = useRouter();
   const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
+  const { locale } = useI18n();
 
   return useCallback(
     (gameId: string) => {
+      // The game's name rides along like the room's own game picker sends it: Our space shows
+      // "Maya is playing · Ludo" from it, and a night of it is saved under that name.
+      const title = getCatalogEntry(gameId, { locale })?.title;
       const entry: Playlist = {
         id: crypto.randomUUID(),
         type: "activity",
@@ -35,7 +41,7 @@ export function useOpenActivityRoom() {
         link: gameId,
         selected: true,
         onlyAudio: false,
-        metadata: {},
+        metadata: title ? { title } : {},
       };
 
       dispatch(setPlaylist([entry]));
@@ -46,6 +52,6 @@ export function useOpenActivityRoom() {
       }
       // Authenticated: AuthGuard creates the room and navigates.
     },
-    [dispatch, router, isAuthenticated],
+    [dispatch, router, isAuthenticated, locale],
   );
 }
