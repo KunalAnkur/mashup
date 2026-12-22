@@ -263,7 +263,7 @@ room's own game picker already did (not committed).
 
 **Old issues found along the way (not Our space):**
 - communication `test/room-capacity.test.ts` fails 6 tests on `dev` already. The seat logic changed and the test was not updated.
-- costume `context/AuthGuard.tsx` signs people out when verify-token fails for any reason, including the API being down.
+- ~~costume `context/AuthGuard.tsx` signs people out when verify-token fails for any reason, including the API being down.~~ Fixed on `our-space` (e29c70f): only a 4xx answer signs out. Ankur to review it in the costume PR.
 
 ### Running it locally
 - Configs in `Movmash/.claude/launch.json`: `guardian-dev-nomail` (no email; logs the invite link), `communication-dev`, `costume-dev-ourspace`, `our-space-art`.
