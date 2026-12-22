@@ -26,6 +26,7 @@ import { ChatInput } from "./ChatInput";
 import { ReactionBar } from "./ReactionBar";
 import { RoomLinkCard, useRoomLink } from "@/components/OurSpace/RoomLinkCard";
 import { RoomStreakLine, useRoomTogether } from "@/components/OurSpace/RoomStreakBar";
+import { RoomMomentLine, useNewMoments, useRoomCouple } from "@/components/OurSpace/RoomNight";
 
 import { useChatMessages } from "./hooks/useChatMessages";
 import { useMessagePlacement } from "./hooks/useMessagePlacement";
@@ -140,12 +141,19 @@ const ChatTab = () => {
   const roomTogether = useRoomTogether();
   const streakLineShown = roomTogether.countedHere !== null;
   const streakLineSpot = useChatSpot(streakLineShown, messages);
+  // …and a line for each moment saved while here ("Theo saved 18:05 · in Memories").
+  const newMoments = useNewMoments();
+  const { partnerName } = useRoomCouple();
+  const momentSpots = useChatSpots(
+    newMoments.map(({ moment }) => moment.id),
+    messages
+  );
   useLayoutEffect(() => {
     const container = messagesContainerRef.current;
-    if ((roomLinkShown || streakLineShown) && container && shouldAutoScrollRef.current) {
+    if ((roomLinkShown || streakLineShown || newMoments.length) && container && shouldAutoScrollRef.current) {
       container.scrollTop = container.scrollHeight;
     }
-  }, [roomLinkShown, roomLink.view.state, streakLineShown]);
+  }, [roomLinkShown, roomLink.view.state, streakLineShown, newMoments.length]);
   const ourSpaceItems = [
     roomLinkShown && {
       spot: roomLinkSpot,
@@ -155,6 +163,10 @@ const ChatTab = () => {
       spot: streakLineSpot,
       node: <RoomStreakLine key="our-space-streak-line" goalMinutes={roomTogether.countedHere ?? 0} />,
     },
+    ...newMoments.map(({ moment, mine }) => ({
+      spot: momentSpots[moment.id] ?? { after: undefined, anchored: false },
+      node: <RoomMomentLine key={`our-space-moment-${moment.id}`} moment={moment} mine={mine} partnerName={partnerName} />,
+    })),
   ].filter((item): item is { spot: ChatSpot; node: JSX.Element } => Boolean(item));
   const ourSpaceAt = (where: "top" | "end" | string) =>
     ourSpaceItems
@@ -869,6 +881,34 @@ function useChatSpot(shown: boolean, messages: ({ id?: string } | null | undefin
   }, [shown, after, messages]);
   // null = it came first; a message id no longer in the list (scrolled out, deleted) = at the end.
   return { after, anchored: after === null || (after !== undefined && messages.some((m) => m?.id === after)) };
+}
+
+/** Where each listed line first appeared (the message that was last then). Outside the component,
+ * so a line keeps its place when the chat is mounted again for the other layout. */
+const lineSpots = new Map<string, string | null>();
+
+/** useChatSpot for a list of lines with unique keys. */
+function useChatSpots(keys: string[], messages: ({ id?: string } | null | undefined)[]): Record<string, ChatSpot> {
+  const [, rerender] = useState(0);
+  const joined = keys.join(",");
+  useEffect(() => {
+    let added = false;
+    for (const key of joined ? joined.split(",") : []) {
+      if (!lineSpots.has(key)) {
+        lineSpots.set(key, messages.at(-1)?.id ?? null);
+        added = true;
+      }
+    }
+    if (added) rerender((n) => n + 1);
+  }, [joined, messages]);
+  return Object.fromEntries(
+    keys
+      .filter((key) => lineSpots.has(key))
+      .map((key) => {
+        const after = lineSpots.get(key) ?? null;
+        return [key, { after, anchored: after === null || messages.some((m) => m?.id === after) }];
+      })
+  );
 }
 
 export default ChatTab;

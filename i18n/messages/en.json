@@ -1258,6 +1258,8 @@
       "viewWatched": "Watched together",
       "viewPlayed": "Played together",
       "viewHow": "How",
+      "viewMoments": "Saved moments",
+      "viewMomentNoTime": "no minute",
       "viewWasOn": "What was on",
       "rename": "Rename",
       "renameHint": "{name} sees the new name too",
@@ -1379,6 +1381,48 @@
       "progressLabel": "Minutes together today",
       "done": "Today counts",
       "line": "{goal} min together · today counts for your streak"
+    },
+    "roomNight": {
+      "nameLabel": "Name tonight",
+      "nameHint": "Name tonight's film",
+      "screenShare": "Screen share",
+      "fromList": "From our list",
+      "useAsName": "Use “{name}” as the name",
+      "clearName": "Use the file's own name",
+      "nameError": "Couldn't save the name. Try again.",
+      "saveMoment": "Save moment",
+      "saved": "Saved",
+      "savedToast": "Saved {time}",
+      "savedToastNoTime": "Moment saved",
+      "seesItToo": "{name} sees it too",
+      "undo": "Undo",
+      "saveError": "Couldn't save the moment. Try again.",
+      "undoError": "Couldn't undo. Try again.",
+      "whichMinute": "Which minute of the film?",
+      "whichMinuteHint": "With screen share we can’t see the film’s clock.",
+      "whichMinuteHintOther": "We can’t see the film’s clock from here.",
+      "minuteLabel": "Minute of the film",
+      "minuteInvalid": "Type it like 1:12:40",
+      "skip": "Skip",
+      "save": "Save",
+      "lineMine": "You saved {time} · in Memories",
+      "lineTheirs": "{name} saved {time} · in Memories",
+      "lineMineNoTime": "You saved a moment · in Memories",
+      "lineTheirsNoTime": "{name} saved a moment · in Memories",
+      "tonight": "{time} together tonight",
+      "leaveTitle": "That was {time} together",
+      "leaveSub": "Saved to your memories. {name} sees it too.",
+      "momentsCount": {
+        "one": "{count} saved moment",
+        "other": "{count} saved moments"
+      },
+      "daysInRow": {
+        "one": "{count} day in a row",
+        "other": "{count} days in a row"
+      },
+      "rename": "Rename",
+      "backToOurSpace": "Back to Our space",
+      "stay": "Stay in the room"
     }
   }
 }

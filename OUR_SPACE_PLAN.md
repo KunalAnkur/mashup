@@ -4,9 +4,9 @@
 
 **Not in this plan:** the room redesign (paused). The only room work here is the **backend hook** that records "watched together". The visible room additions (name chip, Save moment button, link card, leave window) come back as Phase 7, once their designs are final.
 
-## Where we are (updated 2026-12-21)
+## Where we are (updated 2026-12-22)
 
-All work is on branch `our-space` in **costume, guardian and communication**. Everything through the Memories See all window is committed and pushed (2026-12-20: guardian d2480a7, costume 36a8106; communication c430694). Nothing is merged into `dev`/`main` and nothing is on the live site yet.
+All work is on branch `our-space` in **costume, guardian and communication**. Everything through the link card and streak line in the room is committed and pushed (2026-12-22: guardian b180331, communication 7c0792a, costume 1d3801d + 2c68dfa). The rest of Phase 7 is built and tested, **not committed yet** (guardian, costume). Nothing is merged into `dev`/`main` and nothing is on the live site yet.
 
 | Phase | State |
 |---|---|
@@ -17,7 +17,7 @@ All work is on branch `our-space` in **costume, guardian and communication**. Ev
 | 4 · Movie night, dates, visit | ✅ Dates + visit: done, committed and pushed (2026-12-15). Movie night: ✅ built in guardian and costume from canvas page "NEW · 14 Movie night", tested (2026-12-18), her review fixes done (2026-12-19), committed and pushed (2026-12-20) |
 | 5 · Daily question | ✅ Built in guardian and costume from canvas page "NEW · 15 Daily question" (boards DQ-1..DQ-5), tested, her review fixes done (one question each a day, live card, slider), committed and pushed (2026-12-20) |
 | 6 · Memories | ✅ "Add a memory" and opening a memory: committed and pushed. **See all window** (not a page, her call 2026-12-20): built in guardian and costume from canvas page "NEW · 17 Memories · See all" (boards MS-1..MS-4), tested, committed and pushed (2026-12-20). Page "NEW · 16 Memories page" (MP-1..MP-5) is not used |
-| 7 · Room additions | ⏳ Waits for the room designs |
+| 7 · Room additions | ✅ Built from canvas "Final · 9 Real room + couple bits" (Real-1, Real-3, Real-5): link card + streak line (pushed 2026-12-22); Name it, Save moment, tonight's time, moment chat lines, couple leave window (built and click-tested 2026-12-22, not committed) |
 | 8 · Money moments + gift | ✖ Dropped (owner's call 2026-12-20): no gift subscription |
 
 **Agreed order from here:**
@@ -27,18 +27,31 @@ All work is on branch `our-space` in **costume, guardian and communication**. Ev
 4. ~~Daily question.~~ Done.
 5. ~~Memories See all window.~~ Done, pushed 2026-12-20. "Watch it again" is dropped (owner's call 2026-12-20): a memory stays as it is.
 6. ~~PostHog events.~~ Done, pushed 2026-12-20 with the full click-through fixes (guardian 7e3fe11, costume e29c70f + 54936ea).
-7. ~~"Link while you watch" card~~ (pulled forward from Phase 7, owner 2026-12-21; design = canvas page **"NEW · 18 Link in the room"**). Built and click-tested 2026-12-21, **not committed yet** (guardian, communication, costume). See "Link in the room" below.
-8. ~~Streak in the room~~ (pulled forward from Phase 7, owner 2026-12-21; canvas page **"NEW · 19 Streak in the room"**). Built and click-tested 2026-12-21, **not committed yet**. See "Streak in the room" below.
-9. Next: the rest of Phase 7 (name chip, Save moment, leave window, time chip) waits for the room designs. Phase 8 (gift) is dropped.
+7. ~~"Link while you watch" card~~ (pulled forward from Phase 7, owner 2026-12-21; design = canvas page **"NEW · 18 Link in the room"**). Built, tested, pushed 2026-12-22. See "Link in the room" below.
+8. ~~Streak in the room~~ (pulled forward from Phase 7, owner 2026-12-21; canvas page **"NEW · 19 Streak in the room"**). Built, tested, pushed 2026-12-22. See "Streak in the room" below.
+9. ~~The rest of Phase 7~~ (Name it, Save moment, tonight's time, leave window). Built and click-tested 2026-12-22, **not committed yet**. See "Moments in the room" below.
+10. Next: nothing left to build in Our space. Ankur's launch list below.
 
 **Tests:**
-- guardian: `npx jest --runInBand`, 375 passing (21 in `questions.test.ts`, 11 in `memories-list.test.ts`).
+- guardian: `npx jest --runInBand`, 391 passing (16 in `room-moments.test.ts`) (21 in `questions.test.ts`, 11 in `memories-list.test.ts`).
 - communication: `test/our-space-presence.test.ts`, 24 passing.
 - Every screen is also checked in the browser in en/tr/es/ar (Arabic right-to-left), on desktop and at 375/360 px phone width.
 
 ### Changes made while building (these replace the older text below)
 
-**Streak in the room (2026-12-21, not committed)**
+**Moments in the room (2026-12-22, not committed)**
+- **What** (canvas "Final · 9": Real-1-Room, Real-3-Details, Real-5-End), only for the linked couple while both are in this room:
+  - **Name it:** a chip at the top left of the film, for a file or a screen share only (YouTube and links bring their own title). It shows tonight's name, else what is on now. Tap → a small box: type a name, or pick one of 3 titles from Up next; Enter saves, Esc closes, an empty name clears it. The name goes on tonight's memory.
+  - **Save moment:** a star button next to volume. It saves the film's name and the minute, never a picture. A note on the film for 6 s: "★ Saved 18:05 · Theo sees it too · Undo". When the player can't know the minute (screen share, a file streamed from the other computer) it asks "Which minute of the film?", guessing from tonight's time; Skip saves it without a minute. On a narrow bar (panel open, 768–1023 px) the button is the star alone.
+  - **Chat:** a grey line for each moment saved during this visit, for both ("You saved 18:05 · in Memories" / "Theo saved…"); an undone moment's line goes away. The lines keep their place when the room switches between phone and desktop layouts.
+  - **Tonight's time:** "♡ 1h 12m together tonight" under the streak in the desktop panel, a chip on the phone.
+  - **Leave:** after 10 min together (and a memory exists) Leave opens "That was 1h 12m together" with the polaroid, a pencil to rename, the streak, "♡ Back to Our space" and "Stay in the room", in place of "Leave Party?". Shorter nights and everyone else get "Leave Party?" as before. Like that window, Esc does not close it.
+  - **Our space:** the memory window lists the saved minutes ("Saved moments · 0:05 · 2:19 · no minute ×2").
+- **guardian:** migration `create-our-space-moments.ts` (`together_sessions.title`, table `saved_moments`). `GET /room-together` now also returns `night` {seconds, title, auto_title, source_type, memory_id, moments}. New: `PATCH /room-together/night` (name), `POST /room-together/moments`, `DELETE /room-together/moments/:id` (only the one who saved it; a memory that existed only because of moments goes with the last one before 10 min). A save makes tonight's memory at once; max 100 moments a night. Memories carry `moments`. Tests: `test/our-space/room-moments.test.ts` (16); all 391 passing.
+- **costume:** `components/OurSpace/RoomNight.tsx` (chip, button, minute ask, note on the film, chat line, leave window), `Player`/`ControlBar`/`PlayerControls` take an `extraControl`, wired in the three players, `PlayerOverlay`, `Panel`, `ChatTab`, `RoomStreakBar`, `OurSpaceMemoryView`. Room polls every 15 s while together (was 30). PostHog: `our_space_moment_saved`, `our_space_moment_undone`, `our_space_night_named`, `our_space_night_closed`.
+- **Tested 2026-12-22:** Maya (pane) + Theo (second browser) in one room: save, undo, the partner's line within 15 s, YouTube and a file, the minute ask (wrong entry, typed minute, Skip, Esc), Name it (suggestions, typed, focus back), leave window (rename, Stay, Back to Our space), under 10 min → "Leave Party?", partner gone → no button; en/tr/es/ar (Arabic RTL), 1280, 749, 375 and 360 px; tsc, eslint on new files, production build. Not tested: a real screen share (the test browser can't share a screen) and a real phone.
+
+**Streak in the room (2026-12-21, pushed 2026-12-22)**
 - **What:** one line under the call row in the side panel, same box as "45 min left today": 🔥 N day streak · 12/20 min today with a thin bar; "Start your streak" at 0; "✓ Today counts" after 20 min. At the 20-minute moment a grey line drops into the chat for both ("20 min together · today counts for your streak"), only when it happens in this visit. Phone: a slim pill. Arabic mirrored.
 - **When:** only for the linked couple, only while the room server says both are in **this** room. Guests and friends see nothing (no request made).
 - **guardian:** `GET /our-space/room-together?room_id=` → `{together:false}` or `{together:true, streak:{current, today_seconds, today_done, goal_seconds}}` (`getRoomTogether`). No migration. Tests: `test/our-space/room-together.test.ts` (8), all guardian 375 passing.
@@ -46,7 +59,7 @@ All work is on branch `our-space` in **costume, guardian and communication**. Ev
 - **costume:** `RoomStreakBar.tsx` (bar + chat line, polls every 10 s until both are seen, then every 30 s), `Panel.tsx`, `ChatTab.tsx` (shared `useChatSpot` for the link card and the line), `ourSpaceApi.ts`, `ourSpace.roomStreak` strings in en/tr/es/ar.
 - **Clicked through with real rooms:** alone → nothing; partner joins → both see it; minutes tick; 20 min → streak +1, Today counts and the chat line for both; reload after → no repeat line; partner leaves → gone in seconds, back on return; 0 → Start your streak; reload → back in under 2 s; a guest in the room → couple still sees it and minutes still count, the guest sees nothing; guardian down → no crash, comes back by itself; Leave → Our space shows the same streak; en/tr/es/ar, 1440 px, 375 px, 360 px.
 
-**Link in the room (2026-12-21, not committed)**
+**Link in the room (2026-12-21, pushed 2026-12-22)**
 - **When:** exactly 2 people in the room (`people` from communication counts every account once and every signed-out visitor), both signed in, not guests, neither linked, together 2 minutes. Only the room server's beats say who is in a room; the app never does.
 - **guardian:** room requests are `couple_invites` rows with channel `room` + `target_user_id` (both already in the linking migration: **no new migration**). Routes: `GET /our-space/room-link?room_id=`, `POST /room-link/requests`, `POST /room-link/requests/:id/accept`, `DELETE /room-link/requests/:id`, `POST /room-link/dismiss` (`place: room | page`). Redis: `room-pair:<room>` (who is together since when), `room-link-no:<user>:<key>` ("Not now").
 - **Card states:** ask (Link with Theo / Not now) → sent (Cancel) → the other sees asked (Accept / Not now) → linked ("♡ ostest_theo accepted · You're linked" line + card). Both pressing Link at once links them. People tab: a small Link / Accept on the other person's row.
@@ -107,6 +120,7 @@ room's own game picker already did (not committed).
   - Dates and movie night: `date_added` (kind), `movie_night_planned` (from_list), `movie_night_cancelled`.
   - Daily question: `question_asked` (from_idea), `question_answered` (completed = both answered).
 - Three are sent from the buttons, because no request marks them: `watch_started` (via menu or title, source), `partner_joined` (via live, bell or ticket).
+- In the room (2026-12-21/22): `room_link_requested` (from), `room_link_dismissed` (step), `moment_saved` (source; minute = player, typed or skipped), `moment_undone`, `night_named` (from_list), `night_closed` (choice = our_space or stay).
 - No titles, answers, names or emails are sent.
 - Tested in the browser (2026-12-20): every event fired once with the right properties, as Maya and as Theo, including unlink and relink. A failed save sent nothing. Production build OK. Not tested: `has_photo: true` (needs a photo upload) and `signed_in: false` (opening an invite signed out); both are the same one line as the cases that were tested.
 - Locally the PostHog key is off, so events only show in the console as `📊 [Analytics] our_space_…`. On the live site they go to PostHog once `NEXT_PUBLIC_OUR_SPACE_ENABLED` is on.
@@ -235,6 +249,7 @@ room's own game picker already did (not committed).
 6. `migrations/add-our-space-memory-place.ts`
 7. `migrations/create-our-space-movie-night.ts`
 8. `migrations/create-our-space-questions.ts`
+9. `migrations/create-our-space-moments.ts` (Name it + Save moment: `together_sessions.title`, table `saved_moments`)
 
 **Upload the art:** the 6 webp files in `Movmash/our-space-art/` (now also `cinema.webp` and `couch.webp`) go to `asset.movmash.com/our-space/` (`NEXT_PUBLIC_OUR_SPACE_ART_BASE`).
 
@@ -608,11 +623,11 @@ Each phase ships **backend + frontend together**, with all 4 languages, RTL and 
 - **Done when:** every memory type shows correctly; delete and rename sync for both partners.
 
 ### Phase 7 · Room additions (after the room designs are final)
-- name chip, Save moment (+ screen-share minute ask), the "1h 12m together" time chip
+- ~~name chip, Save moment (+ screen-share minute ask), the "1h 12m together" time chip~~ built 2026-12-22, see "Moments in the room" at the top.
 - ~~streak chip + "today counts" chat line~~ built early (2026-12-21), see "Streak in the room" at the top.
 - ~~"Link while you watch" card + ♡ Link chip~~ built early (2026-12-21), see "Link in the room" at the top.
-- leave window for couples
-- **communication:** moment events, and a pair check through the guardian internal API.
+- ~~leave window for couples~~ built 2026-12-22.
+- ~~**communication:** moment events, and a pair check~~ not needed: the room polls `GET /room-together`, which already checks the pair and the room.
 
 ### Phase 8 · Money moments + gift (DROPPED 2026-12-20, owner's call: no gift subscription)
 - "Give Maya Couple" gift card (1/3/6 months, one-time payment): **new DodoPayments one-time products + billing work**.

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatVideoTime } from "@/utils/timeFormatter";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { Modal } from "@/components/UI";
@@ -179,6 +180,15 @@ export default function MemoryView({
       if (m.seconds) rows.push([m.kind === "game_night" ? t("viewPlayed") : t("viewWatched"), hoursMinutesText(locale, m.seconds)]);
       const how = sourceLabel(m.source_type);
       if (how) rows.push([t("viewHow"), capital(how)]);
+      // "Save moment" in the room: only the minutes, in film order.
+      if (m.moments?.length) {
+        const timed = m.moments.flatMap((moment) =>
+          moment.position_seconds === null ? [] : [formatVideoTime(moment.position_seconds)]
+        );
+        const untimed = m.moments.length - timed.length;
+        if (untimed) timed.push(untimed > 1 ? `${t("viewMomentNoTime")} ×${untimed}` : t("viewMomentNoTime"));
+        rows.push([t("viewMoments"), timed.join(" · ")]);
+      }
       if (m.title && m.auto_title && m.title !== m.auto_title) rows.push([t("viewWasOn"), m.auto_title]);
     }
   }
@@ -333,7 +343,8 @@ export default function MemoryView({
       {rows.map(([label, text]) => (
         <div key={label} className="flex justify-between gap-4 border-0 border-b border-solid border-white/[0.06] py-3 text-[14px]">
           <span className="shrink-0 text-[#a39da7]">{label}</span>
-          <b dir="auto" className="min-w-0 truncate text-end">
+          {/* Saved moments can be a long list: it wraps instead of being cut. */}
+          <b dir="auto" className={`min-w-0 text-end ${label === t("viewMoments") ? "break-words" : "truncate"}`}>
             {text}
           </b>
         </div>

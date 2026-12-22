@@ -195,15 +195,18 @@ export function Art({ item, width, height, radius = 8 }: { item: WatchlistItem; 
         style={{ width, height, borderRadius: radius, backgroundImage: `url(${JSON.stringify(item.thumbnail_url)})` }}
         aria-hidden="true"
       >
-        <span className={s.wlBadge}>
-          <Ic size={12}>{item.source_type === "youtube" ? YT : LINK}</Ic>
-        </span>
+        {/* No badge on a tiny tile (the name suggestions in the room): it would cover the picture. */}
+        {width >= 40 && (
+          <span className={s.wlBadge}>
+            <Ic size={12}>{item.source_type === "youtube" ? YT : LINK}</Ic>
+          </span>
+        )}
       </div>
     );
   }
   return (
     <div className={s.wlArt} style={{ width, height, borderRadius: radius, background: pickOf(ART_COLOURS, item.id) }} aria-hidden="true">
-      <span className={s.wlIni} style={width > 100 ? { fontSize: 56 } : undefined}>
+      <span className={s.wlIni} style={width > 100 ? { fontSize: 56 } : width < 40 ? { fontSize: Math.round(width / 2) } : undefined}>
         {initialOf(item.title, locale)}
       </span>
     </div>

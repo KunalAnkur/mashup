@@ -930,6 +930,13 @@ type OurSpaceEventProps = {
   our_space_room_link_requested: { from: "chat" | "people" };
   /** "Not now" on the first card (`ask`) or on "Maya wants to link with you" (`asked`). */
   our_space_room_link_dismissed: { step: "ask" | "asked" };
+  /** "Save moment" in a room: `minute` = read from the player, typed in, or skipped. */
+  our_space_moment_saved: { source: string; minute: "player" | "typed" | "skipped" };
+  our_space_moment_undone: Record<string, never>;
+  /** "Name it" in a room (or the pencil in the closing window). */
+  our_space_night_named: { from_list: boolean };
+  /** The closing window on Leave: back to Our space, or stayed in the room. */
+  our_space_night_closed: { choice: "our_space" | "stay" };
   our_space_unlinked: Record<string, never>;
   our_space_memory_added: { kind: string; has_photo: boolean };
   our_space_memory_deleted: Record<string, never>;

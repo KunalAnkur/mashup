@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveMomentButton } from "@/components/OurSpace/RoomNight";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
@@ -140,6 +141,7 @@ const SyncPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
       disableSeekPauseResume={helper.shouldDisableSeekPauseResume(videoUrl)}
       autoResumeOnFullscreenExit={!isHost}
       syncWithHost={syncWithHost}
+      extraControl={(position) => <SaveMomentButton position={position} />}
     >
       <PlayerOverlay />
     </Player>

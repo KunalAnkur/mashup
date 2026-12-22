@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { LuCheck } from "react-icons/lu";
+import { LuCheck, LuHeart } from "react-icons/lu";
 import { ourSpaceEnabled } from "@/constants/common";
 import { useRoomContext } from "@/context/RoomContext";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import type { RootState } from "@/lib/store";
 import { useGetOurSpaceStatusQuery, useGetRoomTogetherQuery } from "@/lib/store/api/ourSpaceApi";
 import { appWatchLimitCardClass } from "@/components/UI/classTokens";
-import { FLAME_PATH } from "./OurSpaceTogether";
+import { FLAME_PATH, hoursMinutesText } from "./OurSpaceTogether";
 
 /**
  * Phase 7 · the streak line in a room (canvas page 19). While both partners are in the same room
@@ -18,9 +18,9 @@ import { FLAME_PATH } from "./OurSpaceTogether";
  * friends in the room see nothing of it.
  */
 
-/** Once both are seen in the room the numbers move once a minute; until then look sooner, so
- * the line comes right after a partner joins or a page reloads. */
-const POLL_MS = 30000;
+/** Together: every 15 s, so a partner's saved moment reaches the chat soon. Apart: sooner, so the
+ * line comes right after a partner joins or a page reloads. */
+const POLL_MS = 15000;
 const POLL_APART_MS = 10000;
 
 export function useRoomTogether() {
@@ -61,11 +61,14 @@ function Flame({ size }: { size: number }) {
 export function RoomStreakBar() {
   const t = useTranslations("ourSpace.roomStreak");
   const tTogether = useTranslations("ourSpace.together");
+  const tNight = useTranslations("ourSpace.roomNight");
   const locale = useLocale();
   const { view } = useRoomTogether();
   if (!view) return null;
 
   const { current, today_seconds, today_done, goal_seconds } = view.streak;
+  const tonight = view.night?.seconds ?? 0;
+  const tonightText = tonight >= 60 ? hoursMinutesText(locale, tonight) : null;
   const minutes = Math.min(Math.floor(today_seconds / 60), Math.round(goal_seconds / 60));
   const goal = Math.round(goal_seconds / 60);
   const title =
@@ -80,7 +83,26 @@ export function RoomStreakBar() {
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-500/15 md:h-8 md:w-8">
             <Flame size={13} />
           </span>
-          <p className="min-w-0 flex-1 truncate text-[11px] font-semibold leading-tight text-white/85">{title}</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[11px] font-semibold leading-tight text-white/85">{title}</p>
+            {/* Tonight's time: a line under the streak in the narrow desktop panel… */}
+            {tonightText && (
+              <p className="mt-0.5 hidden items-center gap-1 truncate text-[10px] font-medium leading-tight text-pink-200/80 md:flex">
+                <LuHeart size={10} className="shrink-0" aria-hidden="true" />
+                <span className="truncate">{tNight("tonight", { time: tonightText })}</span>
+              </p>
+            )}
+          </div>
+          {/* …and a chip on the phone, where the panel is the full width. */}
+          {tonightText && (
+            <span
+              className="flex shrink-0 items-center gap-1 rounded-full bg-pink-400/[0.12] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-pink-200 md:hidden"
+              aria-label={tNight("tonight", { time: tonightText })}
+            >
+              <LuHeart size={11} aria-hidden="true" />
+              {tonightText}
+            </span>
+          )}
           {today_done ? (
             <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-emerald-300">
               <LuCheck size={12} aria-hidden="true" />

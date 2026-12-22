@@ -92,6 +92,8 @@ export interface OurSpaceMemory {
   /** The added photo, signed links that last about an hour. */
   photo_url?: string | null;
   photo_thumb_url?: string | null;
+  /** A night's saved moments, in film order. Missing from an older guardian. */
+  moments?: SavedMoment[];
   /** A question memory: the question and both answers, oldest answer first. */
   question?: {
     id: string;
@@ -375,7 +377,31 @@ export type RoomTogether =
   | {
       together: true;
       streak: { current: number; today_seconds: number; today_done: boolean; goal_seconds: number };
+      /** Tonight in this room; null until the first minute together (or a save/name) starts it. */
+      night: RoomNight | null;
     };
+
+/** "Save moment" in a room: the name and the minute, never a picture. */
+export interface SavedMoment {
+  id: string;
+  /** Seconds into the film; null when a screen share's minute was skipped. */
+  position_seconds: number | null;
+  saved_by: string | null;
+  created_at: string;
+}
+
+export interface RoomNight {
+  id: string;
+  /** Minutes together tonight, in seconds. */
+  seconds: number;
+  /** What one of them named it; null = not named. */
+  title: string | null;
+  auto_title: string | null;
+  source_type: TogetherSource;
+  /** In Memories already (10 minutes together, or a saved moment). */
+  memory_id: string | null;
+  moments: SavedMoment[];
+}
 
 export type RoomLink =
   | { state: "none" }
@@ -437,6 +463,13 @@ export function ourSpaceErrorType(error: unknown): string {
   if (e?.status === "FETCH_ERROR" || e?.status === "TIMEOUT_ERROR") return "NETWORK";
   return typeof e?.status === "number" ? `HTTP_${e.status}` : "NETWORK";
 }
+
+/** Puts a fresh night into the room's cached answer (updateQueryData: an upsert would unwrap twice). */
+const setRoomNight = (roomId: string, night: RoomNight) =>
+  // eslint-disable-next-line @typescript-eslint/no-use-before-define
+  ourSpaceApi.util.updateQueryData("getRoomTogether", roomId, (draft) => {
+    if (draft.together) draft.night = night;
+  });
 
 export const ourSpaceApi = createApi({
   reducerPath: "ourSpaceApi",
@@ -590,6 +623,58 @@ export const ourSpaceApi = createApi({
     getRoomTogether: builder.query<RoomTogether, string>({
       query: (roomId) => `/room-together?room_id=${encodeURIComponent(roomId)}`,
       transformResponse: unwrap<RoomTogether>,
+    }),
+
+    /** "Name it" in a room. An empty name clears it. */
+    nameNight: builder.mutation<RoomNight, { roomId: string; title: string }>({
+      query: ({ roomId, title }) => ({ url: "/room-together/night", method: "PATCH", body: { room_id: roomId, title } }),
+      transformResponse: unwrap<RoomNight>,
+      invalidatesTags: ["OurSpace", "OurSpaceMemories"],
+      async onQueryStarted({ roomId }, { dispatch, queryFulfilled }): Promise<void> {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(setRoomNight(roomId, data));
+        } catch {
+          // The chip says so.
+        }
+      },
+    }),
+
+    /** "Save moment": the minute (null = skipped) in tonight's night. */
+    saveMoment: builder.mutation<{ moment: SavedMoment; night: RoomNight }, { roomId: string; position: number | null }>({
+      query: ({ roomId, position }) => ({
+        url: "/room-together/moments",
+        method: "POST",
+        body: { room_id: roomId, position_seconds: position },
+      }),
+      transformResponse: unwrap<{ moment: SavedMoment; night: RoomNight }>,
+      invalidatesTags: ["OurSpace", "OurSpaceMemories"],
+      async onQueryStarted({ roomId }, { dispatch, queryFulfilled }): Promise<void> {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(setRoomNight(roomId, data.night));
+        } catch {
+          // The button says so.
+        }
+      },
+    }),
+
+    /** Undo a saved moment (only the one who saved it). */
+    removeMoment: builder.mutation<void, { roomId: string; id: string }>({
+      query: ({ id }) => ({ url: `/room-together/moments/${id}`, method: "DELETE" }),
+      invalidatesTags: ["OurSpace", "OurSpaceMemories"],
+      async onQueryStarted({ roomId, id }, { dispatch, queryFulfilled }): Promise<void> {
+        try {
+          await queryFulfilled;
+          dispatch(
+            ourSpaceApi.util.updateQueryData("getRoomTogether", roomId, (draft) => {
+              if (draft.together && draft.night) draft.night.moments = draft.night.moments.filter((m) => m.id !== id);
+            })
+          );
+        } catch {
+          // The toast says so.
+        }
+      },
     }),
 
     /** Who is in a room right now. The page asks every 20 s while it is in view. */
@@ -807,6 +892,9 @@ export const ourSpaceApi = createApi({
 
 export const {
   useGetRoomTogetherQuery,
+  useNameNightMutation,
+  useSaveMomentMutation,
+  useRemoveMomentMutation,
   useGetRoomLinkQuery,
   useRequestRoomLinkMutation,
   useAcceptRoomLinkMutation,

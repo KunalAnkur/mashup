@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import ProgressBar from "@/components/VideoPlayer/ProgressBar";
 import PlayerControls from "@/components/VideoPlayer/PlayerControls";
 import { ControlComponents } from "./Player";
@@ -27,6 +28,8 @@ interface ControlBarProps {
   /** The in-room content picker — see PlayerControls. */
   showChangeContent?: boolean;
   onChangeContent?: () => void;
+  /** One more control next to volume — see PlayerControls. */
+  extraControl?: (positionSeconds: number | null) => ReactNode;
 }
 
 export const ControlBar = ({
@@ -36,7 +39,7 @@ export const ControlBar = ({
   onMuteToggle, onVolumeChange, onFullscreenToggle,
   formatTime, hideControls = [], onUserActivity,
   onOpenStore, onHidingFullControls,
-  showChangeContent, onChangeContent,
+  showChangeContent, onChangeContent, extraControl,
 }: ControlBarProps) => {
   const controlsVisibility = showControls
     ? "translate-y-0 opacity-100"
@@ -89,6 +92,7 @@ export const ControlBar = ({
         hideControls={hideControls}
         showHidingControlsBtn={!hideControls.includes(ControlComponents.HIDE_CONTROLS)}
         onHiddingFullControls={onHidingFullControls}
+        extraControl={extraControl}
       />
     </div>
   );

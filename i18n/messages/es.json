@@ -1268,6 +1268,8 @@
       "viewWatched": "Visto juntos",
       "viewPlayed": "Jugado juntos",
       "viewHow": "Cómo",
+      "viewMoments": "Momentos guardados",
+      "viewMomentNoTime": "sin minuto",
       "viewWasOn": "Lo que había puesto",
       "rename": "Renombrar",
       "renameHint": "{name} también ve el nombre nuevo",
@@ -1389,6 +1391,50 @@
       "progressLabel": "Minutos juntos hoy",
       "done": "Hoy cuenta",
       "line": "{goal} min juntos · hoy cuenta para su racha"
+    },
+    "roomNight": {
+      "nameLabel": "Ponle nombre a esta noche",
+      "nameHint": "Ponle nombre a la película de esta noche",
+      "screenShare": "Pantalla compartida",
+      "fromList": "De nuestra lista",
+      "useAsName": "Usar “{name}” como nombre",
+      "clearName": "Usar el nombre del archivo",
+      "nameError": "No se pudo guardar el nombre. Inténtalo de nuevo.",
+      "saveMoment": "Guardar momento",
+      "saved": "Guardado",
+      "savedToast": "Guardado {time}",
+      "savedToastNoTime": "Momento guardado",
+      "seesItToo": "{name} también lo ve",
+      "undo": "Deshacer",
+      "saveError": "No se pudo guardar el momento. Inténtalo de nuevo.",
+      "undoError": "No se pudo deshacer. Inténtalo de nuevo.",
+      "whichMinute": "¿En qué minuto de la película?",
+      "whichMinuteHint": "Con la pantalla compartida no vemos el reloj de la película.",
+      "whichMinuteHintOther": "Desde aquí no vemos el reloj de la película.",
+      "minuteLabel": "Minuto de la película",
+      "minuteInvalid": "Escríbelo como 1:12:40",
+      "skip": "Omitir",
+      "save": "Guardar",
+      "lineMine": "Guardaste {time} · en Recuerdos",
+      "lineTheirs": "{name} guardó {time} · en Recuerdos",
+      "lineMineNoTime": "Guardaste un momento · en Recuerdos",
+      "lineTheirsNoTime": "{name} guardó un momento · en Recuerdos",
+      "tonight": "{time} juntos esta noche",
+      "leaveTitle": "Fueron {time} juntos",
+      "leaveSub": "Guardado en sus recuerdos. {name} también lo ve.",
+      "momentsCount": {
+        "one": "{count} momento guardado",
+        "many": "{count} momentos guardados",
+        "other": "{count} momentos guardados"
+      },
+      "daysInRow": {
+        "one": "{count} día seguido",
+        "many": "{count} días seguidos",
+        "other": "{count} días seguidos"
+      },
+      "rename": "Cambiar nombre",
+      "backToOurSpace": "Volver a Our space",
+      "stay": "Quedarse en la sala"
     }
   }
 }

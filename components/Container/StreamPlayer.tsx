@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveMomentButton } from "@/components/OurSpace/RoomNight";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "@/lib/store";
@@ -462,6 +463,7 @@ const StreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
                 disableControls={isPlaybackBlocked ? [...controlsConfig.disableControls, ControlComponents.PLAY] : controlsConfig.disableControls}
                 hideControls={isPlaybackBlocked ? [...controlsConfig.hideControls, ControlComponents.PLAY] : controlsConfig.hideControls}
                 autoResumeOnFullscreenExit={!isHost}
+                extraControl={(position) => <SaveMomentButton position={position} />}
             >
                 <PlayerOverlay />
             </Player>

@@ -1,5 +1,9 @@
 # WebRTC P2P Implementation Guide - Code Level Strategy
 
+> **Read `docs/p2p.md` first (checked 2026-12-22).** This is the step-by-step plan written before P2P was built
+> (Ankur, 2026-03-24). The build followed it, but two events below were never added (`p2pConnectionState`,
+> `p2pStreamReady`). The code is the truth: `hooks/useP2PStream.tsx`, communication `p2p.handler.ts`.
+
 ## Overview
 This guide provides step-by-step code implementation for adding WebRTC peer-to-peer functionality alongside the existing MediaSoup streaming system.
 

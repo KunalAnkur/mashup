@@ -1258,6 +1258,8 @@
       "viewWatched": "Birlikte izlediniz",
       "viewPlayed": "Birlikte oynadınız",
       "viewHow": "Nasıl",
+      "viewMoments": "Kaydedilen anlar",
+      "viewMomentNoTime": "dakikasız",
       "viewWasOn": "Açık olan",
       "rename": "Yeniden adlandır",
       "renameHint": "{name} da yeni adı görür",
@@ -1379,6 +1381,48 @@
       "progressLabel": "Bugün birlikte geçen dakika",
       "done": "Bugün sayıldı",
       "line": "{goal} dk birlikte · bugün serinize sayıldı"
+    },
+    "roomNight": {
+      "nameLabel": "Bu geceye ad ver",
+      "nameHint": "Bu gecenin filmine ad ver",
+      "screenShare": "Ekran paylaşımı",
+      "fromList": "Listemizden",
+      "useAsName": "“{name}” adını kullan",
+      "clearName": "Dosyanın kendi adını kullan",
+      "nameError": "Ad kaydedilemedi. Tekrar dene.",
+      "saveMoment": "Anı kaydet",
+      "saved": "Kaydedildi",
+      "savedToast": "{time} kaydedildi",
+      "savedToastNoTime": "An kaydedildi",
+      "seesItToo": "{name} de görüyor",
+      "undo": "Geri al",
+      "saveError": "An kaydedilemedi. Tekrar dene.",
+      "undoError": "Geri alınamadı. Tekrar dene.",
+      "whichMinute": "Filmin kaçıncı dakikası?",
+      "whichMinuteHint": "Ekran paylaşımında filmin süresini göremiyoruz.",
+      "whichMinuteHintOther": "Buradan filmin süresini göremiyoruz.",
+      "minuteLabel": "Filmin dakikası",
+      "minuteInvalid": "1:12:40 gibi yaz",
+      "skip": "Geç",
+      "save": "Kaydet",
+      "lineMine": "{time} anını kaydettin · Anılarda",
+      "lineTheirs": "{name}, {time} anını kaydetti · Anılarda",
+      "lineMineNoTime": "Bir an kaydettin · Anılarda",
+      "lineTheirsNoTime": "{name} bir an kaydetti · Anılarda",
+      "tonight": "Bu gece {time} birlikte",
+      "leaveTitle": "{time} birlikte geçti",
+      "leaveSub": "Anılarınıza kaydedildi. {name} de görüyor.",
+      "momentsCount": {
+        "one": "{count} kaydedilen an",
+        "other": "{count} kaydedilen an"
+      },
+      "daysInRow": {
+        "one": "{count} gündür üst üste",
+        "other": "{count} gündür üst üste"
+      },
+      "rename": "Yeniden adlandır",
+      "backToOurSpace": "Our space'e dön",
+      "stay": "Odada kal"
     }
   }
 }

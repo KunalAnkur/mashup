@@ -64,6 +64,8 @@ type VideoPlayerProps = {
     hasVideoTrack?: boolean; // External prop to indicate if video track exists (for AudioVisualizer)
     disableSeekPauseResume?: boolean; // If true, video won't pause on seek start or resume on seek end
     autoResumeOnFullscreenExit?: boolean; // For consumers on iOS: resume if native fullscreen exit pauses playback
+    /** One more control next to volume, given where the film is (null when it can't be known). */
+    extraControl?: (positionSeconds: number | null) => ReactNode;
 };
 
 const VideoPlayer = ({
@@ -103,6 +105,7 @@ const VideoPlayer = ({
     hasVideoTrack: externalHasVideoTrack,
     disableSeekPauseResume = false,
     autoResumeOnFullscreenExit = false,
+    extraControl,
 }: VideoPlayerProps) => {
     // State management
     const [playing, setPlaying] = useState(externalPlaying);
@@ -749,6 +752,7 @@ const VideoPlayer = ({
                         hideControls={hideControls}
                         onUserActivity={handleUserActivity}
                         onHidingFullControls={handleOnHidingFullControls}
+                        extraControl={extraControl}
                     />
                 )}
             </div>
