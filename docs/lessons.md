@@ -966,3 +966,13 @@ were replaced, but the general rules in them (shared tokens, no layout shifts, c
   - A duplicated constraint block is a strong hint that one of the two paths is dead — check imports before treating them as siblings.
   - It now routes through `helper.captureTabStream` like the live paths, so it cannot drift back to its own quality ceiling while it survives.
 - Follow-up action: Confirm it is genuinely unwanted, then delete it together with the stale `[SourceTab]` log text in `context/MediaStreamContext.tsx`.
+
+## 2026-12-22 (Our space click-through: four traps)
+
+- Date: 2026-12-22
+- Context: Testing Our space and its room parts with two accounts.
+- Errors and rules:
+  - AuthGuard signed everyone out when `/verify-token` failed for any reason (a deploy, a 5xx, a 429). Sign out only on a 4xx answer; keep the session on network or server errors.
+  - Chat lines vanished when the room switched between its phone and desktop layouts: `ChatTab` remounts there, so state that must last the whole room visit lives in a module-level map keyed by room id, not in component state.
+  - Disabling a button while it saves drops keyboard focus to the page. Keep it enabled with `aria-busy` and ignore clicks while busy.
+  - In `pnpm dev`, editing a file re-runs modules that export non-components and resets their module-level maps. A line that disappears right after an edit is not a bug until it also happens after a reload with no edit in between.

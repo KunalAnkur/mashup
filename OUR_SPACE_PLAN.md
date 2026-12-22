@@ -6,7 +6,7 @@
 
 ## Where we are (updated 2026-12-22)
 
-All work is on branch `our-space` in **costume, guardian and communication**. Everything through the link card and streak line in the room is committed and pushed (2026-12-22: guardian b180331, communication 7c0792a, costume 1d3801d + 2c68dfa). The rest of Phase 7 is built and tested, **not committed yet** (guardian, costume). Nothing is merged into `dev`/`main` and nothing is on the live site yet.
+All work is on branch `our-space` in **costume, guardian and communication**. **Everything is built, tested, committed and pushed** (last commits 2026-12-22: guardian fce8ff8, communication 2664204, costume 398218b). Open PRs: guardian #31, communication #37, costume #115. Nothing is merged and nothing is on the live site yet: the next step is Ankur's launch list below (sent to him 2026-12-22).
 
 | Phase | State |
 |---|---|
@@ -17,7 +17,7 @@ All work is on branch `our-space` in **costume, guardian and communication**. Ev
 | 4 · Movie night, dates, visit | ✅ Dates + visit: done, committed and pushed (2026-12-15). Movie night: ✅ built in guardian and costume from canvas page "NEW · 14 Movie night", tested (2026-12-18), her review fixes done (2026-12-19), committed and pushed (2026-12-20) |
 | 5 · Daily question | ✅ Built in guardian and costume from canvas page "NEW · 15 Daily question" (boards DQ-1..DQ-5), tested, her review fixes done (one question each a day, live card, slider), committed and pushed (2026-12-20) |
 | 6 · Memories | ✅ "Add a memory" and opening a memory: committed and pushed. **See all window** (not a page, her call 2026-12-20): built in guardian and costume from canvas page "NEW · 17 Memories · See all" (boards MS-1..MS-4), tested, committed and pushed (2026-12-20). Page "NEW · 16 Memories page" (MP-1..MP-5) is not used |
-| 7 · Room additions | ✅ Built from canvas "Final · 9 Real room + couple bits" (Real-1, Real-3, Real-5): link card + streak line (pushed 2026-12-22); Name it, Save moment, tonight's time, moment chat lines, couple leave window (built and click-tested 2026-12-22, not committed) |
+| 7 · Room additions | ✅ Built from canvas "Final · 9 Real room + couple bits" (Real-1, Real-3, Real-5): link card + streak line; Name it, Save moment, tonight's time, moment chat lines, couple leave window. All click-tested and pushed 2026-12-22 |
 | 8 · Money moments + gift | ✖ Dropped (owner's call 2026-12-20): no gift subscription |
 
 **Agreed order from here:**
@@ -29,8 +29,8 @@ All work is on branch `our-space` in **costume, guardian and communication**. Ev
 6. ~~PostHog events.~~ Done, pushed 2026-12-20 with the full click-through fixes (guardian 7e3fe11, costume e29c70f + 54936ea).
 7. ~~"Link while you watch" card~~ (pulled forward from Phase 7, owner 2026-12-21; design = canvas page **"NEW · 18 Link in the room"**). Built, tested, pushed 2026-12-22. See "Link in the room" below.
 8. ~~Streak in the room~~ (pulled forward from Phase 7, owner 2026-12-21; canvas page **"NEW · 19 Streak in the room"**). Built, tested, pushed 2026-12-22. See "Streak in the room" below.
-9. ~~The rest of Phase 7~~ (Name it, Save moment, tonight's time, leave window). Built and click-tested 2026-12-22, **not committed yet**. See "Moments in the room" below.
-10. Next: nothing left to build in Our space. Ankur's launch list below.
+9. ~~The rest of Phase 7~~ (Name it, Save moment, tonight's time, leave window). Built, click-tested and pushed 2026-12-22. See "Moments in the room" below. Last demo fixes: the name suggestions use Up next's `Art` tile (poster or coloured initial), and the note on the film sits under the name chip so they never overlap.
+10. Next: nothing left to build in Our space. Ankur's launch list below. Room bugs found while testing that are not Our space: costume `docs/todo.md`.
 
 **Tests:**
 - guardian: `npx jest --runInBand`, 391 passing (16 in `room-moments.test.ts`) (21 in `questions.test.ts`, 11 in `memories-list.test.ts`).
