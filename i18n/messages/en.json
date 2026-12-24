@@ -61,7 +61,10 @@
   "sidebar": {
     "home": "Home",
     "watchTogether": "Watch Together",
+    "watch": "Watch",
+    "yourRoom": "Your room",
     "game": "Game",
+    "games": "Games",
     "profile": "Profile",
     "about": "About",
     "cozyTitle": "Long distance is shorter with Movmash",
@@ -176,7 +179,7 @@
       "profileSettings": "Profile Settings",
       "language": "Language",
       "profilePicture": "Profile picture",
-      "syncedFromGoogle": "Synced from your Google account",
+      "changePicture": "Tap to choose an avatar",
       "name": "Name",
       "username": "Username",
       "emailAddress": "Email",
@@ -945,8 +948,6 @@
       "signInFailed": "Sign-in didn't work. Please try again."
     },
     "settings": {
-      "choosePhoto": "Choose a new photo",
-      "useGoogle": "Use my Google photo",
       "failedTitle": "That photo didn't work",
       "failedBody": "Use a JPG, PNG or WebP under 8 MB. Your old photo is kept.",
       "tooMany": "Too many photos at once. Please try again in an hour.",
@@ -955,7 +956,8 @@
       "confirmTitle": "Unlink from {name}?",
       "keep": "Keep it",
       "unlinked": "You're no longer linked with {name}.",
-      "confirmBody": "Nothing is deleted. Link again and it all comes back."
+      "confirmBody": "Nothing is deleted. Link again and it all comes back.",
+      "uploadOwn": "Upload your own photo"
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -1229,6 +1231,7 @@
       "uploading": "uploading…",
       "picture": "Picture",
       "pictureHint": "pick a painting, or add your own photo",
+      "pictureHintArt": "pick a painting",
       "painting": "Painting {n}",
       "addPhoto": "Add your photo",
       "takePhoto": "Take photo",
@@ -1310,6 +1313,7 @@
       "inRoom": "{name} is in the room",
       "joinName": "Join {name}",
       "freeLine": "This film is {length}. Free rooms stop at {limit} a day.",
+      "freeLineAny": "Free rooms stop at {limit} a day.",
       "getCouple": "Get Couple",
       "getCouplePrice": "Get Couple · {price}/mo",
       "errPassed": "That time has passed. Pick a later one.",
@@ -1424,5 +1428,14 @@
       "backToOurSpace": "Back to Our space",
       "stay": "Stay in the room"
     }
+  },
+  "avatarPicker": {
+    "title": "Choose your picture",
+    "hint": "It shows everywhere on Movmash.",
+    "google": "Google photo",
+    "avatar": "Avatar {n}",
+    "close": "Close",
+    "saved": "Picture updated",
+    "failed": "Couldn't save your picture. Please try again."
   }
 }

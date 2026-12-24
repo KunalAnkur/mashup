@@ -9,8 +9,12 @@ export type User = {
   name: string;
   /** User's email address */
   email?: string;
-  /** User's profile picture URL */
+  /** The picture everyone sees: the picked avatar, otherwise the Google photo */
   profile?: string;
+  /** One of our drawn avatars (constants/assets.ts); null = the Google photo */
+  avatarKey?: string | null;
+  /** Always Google's, offered next to the avatars. Missing until the next sign-in or token check */
+  googlePhoto?: string | null;
   /** User's username */
   username?: string;
   /** Session identifier */

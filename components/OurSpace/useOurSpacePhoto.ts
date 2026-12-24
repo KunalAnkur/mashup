@@ -112,7 +112,7 @@ export function useMemoryPhoto() {
 
 /**
  * Your own Our space photo: pick → shrink → post straight to the private bucket → guardian
- * checks it → it becomes your photo. `revertToGoogle` goes back to the Google photo.
+ * checks it → it becomes your photo.
  */
 export function useOurSpacePhoto() {
   const send = usePhotoSender();
@@ -137,21 +137,7 @@ export function useOurSpacePhoto() {
     }
   };
 
-  const revertToGoogle = async (): Promise<boolean> => {
-    setBusy(true);
-    setError(null);
-    try {
-      await updateMe({ photo_upload_id: null }).unwrap();
-      return true;
-    } catch {
-      setError("generic");
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return { busy, error, choose, revertToGoogle, clearError: () => setError(null) };
+  return { busy, error, choose, clearError: () => setError(null) };
 }
 
 /** What the file picker offers. HEIC is listed so iPhones can pick it; Safari can read it. */

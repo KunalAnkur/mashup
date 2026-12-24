@@ -5,11 +5,14 @@
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** "Europe/Istanbul" → "Istanbul", "America/New_York" → "New York". */
-export function cityOf(timeZone: string | null | undefined): string {
-  if (!timeZone) return "";
-  const last = timeZone.split("/").pop() || "";
-  return last.replace(/_/g, " ");
+/** "TR" → "Türkiye", "US" → "US" (the short name, it sits next to a clock), in the page's language. */
+export function countryName(code: string | null | undefined, locale: string): string {
+  if (!code) return "";
+  try {
+    return new Intl.DisplayNames(locale, { type: "region", style: "short", fallback: "none" }).of(code) || "";
+  } catch {
+    return "";
+  }
 }
 
 /** The device's IANA timezone, or null if the browser won't say. */

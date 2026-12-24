@@ -61,8 +61,11 @@
   "sidebar": {
     "home": "الرئيسية",
     "watchTogether": "المشاهدة معًا",
+    "watch": "مشاهدة",
+    "yourRoom": "غرفتك",
     "game": "لعبة",
-    "profile": "الملف الشخصي",
+    "games": "الألعاب",
+    "profile": "حسابي",
     "about": "حول",
     "cozyTitle": "المسافة تصبح أقصر مع موفماش",
     "cozyDescription": "غرف خاصة. مزامنة فورية. لمن يشاهدون معًا.",
@@ -176,7 +179,7 @@
       "profileSettings": "إعدادات الملف الشخصي",
       "language": "اللغة",
       "profilePicture": "الصورة الشخصية",
-      "syncedFromGoogle": "تمت المزامنة من حساب Google الخاص بك",
+      "changePicture": "اضغط لاختيار صورة رمزية",
       "name": "الاسم",
       "username": "اسم المستخدم",
       "emailAddress": "البريد الإلكتروني",
@@ -945,8 +948,6 @@
       "signInFailed": "تعذّر تسجيل الدخول. حاول مرة أخرى."
     },
     "settings": {
-      "choosePhoto": "اختر صورة جديدة",
-      "useGoogle": "استخدم صورتي من Google",
       "failedTitle": "لم تنجح هذه الصورة",
       "failedBody": "استخدم صورة JPG أو PNG أو WebP أصغر من 8 ميغابايت. صورتك القديمة باقية.",
       "tooMany": "صور كثيرة دفعة واحدة. حاول مرة أخرى بعد ساعة.",
@@ -955,7 +956,8 @@
       "confirmTitle": "إلغاء الارتباط بـ{name}؟",
       "keep": "إبقاء الارتباط",
       "unlinked": "لم تعد مرتبطًا بـ{name}.",
-      "confirmBody": "لا يُحذف شيء. إذا ارتبطتما مجددًا، يعود كل شيء."
+      "confirmBody": "لا يُحذف شيء. إذا ارتبطتما مجددًا، يعود كل شيء.",
+      "uploadOwn": "ارفع صورتك الخاصة"
     },
     "errors": {
       "generic": "حدث خطأ ما. حاول مرة أخرى.",
@@ -1269,6 +1271,7 @@
       "uploading": "جارٍ الرفع…",
       "picture": "الصورة",
       "pictureHint": "اختر لوحة أو أضف صورتك",
+      "pictureHintArt": "اختر لوحة",
       "painting": "لوحة {n}",
       "addPhoto": "أضف صورتك",
       "takePhoto": "التقط صورة",
@@ -1350,6 +1353,7 @@
       "inRoom": "{name} في الغرفة",
       "joinName": "انضم إلى {name}",
       "freeLine": "مدة هذا الفيلم {length}. تتوقف الغرف المجانية بعد {limit} في اليوم.",
+      "freeLineAny": "تتوقف الغرف المجانية بعد {limit} في اليوم.",
       "getCouple": "احصل على Couple",
       "getCouplePrice": "احصل على Couple · {price} شهريًا",
       "errPassed": "فات هذا الوقت. اختر وقتًا لاحقًا.",
@@ -1472,5 +1476,14 @@
       "backToOurSpace": "العودة إلى Our space",
       "stay": "ابقَ في الغرفة"
     }
+  },
+  "avatarPicker": {
+    "title": "اختر صورتك",
+    "hint": "تظهر في كل مكان في Movmash.",
+    "google": "صورة Google",
+    "avatar": "صورة رمزية {n}",
+    "close": "إغلاق",
+    "saved": "تم تحديث صورتك",
+    "failed": "تعذّر حفظ صورتك. حاول مرة أخرى."
   }
 }

@@ -12,6 +12,8 @@ export type UserLoginResp = {
       is_email_verified: boolean;
       guest_account: boolean;
       marketing_emails_opt_in?: boolean | null;
+      avatar_key?: string | null;
+      google_picture?: string | null;
     };
     token: string;
   };

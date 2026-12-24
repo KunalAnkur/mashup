@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { Modal } from "@/components/UI";
-import { ourSpaceArt } from "@/constants/assets";
+import { ourSpaceArt, ourSpacePhotoUploads } from "@/constants/assets";
 import {
   MEMORY_ART,
   ourSpaceErrorType,
@@ -89,7 +89,7 @@ export function AddedTag({ label }: { label: string }) {
   return (
     <span className={s.amTag}>
       <Ic size={11}>{PICTURE_ICON}</Ic>
-      {label}
+      <span className="min-w-0 truncate">{label}</span>
     </span>
   );
 }
@@ -344,12 +344,12 @@ function AddMemoryForm({
     </div>
   );
 
-  const fileInputs = (
+  const fileInputs = ourSpacePhotoUploads ? (
     <>
       <input ref={fileRef} type="file" accept={PHOTO_ACCEPT} className="hidden" onChange={onFile} />
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFile} />
     </>
-  );
+  ) : null;
 
   // A photo is on: its swatch, its name and Change.
   const photoRow = photo ? (
@@ -373,7 +373,7 @@ function AddMemoryForm({
   const picturePicker = photoRow ?? (
     <div className="flex flex-col gap-2.5">
       <span className={s.amLab} id="am-pic">
-        {t("picture")} <span className="font-medium text-[#8f8994]">· {t("pictureHint")}</span>
+        {t("picture")} <span className="font-medium text-[#8f8994]">· {ourSpacePhotoUploads ? t("pictureHint") : t("pictureHintArt")}</span>
       </span>
       <div role="radiogroup" aria-labelledby="am-pic" className="flex flex-wrap gap-2.5">
         {MEMORY_ART.map((key, i) => (
@@ -389,12 +389,14 @@ function AddMemoryForm({
           />
         ))}
       </div>
-      <div className="flex gap-2.5">
-        <button type="button" className={s.amPhOpt} onClick={() => fileRef.current?.click()}>
-          <Ic>{PICTURE_ICON}</Ic>
-          {t("addPhoto")}
-        </button>
-      </div>
+      {ourSpacePhotoUploads && !phone ? (
+        <div className="flex gap-2.5">
+          <button type="button" className={s.amPhOpt} onClick={() => fileRef.current?.click()}>
+            <Ic>{PICTURE_ICON}</Ic>
+            {t("addPhoto")}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 
@@ -434,7 +436,9 @@ function AddMemoryForm({
           {nameField}
           {filmExtras}
           {whenField}
-          {photoRow ?? (
+          {photoRow || !ourSpacePhotoUploads ? (
+            picturePicker
+          ) : (
             <div className="flex gap-2.5">
               <button type="button" className={s.amPhOpt} onClick={() => cameraRef.current?.click()}>
                 <Ic>{CAMERA}</Ic>

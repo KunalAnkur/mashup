@@ -386,7 +386,7 @@ export function UpNext({
       <div className="flex items-center justify-between gap-3">
         <h2 className={`${s.h2} m-0 min-w-0 leading-tight max-sm:!text-[20px]`}>
           {t("title")}
-          <span className="font-parkinsans text-[12px] font-normal text-[#a39da7] sm:text-[14px]"> · {page.counts.active}</span>
+          <span className="font-parkinsans text-[14px] font-normal text-[#a39da7] max-sm:hidden"> · {page.counts.active}</span>
         </h2>
         <div className="flex shrink-0 items-center gap-2">
           <button
@@ -414,7 +414,7 @@ export function UpNext({
           </button>
         </div>
       </div>
-      <div ref={rowRef} className={`${s.scrollRow} snap-x snap-mandatory pb-2.5 pt-1 max-sm:!gap-3`} role="list" onScroll={measure}>
+      <div ref={rowRef} className={`${s.scrollRow} ${s.rowFade} snap-x snap-mandatory pb-2.5 pt-1 max-sm:!gap-3`} role="list" onScroll={measure}>
         <button
           type="button"
           role="listitem"

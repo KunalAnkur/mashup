@@ -709,7 +709,7 @@ export const dashJoinInputFieldClass =
 // own right edge) is unaffected; only the one edge that a scrollbar can actually sit on
 // moved from ancestor padding to the scrolling element's own box.
 export const dashShellGridClass =
-  "grid grid-cols-[clamp(226px,14vw,320px)_minmax(0,1fr)] gap-[clamp(24px,1.6vw,34px)] items-stretch py-4 pl-4 max-[1080px]:grid-cols-[200px_minmax(0,1fr)] max-[760px]:grid-cols-1 max-[760px]:gap-5 max-[760px]:pl-4 max-[760px]:pt-[72px] max-[760px]:pb-[78px]";
+  "grid grid-cols-[clamp(226px,14vw,320px)_minmax(0,1fr)] gap-[clamp(24px,1.6vw,34px)] items-stretch py-4 pl-4 max-[1080px]:grid-cols-[200px_minmax(0,1fr)] max-[760px]:grid-cols-1 max-[760px]:gap-5 max-[760px]:pl-4 max-[760px]:pt-[72px] max-[760px]:pb-[88px]";
 
 // One plain hairline on the right edge. It replaces a pair of absolutely positioned
 // overlays — a fading gradient plus a glow — that had to be inset from the top and
@@ -855,16 +855,27 @@ export const dashPopoverBackdropClass = "fixed inset-0 z-[55]";
 export const dashMobileTopbarClass =
   "fixed inset-x-0 top-0 z-40 hidden h-[58px] items-center border-b border-dashBorder bg-primaryDark px-3.5 max-[760px]:flex";
 
+// z above the profile sheet (z-[42]), so the Watch circle that rises over the bar isn't cut off by it.
 export const dashMobileBottombarClass =
-  "fixed inset-x-0 bottom-0 z-40 hidden h-[62px] items-stretch border-t border-dashBorder bg-primaryDark px-1 py-1.5 max-[760px]:flex";
+  "fixed inset-x-0 bottom-0 z-[43] hidden h-[70px] items-stretch border-t border-white/[0.08] bg-[#0d0c11] px-1 max-[760px]:flex";
 
+// Widths follow the words ("Nuestro espacio"), so no label breaks on a 360 px phone.
 export const dashMobileTabItemClass =
-  "flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-semibold text-dashTextMute";
+  "flex min-w-0 flex-auto flex-col items-center justify-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#8f8994]";
 
-export const dashMobileTabItemActiveClass = "text-pink-600";
+export const dashMobileTabItemActiveClass = "!text-white [&_svg]:text-pink-400";
+
+// Two equal halves keep the Watch button in the exact middle, whatever the labels' lengths.
+export const dashMobileTabHalfClass = "flex min-w-0 flex-1 basis-0 items-stretch";
+
+export const dashMobileWatchTabClass =
+  "flex w-[62px] shrink-0 flex-col items-center justify-end gap-1.5 pb-[15px] text-[11px] font-bold text-white";
+
+export const dashMobileWatchCircleClass =
+  "flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full text-white transition-transform active:scale-95";
 
 export const dashMobileProfileSheetClass =
-  "fixed inset-x-0 top-[58px] bottom-[62px] z-[42] overflow-y-auto bg-primaryDark px-4 py-6";
+  "fixed inset-x-0 top-[58px] bottom-[70px] z-[42] overflow-y-auto bg-primaryDark px-4 py-6";
 
 // Forces the shared LoginDropdown panel (normally a blurred dark-glass gradient, tuned for
 // the top-bar header) onto the flat dash-surface language used everywhere else in the

@@ -61,7 +61,10 @@
   "sidebar": {
     "home": "Ana Sayfa",
     "watchTogether": "Birlikte İzle",
+    "watch": "İzle",
+    "yourRoom": "Odan",
     "game": "Oyun",
+    "games": "Oyunlar",
     "profile": "Profil",
     "about": "Hakkında",
     "cozyTitle": "Uzak mesafeler Movmash ile kısalır",
@@ -176,7 +179,7 @@
       "profileSettings": "Profil Ayarları",
       "language": "Dil",
       "profilePicture": "Profil fotoğrafı",
-      "syncedFromGoogle": "Google hesabınızdan senkronize edildi",
+      "changePicture": "Avatar seçmek için dokun",
       "name": "Ad",
       "username": "Kullanıcı Adı",
       "emailAddress": "E-posta",
@@ -945,8 +948,6 @@
       "signInFailed": "Giriş yapılamadı. Lütfen tekrar dene."
     },
     "settings": {
-      "choosePhoto": "Yeni fotoğraf seç",
-      "useGoogle": "Google fotoğrafımı kullan",
       "failedTitle": "Bu fotoğraf olmadı",
       "failedBody": "8 MB'tan küçük bir JPG, PNG ya da WebP kullan. Eski fotoğrafın duruyor.",
       "tooMany": "Bir seferde çok fazla fotoğraf. Lütfen bir saat sonra tekrar dene.",
@@ -955,7 +956,8 @@
       "confirmTitle": "{name} ile bağlantı kaldırılsın mı?",
       "keep": "Vazgeç",
       "unlinked": "Artık {name} ile bağlı değilsin.",
-      "confirmBody": "Hiçbir şey silinmez. Tekrar bağlanırsanız her şey geri gelir."
+      "confirmBody": "Hiçbir şey silinmez. Tekrar bağlanırsanız her şey geri gelir.",
+      "uploadOwn": "Kendi fotoğrafını yükle"
     },
     "errors": {
       "generic": "Bir şeyler ters gitti. Lütfen tekrar dene.",
@@ -1229,6 +1231,7 @@
       "uploading": "yükleniyor…",
       "picture": "Resim",
       "pictureHint": "bir tablo seç ya da kendi fotoğrafını ekle",
+      "pictureHintArt": "bir tablo seç",
       "painting": "Tablo {n}",
       "addPhoto": "Fotoğrafını ekle",
       "takePhoto": "Fotoğraf çek",
@@ -1310,6 +1313,7 @@
       "inRoom": "{name} odada",
       "joinName": "{name} ile katıl",
       "freeLine": "Bu film {length}. Ücretsiz odalar günde {limit} sonra durur.",
+      "freeLineAny": "Ücretsiz odalar günde {limit} sonra durur.",
       "getCouple": "Couple al",
       "getCouplePrice": "Couple al · ayda {price}",
       "errPassed": "Bu saat geçti. Daha ileri bir saat seç.",
@@ -1424,5 +1428,14 @@
       "backToOurSpace": "Our space'e dön",
       "stay": "Odada kal"
     }
+  },
+  "avatarPicker": {
+    "title": "Resmini seç",
+    "hint": "Movmash'in her yerinde görünür.",
+    "google": "Google fotoğrafı",
+    "avatar": "Avatar {n}",
+    "close": "Kapat",
+    "saved": "Resmin güncellendi",
+    "failed": "Resmin kaydedilemedi. Lütfen tekrar dene."
   }
 }

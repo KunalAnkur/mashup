@@ -200,9 +200,10 @@ export function QuestionCard({
   let right: ReactNode = null;
   if (questions.length && canAsk) {
     right = (
-      <button type="button" className={`${s.pill} !h-9 shrink-0 !text-[13px]`} onClick={() => onAsk()}>
+      // Phone: only the plus, like the other headings, so the title keeps its line.
+      <button type="button" aria-label={t("askNew")} className={`${s.pill} !h-9 shrink-0 !text-[13px] max-sm:!px-2.5`} onClick={() => onAsk()}>
         <LuPlus size={15} aria-hidden="true" />
-        {t("askNew")}
+        <span className="max-sm:hidden">{t("askNew")}</span>
       </button>
     );
   } else if (nextAsk && !canAsk) {
@@ -223,7 +224,7 @@ export function QuestionCard({
     const shown = list.length ? Array.from({ length: Math.min(3, list.length) }, (_, i) => list[(offset + i) % list.length]) : [];
     body = (
       <>
-        <div className={`${s.serif} relative text-[26px] font-semibold leading-tight sm:text-[28px]`}>{t("empty")}</div>
+        <div className={`${s.serif} relative text-[22px] font-semibold leading-tight sm:text-[28px]`}>{t("empty")}</div>
         <div className="relative -mx-3 flex min-h-[150px] flex-col">
           {shown.map((idea) => (
             <button
@@ -261,7 +262,7 @@ export function QuestionCard({
   }
 
   return (
-    <section data-question-card aria-label={t("title")} className={`${s.card} flex scroll-mt-24 flex-col gap-5 px-6 py-6 sm:px-7`}>
+    <section data-question-card aria-label={t("title")} className={`${s.card} flex scroll-mt-24 flex-col gap-5 px-5 py-5 sm:px-7 sm:py-6`}>
       <div
         className="pointer-events-none absolute inset-0"
         style={{ background: "radial-gradient(circle at 100% 0%, rgba(192,38,211,.18), rgba(192,38,211,0) 55%)" }}
@@ -500,7 +501,7 @@ function QuestionBlock({
           {iAsked ? t("youAsked") : t("theyAsked", { name })}
           {done ? null : <> · {timeLeft(t, new Date(q.expires_at).getTime() - now.getTime())}</>}
         </div>
-        <div dir="auto" className={`${s.serif} break-words text-[26px] font-semibold leading-tight sm:text-[30px]`}>
+        <div dir="auto" className={`${s.serif} break-words text-[22px] font-semibold leading-tight sm:text-[30px]`}>
           {textOf(q.text, q.suggestion_key)}
         </div>
       </div>

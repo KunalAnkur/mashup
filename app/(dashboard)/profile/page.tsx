@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { LuCheck } from "react-icons/lu";
+import { LuCheck, LuPencil } from "react-icons/lu";
 import { ImSpinner2 } from "react-icons/im";
 import { RootState } from "@/lib/store";
 import { useUpdateProfileMutation } from "@/lib/store/api/userApi";
@@ -12,6 +12,7 @@ import { showError, showSuccess } from "@/utils/toast";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { locales, languageNames, isRtlLocale, type Locale } from "@/i18n/config";
 import { Input } from "@/components/UI";
+import AvatarPicker from "@/components/UI/AvatarPicker";
 import SidebarAvatarChip from "@/components/Sidebar/SidebarAvatarChip";
 import {
   appSectionTitleTextClass,
@@ -39,6 +40,7 @@ const ProfilePage = () => {
   const [username, setUsername] = useState(authState.user?.username || "");
   const [usernameError, setUsernameError] = useState("");
   const [isChangingLocale, setIsChangingLocale] = useState(false);
+  const [avatarOpen, setAvatarOpen] = useState(false);
 
   const isGuest = !!authState.user?.isGuestUser;
   const showEmailField = !isGuest;
@@ -122,17 +124,35 @@ const ProfilePage = () => {
             <h1> already says "Profile Settings", a second label right under it was redundant. */}
         <div>
           {!isGuest ? (
-            <div className="mb-5 flex items-center gap-3.5">
-              <SidebarAvatarChip name={displayName} photoUrl={authState.user?.profile} large />
-              <div className="min-w-0">
-                <div className="truncate text-[13px] font-semibold text-dashText">
-                  {t("profilePicture")}
-                </div>
-                <div className="truncate text-[12px] text-dashTextMute">
-                  {t("syncedFromGoogle")}
-                </div>
-              </div>
-            </div>
+            <>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setAvatarOpen(true)}
+                className="group mb-5 flex max-w-full items-center gap-3.5 text-start"
+              >
+                <span className="relative shrink-0">
+                  <SidebarAvatarChip
+                    key={authState.user?.profile}
+                    name={displayName}
+                    photoUrl={authState.user?.profile}
+                    large
+                  />
+                  <span className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#1d1220]">
+                    <LuPencil size={11} />
+                  </span>
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[13px] font-semibold text-dashText">
+                    {t("profilePicture")}
+                  </span>
+                  <span className="block truncate text-[12px] text-dashTextMute transition-colors group-hover:text-dashText">
+                    {t("changePicture")}
+                  </span>
+                </span>
+              </button>
+              <AvatarPicker open={avatarOpen} onClose={() => setAvatarOpen(false)} />
+            </>
           ) : (
             <div className="mb-5 flex items-center gap-3.5">
               <SidebarAvatarChip name={displayName} large />

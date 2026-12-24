@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { LuCamera, LuClock3, LuMail, LuPlus, LuSettings } from "react-icons/lu";
+import { LuClock3, LuMail, LuPencil, LuPlus, LuSettings } from "react-icons/lu";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { ourSpaceArt } from "@/constants/assets";
 import { Modal } from "@/components/UI";
@@ -9,8 +9,8 @@ import { useDropdownDismiss } from "@/components/UI/useDropdownDismiss";
 import { useUnlinkMutation, type OurSpaceInvite, type OurSpaceMember } from "@/lib/store/api/ourSpaceApi";
 import { showError, showSuccess } from "@/utils/toast";
 import OurSpaceAvatar from "./OurSpaceAvatar";
-import { browserTimeZone, cityOf, clockIn, daysSince, firstName, shortEmail } from "./format";
-import { PHOTO_ACCEPT, useOurSpacePhoto, type PhotoError } from "./useOurSpacePhoto";
+import OurSpaceAvatarPicker from "./OurSpaceAvatarPicker";
+import { browserTimeZone, clockIn, countryName, daysSince, firstName, shortEmail } from "./format";
 import s from "./ourSpace.module.css";
 
 export const HEART_PATH =
@@ -26,102 +26,40 @@ function useNow(): Date {
   return now;
 }
 
-function ClockChip({ timeZone, now }: { timeZone: string | null; now: Date }) {
+function ClockChip({ timeZone, country, now }: { timeZone: string | null; country?: string | null; now: Date }) {
   const locale = useLocale();
+  const place = countryName(country, locale);
   return (
     <span className={`${s.glass} inline-flex max-w-[44vw] items-center gap-1.5 rounded-full px-3 py-1.5 sm:gap-2.5 sm:pe-4 sm:ps-3`}>
       <LuClock3 size={15} className="shrink-0 max-sm:hidden" aria-hidden="true" />
       <b className="whitespace-nowrap text-[14px] sm:text-[15px]">{clockIn(timeZone, locale, now)}</b>
-      {timeZone ? <span dir="auto" className="min-w-0 truncate text-[12.5px] text-[#e7e1ea] sm:text-[13px]">{cityOf(timeZone)}</span> : null}
+      {place ? <span className="min-w-0 truncate text-[12.5px] text-[#e7e1ea] sm:text-[13px]">{place}</span> : null}
     </span>
   );
 }
 
-/** Your own photo in the linked hero, with a camera badge: change it, or go back to Google's. */
+/** Both photos on a phone: 60px (96px from sm up), and the initial shown without a photo to match. */
+const PHONE_PHOTO = "max-sm:!h-[60px] max-sm:!w-[60px] max-sm:[&>span]:!text-[24px]";
+
+/** Your picture in the linked hero, with a badge that opens the avatar window. */
 function MyPhoto({ me }: { me: OurSpaceMember }) {
   const t = useTranslations("ourSpace");
-  const tSet = useTranslations("ourSpace.settings");
-  const tErr = useTranslations("ourSpace.errors");
-  const { busy, choose, revertToGoogle } = useOurSpacePhoto();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  useDropdownDismiss({
-    isOpen: menuOpen,
-    onClose: () => setMenuOpen(false),
-    refs: [wrapRef],
-    closeOnEscape: true,
-    pointerEvent: "pointerdown",
-  });
-
-  const report = (error: PhotoError | null) => {
-    if (!error) showSuccess(tSet("saved"));
-    else if (error === "invalid") showError(tSet("failedTitle"), tSet("failedBody"));
-    else if (error === "tooMany") showError(tSet("tooMany"));
-    else showError(tErr("generic"));
-  };
-
-  const pick = () => {
-    setMenuOpen(false);
-    fileRef.current?.click();
-  };
-
+  const [open, setOpen] = useState(false);
   return (
-    <div ref={wrapRef} className="relative">
+    <div className="relative">
       <span className={`block rounded-full ${s.myRing}`}>
-        <OurSpaceAvatar name={me.name} photoUrl={me.photo_url} size={96} className="max-sm:!h-[76px] max-sm:!w-[76px]" />
+        <OurSpaceAvatar name={me.name} photoUrl={me.photo_url} size={96} className={PHONE_PHOTO} />
       </span>
-      {busy ? (
-        <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/55">
-          <span className={s.spinner} />
-        </span>
-      ) : null}
       <button
         type="button"
         aria-label={t("hero.changePhoto")}
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
-        disabled={busy}
-        onClick={() => (me.has_own_photo ? setMenuOpen((v) => !v) : pick())}
-        className="absolute -bottom-1 end-[-4px] flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1d1220] shadow-lg"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+        className="absolute -bottom-1 end-[-4px] flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1d1220] shadow-lg before:absolute before:-inset-2.5 max-sm:h-6 max-sm:w-6"
       >
-        <LuCamera size={15} />
+        <LuPencil size={14} className="max-sm:h-3 max-sm:w-3" />
       </button>
-      {menuOpen ? (
-        <div
-          role="menu"
-          className="absolute start-1/2 top-[calc(100%+10px)] z-20 flex w-max -translate-x-1/2 flex-col gap-px overflow-hidden rounded-2xl bg-[#1d1922] p-1.5 text-[14px] shadow-2xl ring-1 ring-white/10 rtl:translate-x-1/2"
-        >
-          <button type="button" role="menuitem" className="rounded-xl px-3.5 py-2.5 text-start hover:bg-white/[0.07]" onClick={pick}>
-            {tSet("choosePhoto")}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="rounded-xl px-3.5 py-2.5 text-start hover:bg-white/[0.07]"
-            onClick={async () => {
-              setMenuOpen(false);
-              if (await revertToGoogle()) showSuccess(tSet("saved"));
-              else showError(tErr("generic"));
-            }}
-          >
-            {tSet("useGoogle")}
-          </button>
-        </div>
-      ) : null}
-      <input
-        ref={fileRef}
-        type="file"
-        accept={PHOTO_ACCEPT}
-        className="hidden"
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (!file) return;
-          report(await choose(file));
-        }}
-      />
+      <OurSpaceAvatarPicker open={open} onClose={() => setOpen(false)} me={me} />
     </div>
   );
 }
@@ -216,11 +154,12 @@ function CoupleMenu({ partnerName }: { partnerName: string }) {
 }
 
 type HeroProps =
-  | { mode: "empty"; myName: string; myPhoto: string | null; onLink: () => void }
+  | { mode: "empty"; myName: string; myPhoto: string | null; myCountry?: string | null; onLink: () => void }
   | {
       mode: "waiting";
       myName: string;
       myPhoto: string | null;
+      myCountry?: string | null;
       invite: OurSpaceInvite;
       onOpen: () => void;
       onCancel: () => void;
@@ -274,17 +213,18 @@ export default function OurSpaceHero(props: HeroProps) {
     >
       <div className={s.heroShade} aria-hidden="true" />
 
-      <div className="relative flex items-start justify-between gap-4 px-5 pt-6 sm:px-10 sm:pt-7">
-        <div className="min-w-0 [text-shadow:0_2px_16px_rgba(0,0,0,.45)]">
-          <h1 className={`${s.serif} m-0 text-[28px] font-bold sm:text-[32px]`}>{t("title")}</h1>
-          <p className="mt-0.5 text-[13px] text-[#f1ebf3]">{subtitle}</p>
+      {/* The line under the title has the whole width, so it stays one line on small phones. */}
+      <div className="relative px-5 pt-5 [text-shadow:0_2px_16px_rgba(0,0,0,.45)] sm:px-10 sm:pt-7">
+        <div className="flex items-start justify-between gap-3">
+          <h1 className={`${s.serif} m-0 min-w-0 text-[28px] font-bold max-[400px]:text-[24px] max-sm:leading-10 sm:text-[32px]`}>{t("title")}</h1>
+          {props.mode === "linked" ? (
+            <div className="flex shrink-0 items-center gap-2 [text-shadow:none]">
+              {props.bell}
+              <CoupleMenu partnerName={firstName(props.partner.name)} />
+            </div>
+          ) : null}
         </div>
-        {props.mode === "linked" ? (
-          <div className="flex shrink-0 items-center gap-2">
-            {props.bell}
-            <CoupleMenu partnerName={firstName(props.partner.name)} />
-          </div>
-        ) : null}
+        <p className="mt-0.5 text-[13px] text-[#f1ebf3]">{subtitle}</p>
       </div>
 
       {/* Both of you, with the dotted arc and the heart between. flex + justify-around puts the
@@ -315,7 +255,7 @@ export default function OurSpaceHero(props: HeroProps) {
           </svg>
         </span>
 
-        <div className="relative flex w-[44%] flex-col items-center gap-3">
+        <div className="relative flex w-[44%] flex-col items-center gap-3 max-sm:gap-2.5">
           {props.mode === "linked" ? (
             <MyPhoto me={props.me} />
           ) : (
@@ -324,14 +264,14 @@ export default function OurSpaceHero(props: HeroProps) {
                 name={props.myName}
                 photoUrl={props.myPhoto}
                 size={96}
-                className="max-sm:!h-[76px] max-sm:!w-[76px]"
+                className={PHONE_PHOTO}
               />
             </span>
           )}
-          <ClockChip timeZone={myTimeZone} now={now} />
+          <ClockChip timeZone={myTimeZone} country={props.mode === "linked" ? props.me.country : props.myCountry} now={now} />
         </div>
 
-        <div className="relative flex w-[44%] flex-col items-center gap-3">
+        <div className="relative flex w-[44%] flex-col items-center gap-3 max-sm:gap-2.5">
           {props.mode === "linked" ? (
             <>
               <span className={`relative block rounded-full ${s.theirRing}`}>
@@ -339,16 +279,16 @@ export default function OurSpaceHero(props: HeroProps) {
                   name={props.partner.name}
                   photoUrl={props.partner.photo_url}
                   size={96}
-                  className="max-sm:!h-[76px] max-sm:!w-[76px]"
+                  className={PHONE_PHOTO}
                 />
                 {props.partnerLive ? (
                   <span
-                    className={`${s.liveDot} absolute bottom-0.5 end-0 h-[18px] w-[18px] shadow-[0_0_0_3px_#09090c] max-sm:h-[15px] max-sm:w-[15px]`}
+                    className={`${s.liveDot} absolute bottom-0.5 end-0 h-[18px] w-[18px] shadow-[0_0_0_3px_#09090c] max-sm:h-[13px] max-sm:w-[13px]`}
                     aria-hidden="true"
                   />
                 ) : null}
               </span>
-              <ClockChip timeZone={props.partner.timezone} now={now} />
+              <ClockChip timeZone={props.partner.timezone} country={props.partner.country} now={now} />
             </>
           ) : props.mode === "waiting" ? (
             <>
@@ -356,9 +296,9 @@ export default function OurSpaceHero(props: HeroProps) {
                 type="button"
                 onClick={props.onOpen}
                 aria-label={tInv("waitingTitle")}
-                className={`flex h-24 w-24 items-center justify-center rounded-full max-sm:h-[76px] max-sm:w-[76px] ${s.waitCircle}`}
+                className={`flex h-24 w-24 items-center justify-center rounded-full max-sm:h-[60px] max-sm:w-[60px] ${s.waitCircle}`}
               >
-                <LuMail size={30} />
+                <LuMail size={30} className="max-sm:h-6 max-sm:w-6" />
               </button>
               <span
                 className={`${s.glass} max-w-[44vw] truncate rounded-full px-4 py-1.5 text-[13px] font-semibold sm:text-[14px]`}
@@ -374,9 +314,9 @@ export default function OurSpaceHero(props: HeroProps) {
                 type="button"
                 onClick={props.onLink}
                 aria-label={t("linkCta")}
-                className={`flex h-24 w-24 items-center justify-center rounded-full max-sm:h-[76px] max-sm:w-[76px] ${s.emptyCircle}`}
+                className={`flex h-24 w-24 items-center justify-center rounded-full max-sm:h-[60px] max-sm:w-[60px] ${s.emptyCircle}`}
               >
-                <LuPlus size={30} />
+                <LuPlus size={30} className="max-sm:h-6 max-sm:w-6" />
               </button>
               <span className={`${s.glass} rounded-full px-4 py-1.5 text-[13px] font-semibold sm:text-[14px]`}>
                 {t("yourPerson")}

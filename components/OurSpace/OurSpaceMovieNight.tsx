@@ -20,6 +20,7 @@ import {
 } from "@/lib/store/api/ourSpaceApi";
 import { formatPlanPrice, hasActivePaidSubscription } from "@/utils/subscription";
 import { showError } from "@/utils/toast";
+import { trackUpgradeClicked } from "@/lib/analytics";
 import OurSpaceAvatar from "./OurSpaceAvatar";
 import { hoursMinutesText, usePhone, useTicker } from "./OurSpaceTogether";
 import { Art, toLink } from "./OurSpaceWatchlist";
@@ -233,6 +234,50 @@ function BothTimes({ at, me, partner, compact = false }: { at: Date; me: OurSpac
   );
 }
 
+/**
+ * The ticket's plan line, for people on the free plan only: free rooms stop after 45 minutes a day,
+ * and a button to the monthly Couple plan. A length we know to fit in a free room hides it.
+ */
+export function TicketPlanLine({ seconds = null }: { seconds?: number | null }) {
+  const t = useTranslations("ourSpace.movieNight");
+  const locale = useLocale();
+  const router = useRouter();
+  // Asked here too: on phones the sidebar that usually loads it is not on screen.
+  const { data: mine, isSuccess: planKnown } = useGetMySubscriptionQuery(undefined);
+  const { data: plans } = useGetSubscriptionPlansQuery();
+  const couple = plans?.find((p) => p.tier === SubscriptionTier.COUPLE && p.billing_cycle === "monthly");
+  if (!planKnown || hasActivePaidSubscription(mine?.data)) return null;
+  if (seconds !== null && seconds <= FREE_MINUTES * 60) return null;
+  const limit = new Intl.NumberFormat(locale, { style: "unit", unit: "minute", unitDisplay: "short" }).format(FREE_MINUTES);
+  return (
+    <div
+      className="relative flex cursor-default flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-[rgba(251,207,232,.16)] bg-[rgba(12,6,14,.72)] px-5 py-3 text-[13.5px] text-[#f3e8f0] backdrop-blur-[10px] sm:min-h-[52px] sm:px-8 sm:py-2.5"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* The basis makes the button drop under the text instead of squeezing it. */}
+      <span className="flex min-w-0 flex-1 basis-[230px] items-center gap-3">
+        <Ic size={17} className="text-[#fde68a]">{CLOCK}</Ic>
+        <span className="min-w-0">
+          {seconds === null
+            ? boldParams((p) => t("freeLineAny", p), { limit })
+            : boldParams((p) => t("freeLine", p), { length: hoursMinutesText(locale, seconds), limit })}
+        </span>
+      </span>
+      <button
+        type="button"
+        className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-[20px] bg-gradient-to-br from-[#fde68a] to-[#f59e0b] px-4 text-[13px] font-extrabold text-[#3b1d06] max-sm:h-11 max-sm:w-full max-sm:rounded-[22px] max-sm:text-[14px]"
+        onClick={() => {
+          trackUpgradeClicked("movie_night", null, couple?.slug);
+          router.push(couple ? `/pricing?plan=${encodeURIComponent(couple.slug)}` : "/pricing");
+        }}
+      >
+        <Ic size={14}>{SPARK}</Ic>
+        {couple ? t("getCouplePrice", { price: formatPlanPrice(couple.price, couple.currency) }) : t("getCouple")}
+      </button>
+    </div>
+  );
+}
+
 // ── The ticket on the page ───────────────────────────────────────────────────
 
 /**
@@ -261,18 +306,11 @@ export function MovieNightTicket({
   const t = useTranslations("ourSpace.movieNight");
   const tEx = useTranslations("ourSpace.examples");
   const locale = useLocale();
-  const router = useRouter();
   const now = useTicker(20_000);
-  const phone = usePhone();
-  // Asked here too: on phones the sidebar that usually loads it is not on screen.
-  const { data: mine, isSuccess: planKnown } = useGetMySubscriptionQuery(undefined);
-  const { data: plans } = useGetSubscriptionPlansQuery();
-  const couple = plans?.find((p) => p.tier === SubscriptionTier.COUPLE && p.billing_cycle === "monthly");
   const start = new Date(night.starts_at);
   const phase = phaseOf(night, now);
   const upper = (text: string) => text.toLocaleUpperCase(locale);
   const duration = night.item?.duration_seconds ?? null;
-  const longForFree = planKnown && !hasActivePaidSubscription(mine?.data) && duration !== null && duration > FREE_MINUTES * 60;
   const joining = phase === "now" && partnerInRoom;
 
   const admit = phase === "now" ? t("admitNow") : phase === "today" ? t("admitTonight") : tEx("ticketAdmit");
@@ -304,7 +342,7 @@ export function MovieNightTicket({
           className="absolute inset-0 bg-gradient-to-r from-[rgba(30,12,30,.92)] via-[rgba(30,12,30,.66)] to-[rgba(30,12,30,.2)] rtl:bg-gradient-to-l"
           aria-hidden="true"
         />
-        <div className="relative flex flex-1 flex-col justify-between gap-5 px-4 py-6 sm:px-8">
+        <div className="relative flex flex-1 flex-col justify-between gap-5 px-5 py-6 sm:px-8">
           <span className="text-[11px] font-bold tracking-[.14em] text-pink-200 sm:text-xs sm:tracking-[.32em]">{upper(admit)}</span>
           <div className="flex flex-col gap-4">
             <span className="flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-2">
@@ -312,19 +350,19 @@ export function MovieNightTicket({
                 {night.title}
               </span>
               {duration ? (
-                <span className="inline-flex h-[26px] items-center gap-[5px] whitespace-nowrap rounded-[13px] bg-white/[0.16] px-2.5 text-xs font-bold max-sm:hidden">
+                <span className="inline-flex h-[26px] items-center gap-[5px] whitespace-nowrap rounded-[13px] bg-white/[0.16] px-2.5 text-xs font-bold">
                   <Ic size={13}>{CLOCK}</Ic>
                   {hoursMinutesText(locale, duration)}
                 </span>
               ) : null}
             </span>
-            <div className="flex text-[11px] sm:text-sm">
+            <div className="flex text-[13px] sm:text-sm">
               {[
-                [upper(tEx("ticketDate")), phase !== "planned" ? t("today") : phone ? weekdayDay(locale, start, me.timezone) : dayIn(locale, start, me.timezone)],
+                [upper(tEx("ticketDate")), phase !== "planned" ? t("today") : dayIn(locale, start, me.timezone)],
                 [upper(tEx("ticketYou")), timeIn(locale, start, me.timezone)],
                 [upper(firstName(partner.name)), timeIn(locale, start, partner.timezone)],
               ].map(([label, value], i) => (
-                <div key={i} className={`min-w-0 ${i ? "ps-2 sm:ps-[22px]" : ""} ${i < 2 ? "border-e border-white/30 pe-2 sm:pe-[22px]" : ""}`}>
+                <div key={i} className={`min-w-0 ${i ? "ps-3.5 sm:ps-[22px]" : ""} ${i < 2 ? "border-e border-white/30 pe-3.5 sm:pe-[22px]" : ""}`}>
                   <div className="truncate text-[10.5px] tracking-[.08em] text-[#e7dcec] sm:tracking-[.2em]">{label}</div>
                   <b className="whitespace-nowrap">{value}</b>
                 </div>
@@ -332,48 +370,29 @@ export function MovieNightTicket({
             </div>
           </div>
         </div>
-        {longForFree ? (
-          <div
-            className="relative flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[rgba(251,207,232,.16)] bg-[rgba(12,6,14,.72)] px-4 py-2.5 text-[13.5px] text-[#f3e8f0] backdrop-blur-[10px] sm:min-h-[52px] sm:ps-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Ic size={17} className="text-[#fde68a]">{CLOCK}</Ic>
-            <span className="min-w-0 flex-1">
-              {boldParams((p) => t("freeLine", p), {
-                length: hoursMinutesText(locale, duration!),
-                limit: new Intl.NumberFormat(locale, { style: "unit", unit: "minute", unitDisplay: "short" }).format(FREE_MINUTES),
-              })}
-            </span>
-            <button
-              type="button"
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[18px] bg-gradient-to-br from-[#fde68a] to-[#f59e0b] px-4 text-[13px] font-extrabold text-[#3b1d06]"
-              onClick={() => router.push(couple ? `/pricing?plan=${encodeURIComponent(couple.slug)}` : "/pricing")}
-            >
-              <Ic size={14}>{SPARK}</Ic>
-              {couple ? t("getCouplePrice", { price: formatPlanPrice(couple.price, couple.currency) }) : t("getCouple")}
-            </button>
-          </div>
-        ) : null}
+        <TicketPlanLine seconds={duration} />
       </div>
-      <div className="my-4 w-0 border-s-2 border-dashed border-white/45" aria-hidden="true" />
-      <div className={`${s.ticketStub} max-lg:!w-[156px] max-lg:!px-4 max-sm:!w-[120px] max-sm:!px-3`}>
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <span className="text-[10px] font-bold tracking-[.12em] text-[#7a4a3a] sm:text-[11px] sm:tracking-[.25em]">{upper(stubKey)}</span>
+      <div className={`${s.ticketTear} border-white/45`} aria-hidden="true" />
+      <div className={s.ticketStub}>
+        <div className={s.stubBody}>
+          <div className="flex min-w-0 flex-col gap-1.5 sm:gap-2.5">
+          <span className="text-[11px] font-bold tracking-[.12em] text-[#7a4a3a] sm:tracking-[.25em]">{upper(stubKey)}</span>
           {joining ? (
             <span className="flex items-center gap-2.5">
               <span className="shrink-0 rounded-full shadow-[0_0_0_2px_#fff]">
                 <OurSpaceAvatar name={partner.name} photoUrl={partner.photo_thumb_url} size={34} />
               </span>
-              <span className="text-[14px] font-bold leading-tight max-lg:hidden">{t("inRoom", { name: firstName(partner.name) })}</span>
+              <span className="text-[14px] font-bold leading-tight sm:max-lg:hidden">{t("inRoom", { name: firstName(partner.name) })}</span>
             </span>
           ) : phase !== "now" ? (
-            <span className={`${s.serif} text-[22px] font-bold leading-none sm:text-[34px] max-lg:!text-[22px]`}>
+            <span className={`${s.serif} text-[26px] font-bold leading-none sm:max-lg:text-[22px] lg:text-[34px]`}>
               {countdown(locale, start.getTime() - now.getTime())}
             </span>
           ) : null}
+          </div>
           <button
             type="button"
-            className={`${s.stubButton} inline-flex cursor-pointer items-center justify-center gap-2 max-lg:!h-auto max-lg:py-2.5 max-lg:leading-tight ${phase === "now" ? "!bg-[#db2777]" : ""}`}
+            className={`${s.stubButton} inline-flex cursor-pointer items-center justify-center gap-2 ${phase === "now" ? "!bg-[#db2777]" : ""}`}
             onClick={(e) => {
               e.stopPropagation();
               onRoom();

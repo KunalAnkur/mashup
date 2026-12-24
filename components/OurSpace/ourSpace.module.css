@@ -222,6 +222,17 @@
   letter-spacing: 0.12em;
   flex-shrink: 0;
 }
+/* Phone, both in the room: faces and words on one line, the button across the whole bar. */
+@media (max-width: 639px) {
+  .livebarStack {
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    max-width: 340px;
+    border-radius: 28px;
+    padding: 12px !important;
+  }
+}
 .wbtn {
   font: inherit;
   height: 42px;
@@ -369,6 +380,11 @@ button.note:hover {
   font-size: 24px;
   font-weight: 600;
 }
+@media (max-width: 639px) {
+  .h2 {
+    font-size: 20px;
+  }
+}
 
 /* ── Movie-night ticket ─────────────────────────────────────────────── */
 
@@ -430,8 +446,77 @@ button.note:hover {
     radial-gradient(circle at 100% 0, transparent 15px, #000 15.5px) top/100% 51% no-repeat,
     radial-gradient(circle at 100% 100%, transparent 15px, #000 15.5px) bottom/100% 51% no-repeat;
 }
+/* The perforation between the two parts. */
+.ticketTear {
+  width: 0;
+  margin: 16px 0;
+  border-width: 0;
+  border-inline-start-width: 2px;
+  border-style: dashed;
+}
+.stubBody {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (max-width: 1023px) {
+  .ticketStub {
+    width: 176px;
+    padding: 0 16px;
+  }
+}
+/* Phone: the ticket stands up like a boarding pass, the stub torn off at the bottom. */
+@media (max-width: 639px) {
+  .ticket {
+    flex-direction: column;
+  }
+  .ticketMain,
+  [dir="rtl"] .ticketMain {
+    flex: none;
+    min-height: 210px;
+    border-radius: 24px 24px 0 0;
+    -webkit-mask:
+      radial-gradient(circle at 0 100%, transparent 13px, #000 13.5px) left/51% 100% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent 13px, #000 13.5px) right/51% 100% no-repeat;
+    mask:
+      radial-gradient(circle at 0 100%, transparent 13px, #000 13.5px) left/51% 100% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent 13px, #000 13.5px) right/51% 100% no-repeat;
+  }
+  .ticketTear {
+    width: auto;
+    height: 0;
+    margin: 0 20px;
+    border-inline-start-width: 0;
+    border-top-width: 2px;
+  }
+  .ticketStub,
+  [dir="rtl"] .ticketStub {
+    width: auto;
+    border-radius: 0 0 24px 24px;
+    padding: 18px 20px;
+    -webkit-mask:
+      radial-gradient(circle at 0 0, transparent 13px, #000 13.5px) left/51% 100% no-repeat,
+      radial-gradient(circle at 100% 0, transparent 13px, #000 13.5px) right/51% 100% no-repeat;
+    mask:
+      radial-gradient(circle at 0 0, transparent 13px, #000 13.5px) left/51% 100% no-repeat,
+      radial-gradient(circle at 100% 0, transparent 13px, #000 13.5px) right/51% 100% no-repeat;
+  }
+  .stubBody {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .stubBody .stubButton {
+    flex-shrink: 0;
+    padding: 0 20px;
+  }
+}
 .stubButton {
-  height: 44px;
+  min-height: 44px;
+  line-height: 1.2;
   border-radius: 22px;
   border: 0;
   background: #2a1424;
@@ -643,6 +728,32 @@ button.note:hover {
 }
 .scrollRow::-webkit-scrollbar {
   display: none;
+}
+/* Phone: a row that goes on fades out at its end instead of being cut off; the last card clears it. */
+@media (max-width: 639px) {
+  .rowFade {
+    padding-inline-end: 24px !important;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
+  :global([dir="rtl"]) .rowFade {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
+  }
+  /* The example pages, the size of the real ones (which set theirs inline). */
+  .calEx {
+    width: 150px;
+  }
+  .calEx .calPage {
+    height: 213px;
+  }
+  .calEx .calDay {
+    font-size: 62px;
+  }
+  .calEx .calWhat {
+    padding: 8px 8px 10px;
+    gap: 4px;
+  }
 }
 
 /* ── Invite window and invite page ──────────────────────────────────── */
@@ -1887,6 +1998,18 @@ button.note:hover {
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
+  max-width: calc(100% - 16px);
+}
+/* Small polaroids: the words alone, so "Añadido por Maya" fits. */
+@media (max-width: 639px) {
+  .amTag {
+    height: 22px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+  .amTag svg {
+    display: none;
+  }
 }
 .amLab {
   font-size: 13px;
@@ -2080,7 +2203,7 @@ button.note:hover {
 }
 @media (max-width: 639px) {
   .amToast {
-    bottom: calc(env(safe-area-inset-bottom) + 84px);
+    bottom: calc(env(safe-area-inset-bottom) + 100px);
     font-size: 13px;
     padding-inline-start: 14px;
   }

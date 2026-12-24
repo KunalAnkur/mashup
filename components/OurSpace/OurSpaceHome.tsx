@@ -34,7 +34,7 @@ import AddMemoryWindow, { AddedToast } from "./OurSpaceAddMemory";
 import MemoriesWindow from "./OurSpaceMemoriesWindow";
 import { UpNext, WatchlistWindow, type WatchlistView } from "./OurSpaceWatchlist";
 import { DatesSection, DatesWindow, VisitCard, type DateFocus, type DatesView } from "./OurSpaceDates";
-import { MovieNightTicket, MovieNightWindow, type MovieNightView } from "./OurSpaceMovieNight";
+import { MovieNightTicket, MovieNightWindow, TicketPlanLine, type MovieNightView } from "./OurSpaceMovieNight";
 import { useWatchNow } from "./OurSpaceWatchlist";
 import { AskQuestionWindow, QuestionCard } from "./OurSpaceQuestion";
 import { firstName } from "./format";
@@ -135,11 +135,19 @@ export default function OurSpaceHome() {
   const live = liveNow ?? (data?.linked ? data.live : null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const dispatch = useDispatch();
+  const pageLinked = useRef<boolean | undefined>(undefined);
   useEffect(() => {
+    pageLinked.current = data?.linked;
     setWaiting(Boolean(data && !data.linked && data.invite));
     // Linked or unlinked since the sidebar last asked: let it catch up.
     if (data && status && data.linked !== status.linked) refetchStatus();
   }, [data, status, refetchStatus]);
+  // The other way round: a new status says the partner unlinked (or linked) while this page was open.
+  useEffect(() => {
+    if (status && pageLinked.current !== undefined && status.linked !== pageLinked.current) {
+      dispatch(ourSpaceApi.util.invalidateTags(["OurSpace"]));
+    }
+  }, [status, dispatch]);
   // Someone came or went: today's minutes, the streak and memories may have moved, and a
   // "Maya is watching" note may be waiting.
   const liveKey = live ? `${live.partner?.room_id ?? ""}|${live.me?.room_id ?? ""}|${live.together}` : "";
@@ -385,6 +393,7 @@ export default function OurSpaceHome() {
             return next ? <VisitCard visit={next} onOpen={setDatesView} /> : undefined;
           })()}
           question={<QuestionCard me={data.me} partner={data.partner} onAsk={(idea) => setAsking({ idea: idea ?? null })} />}
+          ticketFoot={<TicketPlanLine />}
           movieNight={
             movieNight ? (
               <MovieNightTicket
@@ -469,6 +478,7 @@ export default function OurSpaceHome() {
             mode="waiting"
             myName={myName}
             myPhoto={myPhoto}
+            myCountry={data.my_country}
             invite={invite}
             onOpen={() => openInvite(null)}
             onCancel={async () => {
@@ -482,7 +492,7 @@ export default function OurSpaceHome() {
             }}
           />
         ) : (
-          <OurSpaceHero mode="empty" myName={myName} myPhoto={myPhoto} onLink={() => openInvite(null)} />
+          <OurSpaceHero mode="empty" myName={myName} myPhoto={myPhoto} myCountry={data.my_country} onLink={() => openInvite(null)} />
         )}
         {data.room_request ? (
           <div>

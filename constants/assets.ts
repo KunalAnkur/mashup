@@ -26,8 +26,20 @@ const ourSpaceArt = {
   couch: `${ourSpaceArtBase}/couch.webp`,
 };
 
+/** The drawn profile pictures, in picker order. Same keys as guardian's utils/avatar.ts. */
+const AVATARS = ["w1", "m1", "w2", "m2", "w3", "m3", "w4", "m4", "w5", "m5"] as const;
+type AvatarKey = (typeof AVATARS)[number];
+const avatarUrl = (key: AvatarKey) => `${ourSpaceArtBase}/avatars/${key}.webp`;
+
+/** People's own photos (profile and memories). Off for launch: needs guardian's photo bucket keys. */
+const ourSpacePhotoUploads = process.env.NEXT_PUBLIC_OUR_SPACE_PHOTO_UPLOADS === "true";
+
+export type { AvatarKey };
 export {
+  AVATARS,
   ourSpaceArt,
+  avatarUrl,
+  ourSpacePhotoUploads,
   logo,
   logo192,
   defaultAvatar,

@@ -33,11 +33,47 @@ All work is on branch `our-space` in **costume, guardian and communication**. **
 10. Next: nothing left to build in Our space. Ankur's launch list below. Room bugs found while testing that are not Our space: costume `docs/todo.md`.
 
 **Tests:**
-- guardian: `npx jest --runInBand`, 391 passing (16 in `room-moments.test.ts`) (21 in `questions.test.ts`, 11 in `memories-list.test.ts`).
+- guardian: `npx jest --runInBand` (needs an empty local database `movmash_test`), 414 passing (23 in `country.test.ts`, 16 in `room-moments.test.ts`) (21 in `questions.test.ts`, 11 in `memories-list.test.ts`).
 - communication: `test/our-space-presence.test.ts`, 24 passing.
 - Every screen is also checked in the browser in en/tr/es/ar (Arabic right-to-left), on desktop and at 375/360 px phone width.
 
 ### Changes made while building (these replace the older text below)
+
+**Phone bottom bar like the design (Ankur, 2026-12-24)**
+- Linked: Our space · Games · **Watch** · Explore · Profile. Not linked: Home · Our space (pink dot) · Games · Profile, no Watch button (Home already shows the ways to watch).
+- Watch opens the same sheet as "Watch together" in Our space. Partner in a room: red, LIVE, a tap joins them. Only you in a room: "Your room", a tap goes back to it.
+- It asks `/our-space/live` every 30 s on the other pages (Our space itself asks every 10 s), only at 760 px or narrower and only while the tab is in view.
+- `components/OurSpace/OurSpaceWatchTab.tsx`, loaded only for linked people; the bar is `components/Sidebar/MobileDashboardBars.tsx`. The bar is 70 px high: `dashShellGridClass` and the profile sheet keep that space free.
+- The play icon no longer flips in Arabic (it stays the same in the design).
+- Checked in the browser with sample data: 28 flows for the bar (4 languages at 360 px, live, together, own room, failed check, guests, signed out, desktop). Not checked: a real phone, two real accounts.
+
+**Drawn avatars instead of photo uploads (Ankur, 2026-12-24)**
+- 10 drawn avatars (`w1`–`w5`, `m1`–`m5`, public at `asset.movmash.com/our-space/avatars/`) or the Google photo. One choice per account, shown everywhere: Our space, sidebar, rooms, invites, the movie-night email. Picked on `/profile` or with the pencil on your photo in Our space, in the same window: `components/UI/AvatarPicker.tsx`. Guests have no picker.
+- guardian: column `users.avatar_key` (**needs its migration before the deploy**, see below), set with `PUT /user/:id` (`avatar_key`, null = Google photo). `users.picture` stays Google's. `utils/avatar.ts` `shownPicture()` decides what people see: use it instead of `user.picture`.
+- Sign-in and verify-token answer `profile` (what people see), `avatar_key` and `google_picture`. The app checks the token on load, so a picture changed on another device shows up there.
+- Photo uploads are hidden for launch, for the profile and for "Add a memory" (paintings only, now on phones too). The code stays: costume `NEXT_PUBLIC_OUR_SPACE_PHOTO_UPLOADS=true` brings the buttons back, and then guardian needs the `OUR_SPACE_MEDIA_*` and `CLOUDFRONT_*` values. An uploaded photo wins over the avatar, in Our space only.
+- Without those values guardian leaves an uploaded photo out (avatar, Google photo or painting instead) and no longer fails.
+- `PUT /user/:id` no longer sends the password hash back.
+- New picture for an existing avatar = new file name: the files are cached for a year.
+- Checked: guardian 422 tests; in the browser both pages in en/tr/es/ar on phone and desktop, a failed save, a slow double tap, another device, an older guardian, guests, and a build with uploads on. Not checked: two real accounts, a real phone, the avatar inside a live room.
+
+**Full test and fixes (Ankur, 2026-12-24)**
+- Photo bucket: uploads were allowed from movmash.com but not from `app.movmash.com`, where the app runs. Added to `infrastructure/our-space-media` (`upload_origins`) and applied the same day; the bucket now accepts it.
+- Partner unlinks while the page is open: the page now follows `GET /status` even when the bell's count does not change (the "accepted" note was still open).
+- The "Added by Maya" tag stays inside the polaroid (small ones: the words alone; long names end in "…").
+- guardian: `nameNight`, `saveMoment` and `removeMoment` errors had type and message swapped.
+- Checked: guardian 414 tests, communication presence 24, about 140 browser flows with sample data on a production build, and the build with Our space off (`/our-space` and `/link` answer 404). Not checked: two real accounts, a real phone, the room features in this round.
+
+**Phone layout pass (Ankur, 2026-12-23)**
+- Phone (under 640 px): the movie ticket stands up, with the stub torn off at the bottom. The "You're together" bar shows its words, with the button across the whole bar. Headings are one size; "Ask a question" is only the plus. The two photos in the banner are 60 px (96 px from 640 px up). Example cards (before linking, or still empty) are the size of the real ones. The Up next and Memories rows fade out at their end (`.rowFade`). The question text is 22 px. The number of titles next to "Up next for us" is hidden.
+- Tablet: smaller streak circles (they overlapped) and the plan line's button drops under its text.
+- Checked with made-up data at 360, 375, 390, 700, 768, 1280 and 1440 px, all four languages at 360 px. Not checked: real accounts, a real phone, a production build.
+
+**Country next to the clock, not the city (Ankur, 2026-12-23)**
+- The banner shows "6:02 PM Türkiye", in the page's language. The country comes from the IP of that person's last visit; if the IP says nothing (localhost, home network) it is their timezone's country, and if that is unknown too only the time shows.
+- guardian: `GET /our-space` returns `me.country` / `partner.country` (`my_country` when not linked), a code like "TR". Read on `GET /our-space` and `PATCH /me/timezone`; only the code is kept, in Redis for 90 days, never the address. No migration.
+- Fixed on the way: `utils/geolocation.ts` cut IPv6 addresses at the first ":" and never found their country (also used for sign-in sessions and YouTube's region).
+- A VPN shows the VPN's country.
 
 **Moments in the room (2026-12-22, not committed)**
 - **What** (canvas "Final · 9": Real-1-Room, Real-3-Details, Real-5-End), only for the linked couple while both are in this room:
@@ -207,7 +243,7 @@ room's own game picker already did (not committed).
 **Movie night (Phase 4, last part)**
 - Built from canvas page **"NEW · 14 Movie night"** (boards MN-1 Plan, MN-2 Ticket, MN-3 Bell, MN-4 Phone, MN-5 Arabic).
 - One planned night per couple. Planning again changes it (the window says "Change movie night"). The start is one moment (UTC); each person sees it on their own clock, both times shown in the window and on the ticket.
-- The ticket: with nothing planned, the faded example (A). Planned: title, the length chip (files only), DATE / YOU / partner, "STARTS IN 2d 4h" (B). On the day: "ADMIT TWO · TONIGHT", hours and minutes (C). From 15 min before until 3 h after: "ADMIT TWO · NOW", "IT'S TIME"; if the partner is in a room, their face and "Join Maya" (D). A free viewer and a title longer than 45 min: the "Free rooms stop at 45 min a day" line with "Get Couple · price/mo"; the price comes from the plan list, so it is right on the live site (E). 3 h after the start the ticket goes back to A, also on a page left open.
+- The ticket: with nothing planned, the faded example (A). Planned: title, the length chip (files only), DATE / YOU / partner, "STARTS IN 2d 4h" (B). On the day: "ADMIT TWO · TONIGHT", hours and minutes (C). From 15 min before until 3 h after: "ADMIT TWO · NOW", "IT'S TIME"; if the partner is in a room, their face and "Join Maya" (D). A free viewer sees the "Free rooms stop at 45 min a day" line with "Get Couple · price/mo", also when the length is unknown and on the example ticket once linked; only a title known to fit in 45 min hides it (Ankur, 2026-12-23); the price comes from the plan list, so it is right on the live site (E). 3 h after the start the ticket goes back to A, also on a page left open.
 - Tap the ticket: Open our room / Change / Call it off ("Call off movie night?", Keep it / Call it off).
 - "Open our room": joins the partner's room, or your own if you are in one; otherwise starts the night's title the way Watch now does (link → room with it, screen → screen share, your own file → file picker). A file on the partner's computer, "Decide later" and a typed title open the Watch together picker.
 - Ways in: the example ticket, and **"Make it movie night"** in a title's ⋯ menu in the list window (that title comes chosen).
@@ -240,7 +276,14 @@ room's own game picker already did (not committed).
 
 ### Before launch (Ankur, on the live site; one list, at the end)
 
+**How it goes live:** a push to `dev` deploys guardian and communication by itself, so the database updates must be done **before** the guardian PR is merged. The server reads its own settings file (`env/guardian.env` in the compose folder), not the one in git: changing `.env.staging` alone does nothing there. costume is on Vercel.
+
+✅ **All 10 are on the live database (2026-12-24).** Compared read-only with the test database: 14 tables, 161 columns, 38 indexes, 48 constraints and 12 enums are the same, and the new tables are empty. If a model changes before launch, its new migration still has to run there.
+
 **Run on the live database before the guardian deploy** (in order, skip any already run):
+
+`.env.staging` says `DB_HOST=localhost`, which is the server's own database. Started from a laptop, the same command would touch the laptop's database, so go through an SSH tunnel and check the database name the script prints.
+
 1. `migrations/create-our-space-foundation.ts`
 2. `migrations/create-our-space-linking.ts`
 3. `migrations/create-our-space-together.ts`
@@ -250,16 +293,17 @@ room's own game picker already did (not committed).
 7. `migrations/create-our-space-movie-night.ts`
 8. `migrations/create-our-space-questions.ts`
 9. `migrations/create-our-space-moments.ts` (Name it + Save moment: `together_sessions.title`, table `saved_moments`)
+10. `migrations/add-user-avatar-key.ts` (`users.avatar_key`; every sign-in reads it, so sign-in breaks without it)
 
 **Upload the art:** the 6 webp files in `Movmash/our-space-art/` (now also `cinema.webp` and `couch.webp`) go to `asset.movmash.com/our-space/` (`NEXT_PUBLIC_OUR_SPACE_ART_BASE`).
 
 **Set the env values on the live servers:**
-- guardian: `OUR_SPACE_ENABLED`, `OUR_SPACE_MEDIA_*` (bucket, region, CDN URL, access key, secret), `CLOUDFRONT_KEY_PAIR_ID`, `CLOUDFRONT_PRIVATE_KEY`.
+- guardian: `OUR_SPACE_ENABLED` (`false` in `.env.staging` since 2026-12-24; on launch day set it to `true` in the server's settings file and restart guardian). The photo values were taken out of `.env.staging` and must never be committed there (the file is in git). Only if photo uploads are switched on: `OUR_SPACE_MEDIA_*` (bucket, region, CDN URL, access key, secret), `CLOUDFRONT_KEY_PAIR_ID`, `CLOUDFRONT_PRIVATE_KEY`.
 - costume: `NEXT_PUBLIC_OUR_SPACE_ENABLED`, `NEXT_PUBLIC_OUR_SPACE_ART_BASE`.
 
-**Rotate the CloudFront key and the IAM secret.** Both were pasted in a chat.
+**The old IAM access key** of `guardian-our-space-media-staging` was pasted in a chat, so it is switched off (Inactive) since 2026-12-24; photo uploads don't work anywhere until there is a new one. Still in the private bucket: 4 test files (2 memory photos, couple `163965d1…`), probably Zümra's; delete them once she agrees. Before photo uploads come back, make a new access key and a new CloudFront signing key (guardian `docs/our-space-media.md`).
 
-**Fix the seed:** `scripts/seed-subscription-plans.ts` still prices Couple monthly at 3.99; it should be 5.99 (D5).
+**Fix the seed:** `scripts/seed-subscription-plans.ts` still prices Couple monthly at 3.99; it should be 5.99 (D5). The live site already charges 5.99 (yearly 33.99, checked 2026-12-24): don't run the seed there before it is fixed.
 
 **Old issues found along the way (not Our space):**
 - communication `test/room-capacity.test.ts` fails 6 tests on `dev` already. The seat logic changed and the test was not updated.
@@ -297,9 +341,9 @@ room's own game picker already did (not committed).
 | Dates | Calendar pages: birthdays (each person adds their own), anniversary, visit, custom dates, plus New Year's Eve and Valentine's Day (each can be switched off for both of you). Bell reminder 3 days before. |
 | Notifications | In-app bell. Email is used **only** for the invite and the movie-night reminder. |
 | Accounts | There is **no account-deletion feature**, so Our space needs no deletion flow. Foreign keys still use `ON DELETE CASCADE`, so an admin delete through `DELETE /users/:id` leaves no orphan rows. |
-| Memories look | **Polaroid sample A** (wall). "Add a memory" **with an optional photo**. |
+| Memories look | **Polaroid sample A** (wall). "Add a memory" with a painting; the optional photo is hidden for launch. |
 | Release | **Everyone at once**, no beta group. |
-| Profile photo | The Google photo by default. Each person can upload their own photo, used only in Our space. |
+| Profile photo | The Google photo by default, or one of 10 drawn avatars. Uploading an own photo is hidden for launch. |
 | Languages | Every string in en / tr / es / ar. Arabic must be correct right-to-left. Every phase ships with all 4 languages, RTL and the phone layout, never "later". |
 
 ---
@@ -519,7 +563,7 @@ Rate limits use the existing `express-rate-limit`. The strict ones are invites, 
   - Watchlist titles are typed (no posters, by design).
   - YouTube and link titles and lengths come from the existing url/youtube services.
   - For "file on this computer", the browser reads the video length from the file when it is picked, with no upload.
-  - For screen share or "decide later" the length is unknown, so the movie-night 45-min line is hidden.
+  - For screen share or "decide later" the length is unknown, so the movie-night line shows without the film's length.
 - **Later, if users ask for title search:** Wikidata (CC0, free for commercial use; names, years and lengths, no posters). Posters would need TMDB's paid licence.
 
 ---
@@ -653,7 +697,7 @@ Each phase ships **backend + frontend together**, with all 4 languages, RTL and 
 | D3 | No account-deletion feature exists, so there's no deletion flow to build |
 | D4 | Memories use **polaroid sample A**; all memories open in a **See all window**, not a page (2026-12-20) |
 | D5 | Couple monthly is **$5.99**. `guardian/scripts/seed-subscription-plans.ts` still says 3.99 (and its yearly price is worked out from 3.99), so the seed needs fixing |
-| D6 | "Add a memory" **includes the optional photo** |
+| D6 | "Add a memory" with an optional photo: built, **hidden for launch** (2026-12-24) |
 | D7 | Release to **everyone at once**, with an off switch only |
 
 **Still open:**

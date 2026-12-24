@@ -29,16 +29,16 @@ import { trackOurSpace } from "@/lib/analytics";
 export const FLAME_PATH =
   "M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2.6 1.3-4.4 2.6-5.6.2 2.2 1.2 3.4 2.4 3.6C10.6 8.4 10 5.2 12 2z";
 
-/** True below Tailwind's `sm` (640 px): menus become sheets and the bell its own screen. */
-export function usePhone(): boolean {
+/** True below Tailwind's `sm` (640 px): menus become sheets and the bell its own screen. The phone tabs go up to 760. */
+export function usePhone(maxWidth = 639): boolean {
   const [phone, setPhone] = useState(false);
   useEffect(() => {
-    const query = window.matchMedia("(max-width: 639px)");
+    const query = window.matchMedia(`(max-width: ${maxWidth}px)`);
     const update = () => setPhone(query.matches);
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
-  }, []);
+  }, [maxWidth]);
   return phone;
 }
 
@@ -103,15 +103,18 @@ export function useSourceLabel() {
 const MENU_SOURCE: Record<string, string> = { screenShare: "screen", fileShare: "file", addUrl: "url", youtube: "youtube" };
 
 /** The same four choices as Home, as a menu under the button (desktop) or a sheet (phone). */
-function SourcePicker({ open, onClose, anchorRef }: {
+export function SourcePicker({ open, onClose, anchorRef, sheet = false }: {
   open: boolean;
   onClose: () => void;
   anchorRef: React.RefObject<HTMLElement | null>;
+  /** Always the sheet: the phone tabs also show on widths where the menu would be used. */
+  sheet?: boolean;
 }) {
   const tHome = useTranslations("home");
   const t = useTranslations("ourSpace.together");
   const actions = useWatchSourceActions();
-  const phone = usePhone();
+  const narrow = usePhone();
+  const phone = sheet || narrow;
   const menuRef = useRef<HTMLDivElement>(null);
 
   useDropdownDismiss({ isOpen: open && !phone, onClose, refs: [anchorRef, menuRef], closeOnEscape: true });
@@ -233,7 +236,7 @@ function JoinCodeDialog({ open, onClose }: { open: boolean; onClose: () => void 
 }
 
 /** Where the live bar's room goes. Rooms open by their code, like "Join with a code". */
-const roomPath = (roomId: string) => `/room/${encodeURIComponent(roomId)}`;
+export const roomPath = (roomId: string) => `/room/${encodeURIComponent(roomId)}`;
 
 /**
  * The button under the two photos, in its four states:
@@ -262,7 +265,7 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
 
   if (live.together && live.me) {
     return (
-      <div className={s.livebar} role="status">
+      <div className={`${s.livebar} ${s.livebarStack}`} role="status">
         <span className="flex shrink-0">
           <OurSpaceAvatar name={partner.name} photoUrl={partner.photo_thumb_url || partner.photo_url} size={40} className={`${avatar} shadow-[0_0_0_2px_#1a0d16]`} />
           <OurSpaceAvatar name={me.name} photoUrl={me.photo_thumb_url || me.photo_url} size={40} className={`${avatar} -ms-3 shadow-[0_0_0_2px_#1a0d16]`} />
@@ -271,13 +274,13 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
           <span className={`${s.liveDot} h-[7px] w-[7px] !bg-white`} aria-hidden="true" />
           {t("live")}
         </span>
-        <span className="flex min-w-0 flex-col text-start max-sm:hidden">
+        <span className="flex min-w-0 flex-col text-start max-sm:flex-1">
           <b className="whitespace-nowrap text-[15px]">{t("together")}</b>
           {todaySeconds > 0 ? (
             <span className="whitespace-nowrap text-[12px] text-[#f1d7e3]">{t("todayTogether", { time: minutesText(locale, todaySeconds) })}</span>
           ) : null}
         </span>
-        <button type="button" className={`${s.wbtn} max-sm:!h-[38px] max-sm:!px-4 max-sm:!text-[13.5px]`} onClick={() => router.push(roomPath(live.me!.room_id))}>
+        <button type="button" className={`${s.wbtn} max-sm:w-full max-sm:justify-center`} onClick={() => router.push(roomPath(live.me!.room_id))}>
           {t("backToTheRoom")}
         </button>
       </div>
@@ -304,7 +307,7 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
             <span className="shrink-0 whitespace-pre">{what ? " · " : ""}{minutesText(locale, since)}</span>
           </span>
         </span>
-        <button type="button" className={`${s.wbtn} max-sm:!h-[38px] max-sm:!px-4 max-sm:!text-[13.5px]`} onClick={() => {
+        <button type="button" className={`${s.wbtn} max-sm:!px-4`} onClick={() => {
           trackOurSpace("our_space_partner_joined", { via: "live" });
           router.push(roomPath(live.partner!.room_id));
         }}>
@@ -318,7 +321,7 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
     return (
       <>
         <button type="button" className={`${s.cta} sm:!h-14 sm:!px-[30px] sm:!text-[17px]`} onClick={() => router.push(roomPath(live.me!.room_id))}>
-          <LuPlay size={16} className="fill-current rtl:rotate-180" aria-hidden="true" />
+          <LuPlay size={16} className="fill-current" aria-hidden="true" />
           {t("backToYourRoom")}
         </button>
         <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#f1ebf3] [text-shadow:0_1px_8px_rgba(0,0,0,.6)] sm:text-[14px]">
@@ -340,7 +343,7 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
           onClick={() => onPickerChange(!pickerOpen)}
           style={pickerOpen ? { boxShadow: "0 0 0 4px rgba(244,114,182,.35), 0 10px 34px rgba(219,39,119,.45)" } : undefined}
         >
-          <LuPlay size={16} className="fill-current rtl:rotate-180" aria-hidden="true" />
+          <LuPlay size={16} className="fill-current" aria-hidden="true" />
           {t("watchTogether")}
           {pickerOpen ? <LuChevronUp size={16} className="opacity-85" aria-hidden="true" /> : <LuChevronDown size={16} className="opacity-85" aria-hidden="true" />}
         </button>
@@ -388,10 +391,10 @@ export function StreakCard({ streak }: { streak: OurSpaceStreak }) {
 
   const week = (
     <div className="relative flex justify-between">
-      <span className="absolute inset-x-[18px] top-[17px] h-[3px] rounded-sm bg-white/[0.08] sm:inset-x-[22px] sm:top-[21px]" aria-hidden="true" />
+      <span className="absolute inset-x-[18px] top-[17px] h-[3px] rounded-sm bg-white/[0.08] lg:inset-x-[22px] lg:top-[21px]" aria-hidden="true" />
       {reach > 0 ? (
         <span
-          className="absolute start-[18px] top-[17px] h-[3px] rounded-sm bg-gradient-to-r from-amber-400 to-orange-500 sm:start-[22px] sm:top-[21px] rtl:bg-gradient-to-l"
+          className="absolute start-[18px] top-[17px] h-[3px] rounded-sm bg-gradient-to-r from-amber-400 to-orange-500 lg:start-[22px] lg:top-[21px] rtl:bg-gradient-to-l"
           style={{ width: `calc((100% - var(--os-dot)) * ${reach} / 6)` }}
           aria-hidden="true"
         />
@@ -399,19 +402,19 @@ export function StreakCard({ streak }: { streak: OurSpaceStreak }) {
       {streak.week.map((d, i) => {
         const isToday = i === todayIndex;
         return (
-          <span key={d.day} className="relative z-[1] flex w-9 flex-col items-center gap-[5px] sm:w-11 sm:gap-1.5">
+          <span key={d.day} className="relative z-[1] flex w-9 flex-col items-center gap-[5px] sm:gap-1.5 lg:w-11">
             {d.done ? (
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-amber-400 to-orange-500 shadow-[0_4px_14px_rgba(249,115,22,.4)] sm:h-11 sm:w-11">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-amber-400 to-orange-500 shadow-[0_4px_14px_rgba(249,115,22,.4)] lg:h-11 lg:w-11">
                 <Flame size={20} fill="#fff7ed" />
               </span>
             ) : isToday ? (
-              <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-amber-400 bg-amber-400/[0.08] sm:h-11 sm:w-11">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-amber-400 bg-amber-400/[0.08] lg:h-11 lg:w-11">
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                   <path d={FLAME_PATH} fill="none" stroke="#fbbf24" strokeWidth="1.6" />
                 </svg>
               </span>
             ) : (
-              <span className="h-9 w-9 rounded-full bg-white/[0.06] sm:h-11 sm:w-11" />
+              <span className="h-9 w-9 rounded-full bg-white/[0.06] lg:h-11 lg:w-11" />
             )}
             <span className={`whitespace-nowrap text-[10px] sm:text-[12px] ${isToday ? "font-bold text-amber-400" : "text-[#a39da7]"}`}>
               {isToday ? t("today") : weekdayLetter(d.day)}
@@ -433,7 +436,7 @@ export function StreakCard({ streak }: { streak: OurSpaceStreak }) {
   return (
     <section
       aria-label={`${streak.current} ${countLabel}`}
-      className={`${s.card} flex flex-col gap-3.5 p-[18px] [--os-dot:36px] sm:flex-row sm:items-center sm:gap-6 sm:px-[26px] sm:py-6 sm:[--os-dot:44px]`}
+      className={`${s.card} flex flex-col gap-3.5 p-[18px] [--os-dot:36px] sm:flex-row sm:items-center sm:gap-6 sm:px-[26px] sm:py-6 lg:[--os-dot:44px]`}
       style={{ background: "radial-gradient(circle at 10% 30%, rgba(249,115,22,.25), rgba(249,115,22,0) 50%), #120f16" }}
     >
       <svg width="0" height="0" className="absolute" aria-hidden="true">
@@ -567,7 +570,7 @@ export function MemoriesRow({
           </button>
         </div>
       </div>
-      <div className={`${s.scrollRow} items-start gap-5 px-2 pb-4 pt-4 sm:gap-7`}>
+      <div className={`${s.scrollRow} ${s.rowFade} items-start gap-5 px-2 pb-4 pt-4 sm:gap-7`}>
         {shown.map((m, i) => (
           <MemoryPolaroid
             key={m.id}

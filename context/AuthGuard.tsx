@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useRouter, usePathname, useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { store, type RootState } from "@/lib/store";
-import { logout } from "@/lib/store/slices/authSlice";
+import { logout, updateProfile } from "@/lib/store/slices/authSlice";
 import { setRoom, setLoading as setRoomLoading } from "@/lib/store/slices/roomSlice";
 import { setSubscription, clearSubscription } from "@/lib/store/slices/subscriptionSlice";
 import { useVerifyTokenMutation } from "@/lib/store/api/authApi";
@@ -39,6 +39,11 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         dispatch(clearSubscription());
       } else {
         dispatch(setSubscription(response.data.subscription))
+        // The picture may have been changed on another device since this one signed in.
+        const { profile, avatar_key, google_picture } = response.data;
+        if (avatar_key !== undefined) {
+          dispatch(updateProfile({ profile: profile || "", avatarKey: avatar_key, googlePhoto: google_picture }));
+        }
         // Fetch subscription info after successful token verification
         // try {
         //   const subscriptionResponse = await getMySubscription().unwrap();

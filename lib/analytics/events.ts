@@ -28,6 +28,8 @@ export type UpgradePromptContext =
   | "watch_limit"
   // A locked game picked from inside a room, via the in-room game picker.
   | "games"
+  // The free-rooms line on Our space's movie-night ticket (no modal either).
+  | "movie_night"
   // Locked resolution on the /stream/screen quality picker. Unlike the others this one has
   // no modal in front of it, so only `upgrade_clicked` ever fires for it.
   | "screen_share_quality";
@@ -951,7 +953,7 @@ type OurSpaceEventProps = {
   /** A room is being started from Our space: the Watch together menu, or a title's Watch now. */
   our_space_watch_started: { via: "menu" | "title"; source: string };
   /** Going into the room the partner is in. */
-  our_space_partner_joined: { via: "live" | "bell" | "ticket" };
+  our_space_partner_joined: { via: "live" | "bell" | "ticket" | "tabbar" };
 };
 
 export type OurSpaceEvent = keyof OurSpaceEventProps;

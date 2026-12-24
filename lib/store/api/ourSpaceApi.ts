@@ -43,7 +43,11 @@ export interface OurSpaceMember {
   photo_url: string | null;
   photo_thumb_url: string | null;
   has_own_photo: boolean;
+  /** The drawn avatar on their account. Missing from an older guardian. */
+  avatar_key?: string | null;
   timezone: string | null;
+  /** "TR": from the IP of their last visit, otherwise their timezone's. Missing from an older guardian. */
+  country?: string | null;
   is_inviter: boolean;
 }
 
@@ -349,6 +353,8 @@ export type OurSpaceOverview =
     }
   | {
       linked: false;
+      /** Where you are, for your own clock. Missing from an older guardian. */
+      my_country?: string | null;
       invite: OurSpaceInvite | null;
       /** "You're no longer linked with Theo", shown until closed. */
       unlinked_notice: { id: string; partner_name: string } | null;

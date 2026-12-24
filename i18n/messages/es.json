@@ -61,7 +61,10 @@
   "sidebar": {
     "home": "Inicio",
     "watchTogether": "Ver Juntos",
+    "watch": "Ver",
+    "yourRoom": "Tu sala",
     "game": "Juego",
+    "games": "Juegos",
     "profile": "Perfil",
     "about": "Acerca de",
     "cozyTitle": "La distancia es más corta con Movmash",
@@ -176,7 +179,7 @@
       "profileSettings": "Configuración de Perfil",
       "language": "Idioma",
       "profilePicture": "Foto de perfil",
-      "syncedFromGoogle": "Sincronizado desde tu cuenta de Google",
+      "changePicture": "Toca para elegir un avatar",
       "name": "Nombre",
       "username": "Nombre de Usuario",
       "emailAddress": "Correo",
@@ -945,8 +948,6 @@
       "signInFailed": "No se pudo iniciar sesión. Inténtalo de nuevo."
     },
     "settings": {
-      "choosePhoto": "Elegir una foto nueva",
-      "useGoogle": "Usar mi foto de Google",
       "failedTitle": "Esa foto no funcionó",
       "failedBody": "Usa un JPG, PNG o WebP de menos de 8 MB. Tu foto anterior se mantiene.",
       "tooMany": "Demasiadas fotos a la vez. Inténtalo de nuevo en una hora.",
@@ -955,7 +956,8 @@
       "confirmTitle": "¿Desconectarte de {name}?",
       "keep": "Mantener",
       "unlinked": "Ya no estás conectado con {name}.",
-      "confirmBody": "No se borra nada. Si se vuelven a conectar, todo vuelve."
+      "confirmBody": "No se borra nada. Si se vuelven a conectar, todo vuelve.",
+      "uploadOwn": "Subir tu propia foto"
     },
     "errors": {
       "generic": "Algo salió mal. Inténtalo de nuevo.",
@@ -1239,6 +1241,7 @@
       "uploading": "subiendo…",
       "picture": "Imagen",
       "pictureHint": "elige un cuadro o añade tu propia foto",
+      "pictureHintArt": "elige un cuadro",
       "painting": "Cuadro {n}",
       "addPhoto": "Añadir tu foto",
       "takePhoto": "Hacer foto",
@@ -1320,6 +1323,7 @@
       "inRoom": "{name} está en la sala",
       "joinName": "Unirme a {name}",
       "freeLine": "Esta película dura {length}. Las salas gratis se detienen a los {limit} al día.",
+      "freeLineAny": "Las salas gratis se detienen a los {limit} al día.",
       "getCouple": "Obtener Couple",
       "getCouplePrice": "Obtener Couple · {price}/mes",
       "errPassed": "Esa hora ya pasó. Elige una más tarde.",
@@ -1436,5 +1440,14 @@
       "backToOurSpace": "Volver a Our space",
       "stay": "Quedarse en la sala"
     }
+  },
+  "avatarPicker": {
+    "title": "Elige tu imagen",
+    "hint": "Se ve en todo Movmash.",
+    "google": "Foto de Google",
+    "avatar": "Avatar {n}",
+    "close": "Cerrar",
+    "saved": "Imagen actualizada",
+    "failed": "No se pudo guardar tu imagen. Inténtalo de nuevo."
   }
 }
