@@ -5,7 +5,7 @@ import { LuFolderPlus, LuGamepad2, LuLink2, LuScreenShare } from "react-icons/lu
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import { useEffect, useRef, useState } from "react";
-import { validateUrl } from "@/components/Modals/UrlModalComponents";
+import { canPlayUrl } from "@/types/ModalTypes/urlUtils";
 import { useFileContext } from "@/context/FileContext";
 import { ExtendedFile } from "@/utils/filePersistence";
 import { helper } from "@/utils";
@@ -318,9 +318,8 @@ const ContentSelection = ({
             setUrlError(tToast("pleaseEnterUrl"));
             return;
         }
-        const validation = validateUrl(rawUrl);
-        if (!validation.valid) {
-            setUrlError(validation.tooltip || tToast("invalidUrl"));
+        if (!canPlayUrl(rawUrl)) {
+            setUrlError(tToast("invalidUrl"));
             return;
         }
         setIsAddingUrls(true);

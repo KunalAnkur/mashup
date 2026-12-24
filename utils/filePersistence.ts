@@ -1,7 +1,7 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 
 // Types for File System Access API
-interface FileSystemFileHandle extends FileSystemHandle {
+export interface FileSystemFileHandle extends FileSystemHandle {
     kind: 'file';
     getFile(): Promise<File>;
     createWritable(options?: FileSystemCreateWritableOptions): Promise<FileSystemWritableFileStream>;
@@ -12,6 +12,8 @@ export type ExtendedFile = File & {
     onlyAudio: boolean;
     file: File;
 };
+/** A film we remember, but the browser needs a click before it opens it again. */
+export type LockedFile = { id: string; name: string; onlyAudio: boolean };
 interface FileSystemHandlePermissionDescriptor {
     mode?: 'read' | 'readwrite';
 }
@@ -54,6 +56,8 @@ interface FilePersistenceDB extends DBSchema {
             type: string;
             size: number;
             lastModified: number;
+            /** When it was picked, finer than Date.now() because several are saved in one go. Missing on old records. */
+            addedAt?: number;
         };
         indexes: { 'by-name': string };
     };
@@ -214,6 +218,7 @@ export async function saveFileHandle(
             type: file.type,
             size: file.size,
             lastModified: file.lastModified,
+            addedAt: performance.timeOrigin + performance.now(),
         });
 
         return true;
@@ -234,6 +239,7 @@ export async function saveFileHandle(
                         type: file.type,
                         size: file.size,
                         lastModified: file.lastModified,
+                        addedAt: performance.timeOrigin + performance.now(),
                     });
                     return true;
                 }
@@ -247,129 +253,72 @@ export async function saveFileHandle(
     }
 }
 
-// Load all saved file handles
-export async function loadFileHandles(): Promise<ExtendedFile[]> {
-    if (!isFileSystemAccessSupported()) {
-        return [];
-    }
+const isMissingFile = (error: unknown) => error instanceof DOMException && error.name === 'NotFoundError';
 
+const isAudioRecord = (item: { name: string; type: string }) =>
+    item.type.startsWith('audio/') || /\.(mp3|wav|ogg|aac|m4a|flac|opus|wma)$/i.test(item.name);
+
+/**
+ * Everything we remember, split into films we can open now and films that need a click first.
+ *
+ * Never ask for permission here. This runs on page load, and without a click the browser
+ * answers with a SecurityError. That error used to be read as "broken film", so every refresh
+ * deleted what it was meant to bring back. Asking happens in `unlockFileHandle`.
+ */
+export async function loadFileHandles(): Promise<{ files: ExtendedFile[]; locked: LockedFile[] }> {
+    const files: ExtendedFile[] = [];
+    const locked: LockedFile[] = [];
     try {
-        let db = await getDB();
-        if (!db) {
-            return [];
-        }
-
-        // Check if database is still open
-        try {
-            const _ = db.objectStoreNames;
-        } catch (error) {
-            console.warn('Database connection closed, reopening...');
-            dbInstance = null;
-            db = await getDB();
-            if (!db) {
-                return [];
-            }
-        }
+        const db = await getDB();
+        if (!db) return { files, locked };
 
         const saved = await db.getAll('files');
-        console.log(`loadFileHandles: Found ${saved.length} file handle(s) in IndexedDB`);
-        const files: ExtendedFile[] = [];
+        saved.sort((a, b) => (a.addedAt ?? 0) - (b.addedAt ?? 0));
 
-        const permissionDeniedFiles: string[] = [];
-        
         for (const item of saved) {
+            const lockedFile = { id: item.id, name: item.name, onlyAudio: isAudioRecord(item) };
             try {
-                // Check current permission first
-                let permission = await item.handle.queryPermission({ mode: 'read' });
-                console.log(`loadFileHandles: Permission for ${item.name}: ${permission}`);
-                
-                // If permission is not granted, try to request it once
-                if (permission !== 'granted') {
-                    console.log(`loadFileHandles: Requesting permission for ${item.name}...`);
-                    permission = await item.handle.requestPermission({ mode: 'read' });
-                    console.log(`loadFileHandles: Permission after request for ${item.name}: ${permission}`);
+                if ((await item.handle.queryPermission({ mode: 'read' })) !== 'granted') {
+                    locked.push(lockedFile);
+                    continue;
                 }
-                
-                // Only load if permission is granted
-                if (permission === 'granted') {
-                    const file = await item.handle.getFile();
-                    files.push({
-                        id: item.id,
-                        selected: false,
-                        onlyAudio: file.type.startsWith('audio/'),
-                        file: file,
-                    } as ExtendedFile);
-                    console.log(`loadFileHandles: ✓ Successfully loaded file: ${file.name}`);
+                const file = await item.handle.getFile();
+                files.push({ id: item.id, selected: false, onlyAudio: lockedFile.onlyAudio, file } as ExtendedFile);
+            } catch (error) {
+                if (isMissingFile(error)) {
+                    // Moved or deleted on the computer: nothing left to open.
+                    await db.delete('files', item.id);
                 } else {
-                    // Permission denied even after request
-                    permissionDeniedFiles.push(item.name);
-                    console.warn(`loadFileHandles: Permission denied for ${item.name} after request, skipping`);
-                }
-            } catch (error: any) {
-                console.error(`loadFileHandles: Error loading file ${item.name}:`, error);
-                // Remove invalid handle from DB
-                try {
-                    // Re-check db connection before delete
-                    if (!db || db.objectStoreNames.length === 0) {
-                        dbInstance = null;
-                        db = await getDB();
-                    }
-                    if (db) {
-                        await db.delete('files', item.id);
-                        console.log(`loadFileHandles: Removed invalid handle for ${item.name}`);
-                    }
-                } catch (deleteError) {
-                    console.error('loadFileHandles: Error deleting invalid handle:', deleteError);
+                    locked.push(lockedFile);
                 }
             }
         }
-        
-        // Log permission denied files (but don't remove them - user might grant permission later)
-        if (permissionDeniedFiles.length > 0) {
-            console.warn(
-                `loadFileHandles: ${permissionDeniedFiles.length} file(s) require permission: ${permissionDeniedFiles.join(', ')}. ` +
-                `Please re-select them to grant access.`
-            );
-        }
-        
-        console.log(`loadFileHandles: Returning ${files.length} file(s)`);
+    } catch (error) {
+        console.error('Error loading file handles:', error);
+    }
+    return { files, locked };
+}
 
-        return files;
-    } catch (error: any) {
-        // If error is about connection closing, try to reopen and retry once
-        if (error.name === 'InvalidStateError' || error.message?.includes('closing')) {
-            console.warn('Database connection was closing, retrying load...');
-            try {
-                dbInstance = null; // Force reopen
-                const db = await getDB();
-                if (db) {
-                    const saved = await db.getAll('files');
-                    const files: ExtendedFile[] = [];
-                    for (const item of saved) {
-                        try {
-                            const permission = await item.handle.queryPermission({ mode: 'read' });
-                            if (permission === 'granted') {
-                                const file = await item.handle.getFile();
-                                files.push({
-                                    id: item.id,
-                                    selected: false,
-                                    onlyAudio: file.type.startsWith('audio/'),
-                                    file: file,
-                                } as ExtendedFile);
-                            }
-                        } catch (error) {
-                            console.error(`Error loading file ${item.name}:`, error);
-                        }
-                    }
-                    return files;
-                }
-            } catch (retryError) {
-                console.error('Error loading file handles (retry failed):', retryError);
-            }
-        } else {
-            console.error('Error loading file handles:', error);
+export type UnlockStatus = 'open' | 'refused' | 'missing';
+
+/** Asks to open a remembered film again. Call it from a click: the browser may ask the person first. */
+export async function unlockFileHandle(id: string): Promise<UnlockStatus> {
+    try {
+        const db = await getDB();
+        const item = await db?.get('files', id);
+        if (!db || !item) return 'missing';
+        try {
+            if ((await item.handle.requestPermission({ mode: 'read' })) !== 'granted') return 'refused';
+            await item.handle.getFile();
+            return 'open';
+        } catch (error) {
+            if (!isMissingFile(error)) throw error;
+            await db.delete('files', id);
+            return 'missing';
         }
-        return [];
+    } catch (error) {
+        console.error('Error opening a remembered file:', error);
+        return 'refused';
     }
 }
 

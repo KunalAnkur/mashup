@@ -116,6 +116,15 @@ export function detectBrowser(): { name: string; version: number; isChrome: bool
 }
 
 /**
+ * Whether this browser can put a tab's sound into a screen share. Firefox and Safari ignore the
+ * request and hand back a silent capture, so asking people to "turn the sound on" cannot help.
+ */
+export function canShareTabSound(): boolean {
+    const { isFirefox, isSafari } = detectBrowser();
+    return !isFirefox && !isSafari;
+}
+
+/**
  * Captures a MediaStream from a browser tab with video and audio (cross-browser compatible)
  * @param options - Configuration options for tab capture
  * @param options.audioOnly - If true, only capture audio (video tracks will be removed)

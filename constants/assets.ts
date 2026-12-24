@@ -34,10 +34,41 @@ const avatarUrl = (key: AvatarKey) => `${ourSpaceArtBase}/avatars/${key}.webp`;
 /** People's own photos (profile and memories). Off for launch: needs guardian's photo bucket keys. */
 const ourSpacePhotoUploads = process.env.NEXT_PUBLIC_OUR_SPACE_PHOTO_UPLOADS === "true";
 
+/**
+ * Pictures on the three "watch together" pages. On the CDN like the art above. Browsers keep
+ * them for a year: upload a new picture under a new name and change it here.
+ */
+const watchTogetherArtBase = "https://asset.movmash.com/watch-together";
+
+/** /stream/screen: one film (a lighthouse) from "open it" to "watch together". */
+const screenShareArt = {
+  film: `${watchTogetherArtBase}/screen-share/film.webp`,
+  open: `${watchTogetherArtBase}/screen-share/open.webp`,
+  together: `${watchTogetherArtBase}/screen-share/together.webp`,
+  phone: `${watchTogetherArtBase}/screen-share/phone.webp`,
+};
+
+/** /stream: the same film, on this computer or phone and then in two homes. */
+const fileShareArt = {
+  home: `${watchTogetherArtBase}/file-share/home.webp`,
+  phone: `${watchTogetherArtBase}/file-share/phone.webp`,
+  together: `${watchTogetherArtBase}/file-share/together.webp`,
+};
+
+/** /sync: copying a link on a phone, then the same video in two homes. */
+const linkShareArt = {
+  phone: `${watchTogetherArtBase}/link-share/phone.webp`,
+  you: `${watchTogetherArtBase}/link-share/you.webp`,
+  them: `${watchTogetherArtBase}/link-share/them.webp`,
+};
+
 export type { AvatarKey };
 export {
   AVATARS,
   ourSpaceArt,
+  screenShareArt,
+  fileShareArt,
+  linkShareArt,
   avatarUrl,
   ourSpacePhotoUploads,
   logo,

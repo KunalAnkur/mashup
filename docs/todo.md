@@ -7,7 +7,9 @@ Bigger jobs get a plan in `docs/plans/`.
 - Delete dead `components/Container/RoomPreparingSplash.tsx` (imported nowhere, found 2026-08-07).
 - Simulcast: `useStream` produces one encoding and communication's `simulcastEncodings` is unused, so
   `setConsumerPreferredLayers` does nothing. Needed before any quality above 1080p (found 2026-08-20).
-- Rename `components/Modals/DeviceModalComponents`, `UrlModalComponents` and `hooks/ModalHooks` to match what they do (deferred 2026-03).
+- Move `hooks/ModalHooks/useDragAndDrop.ts` next to the other hooks: nothing modal uses it any more (deferred 2026-03).
+- Delete dead `components/UI/SupportedURLs.tsx` (imported nowhere, found 2026-12-25).
+- guardian `src/services/url.service.ts`: a YouTube playlist link and its first video share one cache key, so after one of them the other returns the wrong list (1 video for the playlist). `youtube.com/playlist?list=…` links are not expanded at all (found 2026-12-25).
 - Spacing clean-up toward shared layout patterns, and clearer ownership between the stream and sync pages (deferred 2026-03).
 - Watch-limit nudge: the 10-minutes-left threshold is a guess; tune it from PostHog `watch_limit_nudge_shown` vs
   `upgrade_clicked` / `daily_limit_reached`.

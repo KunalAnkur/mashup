@@ -976,3 +976,34 @@ were replaced, but the general rules in them (shared tokens, no layout shifts, c
   - Chat lines vanished when the room switched between its phone and desktop layouts: `ChatTab` remounts there, so state that must last the whole room visit lives in a module-level map keyed by room id, not in component state.
   - Disabling a button while it saves drops keyboard focus to the page. Keep it enabled with `aria-busy` and ignore clicks while busy.
   - In `pnpm dev`, editing a file re-runs modules that export non-components and resets their module-level maps. A line that disappears right after an edit is not a bug until it also happens after a reload with no edit in between.
+
+## 2026-12-25 (Screen share start page: pictures, sound and testing)
+
+- Date: 2026-12-25
+- Context: `/stream/screen` rebuilt around pictures (`components/ScreenShare/`, pictures on `asset.movmash.com/watch-together/`).
+- Errors and rules:
+  - Firefox and Safari never return tab audio from `getDisplayMedia`, so "pick again with sound on" can never work there. Check `helper.canShareTabSound()` before telling someone to turn the sound on.
+  - "Pick another" must get the new capture before it stops the old one. Cancelling the browser's window then keeps the current film.
+  - The browser's window can still be open after the person leaves the page: stop the capture if it arrives after unmount.
+  - Many parallel test pages overload `pnpm dev` (40 s per page) and look like failures. Test a production build on a spare port, about 10 pages at a time.
+
+## 2026-12-25 (File share page: films that survive a refresh)
+
+- Date: 2026-12-25
+- Context: `/stream` rebuilt around pictures (`components/FileShare/`, start layout shared with screen share in `components/UI/PictureGuide.tsx`). Films were forgotten on refresh, on the page and in the room.
+- Errors and rules:
+  - `requestPermission()` on a stored file handle needs a click. On page load it throws `SecurityError`, and our loader read that as "broken film" and deleted the handle. On load only call `queryPermission()`; ask inside a click (`unlockFile` in `FileContext`), and delete a handle only on `NotFoundError` or when the person removes the film.
+  - `setFiles` also runs when someone only selects another film, so it must never clear stored handles.
+  - A dropped file can be remembered too: `DataTransferItem.getAsFileSystemHandle()`, called before the first `await` in the drop event.
+  - After a quick refresh Chrome often still allows the file; after closing the browser it asks. Test both, the second with a persistent profile. Playwright's `evaluate` counts as a click, so it hides the `SecurityError`.
+  - A file can open with sound but no picture (often H.265): `videoWidth === 0` after `loadedmetadata` means "cannot play".
+
+## 2026-12-25 (Add URL page: paste, preview, playlists)
+
+- Date: 2026-12-25
+- Context: `/sync` rebuilt around pictures (`components/LinkShare/`). The ready screen and its tiles are shared with `/stream` in `components/UI/ReadyStage.tsx`. The old `UrlModalComponents` and `Onboard/UrlSelection` are gone.
+- Errors and rules:
+  - A failed title lookup says nothing about the video. Add the link anyway with its file name or address; only `ReactPlayer.canPlay` (`canPlayUrl`) and the player's own `onError` decide that it cannot play.
+  - `navigator.clipboard.readText()` can be refused or missing: always leave a normal field, and listen for `paste` on the document so Ctrl+V works without a click.
+  - `position: sticky` only moves inside its direct parent. A wrapper as tall as the button itself makes it do nothing; `display: contents` on the wrapper fixes that.
+  - `next/image` answers 400 for a host that is not in `images.remotePatterns` (`next.config.ts`), and the page just shows an empty box: no type error, no build error. After moving a picture to another host, check `naturalWidth` in a production build.
