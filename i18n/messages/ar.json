@@ -225,6 +225,8 @@
     }
   },
   "room": {
+    "clickToUnmute": "انقر لتشغيل الصوت",
+    "tapToUnmute": "اضغط لتشغيل الصوت",
     "yourWatchPartyReady": "حفلة المشاهدة الخاصة بك جاهزة!",
     "invitedToWatchParty": "تمت دعوتك إلى حفلة مشاهدة على Movmash",
     "invitedBy": "تمت دعوتك إلى حفلة مشاهدة على Movmash بواسطة {host}",

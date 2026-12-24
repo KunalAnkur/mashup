@@ -225,6 +225,8 @@
     }
   },
   "room": {
+    "clickToUnmute": "Click to unmute",
+    "tapToUnmute": "Tap to unmute",
     "yourWatchPartyReady": "Your watch party is ready!",
     "invitedToWatchParty": "You've been invited to a watch party on Movmash",
     "invitedBy": "You've been invited to a watch party on Movmash by {host}",

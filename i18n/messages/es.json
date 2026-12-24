@@ -225,6 +225,8 @@
     }
   },
   "room": {
+    "clickToUnmute": "Haz clic para activar el sonido",
+    "tapToUnmute": "Toca para activar el sonido",
     "yourWatchPartyReady": "¡Tu fiesta de visualización está lista!",
     "invitedToWatchParty": "Has sido invitado a una fiesta de visualización en Movmash",
     "invitedBy": "Has sido invitado a una fiesta de visualización en Movmash por {host}",

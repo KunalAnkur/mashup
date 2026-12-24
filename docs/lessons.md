@@ -1018,3 +1018,4 @@ were replaced, but the general rules in them (shared tokens, no layout shifts, c
   - When a film ends its captured tracks end too. On replay the browser adds new tracks to the same stream (`addtrack`), so `replaceTrack` has to run again, and a viewer who joined after the end needs a new offer.
   - Test P2P with two viewers, not one, and measure the sound each viewer receives (`AnalyserNode`): the picture alone looked fine.
   - In a scripted test, close the "Your watch party is ready!" window first (it swallows clicks), and press the real Play button: `video.play()` skips the player's own handlers.
+  - A film change gives a guest a new player that starts muted. "Has interacted" is already true by then, so it cannot decide whether to show the unmute screen: `Player` asks again on every muted start (`askToUnmute`, guests only) until the person sets the sound themselves.

@@ -395,6 +395,7 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
                     paused: isPaused || isPlaybackBlocked
                 }).muted}
                 hasUserInteracted={roomState.focused}
+                askToUnmute={!isHost}
                 onPlay={onPlay}
                 onPause={onPause}
                 hasVideoTrack={!activeItem?.onlyAudio}

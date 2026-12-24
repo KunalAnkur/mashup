@@ -132,6 +132,7 @@ const SyncPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
       url={videoUrl}
       muted={initialStateForRender.muted}
       hasUserInteracted={roomState.focused}
+      askToUnmute={!isHost}
       onMute={setFocus}
       disableControls={isPlaybackBlocked ? [...controlsConfig.disableControls, ControlComponents.PLAY] : controlsConfig.disableControls}
       hideControls={isPlaybackBlocked ? [...controlsConfig.hideControls, ControlComponents.PLAY] : controlsConfig.hideControls}

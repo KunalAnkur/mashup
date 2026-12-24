@@ -225,6 +225,8 @@
     }
   },
   "room": {
+    "clickToUnmute": "Sesi açmak için tıkla",
+    "tapToUnmute": "Sesi açmak için dokun",
     "yourWatchPartyReady": "İzleme partiniz hazır!",
     "invitedToWatchParty": "Movmash'ta bir izleme partisine davet edildiniz",
     "invitedBy": "Movmash'ta {host} tarafından bir izleme partisine davet edildiniz",
