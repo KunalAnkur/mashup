@@ -120,6 +120,25 @@ const nextConfig: NextConfig = {
    * and reaches everyone within a week. /_next/static is left alone — Next already sends
    * `immutable` there, because those filenames carry a content hash.
    */
+  /**
+   * While Our space is switched off (NEXT_PUBLIC_OUR_SPACE_ENABLED, see constants/common.ts),
+   * its URLs go to a path that can't exist (App Router never routes `_` folders), so the router
+   * answers a real 404. notFound() in the page can't do that here: AuthGuard reads search
+   * params outside a Suspense boundary, so every page renders in the browser after a 200.
+   */
+  async rewrites() {
+    if (process.env.NEXT_PUBLIC_OUR_SPACE_ENABLED === "true") return [];
+    return {
+      beforeFiles: [
+        { source: "/our-space", destination: "/_our-space-off" },
+        { source: "/our-space/:path*", destination: "/_our-space-off" },
+        { source: "/link", destination: "/_our-space-off" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+
   async headers() {
     const cache = [
       {

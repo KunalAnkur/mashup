@@ -28,6 +28,8 @@ export type UpgradePromptContext =
   | "watch_limit"
   // A locked game picked from inside a room, via the in-room game picker.
   | "games"
+  // The free-rooms line on Our space's movie-night ticket (no modal either).
+  | "movie_night"
   // Locked resolution on the /stream/screen quality picker. Unlike the others this one has
   // no modal in front of it, so only `upgrade_clicked` ever fires for it.
   | "screen_share_quality";
@@ -914,6 +916,53 @@ export const trackCheckoutFailed = (status?: string) => {
   logEvent("checkout_failed", { plan_slug: planSlug, status });
 };
 
+// ============ OUR SPACE EVENTS ============
+
+/**
+ * Our space (couples). Most of these fire from lib/store/ourSpaceAnalytics.ts when the server
+ * accepts the change, so a refused or failed request is never counted. No titles, answers,
+ * names or emails are sent: only what kind of thing happened.
+ */
+type OurSpaceEventProps = {
+  our_space_invite_created: { channel: "email" | "link" };
+  our_space_invite_viewed: { state: string; signed_in: boolean };
+  /** `via`: the invite page, or a room (the link card, or its Accept on the Our space page). */
+  our_space_linked: { restored: boolean; via: "invite" | "room" };
+  /** "Link with Theo" in a room's chat or People tab. */
+  our_space_room_link_requested: { from: "chat" | "people" };
+  /** "Not now" on the first card (`ask`) or on "Maya wants to link with you" (`asked`). */
+  our_space_room_link_dismissed: { step: "ask" | "asked" };
+  /** "Save moment" in a room: `minute` = read from the player, typed in, or skipped. */
+  our_space_moment_saved: { source: string; minute: "player" | "typed" | "skipped" };
+  our_space_moment_undone: Record<string, never>;
+  /** "Name it" in a room (or the pencil in the closing window). */
+  our_space_night_named: { from_list: boolean };
+  /** The closing window on Leave: back to Our space, or stayed in the room. */
+  our_space_night_closed: { choice: "our_space" | "stay" };
+  our_space_unlinked: Record<string, never>;
+  our_space_memory_added: { kind: string; has_photo: boolean };
+  our_space_memory_deleted: Record<string, never>;
+  our_space_title_added: { source: string };
+  our_space_title_picked: Record<string, never>;
+  our_space_title_watched: { source: string };
+  our_space_date_added: { kind: string };
+  our_space_movie_night_planned: { from_list: boolean };
+  our_space_movie_night_cancelled: Record<string, never>;
+  our_space_question_asked: { from_idea: boolean };
+  our_space_question_answered: { completed: boolean };
+  /** A room is being started from Our space: the Watch together menu, or a title's Watch now. */
+  our_space_watch_started: { via: "menu" | "title"; source: string };
+  /** Going into the room the partner is in. */
+  our_space_partner_joined: { via: "live" | "bell" | "ticket" | "tabbar" };
+};
+
+export type OurSpaceEvent = keyof OurSpaceEventProps;
+
+export const trackOurSpace = <E extends OurSpaceEvent>(event: E, props: OurSpaceEventProps[E]) => {
+  safeCapture(event, props);
+  logEvent(event, props);
+};
+
 // ============ ERROR TRACKING ============
 
 /** Track errors - use this for important errors */
@@ -1090,6 +1139,9 @@ export const analytics = {
   trackCheckoutStarted,
   trackCheckoutCompleted,
   trackCheckoutFailed,
+
+  // Our space
+  trackOurSpace,
 
   // Error
   trackError,

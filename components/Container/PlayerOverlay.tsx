@@ -1,5 +1,6 @@
 "use client";
 
+import { MomentNoteOnFilm, RoomNightChip } from "@/components/OurSpace/RoomNight";
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { setPanelCollapsed } from "@/lib/store/slices/roomSlice";
@@ -269,8 +270,10 @@ const PlayerOverlay = () => {
   return (
     <>
       {/* Top Controls */}
-      <div className="z-20 flex justify-end absolute top-0 left-0 w-full h-16 md:h-20 p-3 md:p-4">
-        <div className="flex gap-2 md:gap-3">
+      <div className="z-20 flex justify-between gap-2 absolute top-0 left-0 w-full h-16 md:h-20 p-3 md:p-4">
+        {/* Our space: tonight's name on a file or screen share (linked couples only). */}
+        <RoomNightChip />
+        <div className="ms-auto flex gap-2 md:gap-3">
 
           <button
             className="rounded-2xl flex justify-center items-center bg-black/45 h-7 w-7 sm:h-fit sm:w-fit sm:p-4 backdrop-blur-sm sm:backdrop-blur-lg shadow-[0_8px_22px_rgba(0,0,0,0.35)]"
@@ -295,6 +298,8 @@ const PlayerOverlay = () => {
         </div>
       </div>
 
+
+      <MomentNoteOnFilm />
 
       {/* Overlay Messages, Reactions, and Input Container - Only show when panel is closed */}
       {panelCollapsed && (

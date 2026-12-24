@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useRouter, usePathname, useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { store, type RootState } from "@/lib/store";
-import { logout } from "@/lib/store/slices/authSlice";
+import { logout, updateProfile } from "@/lib/store/slices/authSlice";
 import { setRoom, setLoading as setRoomLoading } from "@/lib/store/slices/roomSlice";
 import { setSubscription, clearSubscription } from "@/lib/store/slices/subscriptionSlice";
 import { useVerifyTokenMutation } from "@/lib/store/api/authApi";
@@ -13,6 +13,7 @@ import RoomPreparingSplash from "@/components/Container/RoomPreparingSplash";
 import GuestSignInModal from "@/components/Billing/GuestSignInModal";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { trackRoomCreated, trackRoomJoined } from "@/lib/analytics";
+import { ourSpaceEnabled } from "@/constants/common";
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   // const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
@@ -38,6 +39,11 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         dispatch(clearSubscription());
       } else {
         dispatch(setSubscription(response.data.subscription))
+        // The picture may have been changed on another device since this one signed in.
+        const { profile, avatar_key, google_picture } = response.data;
+        if (avatar_key !== undefined) {
+          dispatch(updateProfile({ profile: profile || "", avatarKey: avatar_key, googlePhoto: google_picture }));
+        }
         // Fetch subscription info after successful token verification
         // try {
         //   const subscriptionResponse = await getMySubscription().unwrap();
@@ -49,9 +55,14 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         //   console.error("Failed to fetch subscription:", error);
         // }
       }
-    } catch {
-      dispatch(logout());
-      dispatch(clearSubscription());
+    } catch (error) {
+      // Only the server refusing the token signs out. A server that is down, restarting or busy
+      // (no answer, 5xx, 429) must not end everyone's session; the next visit checks again.
+      const status = (error as { status?: unknown })?.status;
+      if (typeof status === "number" && status >= 400 && status < 500 && status !== 429) {
+        dispatch(logout());
+        dispatch(clearSubscription());
+      }
     }
   };
 
@@ -167,7 +178,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       // `/pricing` is deliberately not here. It is where the landing page's upgrade buttons
       // point, so a visitor who has never signed in must be able to read the plans first;
       // the sign-in prompt belongs on the checkout button, not in front of the price list.
-      const requiresAuthentication = pathname === "/subscription";
+      const requiresAuthentication =
+        pathname === "/subscription" || (ourSpaceEnabled && Boolean(pathname?.startsWith("/our-space")));
       const redirectParam = searchParams?.get("redirect");
       const safeRedirect =
         redirectParam && redirectParam.startsWith("/") ? redirectParam : null;
@@ -240,7 +252,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         // `/games` meant the first such page dispatched into silence, which is the
         // failure this comment already warned about.
         Boolean(pathname?.startsWith("/games")) ||
-        pathname === "/youtube";
+        pathname === "/youtube" ||
+        // Our space: "Watch now" on a watchlist title.
+        pathname === "/our-space";
 
       if (isRoomHandoffRoute && authState.isAuthenticated) {
         if (roomState.refer && hasPlaylist) {

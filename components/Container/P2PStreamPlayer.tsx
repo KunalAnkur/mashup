@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveMomentButton } from "@/components/OurSpace/RoomNight";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { ControlComponents } from "@/components/VideoPlayer/Player";
@@ -411,6 +412,7 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
                         : helper.getPlayerControlsConfig(source, isHost).hideControls
                 }
                 autoResumeOnFullscreenExit={!isHost}
+                extraControl={(position) => <SaveMomentButton position={position} />}
             >
                 <PlayerOverlay />
             </Player>

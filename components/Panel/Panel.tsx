@@ -40,7 +40,13 @@ import { movmashThemeGradientClass } from "../UI/classTokens";
 import PanelCallSection from "./PanelCallSection";
 import WatchLimitIndicator from "./WatchLimitIndicator";
 import PanelMobilePlanBar from "./PanelMobilePlanBar";
+import { RoomStreakBar } from "@/components/OurSpace/RoomStreakBar";
+import { CoupleLeaveWindow, nightForLeaveWindow, useRoomCouple } from "@/components/OurSpace/RoomNight";
+import type { RoomNight } from "@/lib/store/api/ourSpaceApi";
+import { trackOurSpace } from "@/lib/analytics";
 import PromoBanner from "@/components/Promo/PromoBanner";
+import { ourSpaceEnabled } from "@/constants/common";
+import { useGetOurSpaceStatusQuery } from "@/lib/store/api/ourSpaceApi";
 
 const mobileTabRailClass =
   "flex min-w-0 items-center gap-1 overflow-x-auto rounded-full bg-white/[0.035] p-1.5 backdrop-blur-xl scrollbar-hide";
@@ -72,6 +78,17 @@ const Panel = () => {
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
   const router = useRouter();
   const roomState = useSelector((state: RootState) => state.room);
+  const auth = useSelector((state: RootState) => state.auth);
+  // Linked couples leave the room for Our space; everyone else for Explore.
+  const { data: ourSpace } = useGetOurSpaceStatusQuery(undefined, {
+    skip: !ourSpaceEnabled || !auth.isAuthenticated || Boolean(auth.user?.isGuestUser),
+  });
+  const leaveTo = ourSpace?.linked ? "/our-space" : "/";
+  // A linked couple after 10 minutes together gets "That was 1h 12m together" instead of
+  // "Leave Party?". The night is kept from the moment Leave was pressed, and follows a rename.
+  const couple = useRoomCouple();
+  const [closingNight, setClosingNight] = useState<RoomNight | null>(null);
+  const leaveNight = closingNight ? (couple.night?.id === closingNight.id ? couple.night : closingNight) : null;
   const host = roomState.host;
   const dispatch = useDispatch();
 
@@ -218,20 +235,22 @@ const Panel = () => {
     try {
       leaveRoom();
       setShowLeaveConfirm(false);
-      router.push("/");
+      router.push(leaveTo);
     } catch {
       showError(tToast("failedToLeaveRoom"), tToast("errorLeavingRoom"));
       dispatch(exitRoom());
-      router.push("/");
+      router.push(leaveTo);
       setShowLeaveConfirm(false);
     }
   };
 
   const handleLeaveClick = () => {
+    setClosingNight(nightForLeaveWindow(couple.night));
     setShowLeaveConfirm(true);
   };
 
   const handleStay = () => {
+    if (leaveNight) trackOurSpace("our_space_night_closed", { choice: "stay" });
     setShowLeaveConfirm(false);
   };
 
@@ -276,17 +295,30 @@ const Panel = () => {
           closeOnBackdropClick={false}
           closeOnEscape={false}
           overlayClassName="leave-modal z-50"
-          panelClassName={modalConfirmSurfaceClass}
+          panelClassName={leaveNight ? `${modalConfirmSurfaceClass} !max-w-[400px] w-full` : modalConfirmSurfaceClass}
         >
-          <ModalConfirmContent
-            icon={<LuLogOut size={18} className="text-current" />}
-            title={tPanel("leaveParty")}
-            message={tPanel("leavePartyMessage")}
-            cancelLabel={tPanel("stay")}
-            confirmLabel={tPanel("leave")}
-            onCancel={handleStay}
-            onConfirm={handleLeaveParty}
-          />
+          {leaveNight ? (
+            <CoupleLeaveWindow
+              night={leaveNight}
+              streak={couple.view?.streak.current ?? 0}
+              partnerName={couple.partnerName}
+              onStay={handleStay}
+              onLeave={() => {
+                trackOurSpace("our_space_night_closed", { choice: "our_space" });
+                void handleLeaveParty();
+              }}
+            />
+          ) : (
+            <ModalConfirmContent
+              icon={<LuLogOut size={18} className="text-current" />}
+              title={tPanel("leaveParty")}
+              message={tPanel("leavePartyMessage")}
+              cancelLabel={tPanel("stay")}
+              confirmLabel={tPanel("leave")}
+              onCancel={handleStay}
+              onConfirm={handleLeaveParty}
+            />
+          )}
         </Modal>
 
         {/* ============================================== */}
@@ -473,6 +505,9 @@ const Panel = () => {
         )}
         {isJoined && (
           <PanelCallSection />
+        )}
+        {isJoined && (
+          <RoomStreakBar />
         )}
         {isJoined && (
           <WatchLimitIndicator />

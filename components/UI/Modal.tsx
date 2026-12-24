@@ -33,6 +33,8 @@ interface ModalProps {
   panelClassName?: string;
   closeOnBackdropClick?: boolean;
   closeOnEscape?: boolean;
+  /** The dialog's name for screen readers, when it has no visible heading to point at. */
+  ariaLabel?: string;
 }
 
 const overlayBaseClass =
@@ -265,9 +267,11 @@ const Modal = ({
   panelClassName = "",
   closeOnBackdropClick = true,
   closeOnEscape = true,
+  ariaLabel,
 }: ModalProps) => {
   const [isMounted, setIsMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -294,6 +298,7 @@ const Modal = ({
 
     previousActiveElementRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const overlay = overlayRef.current;
 
     const frame = window.requestAnimationFrame(() => {
       const focusableElements = getFocusableElements(panelRef.current);
@@ -303,7 +308,16 @@ const Modal = ({
 
     return () => {
       window.cancelAnimationFrame(frame);
-      previousActiveElementRef.current?.focus();
+      const opener = previousActiveElementRef.current;
+      if (!opener || opener.isConnected) {
+        opener?.focus();
+        return;
+      }
+      // What opened this window is gone (a memory just deleted): stay in the window below it.
+      const below = Array.from(document.querySelectorAll<HTMLElement>('[data-global-modal="true"]')).filter(
+        (modal) => modal !== overlay
+      );
+      below[below.length - 1]?.querySelector<HTMLElement>('[role="dialog"]')?.focus();
     };
   }, [isMounted, open]);
 
@@ -313,6 +327,12 @@ const Modal = ({
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      // A window opened over another one (a memory over its list) takes the keys; the one below waits.
+      const modals = document.querySelectorAll('[data-global-modal="true"]');
+      if (overlayRef.current && modals[modals.length - 1] !== overlayRef.current) {
+        return;
+      }
+
       if (event.key === "Escape" && closeOnEscape) {
         onClose();
         return;
@@ -334,7 +354,11 @@ const Modal = ({
       const lastElement = focusableElements[focusableElements.length - 1];
       const activeElement = document.activeElement;
 
-      if (event.shiftKey && activeElement === firstElement) {
+      // Focus outside the window (on the page or the body) comes back in, never onto the page below.
+      if (!panelRef.current?.contains(activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? lastElement : firstElement).focus();
+      } else if (event.shiftKey && activeElement === firstElement) {
         event.preventDefault();
         lastElement.focus();
       } else if (!event.shiftKey && activeElement === lastElement) {
@@ -364,6 +388,7 @@ const Modal = ({
     <AnimatePresence>
       {open ? (
         <motion.div
+          ref={overlayRef}
           data-global-modal="true"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -376,6 +401,7 @@ const Modal = ({
             ref={panelRef}
             role="dialog"
             aria-modal="true"
+            aria-label={ariaLabel}
             tabIndex={-1}
             initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

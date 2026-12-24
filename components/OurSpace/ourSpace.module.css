@@ -1,0 +1,2290 @@
+/* Our space looks, ported from the v9 design (canvas page "Final · 3 Our space layouts" and
+   "Final · 10 Linking"). Layout is Tailwind in the components; what lives here is what Tailwind
+   can't say well: the painted cards, the ticket's cut-outs, calendar pages, polaroids. */
+
+.serif {
+  font-family: var(--os-serif), Georgia, serif;
+}
+
+.hand {
+  font-family: var(--os-hand), "Bradley Hand", cursive;
+}
+
+.glass {
+  background: rgba(20, 16, 26, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.pill {
+  font: inherit;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border: 0;
+  background: rgba(244, 114, 182, 0.14);
+  color: #f9a8d4;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+.pill:hover {
+  background: rgba(244, 114, 182, 0.22);
+}
+
+.cta {
+  font: inherit;
+  height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 26px;
+  background: linear-gradient(90deg, #e11d48, #db2777 50%, #c026d3);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 10px 34px rgba(219, 39, 119, 0.45);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cta:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ghostBtn {
+  font: inherit;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f6f4f2;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ghostBtn:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+.ghostBtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.link {
+  font: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #f1ebf3;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 24px;
+  border: 0;
+  background: #1a1620;
+  color: #f6f4f2;
+  font: inherit;
+  font-size: 15px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+.input:focus {
+  box-shadow: inset 0 0 0 1.5px rgba(244, 114, 182, 0.6);
+}
+.input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1.5px rgba(251, 113, 133, 0.8);
+}
+
+/* ── Hero ───────────────────────────────────────────────────────────── */
+
+/* Not overflow: hidden, so the Watch together menu and the bell's panel can drop below it;
+   z-index keeps them over the cards that follow. The painting itself follows the radius. */
+.hero {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  min-height: 400px;
+  border-radius: 28px;
+  background-color: #1c1730;
+  background-size: cover;
+  background-position: center 55%;
+}
+.heroShade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 9, 12, 0.5) 0%,
+    rgba(9, 9, 12, 0) 24%,
+    rgba(9, 9, 12, 0) 60%,
+    #09090c 100%
+  );
+  pointer-events: none;
+}
+.myRing {
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.92),
+    0 0 40px 8px rgba(129, 140, 248, 0.4);
+}
+.theirRing {
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.92),
+    0 0 40px 8px rgba(244, 114, 182, 0.4);
+}
+.emptyCircle {
+  border: 2px dashed rgba(255, 255, 255, 0.6);
+  background: rgba(20, 16, 26, 0.45);
+  color: #f9a8d4;
+}
+.waitCircle {
+  border: 2px dashed rgba(253, 230, 138, 0.7);
+  background: rgba(20, 16, 26, 0.5);
+  color: #fde68a;
+}
+
+/* ── Watching together: the live bar, the picker, the bell ─────────────── */
+
+@keyframes osPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(244, 63, 94, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0);
+  }
+}
+.liveDot {
+  border-radius: 50%;
+  background: #f43f5e;
+  animation: osPulse 1.6s infinite;
+  flex-shrink: 0;
+}
+.livebar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  padding: 8px 8px 8px 10px;
+  border-radius: 999px;
+  background: rgba(20, 10, 18, 0.55);
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 0 0 6px rgba(244, 63, 94, 0.12),
+    0 14px 40px rgba(225, 29, 72, 0.35);
+  box-sizing: border-box;
+}
+[dir="rtl"] .livebar {
+  padding: 8px 10px 8px 8px;
+}
+.livetag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: #e11d48;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  flex-shrink: 0;
+}
+/* Phone, both in the room: faces and words on one line, the button across the whole bar. */
+@media (max-width: 639px) {
+  .livebarStack {
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    max-width: 340px;
+    border-radius: 28px;
+    padding: 12px !important;
+  }
+}
+.wbtn {
+  font: inherit;
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 21px;
+  background: #fff;
+  color: #1d1220;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.popover {
+  border-radius: 22px;
+  background: #151219;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  color: #f6f4f2;
+}
+.menuItem {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 0;
+  background: transparent;
+  color: #f6f4f2;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: start;
+  width: 100%;
+}
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+.menuChip {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  border-radius: 28px 28px 0 0;
+  background: #151219;
+  box-shadow:
+    0 -20px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 10px 12px calc(28px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #f6f4f2;
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  border: 0;
+  background: transparent;
+  width: 100%;
+}
+.noteNew {
+  background: rgba(244, 114, 182, 0.07);
+}
+button.note {
+  cursor: pointer;
+}
+button.note:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.tag {
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────── */
+
+.card {
+  border-radius: 28px;
+  background: #120f16;
+  position: relative;
+  overflow: hidden;
+}
+.tappable {
+  cursor: pointer;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  display: block;
+  width: 100%;
+  transition: transform 0.15s;
+}
+.tappable:hover {
+  transform: translateY(-2px);
+}
+.tappable:focus-visible {
+  outline: 2px solid #f9a8d4;
+  outline-offset: 3px;
+}
+.faded {
+  opacity: 0.62;
+  filter: saturate(0.75);
+}
+.h2 {
+  font-family: var(--os-serif), Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+}
+@media (max-width: 639px) {
+  .h2 {
+    font-size: 20px;
+  }
+}
+
+/* ── Movie-night ticket ─────────────────────────────────────────────── */
+
+.ticket {
+  position: relative;
+  display: flex;
+  min-height: 220px;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
+}
+.ticketMain {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-start-start-radius: 24px;
+  border-end-start-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  -webkit-mask:
+    radial-gradient(circle at 100% 0, transparent 15px, #000 15.5px) top/100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 15px, #000 15.5px) bottom/100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 100% 0, transparent 15px, #000 15.5px) top/100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 15px, #000 15.5px) bottom/100% 51% no-repeat;
+}
+.ticketStub {
+  width: 300px;
+  flex-shrink: 0;
+  border-start-end-radius: 24px;
+  border-end-end-radius: 24px;
+  background: linear-gradient(160deg, #f9e7c9, #f3c9a8);
+  color: #2a1424;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 22px 0 26px;
+  box-sizing: border-box;
+  -webkit-mask:
+    radial-gradient(circle at 0 0, transparent 15px, #000 15.5px) top/100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 15px, #000 15.5px) bottom/100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, transparent 15px, #000 15.5px) top/100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 15px, #000 15.5px) bottom/100% 51% no-repeat;
+}
+/* In right-to-left pages the stub sits on the left, so the cut-outs swap sides. */
+[dir="rtl"] .ticketMain {
+  -webkit-mask:
+    radial-gradient(circle at 0 0, transparent 15px, #000 15.5px) top/100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 15px, #000 15.5px) bottom/100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, transparent 15px, #000 15.5px) top/100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 15px, #000 15.5px) bottom/100% 51% no-repeat;
+}
+[dir="rtl"] .ticketStub {
+  -webkit-mask:
+    radial-gradient(circle at 100% 0, transparent 15px, #000 15.5px) top/100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 15px, #000 15.5px) bottom/100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 100% 0, transparent 15px, #000 15.5px) top/100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 15px, #000 15.5px) bottom/100% 51% no-repeat;
+}
+/* The perforation between the two parts. */
+.ticketTear {
+  width: 0;
+  margin: 16px 0;
+  border-width: 0;
+  border-inline-start-width: 2px;
+  border-style: dashed;
+}
+.stubBody {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (max-width: 1023px) {
+  .ticketStub {
+    width: 176px;
+    padding: 0 16px;
+  }
+}
+/* Phone: the ticket stands up like a boarding pass, the stub torn off at the bottom. */
+@media (max-width: 639px) {
+  .ticket {
+    flex-direction: column;
+  }
+  .ticketMain,
+  [dir="rtl"] .ticketMain {
+    flex: none;
+    min-height: 210px;
+    border-radius: 24px 24px 0 0;
+    -webkit-mask:
+      radial-gradient(circle at 0 100%, transparent 13px, #000 13.5px) left/51% 100% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent 13px, #000 13.5px) right/51% 100% no-repeat;
+    mask:
+      radial-gradient(circle at 0 100%, transparent 13px, #000 13.5px) left/51% 100% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent 13px, #000 13.5px) right/51% 100% no-repeat;
+  }
+  .ticketTear {
+    width: auto;
+    height: 0;
+    margin: 0 20px;
+    border-inline-start-width: 0;
+    border-top-width: 2px;
+  }
+  .ticketStub,
+  [dir="rtl"] .ticketStub {
+    width: auto;
+    border-radius: 0 0 24px 24px;
+    padding: 18px 20px;
+    -webkit-mask:
+      radial-gradient(circle at 0 0, transparent 13px, #000 13.5px) left/51% 100% no-repeat,
+      radial-gradient(circle at 100% 0, transparent 13px, #000 13.5px) right/51% 100% no-repeat;
+    mask:
+      radial-gradient(circle at 0 0, transparent 13px, #000 13.5px) left/51% 100% no-repeat,
+      radial-gradient(circle at 100% 0, transparent 13px, #000 13.5px) right/51% 100% no-repeat;
+  }
+  .stubBody {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .stubBody .stubButton {
+    flex-shrink: 0;
+    padding: 0 20px;
+  }
+}
+.stubButton {
+  min-height: 44px;
+  line-height: 1.2;
+  border-radius: 22px;
+  border: 0;
+  background: #2a1424;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 14px;
+}
+.barcode {
+  width: 26px;
+  height: 130px;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    #2a1424 0 3px,
+    transparent 3px 6px,
+    #2a1424 6px 7px,
+    transparent 7px 11px
+  );
+  opacity: 0.5;
+}
+
+/* ── Calendar pages ─────────────────────────────────────────────────── */
+
+.cal {
+  flex-shrink: 0;
+  position: relative;
+  padding-top: 10px;
+  width: 188px;
+}
+.calPage {
+  height: 266px;
+  border-radius: 16px;
+  background: #fbf6ee;
+  color: #1f1420;
+  overflow: hidden;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+}
+.calGhost .calPage {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+  color: #cfc8d4;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.calBand {
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  padding-inline-start: 0.32em;
+}
+.calDay {
+  font-family: var(--os-serif), Georgia, serif;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  font-size: 76px;
+  margin-top: 14px;
+  letter-spacing: -0.02em;
+}
+.calWeekday {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  color: #9a8a8f;
+  margin-top: 4px;
+}
+.calWhat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 12px 14px;
+  border-top: 1px solid #efe4d6;
+  margin-top: auto;
+  text-align: center;
+}
+.calLeft {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+.calRing {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 20px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #e7e5e4, #78716c);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+
+/* ── Up next tiles and polaroids ────────────────────────────────────── */
+
+.tile {
+  flex: 0 0 170px;
+  aspect-ratio: 2 / 3;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.tileText {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.55));
+}
+/* An Up next tile's buttons: shown on hover, or when a tap on a phone focuses the tile. */
+.tileOver {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(12, 8, 14, 0.62);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.tile:hover .tileOver,
+.tile:focus-within .tileOver {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (max-width: 639px) {
+  .tileOver .shPlay {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .tileOver .shDots {
+    width: 34px;
+    height: 34px;
+  }
+}
+.addTile {
+  flex: 0 0 170px;
+  aspect-ratio: 2 / 3;
+  border-radius: 20px;
+  border: 2px dashed rgba(255, 255, 255, 0.18);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #cfc8d4;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.02);
+  text-align: center;
+}
+.plusCircle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(244, 114, 182, 0.16);
+  color: #f9a8d4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.polaroid {
+  flex-shrink: 0;
+  width: 200px;
+  background: #f7f1e8;
+  padding: 10px 10px 0;
+  border-radius: 4px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  color: #2a2230;
+  position: relative;
+}
+.polaroidGhost {
+  background: rgba(247, 241, 232, 0.06);
+  box-shadow: none;
+  border: 2px dashed rgba(244, 114, 182, 0.4);
+  color: #f9a8d4;
+}
+
+.scrollRow {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scrollRow::-webkit-scrollbar {
+  display: none;
+}
+/* Phone: a row that goes on fades out at its end instead of being cut off; the last card clears it. */
+@media (max-width: 639px) {
+  .rowFade {
+    padding-inline-end: 24px !important;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
+  :global([dir="rtl"]) .rowFade {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
+  }
+  /* The example pages, the size of the real ones (which set theirs inline). */
+  .calEx {
+    width: 150px;
+  }
+  .calEx .calPage {
+    height: 213px;
+  }
+  .calEx .calDay {
+    font-size: 62px;
+  }
+  .calEx .calWhat {
+    padding: 8px 8px 10px;
+    gap: 4px;
+  }
+}
+
+/* ── Invite window and invite page ──────────────────────────────────── */
+
+.window {
+  width: 100%;
+  max-width: 460px;
+  box-sizing: border-box;
+  padding: 24px;
+  border-radius: 28px;
+  background: #15111a;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 30px 80px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #f6f4f2;
+}
+.contextLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(249, 231, 201, 0.14), rgba(243, 201, 168, 0.08));
+  box-shadow: inset 0 0 0 1px rgba(249, 231, 201, 0.18);
+  font-size: 14px;
+  color: #f3e8f0;
+  line-height: 1.35;
+}
+.orLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #8f8994;
+}
+.orLine::before,
+.orLine::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.urlBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 24px;
+  background: #1a1620;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  min-width: 0;
+}
+[dir="rtl"] .urlBox {
+  padding: 6px 16px 6px 6px;
+}
+.urlText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  color: #d6cfda;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.smallBtn {
+  font: inherit;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border: 0;
+  background: #fff;
+  color: #1d1220;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.shareList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  font-size: 13.5px;
+  color: #d6cfda;
+}
+.shareYes {
+  color: #86efac;
+  font-weight: 800;
+  width: 16px;
+  flex-shrink: 0;
+  text-align: center;
+}
+.shareNo {
+  color: #8f8994;
+  font-weight: 800;
+  width: 16px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.invitePage {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(244, 114, 182, 0.16), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgba(129, 140, 248, 0.12), transparent 50%),
+    #09090c;
+  color: #f6f4f2;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  animation: osSpin 0.8s linear infinite;
+}
+@keyframes osSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Watchlist windows (canvas f5: WLM-SeeAll, WLM-Add, WLM-States, WLM-Phone-*) ── */
+
+.w2 {
+  --wl-line: rgba(255, 255, 255, 0.08);
+  --wl-dim: #9a929e;
+  --wl-txt: #f3eee9;
+  --wl-cream: #f3e9dc;
+  color: var(--wl-txt);
+  font-family: var(--parkinsans);
+}
+.wlWin {
+  position: relative;
+  border-radius: 22px;
+  background: #141117;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7), inset 0 0 0 1px var(--wl-line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.wlH1 {
+  font-family: var(--os-serif), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.wlHd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 28px 18px;
+}
+.wlX {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--wl-txt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.wlBtn {
+  font: inherit;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--wl-line);
+  background: transparent;
+  color: var(--wl-txt);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wlBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.wlSolid {
+  background: var(--wl-cream);
+  color: #1b1418;
+  border-color: var(--wl-cream);
+}
+.wlSm {
+  height: 36px;
+  padding: 0 13px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.wlIb {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--wl-dim);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.wlIb[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--wl-txt);
+}
+.wlRow {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: 16px;
+  position: relative;
+}
+.wlRow + .wlRow {
+  box-shadow: 0 -1px 0 var(--wl-line);
+}
+/* Only with a real pointer: on touch screens a tapped row would stay lit. */
+@media (hover: hover) {
+  .wlRow:hover {
+    background: #1a161d;
+    box-shadow: none;
+  }
+  .wlRow:hover + .wlRow {
+    box-shadow: none;
+  }
+  /* Watch now turns solid on the row you are on. */
+  .wlRow:hover .wlWatch {
+    background: var(--wl-cream);
+    color: #1b1418;
+    border-color: var(--wl-cream);
+  }
+}
+.wlRow:focus-within {
+  background: #1a161d;
+  box-shadow: none;
+}
+.wlRow:focus-within + .wlRow {
+  box-shadow: none;
+}
+.wlRow:focus-within .wlWatch {
+  background: var(--wl-cream);
+  color: #1b1418;
+  border-color: var(--wl-cream);
+}
+.wlGl {
+  box-shadow: inset 0 0 0 1.5px rgba(243, 233, 220, 0.5) !important;
+  background: rgba(243, 233, 220, 0.04) !important;
+}
+.wlArt {
+  width: 64px;
+  height: 84px;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.wlIni {
+  font-family: var(--os-serif), Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+}
+.wlBadge {
+  position: absolute;
+  inset-inline-start: 5px;
+  bottom: 5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.wlTt {
+  font-family: var(--os-serif), Georgia, serif;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.wlSrc {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #cfc6cc;
+  margin-top: 6px;
+  min-width: 0;
+}
+.wlIco {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wlIcoWarn {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgba(233, 179, 132, 0.5);
+  color: #e9b384;
+}
+.wlFn {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  color: #bfb6bd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wlMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--wl-dim);
+  margin-top: 7px;
+}
+.wlNote {
+  font-family: var(--os-hand), cursive;
+  font-size: 20px;
+  color: #e9c9a8;
+  line-height: 1;
+  margin-top: 6px;
+}
+.wlWarn {
+  color: #e9b384;
+}
+.wlWarnBtn {
+  color: #e9b384;
+  border-color: rgba(233, 179, 132, 0.4);
+}
+.wlTabs {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--wl-line);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.wlTabs::-webkit-scrollbar {
+  display: none;
+}
+.wlTab {
+  font: inherit;
+  height: 34px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--wl-dim);
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wlTab[aria-selected="true"] {
+  color: var(--wl-txt);
+  border-color: var(--wl-txt);
+}
+.wlOpt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--wl-line);
+  background: transparent;
+  text-align: start;
+  width: 100%;
+  font: inherit;
+  color: var(--wl-txt);
+  cursor: pointer;
+  box-sizing: border-box;
+  border: 0;
+}
+.wlOpt b {
+  display: block;
+  font-size: 15px;
+}
+.wlOptSub {
+  display: block;
+  font-size: 12px;
+  color: var(--wl-dim);
+  margin-top: 2px;
+}
+.wlOpt[aria-checked="true"] {
+  box-shadow: inset 0 0 0 2px var(--wl-cream);
+  background: rgba(243, 233, 220, 0.04);
+}
+.wlOpt:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.wlOi {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wlRd {
+  margin-inline-start: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+.wlOpt[aria-checked="true"] .wlRd {
+  box-shadow: inset 0 0 0 6px var(--wl-cream);
+}
+.wlIn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #0f0d12;
+  box-shadow: inset 0 0 0 1px var(--wl-line);
+  font-size: 15px;
+  color: var(--wl-txt);
+  box-sizing: border-box;
+  min-width: 0;
+}
+.wlIn:focus-within,
+.wlInOn {
+  box-shadow: inset 0 0 0 1.5px var(--wl-cream);
+}
+.wlIn input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.wlStep {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wl-dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wlSm2 {
+  font-size: 12px;
+  color: var(--wl-dim);
+}
+.wlErr {
+  font-size: 13px;
+  color: #f0a3b8;
+}
+.wlTip {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: #d8cfd3;
+  line-height: 1.45;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(243, 233, 220, 0.05);
+}
+.wlMnu {
+  position: absolute;
+  inset-inline-end: 22px;
+  top: 64px;
+  width: 250px;
+  border-radius: 14px;
+  background: #1d1921;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--wl-line);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+}
+.wlMnu button {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--wl-txt);
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+.wlMnu button:hover,
+.wlMnu button:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+.wlNew {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: rgba(224, 69, 123, 0.16);
+  color: #f3a6c1;
+  font-size: 11px;
+  font-weight: 700;
+  margin-inline-start: 8px;
+  vertical-align: 4px;
+  font-family: var(--parkinsans);
+}
+.wlFade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 90px;
+  background: linear-gradient(180deg, rgba(20, 17, 23, 0), #141117);
+  pointer-events: none;
+}
+.wlGrab {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+/* Phone: the list is a full-height sheet, the other windows sheets from the bottom. */
+@media (max-width: 639px) {
+  .wlRow {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 14px;
+    padding: 12px 4px;
+  }
+  .wlRow .wlTt {
+    font-size: 17px;
+  }
+  .wlTabs {
+    gap: 16px;
+  }
+}
+
+/* Up next arrows (desktop). */
+.arw {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: #1d1922;
+  color: #f6f4f2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.arw:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liveDot {
+    animation: none;
+  }
+  .tappable,
+  .tappable:hover {
+    transition: none;
+    transform: none;
+  }
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ── List window · poster shelf (canvas page f12, board WL2-A-Shelf) ───────── */
+.shWin {
+  border-radius: 30px;
+  background: #141017;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.shX {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cfc8d4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.shChips {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 23px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.shChips::-webkit-scrollbar {
+  display: none;
+}
+.shChip {
+  font: inherit;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 19px;
+  border: 0;
+  background: transparent;
+  color: #a39da7;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.shChip b {
+  font-weight: 600;
+  color: #7d7682;
+}
+.shChip[aria-selected="true"] {
+  background: #f6efe6;
+  color: #1d1220;
+}
+.shChip[aria-selected="true"] b {
+  color: #8a7a72;
+}
+.shGhost,
+.shCream {
+  font: inherit;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 21px;
+  border: 0;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.shGhost {
+  background: rgba(244, 114, 182, 0.12);
+  color: #f9a8d4;
+  font-weight: 600;
+}
+.shCream {
+  background: #f6efe6;
+  color: #1d1220;
+  font-weight: 700;
+}
+.shGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px;
+}
+.shCard {
+  position: relative;
+  min-width: 0;
+}
+.shPoster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px;
+  box-sizing: border-box;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+  background-size: cover;
+  background-position: center;
+}
+.shPoster.shPic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 30%, rgba(0, 0, 0, 0.72));
+}
+.shNeeds {
+  background: #1b1720;
+  box-shadow: none;
+  outline: 1.5px dashed rgba(255, 255, 255, 0.2);
+  outline-offset: -1.5px;
+}
+.shMarked {
+  outline: 2px solid #f472b6;
+  outline-offset: 3px;
+}
+.shNm {
+  position: relative;
+  font-family: var(--os-serif), Georgia, serif;
+  font-size: 22px;
+  line-height: 1.08;
+  font-weight: 600;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.shSrc {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  height: 28px;
+  max-width: calc(100% - 64px);
+  padding: 0 10px;
+  border-radius: 14px;
+  background: rgba(10, 8, 12, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.shWho {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+  line-height: 0;
+}
+.shOver {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 8, 14, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.shCard:hover .shOver,
+.shCard:focus-within .shOver,
+.shOpen .shOver {
+  opacity: 1;
+}
+.shPlay {
+  font: inherit;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  border: 0;
+  background: #fff;
+  color: #1d1220;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.shDots {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.shMeta {
+  padding: 12px 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: #a39da7;
+  min-width: 0;
+}
+.shAdd {
+  font: inherit;
+  aspect-ratio: 2 / 3;
+  border-radius: 18px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.03);
+  color: #cfc8d4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.shPlus {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(244, 114, 182, 0.14);
+  color: #f9a8d4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* The poster itself is the button that opens a title's actions on phones. */
+.shTap {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 18px;
+}
+.shRound {
+  position: absolute;
+  bottom: 12px;
+  inset-inline-end: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  color: #1d1220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1;
+}
+@media (max-width: 1023px) {
+  .shGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .shGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .shPoster {
+    padding: 12px;
+    border-radius: 16px;
+  }
+  .shNm {
+    font-size: 18px;
+    padding-inline-end: 40px;
+  }
+  .shChip {
+    height: 34px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+}
+
+/* ── Dates + visit (canvas page "13 Dates + visit") ─────────────────── */
+
+/* A page you can tap: the closest one (or the one a bell note points at) has the gold ring. */
+.calGold .calPage {
+  box-shadow: 0 0 0 3px #fde68a, 0 8px 16px rgba(0, 0, 0, 0.35);
+}
+.calQ .calPage {
+  background: #f4ede3;
+}
+.calBtn {
+  font: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  text-align: inherit;
+  flex-shrink: 0;
+}
+/* Arabic letters must join: no spacing in the band and the weekday. */
+:global([dir="rtl"]) .calBand,
+:global([dir="rtl"]) .calWeekday {
+  letter-spacing: 0;
+  padding-inline-start: 0;
+}
+
+@keyframes osFall {
+  0% {
+    transform: translateY(-10px) rotate(0);
+  }
+  100% {
+    transform: translateY(8px) rotate(40deg);
+  }
+}
+.conf {
+  position: absolute;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  opacity: 0.85;
+  animation: osFall 2.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .conf {
+    animation: none;
+  }
+}
+
+/* The windows: Add a date, tap a page, delete. */
+.dtWin {
+  position: relative;
+  border-radius: 28px;
+  background: #141017;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  color: #f6f4f2;
+  font-family: var(--parkinsans);
+}
+.dtX {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cfc8d4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.dtChip {
+  font: inherit;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ede7f0;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.dtChip[aria-pressed="true"] {
+  border-color: #f9a8d4;
+  background: rgba(244, 114, 182, 0.14);
+  color: #fff;
+}
+.dtChip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dtChipBack {
+  border-style: dashed;
+  color: #a39da7;
+}
+.dtLbl {
+  font-size: 13px;
+  font-weight: 600;
+  color: #a39da7;
+}
+.dtSel {
+  position: relative;
+  display: block;
+}
+.dtSel select,
+.dtInput {
+  font: inherit;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 0;
+  background: #1d1922;
+  color: #f6f4f2;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
+  outline: none;
+}
+.dtSel select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 34px;
+  cursor: pointer;
+}
+.dtInput {
+  font-weight: 400;
+  padding: 0 16px;
+}
+.dtSel select:focus-visible,
+.dtInput:focus-visible {
+  box-shadow: inset 0 0 0 1.5px #f9a8d4;
+}
+.dtSel svg {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #cfc8d4;
+}
+.dtEmo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+.dtEmo[aria-pressed="true"] {
+  background: rgba(244, 114, 182, 0.2);
+  box-shadow: 0 0 0 2px #f9a8d4;
+}
+.dtTgl {
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.16);
+  position: relative;
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.dtTgl::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: inset-inline-start 0.15s;
+}
+.dtTgl[aria-checked="true"] {
+  background: #db2777;
+}
+.dtTgl[aria-checked="true"]::after {
+  inset-inline-start: 21px;
+}
+.dtCream,
+.dtGhost,
+.dtDanger,
+.dtRed {
+  font: inherit;
+  height: 50px;
+  padding: 0 20px;
+  border-radius: 25px;
+  border: 0;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dtCream {
+  background: #f6efe6;
+  color: #1d1220;
+  font-weight: 700;
+}
+.dtGhost {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f6f4f2;
+  font-weight: 600;
+}
+.dtDanger {
+  background: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+  font-weight: 700;
+}
+.dtRed {
+  background: #e11d48;
+  color: #fff;
+  font-weight: 700;
+}
+.dtCream:disabled,
+.dtGhost:disabled,
+.dtDanger:disabled,
+.dtRed:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.dtGrab {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  align-self: center;
+}
+.calBtn:focus-visible {
+  outline: none;
+}
+.calBtn:focus-visible .calPage {
+  box-shadow: 0 0 0 3px #f9a8d4, 0 12px 26px rgba(0, 0, 0, 0.4);
+}
+
+/* ── Add a memory ── */
+.amWin {
+  border-radius: 30px;
+  background: #151219;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 370px minmax(0, 1fr);
+  gap: 26px;
+  box-sizing: border-box;
+  color: #f6f4f2;
+  font-family: var(--parkinsans);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+.amSheet {
+  border-radius: 28px 28px 0 0;
+  background: #151219;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 70px);
+  color: #f6f4f2;
+  font-family: var(--parkinsans);
+}
+.amStage {
+  border-radius: 22px;
+  background: radial-gradient(90% 70% at 50% 40%, rgba(251, 207, 232, 0.1), transparent 70%), #100d13;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.amLive {
+  font-size: 12px;
+  color: #8f8994;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.amLive i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f472b6;
+  box-shadow: 0 0 10px #f472b6;
+}
+.amTape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 70px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgba(253, 230, 138, 0.55);
+  border-radius: 2px;
+  z-index: 1;
+}
+.amTag {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 12px;
+  background: rgba(12, 8, 14, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: calc(100% - 16px);
+}
+/* Small polaroids: the words alone, so "Añadido por Maya" fits. */
+@media (max-width: 639px) {
+  .amTag {
+    height: 22px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+  .amTag svg {
+    display: none;
+  }
+}
+.amLab {
+  font-size: 13px;
+  color: #a39da7;
+  font-weight: 600;
+}
+.amTsel {
+  font: inherit;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px 12px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #ede7f0;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+.amTsel .e {
+  font-size: 26px;
+  line-height: 1;
+}
+.amTsel small {
+  font-size: 11px;
+  font-weight: 500;
+  color: #8f8994;
+}
+.amTselOn {
+  border-color: #f9a8d4;
+  background: rgba(244, 114, 182, 0.12);
+}
+.amFld {
+  font: inherit;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  font-size: 15px;
+  color: #f6f4f2;
+  box-sizing: border-box;
+  outline: none;
+}
+.amFld::placeholder {
+  color: #6f6875;
+}
+.amFld:focus,
+.amFld:focus-within {
+  box-shadow: inset 0 0 0 2px #f472b6;
+}
+.amPhOpt {
+  font: inherit;
+  flex: 1;
+  height: 50px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(244, 114, 182, 0.4);
+  background: rgba(244, 114, 182, 0.05);
+  color: #f9a8d4;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.amPhOptSolid {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: #ede7f0;
+}
+.amSw {
+  width: 62px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 10px;
+  background-color: #2a1424;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  position: relative;
+  cursor: pointer;
+}
+.amSwOn {
+  box-shadow: 0 0 0 3px #f472b6;
+}
+.amSwOn::after {
+  content: "✓";
+  position: absolute;
+  inset-inline-end: -6px;
+  top: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f472b6;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.amChip {
+  font: inherit;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ede7f0;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.amChipOn {
+  border-color: #f9a8d4;
+  background: rgba(244, 114, 182, 0.14);
+  color: #fff;
+}
+.amTip {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(253, 230, 138, 0.07);
+  font-size: 13px;
+  color: #e9dcc0;
+  line-height: 1.4;
+}
+.amToast {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  transform: translateX(-50%);
+  /* Above the windows (Modal is 9999): adding from Memories · See all shows it over the list. */
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  padding: 0 10px 0 18px;
+  border-radius: 27px;
+  background: #f6f4f2;
+  color: #1d1220;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  font-family: var(--parkinsans);
+  animation: amToastIn 0.25s ease-out;
+}
+.amToast button {
+  font: inherit;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 0;
+  background: #1d1220;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+@keyframes amToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+@media (max-width: 639px) {
+  .amToast {
+    bottom: calc(env(safe-area-inset-bottom) + 100px);
+    font-size: 13px;
+    padding-inline-start: 14px;
+  }
+}
+.amGlow {
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.6), 0 0 40px rgba(244, 114, 182, 0.45) !important;
+  transition: box-shadow 0.6s;
+}
+.amSpark {
+  position: absolute;
+  color: #fde68a;
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+  animation: amTwinkle 1.4s ease-in-out infinite alternate;
+}
+@keyframes amTwinkle {
+  from {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+.amDur {
+  position: absolute;
+  inset-inline-end: 8px;
+  bottom: 8px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: rgba(12, 8, 14, 0.55);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+}
+
+/* ── Memories · See all (canvas page "NEW · 17 Memories · See all", MS-1..MS-4) ── */
+.msGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 34px 24px;
+  padding: 4px 4px 0;
+}
+.msSkel {
+  border-radius: 4px;
+  padding: 10px 10px 0;
+  background: rgba(247, 241, 232, 0.06);
+}
+.msSkel i {
+  display: block;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05));
+  background-size: 200% 100%;
+  animation: msShimmer 1.4s ease-in-out infinite;
+}
+@keyframes msShimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msSkel i {
+    animation: none;
+  }
+}
+@media (max-width: 1023px) {
+  .msGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .msGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
+  }
+}

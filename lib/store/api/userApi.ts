@@ -7,6 +7,8 @@ export interface UpdateProfileRequest {
   id: string;
   name?: string;
   username?: string;
+  /** One of our drawn avatars; null = the Google photo. */
+  avatar_key?: string | null;
   // Email cannot be updated
 }
 
@@ -19,7 +21,10 @@ export interface UpdateProfileResponse {
     email: string;
     username: string;
     name: string;
-    picture: string;
+    /** The picture everyone sees. */
+    picture: string | null;
+    avatar_key?: string | null;
+    google_picture?: string | null;
     is_email_verified: boolean;
     is_active: boolean;
     created_at: string;
@@ -69,12 +74,13 @@ export const userApi = createApi({
   endpoints: (builder) => ({
     // PUT /api/v1/user/:id - Update user profile (name, username only - email cannot be updated)
     updateProfile: builder.mutation<UpdateProfileResponse, UpdateProfileRequest>({
-      query: ({ id, name, username }) => ({
+      query: ({ id, name, username, avatar_key }) => ({
         url: `/${id}`,
         method: "PUT",
         body: {
           name,
           username,
+          avatar_key,
         },
       }),
     }),

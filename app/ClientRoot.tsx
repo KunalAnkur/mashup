@@ -16,10 +16,13 @@ import GoogleAuthProvider from "@/components/GoogleAuth/GoogleOAuthProvider";
 import GoogleOneTap from "@/components/GoogleAuth/GoogleOneTap";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import { Toaster } from 'react-hot-toast';
+import { createPortal } from "react-dom";
 import LocalePersistence from "@/components/LanguageSelector/LocalePersistence";
 import { setFocused } from "@/lib/store/slices/roomSlice";
 import WelcomeMarketingModal, { MARKETING_POPUP_SNOOZE_KEY } from "@/components/Modals/WelcomeMarketingModal";
 import { RootState } from "@/lib/store";
+import OurSpaceTimezoneSync from "@/components/OurSpace/OurSpaceTimezoneSync";
+import OurSpaceLanding from "@/components/OurSpace/OurSpaceLanding";
 
 // Mounted inside Provider+PersistGate so it can read Redux state
 function MarketingModalTrigger() {
@@ -47,6 +50,31 @@ function MarketingModalTrigger() {
             isOpen={open}
             onClose={() => setOpen(false)}
         />
+    );
+}
+
+/**
+ * Messages (errors, "saved") sit in the body, above open windows (z 9999). Inside the page's
+ * layer (z 10) no z-index could lift them over a window, so they showed dimmed behind it.
+ */
+function BodyToaster() {
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
+    if (!mounted) return null;
+    return createPortal(
+        <Toaster
+            position="top-right"
+            containerStyle={{ zIndex: 10000 }}
+            toastOptions={{
+                className: '',
+                style: {
+                    background: '#1f1f23',
+                    color: '#fff',
+                    borderRadius: '12px',
+                },
+            }}
+        />,
+        document.body
     );
 }
 
@@ -95,18 +123,10 @@ export default function ClientRoot({ children }: { children: ReactNode }) {
                             </FileProvider>
                         </AuthGuard>
                         <MarketingModalTrigger />
+                        <OurSpaceTimezoneSync />
+                        <OurSpaceLanding />
                     </GoogleAuthProvider>
-                    <Toaster
-                        position="top-right"
-                        toastOptions={{
-                            className: '',
-                            style: {
-                                background: '#1f1f23',
-                                color: '#fff',
-                                borderRadius: '12px',
-                            },
-                        }}
-                    />
+                    <BodyToaster />
                 </PostHogProvider>
             </PersistGate>
         </Provider>

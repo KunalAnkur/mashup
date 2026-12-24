@@ -1,6 +1,6 @@
-import { configureStore, combineReducers } from "@reduxjs/toolkit";
+import { configureStore, combineReducers, createListenerMiddleware, isAnyOf } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query/react";
-import authSlice from "./slices/authSlice";
+import authSlice, { logout, resetAuth, setUser } from "./slices/authSlice";
 import roomSlice from "./slices/roomSlice";
 import onboardSlice from "./slices/onboardSlice";
 import productSlice from "./slices/productSlice";
@@ -26,6 +26,8 @@ import { youtubeApi } from "./api/youtubeApi";
 import { subscriptionPlanApi } from "./api/subscriptionPlanApi";
 import { billingApi } from "./api/billingApi";
 import { activityPreferencesApi } from "./api/activityPreferencesApi";
+import { ourSpaceApi } from "./api/ourSpaceApi";
+import { ourSpaceAnalytics } from "./ourSpaceAnalytics";
 
 // 1. Combine reducers
 const rootReducer = combineReducers({
@@ -44,6 +46,17 @@ const rootReducer = combineReducers({
   [subscriptionPlanApi.reducerPath]: subscriptionPlanApi.reducer,
   [billingApi.reducerPath]: billingApi.reducer,
   [activityPreferencesApi.reducerPath]: activityPreferencesApi.reducer,
+  [ourSpaceApi.reducerPath]: ourSpaceApi.reducer,
+});
+
+// Our space answers are per person: when someone signs out or another account signs in on
+// this browser, drop them so nobody sees the previous person's status.
+const accountChange = createListenerMiddleware();
+accountChange.startListening({
+  matcher: isAnyOf(logout, resetAuth, setUser),
+  effect: (_action, api) => {
+    api.dispatch(ourSpaceApi.util.resetApiState());
+  },
 });
 
 // 2. Persist config
@@ -64,7 +77,7 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
       },
-    }).concat(
+    }).prepend(accountChange.middleware, ourSpaceAnalytics.middleware).concat(
       authApi.middleware,
       roomApi.middleware,
       userApi.middleware,
@@ -74,7 +87,8 @@ export const store = configureStore({
       youtubeApi.middleware,
       subscriptionPlanApi.middleware,
       billingApi.middleware,
-      activityPreferencesApi.middleware
+      activityPreferencesApi.middleware,
+      ourSpaceApi.middleware
     ),
   devTools: process.env.NODE_ENV !== "production",
 });

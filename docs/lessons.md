@@ -1,15 +1,11 @@
-# Lessons
+# Lessons — costume
 
-Use this file to record mistakes, root causes, and prevention steps.
+Mistakes, their root causes and how to avoid them. Add new entries at the end, short:
+date, what went wrong, why, the rule that prevents it.
 
-## Entry Template
-
-- Date:
-- Context:
-- Error:
-- Root cause:
-- Prevention checklist:
-- Follow-up action:
+Read the newest entries at the bottom first: they are about code that is still live. Most 2026-03 entries are
+about the entry pages (`/sync`, `/stream`, home header) from before the 2026-08 dashboard redesign; those screens
+were replaced, but the general rules in them (shared tokens, no layout shifts, check real imports) still hold.
 
 ## 2026-03-19 (Localization Audit Coverage)
 
@@ -48,7 +44,7 @@ Use this file to record mistakes, root causes, and prevention steps.
   - Never run `git add`, `git commit`, or `git push` in this repo.
   - Always provide the exact git commands for the user to run manually.
   - Keep any git help scoped to status checks, diff inspection, and command suggestions unless the user explicitly asks for another git action.
-- Follow-up action: Keep this preference enforced in `AGENTS.md` and `agent/rules.md` for future turns.
+- Follow-up action: Enforced in the Git section of `AGENTS.md`.
 
 ## 2026-03-19 (Class Token Drift During UI Cleanup)
 
@@ -88,7 +84,7 @@ Use this file to record mistakes, root causes, and prevention steps.
   - If an unused or parallel component path is discovered, record it here immediately.
   - Treat these findings as future-risk notes until the dead path is cleaned up or clearly marked.
   - Keep future redesign steps focused on actually rendered component paths.
-- Follow-up action: Add newly discovered unused/non-rendered component paths to `agent/lessons.md` every time they show up during implementation.
+- Follow-up action: Add newly discovered unused/non-rendered component paths to `docs/lessons.md` (or `docs/todo.md` for the clean-up) every time they show up during implementation.
 
 ## 2026-03-19 (Entry-Page Width Drift From Wrapper Layers)
 
@@ -751,13 +747,12 @@ Use this file to record mistakes, root causes, and prevention steps.
 ## 2026-03-15 (Agent Doc Drift)
 
 - Date: 2026-03-15
-- Context: `AGENTS.md`, `agent/rules.md`, `agent/tasks.md`, and backlog review.
+- Context: `AGENTS.md`, `agent/rules.md`, `agent/tasks.md`, and backlog review (files replaced on 2026-12-22).
 - Error: Durable workflow rules, current-step logs, and product backlog items drifted apart and started contradicting each other.
 - Root cause: Different agent docs accumulated updates at different times without a clear source-of-truth model.
 - Prevention checklist:
-  - Keep `AGENTS.md` as the durable workflow/UI rule source of truth.
-  - Keep `agent/rules.md` as a concise mirror, not a competing rule set.
-  - Keep `agent/tasks.md` focused on current work and status, not old "current step" snapshots.
+  - Keep `AGENTS.md` as the only rule file; no mirrors.
+  - Current work lives in `docs/plans/`, open items in `docs/todo.md`, finished work in `docs/done.md`.
   - Keep backlog items separate from execution notes and remove duplicate sections.
 - Follow-up action: Audit agent docs when the active workstream changes significantly so stale guidance does not pile up.
 
@@ -919,7 +914,7 @@ Use this file to record mistakes, root causes, and prevention steps.
   - Reserve teardown for `connectionFailed` — retries actually exhausted — not for `!isConnected`.
   - Never put a value that changes identity on re-render (a `useTranslations` fn, an inline object) in the dependency array of an effect that owns the socket lifecycle; its cleanup disconnects a socket that may be mid-reconnect.
   - Socket.IO does **not** auto-retry a handshake the server's auth middleware rejected (`socket.active === false`). If auth depends on another service, drive that retry manually or clients stay dead until reload.
-- Follow-up action: Room state still lives only in `communication`'s process memory, so chat history and host identity are lost across a restart even though the socket now recovers. Persisting `RoomManager`/`ChatHandler` state to Redis is the remaining piece.
+- Follow-up action: Room state still lives only in `communication`'s process memory, so chat history and host identity are lost across a restart even though the socket now recovers. Persisting `RoomManager`/`ChatHandler` state to Redis is the remaining piece. (Done 2026-10-20 by Ankur: `communication/src/cache/room-state.cache.ts`.)
 
 ## 2026-08-07 (Dead UI: RoomPreparingSplash)
 
@@ -971,3 +966,13 @@ Use this file to record mistakes, root causes, and prevention steps.
   - A duplicated constraint block is a strong hint that one of the two paths is dead — check imports before treating them as siblings.
   - It now routes through `helper.captureTabStream` like the live paths, so it cannot drift back to its own quality ceiling while it survives.
 - Follow-up action: Confirm it is genuinely unwanted, then delete it together with the stale `[SourceTab]` log text in `context/MediaStreamContext.tsx`.
+
+## 2026-12-22 (Our space click-through: four traps)
+
+- Date: 2026-12-22
+- Context: Testing Our space and its room parts with two accounts.
+- Errors and rules:
+  - AuthGuard signed everyone out when `/verify-token` failed for any reason (a deploy, a 5xx, a 429). Sign out only on a 4xx answer; keep the session on network or server errors.
+  - Chat lines vanished when the room switched between its phone and desktop layouts: `ChatTab` remounts there, so state that must last the whole room visit lives in a module-level map keyed by room id, not in component state.
+  - Disabling a button while it saves drops keyboard focus to the page. Keep it enabled with `aria-busy` and ignore clicks while busy.
+  - In `pnpm dev`, editing a file re-runs modules that export non-components and resets their module-level maps. A line that disappears right after an edit is not a bug until it also happens after a reload with no edit in between.

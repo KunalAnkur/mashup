@@ -30,6 +30,12 @@ interface PlayerControlsProps {
     formatTime: (seconds: number) => string;
     hideControls: ControlComponents[];
     showHidingControlsBtn?: boolean
+    /**
+     * One more control from the page that mounts the player (the room's "Save moment"), next to
+     * volume. Shown on phones too, as its own pill. Gets where the film is, in seconds, or null
+     * when the player can't know (a live stream).
+     */
+    extraControl?: (positionSeconds: number | null) => ReactNode;
 }
 
 const CtrlBtn = ({
@@ -76,10 +82,13 @@ const PlayerControls = ({
     showHidingControlsBtn = true,
     showChangeContent = false,
     onChangeContent,
+    extraControl,
     // AFFILIATE GIFT (disabled)
     // onOpenStore
 }: PlayerControlsProps) => {
     const currentTime = formatTime((progress / 100) * duration || 0);
+    const knowsPosition = Number.isFinite(duration) && duration > 0;
+    const extra = extraControl?.(knowsPosition ? Math.max(0, Math.round((progress / 100) * duration)) : null);
     const totalTime = formatTime(duration || 0);
 
     const showPlay = !isMobile && !hideControls.includes(ControlComponents.PLAY);
@@ -119,7 +128,10 @@ const PlayerControls = ({
             {/* {!isMobile && showStore && <button onClick={() => onOpenStore?.()} className="z-50 cursor-pointer gap-2  absolute left-1/2 -translate-x-1/2 rounded-2xl bg-black/30 h-[40px] w-[40px] flex justify-center items-center font-medium text-white/90 backdrop-blur-md shadow-[0_8px_22px_rgba(0,0,0,0.25)]">
                 <FaStore />
             </button>} */}
-            {hasRightPill && (
+            {(hasRightPill || extra) && (
+                <div className="ms-auto flex items-center gap-2">
+                {extra}
+                {hasRightPill && (
                 <div className="flex items-center gap-2 rounded-2xl bg-black/30 px-2 py-1 backdrop-blur-lg shadow-[0_8px_22px_rgba(0,0,0,0.35)]">
                     {showVolume && (
                         <div className="group/vol flex items-center hover:pl-2 gap-2">
@@ -168,6 +180,8 @@ const PlayerControls = ({
                             {fullscreen ? <FaCompressAlt size={18} /> : <FaExpandAlt size={18} />}
                         </CtrlBtn>
                     )}
+                </div>
+                )}
                 </div>
             )}
         </div>

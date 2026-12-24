@@ -41,6 +41,8 @@ const authSlice = createSlice({
         email: user.email,
         username: user.username,
         profile: user.profile || "",
+        avatarKey: user.avatar_key ?? null,
+        googlePhoto: user.google_picture,
         sessionId: user.session_id,
         isEmailVerified: user.is_email_verified,
         isGuestUser: user.guest_account,
@@ -70,7 +72,9 @@ const authSlice = createSlice({
         return;
       }
 
-      state.user.profile = action.payload.profilePicture;
+      // A picked avatar stays; Google's photo is only kept to go back to.
+      state.user.googlePhoto = action.payload.profilePicture;
+      if (!state.user.avatarKey) state.user.profile = action.payload.profilePicture;
       state.user.name = action.payload.name;
       state.user.email = action.payload.email;
     },
@@ -84,6 +88,9 @@ const authSlice = createSlice({
       action: PayloadAction<{
         name?: string;
         username?: string;
+        profile?: string;
+        avatarKey?: string | null;
+        googlePhoto?: string | null;
       }>
     ) => {
       if (!state.user) {
@@ -96,6 +103,11 @@ const authSlice = createSlice({
       }
       if (action.payload.username !== undefined) {
         state.user.username = action.payload.username;
+      }
+      if (action.payload.profile !== undefined) {
+        state.user.profile = action.payload.profile;
+        state.user.avatarKey = action.payload.avatarKey ?? null;
+        state.user.googlePhoto = action.payload.googlePhoto;
       }
       // Email is not updated - it remains read-only
     },

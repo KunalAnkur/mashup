@@ -1,5 +1,8 @@
 # Home discovery carousel — plan
 
+Status: phases 0–5 built; phase 5 only lacks image preloading for slide 2 · Owner: Ankur · Branch: dev ·
+Updated: 2026-12-22 · Next: decide if preloading is still wanted, then mark done (delete this plan, summary to `docs/done.md`)
+
 Replace the static hero (`components/Onboard/HeroBanner.tsx`) with a rotating carousel
 that answers one question: **what can we do together right now?**
 
