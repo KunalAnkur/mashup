@@ -62,6 +62,7 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
     } = useStreamSource({
         playerRef,
         isHost,
+        shareCapture: true,
     });
     
     const captureFrame = useCallback(() => {

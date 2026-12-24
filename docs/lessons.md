@@ -1007,3 +1007,14 @@ were replaced, but the general rules in them (shared tokens, no layout shifts, c
   - `navigator.clipboard.readText()` can be refused or missing: always leave a normal field, and listen for `paste` on the document so Ctrl+V works without a click.
   - `position: sticky` only moves inside its direct parent. A wrapper as tall as the button itself makes it do nothing; `display: contents` on the wrapper fixes that.
   - `next/image` answers 400 for a host that is not in `images.remotePatterns` (`next.config.ts`), and the page just shows an empty box: no type error, no build error. After moving a picture to another host, check `naturalWidth` in a production build.
+
+## 2026-12-25 (P2P file room: a second viewer muted the first)
+
+- Date: 2026-12-25
+- Context: free rooms playing a file. When B joined, A kept the picture and lost the sound. After the film ended and played again, viewers stayed frozen. Fixed in `utils/streamSource.ts` (`captureOnce`) and `hooks/useP2PStream.tsx`.
+- Errors and rules:
+  - Chrome gives a video element's sound only to its newest `captureStream()`; older captures keep the picture and go silent. In P2P, capture once per element and share it (`shareCapture` in `useStreamSource`).
+  - The SFU path must keep capturing for itself: MediaSoup stops the tracks it was given when a producer closes (`stopTracks`), which would kill a shared capture.
+  - When a film ends its captured tracks end too. On replay the browser adds new tracks to the same stream (`addtrack`), so `replaceTrack` has to run again, and a viewer who joined after the end needs a new offer.
+  - Test P2P with two viewers, not one, and measure the sound each viewer receives (`AnalyserNode`): the picture alone looked fine.
+  - In a scripted test, close the "Your watch party is ready!" window first (it swallows clicks), and press the real Play button: `video.play()` skips the player's own handlers.

@@ -10,8 +10,10 @@ export interface StreamSource {
     /**
      * Returns a MediaStream for MediaSoup to transmit.
      * Called by useStream when it needs to produce/replace tracks.
+     *
+     * `shared` asks for the same capture every time (see `captureOnce`).
      */
-    getStream(): MediaStream | null;
+    getStream(shared?: boolean): MediaStream | null;
 
     /**
      * Cleanup resources when source changes or component unmounts.
@@ -49,6 +51,31 @@ export class ScreenSource implements StreamSource {
     }
 }
 
+const captures = new WeakMap<HTMLVideoElement, MediaStream>();
+
+/**
+ * One capture per video element, shared by every viewer.
+ *
+ * Chrome gives the sound of an element only to its newest `captureStream()`; older captures
+ * keep the picture and go silent. Capturing again for each viewer who joined therefore muted
+ * everyone who was already watching.
+ *
+ * Only for P2P, where each viewer has a connection of their own. The SFU path sends the film
+ * once, and MediaSoup stops the tracks it was given when a producer closes, so it must keep
+ * getting a capture of its own.
+ *
+ * A capture whose tracks were stopped cannot be revived, so that one is replaced. An empty one
+ * is fine: the film has ended, and the browser puts new tracks into it when it plays again.
+ */
+const captureOnce = (video: HTMLVideoElement): MediaStream | null => {
+    const existing = captures.get(video);
+    if (existing && existing.getTracks().every((track) => track.readyState === "live")) return existing;
+
+    const stream = helper.captureStreamFromVideo(video);
+    if (stream) captures.set(video, stream);
+    return stream;
+};
+
 /**
  * FileSource - for local file playback
  * 
@@ -61,9 +88,9 @@ export class FileSource implements StreamSource {
         this.videoElement = video;
     }
 
-    getStream(): MediaStream | null {
+    getStream(shared = false): MediaStream | null {
         if (!this.videoElement) return null;
-        return helper.captureStreamFromVideo(this.videoElement);
+        return shared ? captureOnce(this.videoElement) : helper.captureStreamFromVideo(this.videoElement);
     }
 
     isReady(): boolean {
@@ -96,9 +123,9 @@ export class UrlSource implements StreamSource {
         this.videoElement = video || null;
     }
 
-    getStream(): MediaStream | null {
+    getStream(shared = false): MediaStream | null {
         if (!this.videoElement) return null;
-        return helper.captureStreamFromVideo(this.videoElement);
+        return shared ? captureOnce(this.videoElement) : helper.captureStreamFromVideo(this.videoElement);
     }
 
     isReady(): boolean {

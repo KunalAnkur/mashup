@@ -467,6 +467,43 @@ export const useP2PStream = ({
     }, []);
 
 
+    /** Builds a fresh connection to one viewer and offers them the stream. */
+    const offerStream = useCallback(async (peerId: string, stream: MediaStream) => {
+        lastOfferAtRef.current.set(peerId, Date.now());
+        closeExistingPeer(peerId);
+        const pc = createPeerConnection(peerId);
+        peerConnectionsRef.current.set(peerId, { peerId, connection: pc, pendingCandidates: [] });
+        addLocalStreamToPeer(pc, stream);
+        await createAndSendOffer(peerId, pc);
+    }, [createPeerConnection, addLocalStreamToPeer, createAndSendOffer, closeExistingPeer]);
+
+    const replaceProducerTracks = useCallback(async (newStream: MediaStream) => {
+        if (!isHost || !roomId) return;
+
+        console.log("[P2P] Replacing tracks for all peer connections");
+        const audioTrack = newStream.getAudioTracks()[0];
+        const videoTrack = newStream.getVideoTracks()[0];
+
+        peerConnectionsRef.current.forEach((peerConn) => {
+            const senders = peerConn.connection.getSenders();
+            
+            senders.forEach((sender) => {
+                if (sender.track?.kind === "audio" && audioTrack) {
+                    sender.replaceTrack(audioTrack).catch((error) => {
+                        console.error("[P2P] Error replacing audio track:", error);
+                    });
+                } else if (sender.track?.kind === "video" && videoTrack) {
+                    sender.replaceTrack(videoTrack).catch((error) => {
+                        console.error("[P2P] Error replacing video track:", error);
+                    });
+                }
+            });
+        });
+
+        localStreamRef.current = newStream;
+        setTrackUpdateCounter((count) => count + 1);
+    }, [isHost, roomId]);
+
     /**
      * Handles new peer joining (host initiates connection)
      */
@@ -511,22 +548,13 @@ export const useP2PStream = ({
             return;
         }
 
-        // Create peer connection
-        closeExistingPeer(data.peerId);
-        const pc = createPeerConnection(data.peerId);
-        const peerConn: PeerConnection = {
-            peerId: data.peerId,
-            connection: pc,
-            pendingCandidates: [],
-        };
-        peerConnectionsRef.current.set(data.peerId, peerConn);
+        // A new capture (the old one was stopped): move the viewers we already have onto it too.
+        if (localStreamRef.current && localStreamRef.current !== stream) {
+            await replaceProducerTracks(stream);
+        }
 
-        // Add local stream tracks
-        addLocalStreamToPeer(pc, stream);
-
-        // Create and send offer
-        await createAndSendOffer(data.peerId, pc);
-    }, [isHost, roomId, createPeerConnection, addLocalStreamToPeer, createAndSendOffer, closeExistingPeer]);
+        await offerStream(data.peerId, stream);
+    }, [isHost, roomId, offerStream, replaceProducerTracks]);
 
     /**
      * Handles peer leaving
@@ -603,33 +631,6 @@ export const useP2PStream = ({
         socket?.emit(SocketEvent.HOST_PLAYBACK_STATE, { roomId, playing: false });
     }, [isHost, roomId, socket]);
 
-    const replaceProducerTracks = useCallback(async (newStream: MediaStream) => {
-        if (!isHost || !roomId) return;
-
-        console.log("[P2P] Replacing tracks for all peer connections");
-        const audioTrack = newStream.getAudioTracks()[0];
-        const videoTrack = newStream.getVideoTracks()[0];
-
-        peerConnectionsRef.current.forEach((peerConn) => {
-            const senders = peerConn.connection.getSenders();
-            
-            senders.forEach((sender) => {
-                if (sender.track?.kind === "audio" && audioTrack) {
-                    sender.replaceTrack(audioTrack).catch((error) => {
-                        console.error("[P2P] Error replacing audio track:", error);
-                    });
-                } else if (sender.track?.kind === "video" && videoTrack) {
-                    sender.replaceTrack(videoTrack).catch((error) => {
-                        console.error("[P2P] Error replacing video track:", error);
-                    });
-                }
-            });
-        });
-
-        localStreamRef.current = newStream;
-        setTrackUpdateCounter((count) => count + 1);
-    }, [isHost, roomId]);
-
     // ============================================================================
     // Initialization
     // ============================================================================
@@ -668,15 +669,7 @@ export const useP2PStream = ({
                     for (const participant of currentParticipants) {
                         if (!participant.host && participant.socketId) {
                             console.log(`[P2P] Re-offering to existing participant ${participant.socketId}`);
-                            // Recorded so a viewer announcing itself a moment later is
-                            // treated as the duplicate it is — see `handlePeerJoined`.
-                            lastOfferAtRef.current.set(participant.socketId, Date.now());
-                            closeExistingPeer(participant.socketId);
-                            const pc = createPeerConnection(participant.socketId);
-                            const peerConn: PeerConnection = { peerId: participant.socketId, connection: pc, pendingCandidates: [] };
-                            peerConnectionsRef.current.set(participant.socketId, peerConn);
-                            addLocalStreamToPeer(pc, stream);
-                            await createAndSendOffer(participant.socketId, pc);
+                            await offerStream(participant.socketId, stream);
                         }
                     }
                 }
@@ -693,7 +686,7 @@ export const useP2PStream = ({
         } finally {
             initializingRef.current = false;
         }
-    }, [socket, roomId, isHost, enabled, replaceProducerTracks, createPeerConnection, addLocalStreamToPeer, createAndSendOffer, closeExistingPeer, tToast]);
+    }, [socket, roomId, isHost, enabled, replaceProducerTracks, offerStream, tToast]);
 
     const resetState = useCallback(() => {
         console.log("[P2P] Resetting state");
@@ -816,6 +809,41 @@ export const useP2PStream = ({
             socket.off(SocketEvent.P2P_PEER_ANNOUNCED, handlePeerAnnouncedEvent);
         };
     }, [socket, roomId, enabled, isHost, handleOffer, handleAnswer, handleIceCandidate, handlePeerJoined, handlePeerLeft]);
+
+    /**
+     * Follow the film when it plays again after its end.
+     *
+     * The browser ends the captured tracks when the film does and puts new ones into the same
+     * stream on replay. Viewers' connections still hold the ended tracks, so without this they
+     * stay on a frozen picture. Someone who joined while nothing was playing has no track to
+     * swap at all: they need a new offer.
+     *
+     * `trackUpdateCounter` re-runs this when the stream itself is replaced.
+     */
+    useEffect(() => {
+        const stream = localStreamRef.current;
+        if (!isHost || !isInitialized || !stream) return;
+
+        let timer: ReturnType<typeof setTimeout>;
+        const onTrackAdded = () => {
+            // Sound and picture arrive as two events: act once, on both.
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                const kinds = stream.getTracks().map((track) => track.kind);
+                [...peerConnectionsRef.current.values()].forEach(({ peerId, connection }) => {
+                    const sent = connection.getSenders().map((sender) => sender.track?.kind);
+                    if (!kinds.every((kind) => sent.includes(kind))) void offerStream(peerId, stream);
+                });
+                void replaceProducerTracks(stream);
+            }, 50);
+        };
+
+        stream.addEventListener("addtrack", onTrackAdded);
+        return () => {
+            clearTimeout(timer);
+            stream.removeEventListener("addtrack", onTrackAdded);
+        };
+    }, [isHost, isInitialized, trackUpdateCounter, offerStream, replaceProducerTracks]);
 
     /**
      * Tell the host we are listening — on mount, and again whenever it says it has

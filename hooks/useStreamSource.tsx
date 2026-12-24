@@ -34,6 +34,8 @@ interface UseStreamSourceOptions {
     isHost: boolean;
     /** Remote stream received from MediaSoup (for consumers) */
     remoteStream?: MediaStream | null;
+    /** Give every caller of `getStream` the same capture: P2P sends one film to several viewers. */
+    shareCapture?: boolean;
 }
 
 interface UseStreamSourceReturn {
@@ -90,6 +92,7 @@ export function useStreamSource({
     playerRef,
     isHost,
     remoteStream,
+    shareCapture = false,
 }: UseStreamSourceOptions): UseStreamSourceReturn {
     const sourceRef = useRef<StreamSource | null>(null);
     const [isSourceReady, setIsSourceReady] = useState(false);
@@ -129,14 +132,14 @@ export function useStreamSource({
             return null;
         }
 
-        const stream = sourceRef.current.getStream();
+        const stream = sourceRef.current.getStream(shareCapture);
         if (!stream) {
             console.warn("debug ==[useStreamSource] getStream: source.getStream() returned null");
         } else {
             console.log("debug ==[useStreamSource] getStream: Got stream with", stream.getTracks().length, "tracks");
         }
         return stream;
-    }, [isHost, isScreenSharing, screenStream]);
+    }, [isHost, isScreenSharing, screenStream, shareCapture]);
 
     /**
      * Called when video element is ready
