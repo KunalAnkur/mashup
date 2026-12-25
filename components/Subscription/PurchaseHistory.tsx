@@ -353,7 +353,7 @@ export function PurchaseHistory({
               aria-label={t("transactions.previousPage")}
               className={subHistoryPagerButtonClass}
             >
-              <LuChevronLeft />
+              <LuChevronLeft className="rtl:rotate-180" />
             </button>
             <span className="tabular-nums text-white/62">
               {current + 1} / {pageCount}
@@ -365,7 +365,7 @@ export function PurchaseHistory({
               aria-label={t("transactions.nextPage")}
               className={subHistoryPagerButtonClass}
             >
-              <LuChevronRight />
+              <LuChevronRight className="rtl:rotate-180" />
             </button>
           </div>
         </div>

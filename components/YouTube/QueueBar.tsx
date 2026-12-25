@@ -101,7 +101,7 @@ export function QueueBar({
         {creating ? (
           <ImSpinner2 className="animate-spin text-[14px]" />
         ) : (
-          <LuArrowRight className="text-[15px]" />
+          <LuArrowRight className="text-[15px] rtl:rotate-180" />
         )}
         {creating ? (busyLabel ?? t("creatingRoom")) : (confirmLabel ?? t("createRoom"))}
       </button>

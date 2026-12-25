@@ -184,7 +184,7 @@ export const appEntryPageBrandTextClass =
 export const appPageHeaderBackButtonClass =
   "-ml-2 flex h-10 w-10 shrink-0 items-center justify-start rounded-full pl-2 text-white/68 leading-none transition-colors duration-200 hover:text-white sm:-ml-2.5 sm:pl-2.5";
 
-export const appPageHeaderBackIconClass = "block shrink-0 text-lg";
+export const appPageHeaderBackIconClass = "block shrink-0 text-lg rtl:rotate-180";
 
 export const appPageHeaderTitleClass =
   "truncate font-parkinsans text-sm font-semibold leading-none tracking-tight text-white/90 sm:text-base md:text-lg";
@@ -1067,7 +1067,7 @@ export const dashActionLabelClass =
 // not four arrows demanding attention; it colours and steps outward on hover. It steps aside
 // where the row has just gone four across, the narrowest the tiles get, so long words fit.
 export const dashActionArrowClass =
-  "relative z-10 shrink-0 text-[14px] text-white/20 min-[1240px]:max-[1399px]:hidden " +
+  "relative z-10 shrink-0 text-[14px] text-white/20 min-[1240px]:max-[1399px]:hidden rtl:-scale-x-100 " +
   "transition-[color,transform] duration-200 " +
   "group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-[rgb(var(--tile-rgb))]";
 

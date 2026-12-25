@@ -67,7 +67,7 @@ const ForYouTwoPanel = () => {
                 rel="noopener noreferrer"
                 className={dashProductLinkClass}
               >
-                <LuArrowUpRight size={12} />
+                <LuArrowUpRight size={12} className="rtl:-scale-x-100" />
               </a>
             </div>
           ))}

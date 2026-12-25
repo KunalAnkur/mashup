@@ -479,7 +479,7 @@ export default function PricingPage() {
                                 className={`${appEntryActionButtonBaseClass} ${appEntrySecondaryButtonClass} ${pricingCtaClassName}`}
                               >
                                 <span>{t("fixPaymentLabel")}</span>
-                                <LuArrowRight className="text-base" />
+                                <LuArrowRight className="text-base rtl:rotate-180" />
                               </Link>
                             ) : isOnPaidPlan && !plan.isPaid ? (
                               // Moving to Free isn't a Dodo plan change (Free has no Dodo
@@ -490,7 +490,7 @@ export default function PricingPage() {
                                 className={`${appEntryActionButtonBaseClass} ${appEntrySecondaryButtonClass} ${pricingCtaClassName}`}
                               >
                                 <span>{t("downgradeToFreeLabel")}</span>
-                                <LuArrowRight className="text-base" />
+                                <LuArrowRight className="text-base rtl:rotate-180" />
                               </Link>
                             ) : isOnPaidPlan ? (
                               <button
@@ -499,7 +499,7 @@ export default function PricingPage() {
                                 className={`${appEntryActionButtonBaseClass} ${appEntrySecondaryButtonClass} ${pricingCtaClassName}`}
                               >
                                 <span>{t("switchPlanLabel")}</span>
-                                <LuArrowRight className="text-base" />
+                                <LuArrowRight className="text-base rtl:rotate-180" />
                               </button>
                             ) : plan.isPaid ? (
                               <StartPremiumCheckoutButton
@@ -519,7 +519,7 @@ export default function PricingPage() {
                                 className={`${appEntryActionButtonBaseClass} ${appEntrySecondaryButtonClass} ${pricingCtaClassName}`}
                               >
                                 <span>{plan.ctaLabel}</span>
-                                <LuArrowRight className="text-base" />
+                                <LuArrowRight className="text-base rtl:rotate-180" />
                               </Link>
                             )}
                           </div>

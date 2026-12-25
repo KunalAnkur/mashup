@@ -242,8 +242,8 @@ const DashboardSidebar = () => {
               <SidebarProfileTriggerSummary />
               <LuChevronRight
                 size={15}
-                className={`ml-auto shrink-0 text-dashTextMute transition-transform ${
-                  profileOpen ? "rotate-90" : ""
+                className={`ms-auto shrink-0 text-dashTextMute transition-transform ${
+                  profileOpen ? "rotate-90" : "rtl:rotate-180"
                 }`}
               />
             </button>

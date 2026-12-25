@@ -71,7 +71,7 @@ export default function UpgradePlanOffer({
         className={`${appEntryActionButtonBaseClass} ${appEntryPrimaryButtonClass} w-full`}
       >
         <span>{t("upgradeNow")}</span>
-        <LuArrowRight className="text-base" />
+        <LuArrowRight className="text-base rtl:rotate-180" />
       </button>
     );
   }
@@ -141,7 +141,7 @@ export default function UpgradePlanOffer({
           className={`${appEntryActionButtonBaseClass} ${appEntryPrimaryButtonClass} mt-4 h-11 w-full`}
         >
           <span>{isYearly ? t("continueYearly") : t("continueMonthly")}</span>
-          <LuArrowRight className="text-base" />
+          <LuArrowRight className="text-base rtl:rotate-180" />
         </button>
 
         {isYearly && monthly && (

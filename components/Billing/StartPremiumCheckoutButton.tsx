@@ -189,7 +189,7 @@ export default function StartPremiumCheckoutButton({
         } w-full ${className ?? ""}`}
       >
         <span>{loading ? tCommon("processing") : resolvedLabel}</span>
-        <LuArrowRight className="text-base" />
+        <LuArrowRight className="text-base rtl:rotate-180" />
       </button>
 
       <GuestSignInModal

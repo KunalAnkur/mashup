@@ -306,12 +306,12 @@ export default function SubscriptionPage() {
                                 ? t("openingPaymentUpdate")
                                 : t("updatePaymentMethod")}
                             </span>
-                            <LuArrowRight className="text-[13px]" />
+                            <LuArrowRight className="text-[13px] rtl:rotate-180" />
                           </button>
                         ) : (
                           <Link href="/pricing" className={subPlanPrimaryActionClass}>
                             <span>{t("viewPlans")}</span>
-                            <LuArrowRight className="text-[13px]" />
+                            <LuArrowRight className="text-[13px] rtl:rotate-180" />
                           </Link>
                         )}
 

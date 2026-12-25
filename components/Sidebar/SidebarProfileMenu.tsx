@@ -94,7 +94,7 @@ const SidebarProfileMenu = ({ onNavigate }: SidebarProfileMenuProps) => {
           <span className={`w-full ${dashProfileNameClass}`}>{displayName}</span>
           <span className={`w-full ${dashProfileHandleClass}`}>{handle}</span>
         </span>
-        <LuChevronRight size={15} className="ml-auto shrink-0 text-dashTextMute" />
+        <LuChevronRight size={15} className="ms-auto shrink-0 text-dashTextMute rtl:rotate-180" />
       </button>
 
       <div className={dashPopoverDividerClass} />
@@ -104,7 +104,7 @@ const SidebarProfileMenu = ({ onNavigate }: SidebarProfileMenuProps) => {
           {isPremiumUser ? <LuCrown size={14} /> : <LuSparkles size={14} />}
         </span>
         {isPremiumUser ? tierDisplayName : tCommon("upgradePlan")}
-        <LuChevronRight size={15} className="ml-auto shrink-0 text-dashTextMute" />
+        <LuChevronRight size={15} className="ms-auto shrink-0 text-dashTextMute rtl:rotate-180" />
       </button>
 
       <button type="button" className={dashPopoverRowClass} onClick={() => go("/subscription")}>
@@ -112,7 +112,7 @@ const SidebarProfileMenu = ({ onNavigate }: SidebarProfileMenuProps) => {
           <LuHistory size={14} />
         </span>
         {tSidebar("purchaseHistory")}
-        <LuChevronRight size={15} className="ml-auto shrink-0 text-dashTextMute" />
+        <LuChevronRight size={15} className="ms-auto shrink-0 text-dashTextMute rtl:rotate-180" />
       </button>
 
       <a
@@ -125,7 +125,7 @@ const SidebarProfileMenu = ({ onNavigate }: SidebarProfileMenuProps) => {
           <LuCircleHelp size={14} />
         </span>
         {tSidebar("helpSupport")}
-        <LuChevronRight size={15} className="ml-auto shrink-0 text-dashTextMute" />
+        <LuChevronRight size={15} className="ms-auto shrink-0 text-dashTextMute rtl:rotate-180" />
       </a>
 
       <a
@@ -138,7 +138,7 @@ const SidebarProfileMenu = ({ onNavigate }: SidebarProfileMenuProps) => {
           <LuInfo size={14} />
         </span>
         {tSidebar("aboutMovmash")}
-        <LuChevronRight size={15} className="ml-auto shrink-0 text-dashTextMute" />
+        <LuChevronRight size={15} className="ms-auto shrink-0 text-dashTextMute rtl:rotate-180" />
       </a>
 
       <div className={dashPopoverDividerClass} />

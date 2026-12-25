@@ -343,7 +343,7 @@ export function ActivityRoomSurface() {
     <div className={roomActivityBarClass}>
       {isHost ? (
         <button type="button" onClick={handleExitGame} className={roomExitActivityClass}>
-          <LuArrowLeft className="text-[13px]" />
+          <LuArrowLeft className="text-[13px] rtl:rotate-180" />
           {t("room.exitGame")}
         </button>
       ) : (

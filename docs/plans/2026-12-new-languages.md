@@ -1,6 +1,6 @@
 # Four new languages: Portuguese (Brazil), Indonesian, French, German
 
-Status: in progress · Owner: Zümra · Branch: `new-languages`, from `dev` · Updated: 2026-12-25 · Next: Zümra commits guardian, costume and spotlight; then step 7 (needs the `arcade` repo). Going live is on hold (Zümra); order below
+Status: in progress · Owner: Zümra · Branch: `new-languages`, from `dev` · Updated: 2026-12-25 · Next: step 7 (needs the `arcade` repo). Going live is on hold (Zümra); order below
 
 Codes: `pt` (Brazilian wording), `id`, `fr`, `de`. One step at a time: build, test, show, Zümra commits.
 
@@ -18,9 +18,9 @@ Codes: `pt` (Brazilian wording), `id`, `fr`, `de`. One step at a time: build, te
 3. guardian: two Our space emails, the 40 daily questions, `INVITE_LOCALES`, and `failureReason` on
    `/billing/transactions` (a code; the texts are in costume `checkout.failure.reasons`). Done (7c6ac8f, b96b4d4).
    The three billing emails are written in the reader's language too (`users.locale`, sent with the timezone).
-   Built and tested, not committed. `migrations/add-user-locale.ts` must run before that guardian build is deployed.
-4. Site (spotlight): messages, landing pages, language list, footer guides, router, checks. Built and tested in 8
-   languages, not committed (branch first: a push to `main` deploys).
+   Done (55c418c). `migrations/add-user-locale.ts` must run before that guardian build is deployed.
+4. Site (spotlight): messages, landing pages, language list, footer guides, router, checks. Done, tested in 8
+   languages (f1b0151, spotlight `new-languages`; a push to `main` deploys).
 5. Sanity: 3 category names and 8 home carousel slides have the four languages. Done, live in Sanity (nothing reads
    them until the new code is out). `migrations/translate-category-titles`, `migrations/translate-home-slides`.
 6. Blog: 26 posts (`id` 7, `fr` 7, `pt` 6, `de` 6), picked from what is read most. **Drafts in Sanity**, checked in a full build.
