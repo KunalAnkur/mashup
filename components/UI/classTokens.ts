@@ -596,14 +596,14 @@ export const subHistorySearchInputClass =
 
 export const subHistorySelectWrapClass = "relative shrink-0";
 
-// appearance-none: the native dropdown arrow ignores padding-right and renders flush
+// appearance-none: the native dropdown arrow ignores the padding and renders flush
 // against the box edge in every browser — replaced by subHistorySelectChevronClass, a
 // separately-positioned icon that can actually be given breathing room from the border.
 export const subHistorySelectClass =
-  "h-9 w-full cursor-pointer appearance-none rounded-dashSm bg-dashSurfaceAlt py-0 pl-3 pr-7 text-[12.5px] text-white/72 transition-colors duration-150 hover:bg-white/[0.07] focus:bg-white/[0.07] focus:outline-none";
+  "h-9 w-full cursor-pointer appearance-none rounded-dashSm bg-dashSurfaceAlt py-0 ps-3 pe-7 text-[12.5px] text-white/72 transition-colors duration-150 hover:bg-white/[0.07] focus:bg-white/[0.07] focus:outline-none";
 
 export const subHistorySelectChevronClass =
-  "pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] text-white/42";
+  "pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-[12px] text-white/42";
 
 export const subHistoryHeadRowClass = "bg-white/[0.022]";
 

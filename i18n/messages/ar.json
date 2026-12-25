@@ -275,7 +275,7 @@
       "startAudioCall": "بدء مكالمة صوتية",
       "startVideoCall": "بدء مكالمة فيديو",
       "liveNow": "مباشر الآن",
-      "peopleInRoom": "{count} أشخاص في هذه الغرفة",
+      "peopleInRoom": "الأشخاص في هذه الغرفة: {count}",
       "sharingInRoom": "{count} يشاركون في هذه الغرفة",
       "startingFeed": "جارٍ بدء بثّك",
       "startingFeedHint": "سيراك الآخرون بمجرد أن تصبح الكاميرا والميكروفون جاهزين",
@@ -614,7 +614,7 @@
       "meta": "مجاني للأبد",
       "description": "الأفضل لمشاهدة سريعة أو لتجربة Movmash.",
       "features": {
-        "participants": "{count} أشخاص لكل غرفة",
+        "participants": "الأشخاص لكل غرفة: {count}",
         "dailyLimit": "{minutes} دقيقة مشاهدة يومياً",
         "screenShare": "مشاركة شاشة بجودة {quality}"
       },
@@ -625,7 +625,7 @@
       "description": "الأفضل للأزواج والأصدقاء المقربين الذين يشاهدون معاً كثيراً.",
       "features": {
         "videoCall": "مكالمة فيديو وصوت أثناء المشاهدة",
-        "participants": "{count} أشخاص لكل غرفة",
+        "participants": "الأشخاص لكل غرفة: {count}",
         "screenShare": "مشاركة شاشة بجودة {quality}"
       },
       "cta": "الترقية إلى Couple"
@@ -635,7 +635,7 @@
       "description": "الأفضل لمجموعات الأصدقاء والمعجبين وحفلات المشاهدة الأكبر.",
       "features": {
         "videoCall": "مكالمة فيديو وصوت أثناء المشاهدة",
-        "participants": "حتى {count} أشخاص لكل غرفة",
+        "participants": "حتى {count} شخصًا لكل غرفة",
         "screenShare": "مشاركة شاشة بجودة {quality}"
       },
       "cta": "الترقية إلى Crowd"
@@ -665,7 +665,7 @@
     "openingPaymentUpdate": "جارٍ الفتح…",
     "onHoldNotice": "لم نتمكن من تجديد خطة {plan}، لذلك حسابك على الخطة المجانية حاليًا. حدّث طريقة الدفع لاستعادتها.",
     "features": {
-      "participants": "{count} أشخاص لكل غرفة",
+      "participants": "الأشخاص لكل غرفة: {count}",
       "watchLimitDaily": "{minutes} دقيقة مشاهدة يومياً",
       "watchUnlimited": "وقت مشاهدة غير محدود",
       "screenShare": "مشاركة شاشة بجودة {quality}"
@@ -756,7 +756,7 @@
       "freeMonthCta": "احصل على شهر مجاني",
       "nextPaymentOn": "ستكون دفعتك القادمة في {date}.",
       "yearlyHint": "هل تريد أن تدفع أقل كل شهر؟",
-      "yearlyLink": "انتقل إلى الخطة السنوية ووفّر نحو النصف",
+      "yearlyLink": "انتقل إلى الخطة السنوية ووفّر نحو 30%",
       "cancelAnyway": "لا شكرًا، ألغِ خطتي",
       "applying": "جارٍ التطبيق...",
       "toast": {
@@ -784,7 +784,7 @@
   "games": {
     "title": "الألعاب",
     "players": "{min}–{max} لاعبين",
-    "playersExact": "{min} لاعبين",
+    "playersExact": "عدد اللاعبين: {min}",
     "start": "ابدأ اللعبة",
     "starting": "جارٍ فتح الغرفة...",
     "premium": "بريميوم",

@@ -332,7 +332,7 @@
       "initializing": "Iniciando"
     },
     "stage": {
-      "loading": "Iniciando a transmisão",
+      "loading": "Iniciando a transmissão",
       "endedChip": "Sessão encerrada",
       "endedTitle": "Isso foi",
       "endedTitleAccent": "incrível.",
@@ -756,7 +756,7 @@
       "freeMonthCta": "Ganhar um mês grátis",
       "nextPaymentOn": "Seu próximo pagamento será em {date}.",
       "yearlyHint": "Quer pagar menos por mês?",
-      "yearlyLink": "Mude para o anual e economize cerca de metade",
+      "yearlyLink": "Mude para o anual e economize cerca de 30%",
       "cancelAnyway": "Não, quero cancelar meu plano",
       "applying": "Aplicando...",
       "toast": {

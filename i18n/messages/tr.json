@@ -756,7 +756,7 @@
       "freeMonthCta": "Ücretsiz bir ay al",
       "nextPaymentOn": "Bir sonraki ödemen {date} tarihinde olacak.",
       "yearlyHint": "Her ay daha az mı ödemek istiyorsun?",
-      "yearlyLink": "Yıllığa geç, yaklaşık yarı fiyatına öde",
+      "yearlyLink": "Yıllığa geç, yaklaşık %30 daha az öde",
       "cancelAnyway": "Hayır teşekkürler, planımı iptal et",
       "applying": "Uygulanıyor...",
       "toast": {

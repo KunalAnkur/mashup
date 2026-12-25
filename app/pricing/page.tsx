@@ -401,7 +401,7 @@ export default function PricingPage() {
                           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/10" />
 
                           <span
-                            className={`${pricingIconWrapClassName} ${plan.iconClassName} absolute right-5 top-5 sm:right-6 sm:top-6`}
+                            className={`${pricingIconWrapClassName} ${plan.iconClassName} absolute end-5 top-5 sm:end-6 sm:top-6`}
                           >
                             <Icon className="h-[18px] w-[18px]" />
                           </span>
