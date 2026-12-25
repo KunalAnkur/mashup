@@ -36,8 +36,21 @@ export const usePlaylistActions = () => {
   );
 
   const addPlaylistContent = useCallback(
-    (content: Playlist[], source: ContentSource) => {
+    /** `playNow` puts the entry marked `selected` on for everyone; the others wait after it. */
+    (content: Playlist[], source: ContentSource, playNow = false) => {
       if (!isHost || !roomId) return;
+
+      if (playNow && (source === "file" || source === "url")) {
+        // The same as picking another entry in the Playlist tab: a running share or game ends.
+        if (playlist.some((item) => item.source === "screen")) handleStopScreenSharing();
+        syncPlaylist([
+          ...playlist
+            .filter((item) => item.source !== "screen" && item.type !== "activity")
+            .map((item) => ({ ...item, selected: false })),
+          ...content,
+        ]);
+        return;
+      }
 
       if (source === "screen") {
         // * Keep only one screen entry at the top and clear selected flags on remaining items.
@@ -78,7 +91,7 @@ export const usePlaylistActions = () => {
 
       syncPlaylist(playlistItems);
     },
-    [isHost, roomId, playlist, syncPlaylist]
+    [isHost, roomId, playlist, syncPlaylist, handleStopScreenSharing]
   );
 
   /** Plays another entry that is already in the playlist. */

@@ -259,11 +259,6 @@ export const cancelReasonOptionClass =
 export const cancelReasonOptionActiveClass =
   "flex w-full items-center gap-3 rounded-xl bg-pink-500/10 px-3.5 py-2.5 text-left text-[13px] font-medium text-white ring-1 ring-pink-400/50";
 
-// The priced plan inside an upgrade prompt: the featured pricing card's pink wash and ring,
-// without its lift and wide glow, which crowd a modal.
-export const upgradeOfferSurfaceClass =
-  "rounded-2xl bg-[linear-gradient(180deg,rgba(236,72,153,0.14)_0%,rgba(244,63,94,0.05)_40%,rgba(255,255,255,0.025)_100%)] p-4 ring-1 ring-pink-500/40";
-
 export const appStreamScreenShareButtonClass =
   "flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl bg-[radial-gradient(circle_at_top,rgba(96,165,250,0.12),transparent_46%),radial-gradient(circle_at_bottom_left,rgba(168,85,247,0.10),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(244,63,94,0.10),transparent_40%),linear-gradient(180deg,rgba(255,255,255,0.036),rgba(255,255,255,0.026))] p-4 transition-[filter,background] duration-200 hover:brightness-105 sm:p-6";
 
@@ -1206,36 +1201,58 @@ export const roomEmptyChoiceLabelClass =
   "text-[12.5px] font-bold leading-tight text-white/90 md:text-[15px]";
 
 // ---------------------------------------------------------------------------
-// In-room content picker — everything the room can play, in one modal, reachable
-// without leaving what is already playing.
+// "Change content", the room's window for everything it can play.
+//   computer: a list on the left, the section beside it
+//   tablet:   the same window with the sections as tabs on top
+//   phone:    a sheet that opens right under the 16:9 film and leaves it in sight.
+//             On short screens there is no room under the film, so it covers most of it.
+//   sideways: a phone on its side keeps only the tabs, the steps and the buttons.
 // ---------------------------------------------------------------------------
 
-/**
- * Tall and wide, and a flex column rather than a block: the YouTube tab inside it has a
- * scrolling grid with a pinned queue bar, which needs a bounded height to scroll within.
- *
- * On a phone it is effectively full-screen. A picker that must show a search box, a grid
- * of results and a queue has no useful small form, and half-height would mean scrolling a
- * grid inside a sheet inside a page.
- */
-export const roomContentModalPanelClass =
-  "flex h-[88vh] max-h-[880px] w-full max-w-3xl flex-col overflow-hidden rounded-dashLg border border-white/[0.07] bg-dashSurface max-md:h-[92vh] max-md:max-w-none";
+export const roomContentOverlayClass =
+  "!bg-[rgba(9,8,12,0.55)] !backdrop-blur-none max-md:!items-end max-md:!bg-black/20 max-md:!p-0";
 
-export const roomContentTabRowClass =
-  "flex shrink-0 items-center gap-1 overflow-x-auto border-b border-white/[0.06] px-3 py-2 scrollbar-hide";
+export const roomContentPanelClass =
+  "relative flex h-[min(780px,calc(100dvh-32px))] w-full max-w-[720px] flex-col overflow-hidden !rounded-[28px] !bg-[#141117] text-dashText !shadow-[0_30px_80px_rgba(0,0,0,0.5)] " +
+  "lg:h-[min(640px,calc(100dvh-32px))] lg:max-w-[1120px] " +
+  "max-md:h-[max(calc(100dvh-56.25vw),min(592px,calc(100dvh-48px)))] max-md:!max-w-none max-md:!rounded-b-none max-md:!rounded-t-[24px]";
 
-export const roomContentTabClass =
-  "shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors duration-150";
+export const roomContentNavClass =
+  "flex shrink-0 flex-col gap-2.5 px-4 pb-3.5 pt-3 lg:w-[216px] lg:gap-0 lg:bg-white/[0.03] lg:px-3.5 lg:py-[22px] [@media(max-height:480px)]:max-lg:pe-[68px]";
 
-export const roomContentTabActiveClass = "bg-white/[0.10] text-white";
+export const roomContentNavButtonClass =
+  "flex h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[15px] px-1 text-[13px] font-semibold transition-colors duration-200 " +
+  "lg:h-[50px] lg:flex-none lg:flex-row lg:justify-start lg:gap-3.5 lg:px-4 lg:text-[15px] [@media(max-height:480px)]:max-lg:h-10 [@media(max-height:480px)]:max-lg:flex-row [@media(max-height:480px)]:max-lg:gap-2";
 
-export const roomContentTabIdleClass = "text-white/50 hover:bg-white/[0.05] hover:text-white/80";
+export const roomContentCloseClass =
+  "absolute end-4 top-3 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[#2a262e] text-lg text-dashText transition-colors duration-200 hover:bg-[#3a3540] lg:end-6 lg:top-6 lg:h-11 lg:w-11";
 
-// Each tab's own body. min-h-0 so a scrolling child is bounded by the panel rather than
-// growing it — without it the YouTube grid pushes the queue bar off the bottom.
-export const roomContentTabBodyClass = "flex min-h-0 flex-1 flex-col";
+export const roomContentHeadingClass = "text-balance text-[22px] font-bold leading-tight text-dashText lg:text-[28px]";
 
-export const roomContentPadBodyClass = "min-h-0 flex-1 overflow-y-auto px-4 py-4";
+export const roomContentStepClass =
+  "flex w-full flex-col items-center gap-1.5 rounded-[15px] px-1 py-2.5 text-center text-[13px] font-semibold leading-tight transition-colors duration-200 " +
+  "max-lg:h-full lg:min-h-[58px] lg:flex-row lg:gap-3.5 lg:px-4 lg:text-start lg:text-base";
+
+export const roomContentStepNumberClass =
+  "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors duration-200 lg:h-7 lg:w-7 lg:text-sm";
+
+export const roomContentPictureClass =
+  "relative min-h-[130px] w-full flex-1 overflow-hidden rounded-[20px] bg-dashSurfaceAlt max-lg:max-h-[420px] md:max-lg:mx-auto md:max-lg:max-w-[500px] [@media(max-height:480px)]:max-lg:hidden lg:min-h-0 lg:w-auto";
+
+/** The buttons under a preview: half a phone each, their own width on a computer. */
+export const roomContentFooterButtonClass = "!h-14 min-w-0 flex-1 !px-3 text-center leading-tight lg:!h-12 lg:flex-none lg:!px-5";
+
+// YouTube's part of the window. VideoCard and the /youtube page keep their own yt* styles.
+export const roomContentSearchClass =
+  "flex h-12 items-center gap-3 rounded-[15px] bg-white/[0.075] px-4 text-dashTextDim transition-colors focus-within:bg-white/[0.1] lg:h-[46px] lg:me-[60px]";
+
+export const roomContentChipClass =
+  "h-9 shrink-0 whitespace-nowrap rounded-[11px] px-[15px] text-sm font-semibold transition-colors duration-150";
+
+export const roomContentVideoGridClass = "grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 lg:gap-x-4 lg:gap-y-5";
+
+export const roomContentQueueBarClass =
+  "flex shrink-0 items-center gap-3 bg-[#1d1921] px-4 pb-6 pt-3 lg:px-7 lg:py-3.5";
 
 // ---------------------------------------------------------------------------
 // Panel room-actions card — what you can do in this room, above the chat.
@@ -1739,3 +1756,51 @@ export const roomEmptySecondaryButtonClass = `${roomEmptyButtonClass} bg-white/[
 export const roomEmptyButtonRowClass = "mt-6 flex flex-wrap items-center justify-center gap-3";
 /** The same screen laid over a stopped film, which stays visible as a dim blur. */
 export const roomEmptyOverFilmClass = "absolute inset-0 bg-[rgba(9,9,12,0.84)] backdrop-blur-2xl";
+
+// ---- The room's small windows (PictureModal): invite, leave, plans, sign in, feedback ----
+export const pictureModalOverlayClass =
+  "!z-[99999] !bg-[rgba(9,8,12,0.62)] !backdrop-blur-none max-md:!items-end max-md:!p-0";
+
+const pictureModalPanelBaseClass =
+  "max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain !rounded-[28px] bg-[#141117] text-dashText shadow-[0_30px_80px_rgba(0,0,0,0.5)] [scrollbar-width:none] " +
+  "max-md:max-h-[calc(100dvh-24px)] max-md:!max-w-none max-md:!rounded-b-none max-md:!rounded-t-[26px]";
+
+export const pictureModalPanelClass = {
+  top: `${pictureModalPanelBaseClass} max-w-[440px] text-center`,
+  side: `${pictureModalPanelBaseClass} max-w-[820px] md:flex md:min-h-[min(480px,calc(100dvh-32px))]`,
+  plain: `${pictureModalPanelBaseClass} max-w-[420px]`,
+};
+
+// The picture gives way first: text and buttons should fit on a small phone without scrolling.
+export const pictureModalPictureClass = {
+  top: "relative h-[230px] max-md:h-[clamp(96px,calc(100dvh-470px),196px)] [@media(max-height:480px)]:hidden",
+  side: "relative max-md:h-[clamp(88px,calc(100dvh-536px),176px)] md:w-[45%] md:shrink-0 [@media(max-height:480px)]:max-md:hidden",
+};
+
+export const pictureModalFadeClass =
+  "pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(20,17,23,0)_56%,#141117)]";
+
+const pictureModalBodyPhoneClass = "max-md:px-5 max-md:pb-[max(24px,env(safe-area-inset-bottom))]";
+export const pictureModalBodyClass = {
+  top: `px-[30px] pb-7 pt-1.5 max-md:pt-2 [@media(max-height:480px)]:pt-7 ${pictureModalBodyPhoneClass}`,
+  side: `flex min-w-0 flex-1 flex-col justify-center pt-2 md:px-9 md:pb-9 md:pt-14 [@media(max-height:480px)]:md:py-5 ${pictureModalBodyPhoneClass}`,
+  plain: `p-7 ${pictureModalBodyPhoneClass}`,
+};
+
+export const pictureModalTitleClass = "text-balance text-2xl font-bold leading-tight text-dashText md:text-[26px]";
+
+export const pictureModalCloseClass =
+  "absolute end-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#2a262e]/90 text-lg text-dashText transition-colors duration-200 hover:bg-[#3a3540] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50";
+
+const pictureModalButtonBaseClass =
+  "flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[15px] px-4 py-2 text-center text-base font-semibold leading-tight transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-12 md:text-[15px]";
+export const pictureModalPrimaryButtonClass = `${pictureModalButtonBaseClass} bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 text-white hover:brightness-110`;
+export const pictureModalSecondaryButtonClass = `${pictureModalButtonBaseClass} bg-white/[0.09] text-dashText hover:bg-white/[0.14]`;
+export const pictureModalTextButtonClass =
+  "min-h-11 w-full rounded-[15px] px-4 text-[15px] font-semibold text-dashText/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 disabled:opacity-50";
+
+export const pictureModalFieldClass =
+  "w-full rounded-[15px] border-0 bg-white/[0.075] px-4 py-3.5 text-base text-dashText outline-none transition-colors placeholder:text-dashTextDim focus:bg-white/[0.1] focus:outline-none focus:ring-2 focus:ring-pink-500/60 md:text-[15px]";
+
+export const planOptionClass =
+  "flex cursor-pointer items-center gap-3 rounded-2xl bg-white/[0.055] px-4 py-3 text-start transition-colors hover:bg-white/[0.08] has-[:checked]:bg-pink-500/[0.16] has-[:checked]:shadow-[inset_0_0_0_2px_#ec4899] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white/60";

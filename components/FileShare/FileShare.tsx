@@ -1,13 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
 import { isMobile } from "react-device-detect";
 import { ImSpinner2 } from "react-icons/im";
 import { LuFile, LuFileUp, LuMonitor, LuMusic, LuRefreshCw, LuX } from "react-icons/lu";
-import { Input } from "@/components/UI";
 import { PictureGuide } from "@/components/UI/PictureGuide";
 import { ReadyStage, ReadyTile } from "@/components/UI/ReadyStage";
 import { useFileContext } from "@/context/FileContext";
@@ -16,10 +15,8 @@ import { useDragAndDrop } from "@/hooks/ModalHooks/useDragAndDrop";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { RootState } from "@/lib/store";
 import { setPlaylist, setRefers } from "@/lib/store/slices/roomSlice";
-import { ACCEPTED_FILE_TYPES } from "@/types/ModalTypes/acceptedFileTypes";
-import type { ExtendedFile, FileSystemFileHandle } from "@/utils/filePersistence";
-import { filePlaylistItem, filmName, isMediaFile, toExtendedFile } from "@/utils/filePlaylist";
-import { showError } from "@/utils/toast";
+import type { ExtendedFile } from "@/utils/filePersistence";
+import { filePlaylistItem, filmName } from "@/utils/filePlaylist";
 import {
   appStreamScreenArtSurfaceClass,
   appStreamScreenPrimaryButtonClass,
@@ -27,11 +24,7 @@ import {
 import { BrowserButtonArt, DropHere, PickArt, StaysHereArt, TwoHomesArt } from "./FileShareArt";
 import { BrowserAsking, FileReopenCard, useReopenFile } from "./FileReopenCard";
 import { FilePreview } from "./FilePreview";
-
-/** Chromium only: a dropped file that can be opened again after a refresh. */
-type HandleItem = DataTransferItem & {
-  getAsFileSystemHandle?: () => Promise<{ kind: "file" | "directory" } | null>;
-};
+import { useFilmPicker } from "./useFilmPicker";
 
 export const FileShare = () => {
   const router = useRouter();
@@ -45,18 +38,10 @@ export const FileShare = () => {
     forgetLockedFiles,
     getThumbnail,
     isPersistenceSupported,
-    requestFilePicker,
-    rememberHandles,
   } = useFileContext();
   const canScreenShare = useScreenShareSupport();
   const { reopen, isAsking } = useReopenFile();
   const tStream = useTranslations("stream");
-  const tToast = useTranslations("toast");
-
-  const inputRef = useRef<HTMLInputElement>(null);
-  /** What to do with the files the plain file input comes back with. */
-  const onInputPickRef = useRef<(picked: ExtendedFile[]) => void>(() => {});
-  const [isPicking, setIsPicking] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [brokenIds, setBrokenIds] = useState<string[]>([]);
@@ -88,49 +73,9 @@ export const FileShare = () => {
     }
   };
 
-  const pickFiles = async (onPicked: (picked: ExtendedFile[]) => void) => {
-    onInputPickRef.current = onPicked;
-    if (!isPersistenceSupported) {
-      inputRef.current?.click();
-      return;
-    }
-    setIsPicking(true);
-    try {
-      onPicked(await requestFilePicker(true));
-    } catch (error) {
-      console.error("Error selecting files:", error);
-      showError(tToast("failedToSelectFiles"), tToast("checkPermissions"));
-    } finally {
-      setIsPicking(false);
-    }
-  };
+  const { pickFiles, takeDropped, isPicking, input } = useFilmPicker();
 
-  const acceptMedia = (list: File[]) => {
-    const media = list.filter(isMediaFile);
-    if (media.length === 0 && list.length > 0) {
-      showError(tStream("fileWrongKindTitle"), tStream("fileWrongKindHint"));
-    }
-    return media;
-  };
-
-  const handleDrop = async (dataTransfer: DataTransfer) => {
-    // Both lists are emptied as soon as the drop event ends: read them before any await.
-    const dropped = Array.from(dataTransfer.files);
-    const items = Array.from(dataTransfer.items).filter((item) => item.kind === "file") as HandleItem[];
-    const asking = isPersistenceSupported
-      ? items.map((item) => item.getAsFileSystemHandle?.().catch(() => null) ?? Promise.resolve(null))
-      : [];
-    const handles = (await Promise.all(asking)).filter((h) => h?.kind === "file") as unknown as FileSystemFileHandle[];
-
-    if (handles.length === 0) {
-      addFiles(acceptMedia(dropped).map(toExtendedFile));
-      return;
-    }
-    const names = new Set(acceptMedia(dropped).map((f) => f.name));
-    addFiles(await rememberHandles(handles.filter((h) => names.has(h.name))));
-  };
-
-  const { isDragging, dragHandlers } = useDragAndDrop(handleDrop);
+  const { isDragging, dragHandlers } = useDragAndDrop((dataTransfer) => takeDropped(dataTransfer, addFiles));
 
   const handleStart = () => {
     if (isStarting || !selected || isBroken) return;
@@ -159,19 +104,7 @@ export const FileShare = () => {
   return (
     <div className="flex min-h-full w-full flex-col" {...dragHandlers}>
       {isAsking && <BrowserAsking />}
-      <Input
-        variant="raw"
-        ref={inputRef}
-        type="file"
-        accept={ACCEPTED_FILE_TYPES}
-        multiple
-        className="hidden"
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-          const picked = Array.from(e.target.files ?? []);
-          e.target.value = "";
-          onInputPickRef.current(acceptMedia(picked).map(toExtendedFile));
-        }}
-      />
+      {input}
 
       {showStart ? (
         <div className="mx-auto flex w-full flex-1 flex-col items-center justify-center py-2 lg:px-4">
@@ -255,8 +188,20 @@ export const FileShare = () => {
   );
 };
 
+const shareInsteadClass =
+  "flex h-10 items-center gap-2 text-sm font-semibold text-dashTextDim transition-colors hover:text-dashText";
+
 /** Over the preview when the browser cannot open this kind of file. */
-const CantPlay = ({ onChooseAnother, canScreenShare }: { onChooseAnother: () => void; canScreenShare: boolean }) => {
+export const CantPlay = ({
+  onChooseAnother,
+  canScreenShare,
+  onShareInstead,
+}: {
+  onChooseAnother: () => void;
+  canScreenShare: boolean;
+  /** Inside a room: sharing the screen must not leave it for the page. */
+  onShareInstead?: () => void;
+}) => {
   const tStream = useTranslations("stream");
   const format = "flex h-[3.6em] w-[4.8em] items-center justify-center rounded-2xl bg-[#f7f5f8] font-bold";
   return (
@@ -277,15 +222,18 @@ const CantPlay = ({ onChooseAnother, canScreenShare }: { onChooseAnother: () => 
             <LuFileUp className="text-base" />
             {tStream("fileChooseAnother")}
           </button>
-          {canScreenShare && (
-            <Link
-              href="/stream/screen"
-              className="flex h-10 items-center gap-2 text-sm font-semibold text-dashTextDim transition-colors hover:text-dashText"
-            >
-              <LuMonitor />
-              {tStream("fileShareInstead")}
-            </Link>
-          )}
+          {canScreenShare &&
+            (onShareInstead ? (
+              <button type="button" onClick={onShareInstead} className={shareInsteadClass}>
+                <LuMonitor />
+                {tStream("fileShareInstead")}
+              </button>
+            ) : (
+              <Link href="/stream/screen" className={shareInsteadClass}>
+                <LuMonitor />
+                {tStream("fileShareInstead")}
+              </Link>
+            ))}
         </div>
       </div>
     </div>

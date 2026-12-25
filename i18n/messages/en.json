@@ -216,7 +216,6 @@
       "tab": "Settings"
     },
     "leaveParty": "Leave Party?",
-    "leavePartyMessage": "Are you sure you want to leave this party? You'll need the room ID to rejoin.",
     "stay": "Stay",
     "leave": "Leave",
     "activelyImproving": "Actively Improving",
@@ -228,16 +227,27 @@
       "upgrade": "Upgrade",
       "nudgeTitle": "{minutes} minutes left today",
       "nudgeMessage": "Upgrade now to keep watching without interruption."
-    }
+    },
+    "leaveRoom": "Leave the room?",
+    "leaveRoomMessage": "You can come back with the same link."
   },
   "room": {
+    "content": {
+      "link": "A link",
+      "linkShort": "Link",
+      "file": "A film file",
+      "fileShort": "Film",
+      "screen": "My screen",
+      "screenShort": "Screen",
+      "game": "A game",
+      "gameShort": "Game",
+      "playTogether": "Play together",
+      "addToPlaylist": "Add to playlist",
+      "playNow": "Play now",
+      "dropHint": "or drop it here"
+    },
     "clickToUnmute": "Click to unmute",
     "tapToUnmute": "Tap to unmute",
-    "yourWatchPartyReady": "Your watch party is ready!",
-    "invitedToWatchParty": "You've been invited to a watch party on Movmash",
-    "invitedBy": "You've been invited to a watch party on Movmash by {host}",
-    "inviteFriendsToStart": "Invite friends to start watching together",
-    "watchVideosTogether": "Watch videos together in perfect sync",
     "copyInviteLink": "Copy Invite Link",
     "joinRoom": "Join Room",
     "joinMyWatchParty": "Join my watch party!",
@@ -248,8 +258,14 @@
       "viewerTitle": "Playback paused",
       "viewerMessage": "The host has used their {limit} free minutes for today. Playback resumes as soon as they upgrade, or when the minutes come back.",
       "gotIt": "Got it",
-      "resetsAt": "Free minutes come back at {time}",
-      "notNow": "Not now"
+      "notNow": "Not now",
+      "windowTitle": "That’s all for today",
+      "windowText": "Your free minutes come back at {time}. Couple has no daily limit.",
+      "keepWatching": "Keep watching",
+      "keepPlaying": "Keep playing",
+      "breakTitle": "A short break",
+      "breakText": "{name}’s free minutes are up. They come back at {time}, or as soon as {name} upgrades.",
+      "breakTextHost": "The host’s free minutes are up. They come back at {time}, or as soon as the host upgrades."
     },
     "callUpsell": {
       "title": "Video and audio calls",
@@ -283,34 +299,34 @@
       "seeAll": "See all"
     },
     "upgrade": {
-      "callsTitle": "Add video calls",
+      "callsTitle": "See each other while you watch",
       "callsMessage": "Video and voice calls come with the Couple and Crowd plans. Upgrade to turn them on for this room.",
-      "watchLimitTitle": "More watch time",
+      "watchLimitTitle": "Watch without a limit",
       "watchLimitMessage": "This room runs on the host's daily watch limit. Couple and Crowd remove it, so you can finish what you started.",
-      "gameTitle": "Unlock this game",
-      "gameMessage": "This game comes with the Couple and Crowd plans. Upgrade to play it in this room.",
-      "roomFullTitle": "Upgrade your plan",
-      "roomFullMessage": "Your room is at its participant limit. A bigger plan lets you host watch parties with more people.",
-      "guestRoomFullTitle": "Room is full",
-      "guestRoomFullMessage": "This room is full. The host needs a bigger plan to let more people in.",
+      "gameTitle": "Unlock every game",
+      "roomFullTitle": "Your room is full",
+      "roomFullMessage": "A bigger plan makes space for more people.",
+      "guestRoomFullTitle": "This room is full",
+      "guestRoomFullMessage": "The host needs a bigger plan to let more people in.",
       "upgradeNow": "See plans",
       "benefits": {
-        "videoCalls": "Video + voice call while you watch"
+        "calls": "Video and voice calls",
+        "watch_time": "No daily limit",
+        "games": "Every game"
       },
-      "continueYearly": "Continue with yearly",
-      "continueMonthly": "Continue with monthly",
-      "payMonthly": "Or pay {price} monthly"
+      "yearly": "Yearly",
+      "monthly": "Monthly",
+      "coupleYearly": "Couple, yearly",
+      "coupleMonthly": "Couple, monthly",
+      "yearlyDetail": "a month, {amount} a year",
+      "monthlyDetail": "a month, stop any time",
+      "getCouple": "Get Couple"
     },
     "reconnectingBanner": "Reconnecting...",
     "connectionLostReload": "Couldn't reconnect. Please refresh the page.",
     "closePanel": "Hide chat",
     "addContent": "Change",
     "addContentLabel": "Change content",
-    "contentModalTitle": "Change what's playing",
-    "contentModalSubtitle": "Queue something new without stopping what is playing.",
-    "contentModalOwn": "Your own",
-    "contentModalAddToPlaylist": "Add to playlist",
-    "contentModalNoScreenShare": "Screen sharing is not available on this device.",
     "playLimit": {
       "title": "Your free minutes are up for today",
       "message": "You've used all {limit} free minutes for today. Couple has no daily limit, so you can keep playing now.",
@@ -380,7 +396,9 @@
       "stillFull": "Still full. Give it a moment, then try again.",
       "tryAgain": "Try again",
       "ownRoom": "Create your own room"
-    }
+    },
+    "inviteTitle": "Your room is ready",
+    "inviteText": "Send the link to your person."
   },
   "sync": {
     "enterUrl": "Paste your video URL here",
@@ -587,7 +605,6 @@
   },
   "auth": {
     "guestSignIn": {
-      "whatHappensNext": "What happens next",
       "connecting": "Connecting...",
       "connected": "Google account connected",
       "notNow": "Not now",
@@ -595,8 +612,7 @@
       "failedTitle": "Google sign-in failed",
       "failedBody": "Unable to continue with Google.",
       "hostTitle": "Sign in to host",
-      "hostDescription": "Hosting a watch party needs a full account. You can keep joining rooms as a guest — this is only for starting your own.",
-      "hostNextStep": "We'll sign you in with Google, then open your room right away.",
+      "hostDescription": "You can still join rooms as a guest.",
       "checkoutTitle": "Continue with Google",
       "checkoutDescription": "Checkout is only available for full accounts. Your guest session can browse pricing, but you'll need to continue with Google before payment.",
       "checkoutDescriptionSignedOut": "Sign in with Google to continue. It takes a few seconds, and you keep the plan you just picked.",
@@ -647,15 +663,16 @@
     "title": "Feedback",
     "helpUsImprove": "Help us improve",
     "topic": "Topic",
-    "descriptionPlaceholder": "Tell us what's on your mind...",
+    "descriptionPlaceholder": "What’s on your mind?",
     "topicMinLength": "Enter at least 3 characters for the topic.",
     "descriptionMinLength": "Enter at least 10 characters for the description.",
-    "sendFeedback": "Send Feedback",
+    "sendFeedback": "Send",
     "category": {
       "bug": "Bug",
-      "feature": "Feature",
+      "feature": "Idea",
       "other": "Other"
-    }
+    },
+    "windowTitle": "Tell us what you think"
   },
   "marketing": {
     "title": "Don't miss the discounts 💌",
@@ -1556,8 +1573,8 @@
       "lineMineNoTime": "You saved a moment · in Memories",
       "lineTheirsNoTime": "{name} saved a moment · in Memories",
       "tonight": "{time} together tonight",
-      "leaveTitle": "That was {time} together",
-      "leaveSub": "Saved to your memories. {name} sees it too.",
+      "leaveTitle": "{time} together",
+      "leaveSub": "Saved to your memories.",
       "momentsCount": {
         "one": "{count} saved moment",
         "other": "{count} saved moments"

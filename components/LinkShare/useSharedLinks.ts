@@ -36,25 +36,30 @@ const onlyThisVideo = (url: string, items: UrlMetadataResponseItem[]) => {
   return items.filter((item) => item.url.includes(videoId)).concat(items).slice(0, 1);
 };
 
-/** The links on /sync, kept in this browser. `links` is null until the stored ones are read. */
-export const useSharedLinks = () => {
+/**
+ * The links on /sync, kept in this browser. `links` is null until the stored ones are read.
+ * With `remember` off (the room's window) they start empty and are gone when it closes.
+ */
+export const useSharedLinks = (remember = true) => {
   const [getUrlMetadata] = useGetUrlMetadataMutation();
-  const [links, setLinks] = useState<SharedLink[] | null>(null);
+  const [links, setLinks] = useState<SharedLink[] | null>(remember ? null : []);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const linksRef = useRef(links);
 
-  useEffect(() => setLinks(readStored()), []);
+  useEffect(() => {
+    if (remember) setLinks(readStored());
+  }, [remember]);
 
   useEffect(() => {
     linksRef.current = links;
-    if (!links) return;
+    if (!links || !remember) return;
     const stored = links.filter((l) => !l.loading).map(({ url, platformId, metadata }) => ({ url, platformId, metadata }));
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
     } catch {
       // Private mode: they are only gone after a refresh.
     }
-  }, [links]);
+  }, [links, remember]);
 
   const lookUp = async (url: string): Promise<UrlMetadataResponseItem[]> => {
     const request = getUrlMetadata(url);

@@ -152,7 +152,7 @@ const Page = () => {
 
   const tRoom = useTranslations("room");
   const panelCollapsed = roomState.settings.panelCollapsed;
-  const { addPlaylistContent, handleScreenShareStopped } = usePlaylistActions();
+  const { addPlaylistContent } = usePlaylistActions();
   const contentModalOpen = roomState.settings.contentModal;
 
   /**
@@ -240,7 +240,6 @@ const Page = () => {
       <UpgradeSubscriptionModal
         isOpen={roomState.settings.upgradeSubscriptionModal}
         onClose={handleCloseUpgradeModal}
-        message={roomState.settings.upgradeSubscriptionMessage}
         // A per-session watch cap is a watch-time problem, so it gets the watch-limit copy and
         // the plan that removes it; analytics still records it under its own name.
         context={
@@ -256,7 +255,6 @@ const Page = () => {
       {/* Daily watch-limit block — non-dismissable, unlike the modal above */}
       <PlaybackBlockedModal
         isOpen={roomState.settings.isPlaybackBlocked}
-        limit={roomState.settings.playbackBlockedInfo?.limit ?? 0}
         variant={isActivityRoom ? "play" : "watch"}
       />
 
@@ -266,7 +264,6 @@ const Page = () => {
         open={contentModalOpen}
         onClose={() => dispatch(setContentModal({ open: false }))}
         onAddContent={addPlaylistContent}
-        onScreenShareStopped={handleScreenShareStopped}
       />
 
       <div ref={containerRef} className={`${appFixedViewportPageClass} relative h-[100dvh] overflow-hidden flex flex-col md:flex-row ${roomFrameClass}`}>

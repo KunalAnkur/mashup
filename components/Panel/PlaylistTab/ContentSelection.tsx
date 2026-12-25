@@ -5,21 +5,16 @@ import { LuFolderPlus, LuGamepad2, LuLink2, LuScreenShare } from "react-icons/lu
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import { useEffect, useRef, useState } from "react";
-import { canPlayUrl } from "@/types/ModalTypes/urlUtils";
 import { useFileContext } from "@/context/FileContext";
 import { ExtendedFile } from "@/utils/filePersistence";
 import { helper } from "@/utils";
 import { showError } from "@/utils/toast";
 import { useMediaStreamContext } from "@/context/MediaStreamContext";
-import { Playlist, UrlMetadata } from "@/types/storeTypes";
+import { Playlist } from "@/types/storeTypes";
 import { useTranslations } from "@/i18n/I18nProvider";
-import { AddUrlModal } from "../AddUrlModal";
 import { useScreenShareQualityControl, useScreenShareSupport } from "@/hooks";
 import { ScreenShareQualityPicker } from "@/components/UI/ScreenShareQualityPicker";
-import { useGameGallery } from "@/components/Games/useGameGallery";
-import { GamePickerModal } from "@/components/Modals/GamePickerModal";
-import { setUpgradeSubscriptionModal } from "@/lib/store/slices/roomSlice";
-import type { CatalogEntry } from "@movmash/arcade-client";
+import { setContentModal } from "@/lib/store/slices/roomSlice";
 import {
     choiceGridColumnsClass,
     choiceGridWideColumnsClass,
@@ -28,16 +23,6 @@ import {
     roomEmptyChoiceIconClass,
     roomEmptyChoiceLabelClass,
 } from "@/components/UI/classTokens";
-
-type UrlMetadataResponseItem = {
-    url: string;
-    title?: string;
-    description?: string;
-    thumbnail?: string;
-    author?: string;
-    siteName?: string;
-    link?: string;
-};
 
 // Column count is decided from the number of buttons — see choiceGridColumnsClass. The
 // panel is narrow at every viewport, so it never gets the one-row treatment the empty
@@ -62,29 +47,17 @@ type ContentSelectionProps = {
      * see roomEmptyChoiceClass.
      */
     variant?: "panel" | "hero";
-    /**
-     * Drops the "Play a game" tile. For the in-room content modal, which gives games a
-     * tab of their own — the tile there would be a second door to the same place, and it
-     * opens a modal on top of a modal to get through it.
-     */
-    showGameOption?: boolean;
 }
 const ContentSelection = ({
     onAddContent,
     onScreenShareStopped,
     variant = "panel",
-    showGameOption = true,
 }: ContentSelectionProps) => {
     const dispatch = useDispatch();
     const roomState = useSelector((state: RootState) => state.room);
     const isHost = roomState.host;
-    const [showGamePicker, setShowGamePicker] = useState(false);
     const [isSharingScreen, setIsSharingScreen] = useState(false);
     const [isAddingFiles, setIsAddingFiles] = useState(false);
-    const [isAddingUrls, setIsAddingUrls] = useState(false);
-    const [showAddUrlModal, setShowAddUrlModal] = useState(false);
-    const [urlInput, setUrlInput] = useState("");
-    const [urlError, setUrlError] = useState("");
     const authState = useSelector((state: RootState) => state.auth);
     const { stream, setStream, setScreenType } = useMediaStreamContext();
     const canScreenShare = useScreenShareSupport();
@@ -104,35 +77,8 @@ const ContentSelection = ({
         roomState.playlist.find((item) => item.selected)?.source === "screen";
     const t = useTranslations("sync");
     const tCommon = useTranslations("common");
-    const tToast = useTranslations("toast");
     const tStream = useTranslations("stream");
     const tGames = useTranslations("games");
-
-    const handleOpenAddUrlModal = () => {
-        if (!isHost || !roomState.roomId) return;
-        setShowAddUrlModal(true);
-        setUrlInput("");
-        setUrlError("");
-    }
-
-    const handleCloseAddUrlModal = () => {
-        setShowAddUrlModal(false);
-        setUrlInput("");
-        setUrlError("");
-    }
-
-    const handleUrlInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setUrlInput(e.target.value);
-        setUrlError("");
-    }
-
-    const handleUrlInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === "Enter" && !urlError && urlInput.trim()) {
-            handleAddUrl();
-        } else if (e.key === "Escape") {
-            handleCloseAddUrlModal();
-        }
-    }
 
     // Functions related to adding content
 
@@ -311,167 +257,6 @@ const ContentSelection = ({
         }
     }
 
-    const handleAddUrl = async () => {
-        if (!isHost || !roomState.roomId) return;
-        const rawUrl = urlInput.trim();
-        if (!rawUrl) {
-            setUrlError(tToast("pleaseEnterUrl"));
-            return;
-        }
-        if (!canPlayUrl(rawUrl)) {
-            setUrlError(tToast("invalidUrl"));
-            return;
-        }
-        setIsAddingUrls(true);
-        setUrlError("");
-        try {
-            // Check if it's a YouTube Mix playlist (RD) - these should only add the first video
-            let isMixPlaylist = false;
-            try {
-                const urlObj = new URL(rawUrl);
-                const playlistId = urlObj.searchParams.get("list");
-                if (playlistId && playlistId.startsWith("RD")) {
-                    isMixPlaylist = true;
-                }
-            } catch {
-                // Ignore URL parsing errors
-            }
-
-            // Fetch metadata (and possible playlist) from backend
-            const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-            const token = authState.token;
-
-            const response = await fetch(`${baseUrl}/api/v1/url/metadata`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    ...(token && { Authorization: `Bearer ${token}` }),
-                },
-                body: JSON.stringify({ url: rawUrl }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                const message =
-                    data?.message ||
-                    data?.error ||
-                    `Failed to fetch metadata: ${response.statusText}`;
-                setUrlError(message);
-                return;
-            }
-
-            const metadataItems = Array.isArray(data.data)
-                ? (data.data as UrlMetadataResponseItem[])
-                : [];
-            const primaryItem = metadataItems[0];
-
-            // Determine URLs to add
-            let urlsToAdd: string[] = [];
-            
-            if (metadataItems.length > 0 && !isMixPlaylist) {
-                // If backend returned playlist items, add all of them.
-                urlsToAdd = metadataItems.map((item) => item.url);
-            } else {
-                // For single URLs and Mix playlists, use the normalized backend URL if available.
-                urlsToAdd = [primaryItem?.url || rawUrl];
-            }
-
-            // Create Playlist items for all URLs
-            const playlistEntries: Playlist[] = urlsToAdd.map((url, index) => {
-                let metadata: UrlMetadata = {};
-                if (metadataItems.length > 0 && !isMixPlaylist && metadataItems[index]) {
-                    const item = metadataItems[index];
-                    metadata = {
-                        ...(item.title && { title: item.title }),
-                        ...(item.description && { description: item.description }),
-                        thumbnail: item.thumbnail || null,
-                        ...(item.author && { author: item.author }),
-                    };
-                } else {
-                    // For single URL or Mix, use the first returned metadata item.
-                    metadata = {
-                        ...(primaryItem?.title && { title: primaryItem.title }),
-                        ...(primaryItem?.description && { description: primaryItem.description }),
-                        thumbnail: primaryItem?.thumbnail || null,
-                        ...(primaryItem?.author && { author: primaryItem.author }),
-                        ...(primaryItem?.siteName && !primaryItem?.author && { author: primaryItem.siteName }),
-                    };
-                }
-
-                return {
-                    id: crypto.randomUUID(),
-                    type: "sync",
-                    source: "url",
-                    link: url,
-                    selected: false,
-                    onlyAudio: false,
-                    metadata,
-                };
-            });
-
-            // call the function here with all playlist items
-            onAddContent(playlistEntries, "url");
-            handleCloseAddUrlModal();
-        } catch (error: unknown) {
-            console.error("error", error);
-            const errorMessage =
-                error instanceof Error
-                    ? error.message
-                    : typeof error === "object" &&
-                        error !== null &&
-                        "error" in error &&
-                        typeof (error as { error?: string }).error === "string"
-                      ? (error as { error?: string }).error || tToast("failedToAddUrl")
-                      : tToast("failedToAddUrl");
-            setUrlError(errorMessage);
-        } finally {
-            setIsAddingUrls(false);
-        }
-    }
-
-    // The same catalogue the /games page and the home strip use. Only `games` is taken:
-    // the hook's `play` opens a NEW room, which is the opposite of what is wanted here,
-    // and its `opening` flag is set by that same call — so it would never move for us.
-    const { games } = useGameGallery();
-    const [startingGame, setStartingGame] = useState<string | null>(null);
-
-    /**
-     * Starting a game in the room that already exists.
-     *
-     * A game is a playlist entry like any other — type "activity", with the game id in
-     * `link` — so this goes through the same onAddContent path as a URL or a file, and
-     * reaches guests by the same broadcast. The room switches surface on its own: it
-     * decides it is an activity room from the presence of that entry.
-     */
-    const handlePickGame = (entry: CatalogEntry) => {
-        if (!isHost || !roomState.roomId) return;
-
-        if (entry.requiresUpgrade) {
-            // The room's own modal, not /pricing: the host is mid-session with guests in
-            // here, and navigating away to a pricing page abandons them.
-            setShowGamePicker(false);
-            dispatch(setUpgradeSubscriptionModal({ open: true, context: "games" }));
-            return;
-        }
-
-        setStartingGame(entry.gameId);
-
-        const gameItem: Playlist = {
-            id: crypto.randomUUID(),
-            type: "activity",
-            source: "game",
-            link: entry.gameId,
-            selected: true,
-            onlyAudio: false,
-            metadata: { title: entry.title },
-        };
-
-        onAddContent([gameItem], "game");
-        setShowGamePicker(false);
-        setStartingGame(null);
-    };
-
     const isHero = variant === "hero";
 
     const toolbarButtons = [
@@ -479,9 +264,9 @@ const ContentSelection = ({
             key: "url",
             label: t("addUrl"),
             busyLabel: t("loading"),
-            disabled: isAddingUrls,
-            busy: isAddingUrls,
-            onClick: handleOpenAddUrlModal,
+            disabled: false,
+            busy: false,
+            onClick: () => dispatch(setContentModal({ open: true, section: "link" })),
             icon: <LuLink2 size={14} className="text-pink-400 md:w-4 md:h-4" />,
             heroIcon: <LuLink2 size={19} className="text-pink-400" />,
             spinnerClassName: "border-pink-300/30 border-t-pink-300",
@@ -508,27 +293,23 @@ const ContentSelection = ({
             heroIcon: <LuScreenShare size={19} className="text-cyan-300" />,
             spinnerClassName: "border-cyan-200/30 border-t-cyan-200",
         }]: []),
-        ...(showGameOption ? [{
+        {
             key: "game",
             label: tGames("roomPickerAction"),
             busyLabel: tGames("starting"),
-            disabled: startingGame !== null,
-            busy: startingGame !== null,
-            onClick: () => setShowGamePicker(true),
+            disabled: false,
+            busy: false,
+            onClick: () => dispatch(setContentModal({ open: true, section: "game" })),
             icon: <LuGamepad2 size={14} className="text-emerald-300 md:w-4 md:h-4" />,
             heroIcon: <LuGamepad2 size={19} className="text-emerald-300" />,
             spinnerClassName: "border-emerald-200/30 border-t-emerald-200",
-        }] : []),
+        },
     ];
 
     return (
         <>
-        {/* The panel's own copy of these four is commented out, not deleted: the same
-            component still draws them in the player's empty state and in the "Your own"
-            tab of the Change-content modal, which is where adding things lives now. A
-            second set in the panel was the same four buttons a scroll apart.
-
-            To bring them back in the panel, drop `isHero &&` from the line below. */}
+        {/* Only in the player's empty state. Once something plays, adding lives in the
+            "Change content" window, so the panel keeps no copy of these four. */}
         {isHero && isHost && (
             <div
                 className={
@@ -568,24 +349,6 @@ const ContentSelection = ({
                 className={contentSelectionQualityRowClass}
             />
         )}
-            <GamePickerModal
-                open={showGamePicker}
-                onClose={() => setShowGamePicker(false)}
-                games={games}
-                opening={startingGame}
-                onPick={handlePickGame}
-            />
-
-            <AddUrlModal
-                isOpen={showAddUrlModal}
-                urlInput={urlInput}
-                urlError={urlError}
-                isAdding={isAddingUrls}
-                onClose={handleCloseAddUrlModal}
-                onUrlInputChange={handleUrlInputChange}
-                onUrlInputKeyDown={handleUrlInputKeyDown}
-                onAddUrl={handleAddUrl}
-            />
         </>
     );
 };

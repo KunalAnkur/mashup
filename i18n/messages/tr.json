@@ -216,7 +216,6 @@
       "tab": "Ayarlar"
     },
     "leaveParty": "Partiden Ayrıl?",
-    "leavePartyMessage": "Bu partiden ayrılmak istediğinizden emin misiniz? Tekrar katılmak için oda ID'sine ihtiyacınız olacak.",
     "stay": "Kal",
     "leave": "Ayrıl",
     "activelyImproving": "Aktif Olarak Geliştiriliyor",
@@ -228,16 +227,27 @@
       "upgrade": "Yükselt",
       "nudgeTitle": "Bugün {minutes} dakika kaldı",
       "nudgeMessage": "Kesintisiz izlemeye devam etmek için şimdi yükseltin."
-    }
+    },
+    "leaveRoom": "Odadan ayrılıyor musun?",
+    "leaveRoomMessage": "Aynı bağlantıyla geri dönebilirsin."
   },
   "room": {
+    "content": {
+      "link": "Bağlantı",
+      "linkShort": "Bağlantı",
+      "file": "Film dosyası",
+      "fileShort": "Film",
+      "screen": "Ekranım",
+      "screenShort": "Ekran",
+      "game": "Oyun",
+      "gameShort": "Oyun",
+      "playTogether": "Birlikte oynayın",
+      "addToPlaylist": "Listeye ekle",
+      "playNow": "Şimdi oynat",
+      "dropHint": "ya da buraya bırak"
+    },
     "clickToUnmute": "Sesi açmak için tıkla",
     "tapToUnmute": "Sesi açmak için dokun",
-    "yourWatchPartyReady": "İzleme partiniz hazır!",
-    "invitedToWatchParty": "Movmash'ta bir izleme partisine davet edildiniz",
-    "invitedBy": "Movmash'ta {host} tarafından bir izleme partisine davet edildiniz",
-    "inviteFriendsToStart": "Birlikte izlemeye başlamak için arkadaşlarınızı davet edin",
-    "watchVideosTogether": "Videoları mükemmel senkronizasyonla birlikte izleyin",
     "copyInviteLink": "Davet Bağlantısını Kopyala",
     "joinRoom": "Odaya Katıl",
     "joinMyWatchParty": "İzleme partime katıl!",
@@ -248,8 +258,14 @@
       "viewerTitle": "Oynatma duraklatıldı",
       "viewerMessage": "Oda sahibi bugünkü {limit} ücretsiz dakikasını kullandı. Oynatma, o yükseltme yaptığı anda ya da dakikalar yenilendiğinde devam eder.",
       "gotIt": "Anladım",
-      "resetsAt": "Ücretsiz dakikaların yenilenme saati: {time}",
-      "notNow": "Şimdi değil"
+      "notNow": "Şimdi değil",
+      "windowTitle": "Bugünlük bu kadar",
+      "windowText": "Ücretsiz dakikaların {time} itibarıyla yenilenir. Couple’da günlük sınır yok.",
+      "keepWatching": "İzlemeye devam et",
+      "keepPlaying": "Oynamaya devam et",
+      "breakTitle": "Kısa bir mola",
+      "breakText": "{name} bugünkü ücretsiz dakikalarını bitirdi. Dakikalar {time} itibarıyla ya da {name} planını yükseltince geri gelir.",
+      "breakTextHost": "Oda sahibinin ücretsiz dakikaları bitti. Dakikalar {time} itibarıyla ya da oda sahibi planını yükseltince geri gelir."
     },
     "callUpsell": {
       "title": "Görüntülü ve sesli arama",
@@ -283,34 +299,34 @@
       "seeAll": "Hepsini gör"
     },
     "upgrade": {
-      "callsTitle": "Görüntülü arama ekle",
+      "callsTitle": "İzlerken birbirinizi görün",
       "callsMessage": "Görüntülü ve sesli aramalar Couple ve Crowd planlarıyla gelir. Bu odada açmak için yükselt.",
-      "watchLimitTitle": "Daha fazla izleme süresi",
+      "watchLimitTitle": "Sınırsız izle",
       "watchLimitMessage": "Bu oda, oda sahibinin günlük izleme sınırına bağlıdır. Couple ve Crowd bu sınırı kaldırır, böylece başladığın şeyi bitirebilirsin.",
-      "gameTitle": "Bu oyunun kilidini aç",
-      "gameMessage": "Bu oyun Couple ve Crowd planlarıyla birlikte gelir. Bu odada oynamak için planını yükselt.",
-      "roomFullTitle": "Planını yükselt",
-      "roomFullMessage": "Odan katılımcı sınırına ulaştı. Daha büyük bir plan ile daha fazla kişiyle izleme partisi düzenleyebilirsin.",
-      "guestRoomFullTitle": "Oda dolu",
-      "guestRoomFullMessage": "Bu oda dolu. Daha fazla kişinin katılması için oda sahibinin daha büyük bir plana ihtiyacı var.",
+      "gameTitle": "Tüm oyunların kilidini aç",
+      "roomFullTitle": "Odan dolu",
+      "roomFullMessage": "Daha büyük bir plan daha fazla kişiye yer açar.",
+      "guestRoomFullTitle": "Bu oda dolu",
+      "guestRoomFullMessage": "Daha fazla kişinin katılması için oda sahibinin daha büyük bir plana ihtiyacı var.",
       "upgradeNow": "Planları gör",
       "benefits": {
-        "videoCalls": "İzlerken görüntülü + sesli arama"
+        "calls": "Görüntülü ve sesli arama",
+        "watch_time": "Günlük sınır yok",
+        "games": "Tüm oyunlar"
       },
-      "continueYearly": "Yıllık ile devam et",
-      "continueMonthly": "Aylık ile devam et",
-      "payMonthly": "Ya da aylık {price} öde"
+      "yearly": "Yıllık",
+      "monthly": "Aylık",
+      "coupleYearly": "Couple, yıllık",
+      "coupleMonthly": "Couple, aylık",
+      "yearlyDetail": "ayda, yılda {amount}",
+      "monthlyDetail": "ayda, istediğin zaman bırak",
+      "getCouple": "Couple’a geç"
     },
     "reconnectingBanner": "Yeniden bağlanılıyor...",
     "connectionLostReload": "Yeniden bağlanılamadı. Lütfen sayfayı yenileyin.",
     "closePanel": "Sohbeti gizle",
     "addContent": "Değiştir",
     "addContentLabel": "İçeriği değiştir",
-    "contentModalTitle": "Oynatılanı değiştir",
-    "contentModalSubtitle": "Oynatılanı durdurmadan yeni bir şey sıraya al.",
-    "contentModalOwn": "Kendi içeriğin",
-    "contentModalAddToPlaylist": "Listeye ekle",
-    "contentModalNoScreenShare": "Ekran paylaşımı bu cihazda kullanılamıyor.",
     "playLimit": {
       "title": "Bugünkü ücretsiz dakikaların doldu",
       "message": "Bugünkü {limit} ücretsiz dakikanın tamamını kullandın. Couple'da günlük sınır yok, hemen oynamaya devam edebilirsin.",
@@ -380,7 +396,9 @@
       "stillFull": "Hâlâ dolu. Biraz bekleyip tekrar dene.",
       "tryAgain": "Tekrar dene",
       "ownRoom": "Kendi odanı kur"
-    }
+    },
+    "inviteTitle": "Odan hazır",
+    "inviteText": "Bağlantıyı sevdiğin kişiye gönder."
   },
   "sync": {
     "enterUrl": "Video URL'nizi buraya yapıştırın",
@@ -587,7 +605,6 @@
   },
   "auth": {
     "guestSignIn": {
-      "whatHappensNext": "Sırada ne var",
       "connecting": "Bağlanıyor...",
       "connected": "Google hesabı bağlandı",
       "notNow": "Şimdi değil",
@@ -595,8 +612,7 @@
       "failedTitle": "Google ile giriş başarısız",
       "failedBody": "Google ile devam edilemedi.",
       "hostTitle": "Oda açmak için giriş yap",
-      "hostDescription": "İzleme partisi başlatmak için tam bir hesap gerekir. Odalara misafir olarak katılmaya devam edebilirsin — bu yalnızca kendi odanı açmak için.",
-      "hostNextStep": "Seni Google ile oturum açtıracağız, ardından odanı hemen açacağız.",
+      "hostDescription": "Odalara misafir olarak katılmaya devam edebilirsin.",
       "checkoutTitle": "Google ile devam et",
       "checkoutDescription": "Ödeme yalnızca tam hesaplar için kullanılabilir. Misafir oturumunla fiyatlara göz atabilirsin, ancak ödemeden önce Google ile devam etmen gerekir.",
       "checkoutDescriptionSignedOut": "Devam etmek için Google ile giriş yap. Birkaç saniye sürer ve az önce seçtiğin plan korunur.",
@@ -647,15 +663,16 @@
     "title": "Geri Bildirim",
     "helpUsImprove": "Gelişmemize yardımcı olun",
     "topic": "Konu",
-    "descriptionPlaceholder": "Bize düşüncelerinizi söyleyin...",
+    "descriptionPlaceholder": "Aklında ne var?",
     "topicMinLength": "Konu için en az 3 karakter girin.",
     "descriptionMinLength": "Açıklama için en az 10 karakter girin.",
-    "sendFeedback": "Geri Bildirim Gönder",
+    "sendFeedback": "Gönder",
     "category": {
       "bug": "Hata",
-      "feature": "Özellik",
+      "feature": "Fikir",
       "other": "Diğer"
-    }
+    },
+    "windowTitle": "Ne düşündüğünü söyle"
   },
   "marketing": {
     "title": "İndirimleri kaçırma 💌",
@@ -1556,8 +1573,8 @@
       "lineMineNoTime": "Bir an kaydettin · Anılarda",
       "lineTheirsNoTime": "{name} bir an kaydetti · Anılarda",
       "tonight": "Bu gece {time} birlikte",
-      "leaveTitle": "{time} birlikte geçti",
-      "leaveSub": "Anılarınıza kaydedildi. {name} de görüyor.",
+      "leaveTitle": "{time} birlikte",
+      "leaveSub": "Anılarınıza kaydedildi.",
       "momentsCount": {
         "one": "{count} kaydedilen an",
         "other": "{count} kaydedilen an"

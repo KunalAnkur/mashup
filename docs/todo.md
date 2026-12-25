@@ -24,6 +24,9 @@ Bigger jobs get a plan in `docs/plans/`.
 - Room chat: in a full chat the typing dots sit just below the visible part. Scrolling to them makes the list jump when they go, so they need a fixed place (2026-12-25).
 - Room: the nine pictures in `public/assets/room/` can move to asset.movmash.com like the other artwork (`roomArt` in `constants/assets.ts`).
 - Delete dead `utils/playerState.tsx` (its text is now in `room.empty`, found 2026-12-25).
+- Delete dead `components/Panel/AddUrlModal.tsx` and `components/Modals/GamePickerModal.tsx` (and the `gamePicker*Class` tokens): Change content replaced both (2026-12-25, waiting for Ankur's OK).
+- `upgradeSubscriptionMessage` in `roomSlice` is written but not shown any more: the server's text was English only and spoke of a "Premium" plan (2026-12-25).
+- The 9 pictures in `public/assets/room/windows/` can move to asset.movmash.com too (`roomWindowArt`).
 - Our space partner changes reach the other side by polling (15–30 s), not live. A socket event would make them instant (2026-12-22).
 
 ## Product backlog (moved from Zümra's MOVMASH.md §7 on 2026-12-22, written 2026-07, not all re-checked)

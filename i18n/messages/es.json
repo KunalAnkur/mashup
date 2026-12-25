@@ -216,7 +216,6 @@
       "tab": "Ajustes"
     },
     "leaveParty": "¿Dejar la Fiesta?",
-    "leavePartyMessage": "¿Estás seguro de que quieres dejar esta fiesta? Necesitarás el ID de la sala para volver a unirte.",
     "stay": "Quedarse",
     "leave": "Salir",
     "activelyImproving": "Mejorando Activamente",
@@ -228,16 +227,27 @@
       "upgrade": "Actualizar",
       "nudgeTitle": "Quedan {minutes} minutos hoy",
       "nudgeMessage": "Actualiza ahora para seguir viendo sin interrupciones."
-    }
+    },
+    "leaveRoom": "¿Salir de la sala?",
+    "leaveRoomMessage": "Puedes volver con el mismo enlace."
   },
   "room": {
+    "content": {
+      "link": "Un enlace",
+      "linkShort": "Enlace",
+      "file": "Una película",
+      "fileShort": "Película",
+      "screen": "Mi pantalla",
+      "screenShort": "Pantalla",
+      "game": "Un juego",
+      "gameShort": "Juego",
+      "playTogether": "Jueguen juntos",
+      "addToPlaylist": "Añadir a la lista",
+      "playNow": "Reproducir ya",
+      "dropHint": "o suéltala aquí"
+    },
     "clickToUnmute": "Haz clic para activar el sonido",
     "tapToUnmute": "Toca para activar el sonido",
-    "yourWatchPartyReady": "¡Tu fiesta de visualización está lista!",
-    "invitedToWatchParty": "Has sido invitado a una fiesta de visualización en Movmash",
-    "invitedBy": "Has sido invitado a una fiesta de visualización en Movmash por {host}",
-    "inviteFriendsToStart": "Invita a amigos para comenzar a ver juntos",
-    "watchVideosTogether": "Mira videos juntos en perfecta sincronización",
     "copyInviteLink": "Copiar Enlace de Invitación",
     "joinRoom": "Unirse a la Sala",
     "joinMyWatchParty": "¡Únete a mi fiesta de visualización!",
@@ -248,8 +258,14 @@
       "viewerTitle": "Reproducción pausada",
       "viewerMessage": "El anfitrión ha usado sus {limit} minutos gratis de hoy. La reproducción se reanudará en cuanto mejore su plan, o cuando vuelvan los minutos.",
       "gotIt": "Entendido",
-      "resetsAt": "Los minutos gratis vuelven a las {time}",
-      "notNow": "Ahora no"
+      "notNow": "Ahora no",
+      "windowTitle": "Eso es todo por hoy",
+      "windowText": "Tus minutos gratis vuelven a las {time}. Couple no tiene límite diario.",
+      "keepWatching": "Seguir viendo",
+      "keepPlaying": "Seguir jugando",
+      "breakTitle": "Una pequeña pausa",
+      "breakText": "A {name} se le acabaron los minutos gratis. Vuelven a las {time}, o en cuanto {name} mejore su plan.",
+      "breakTextHost": "Al anfitrión se le acabaron los minutos gratis. Vuelven a las {time}, o en cuanto mejore su plan."
     },
     "callUpsell": {
       "title": "Llamadas de video y audio",
@@ -283,34 +299,34 @@
       "seeAll": "Ver todos"
     },
     "upgrade": {
-      "callsTitle": "Añade videollamadas",
+      "callsTitle": "Véanse mientras miran",
       "callsMessage": "Las llamadas de video y voz vienen con los planes Couple y Crowd. Mejora tu plan para activarlas en esta sala.",
-      "watchLimitTitle": "Más tiempo de visualización",
+      "watchLimitTitle": "Mira sin límite",
       "watchLimitMessage": "Esta sala usa el límite diario de visualización del anfitrión. Couple y Crowd lo eliminan, así puedes terminar lo que empezaste.",
-      "gameTitle": "Desbloquea este juego",
-      "gameMessage": "Este juego viene con los planes Couple y Crowd. Mejora tu plan para jugarlo en esta sala.",
-      "roomFullTitle": "Mejora tu plan",
-      "roomFullMessage": "Tu sala alcanzó su límite de participantes. Un plan mayor te permite organizar fiestas con más gente.",
-      "guestRoomFullTitle": "La sala está llena",
-      "guestRoomFullMessage": "Esta sala está llena. El anfitrión necesita un plan mayor para dejar entrar a más gente.",
+      "gameTitle": "Desbloquea todos los juegos",
+      "roomFullTitle": "Tu sala está llena",
+      "roomFullMessage": "Un plan mayor hace sitio para más gente.",
+      "guestRoomFullTitle": "Esta sala está llena",
+      "guestRoomFullMessage": "El anfitrión necesita un plan mayor para dejar entrar a más gente.",
       "upgradeNow": "Ver planes",
       "benefits": {
-        "videoCalls": "Videollamada + voz mientras ves"
+        "calls": "Videollamadas y llamadas de voz",
+        "watch_time": "Sin límite diario",
+        "games": "Todos los juegos"
       },
-      "continueYearly": "Continuar con el plan anual",
-      "continueMonthly": "Continuar con el plan mensual",
-      "payMonthly": "O paga {price} al mes"
+      "yearly": "Anual",
+      "monthly": "Mensual",
+      "coupleYearly": "Couple, anual",
+      "coupleMonthly": "Couple, mensual",
+      "yearlyDetail": "al mes, {amount} al año",
+      "monthlyDetail": "al mes, cancela cuando quieras",
+      "getCouple": "Obtener Couple"
     },
     "reconnectingBanner": "Reconectando...",
     "connectionLostReload": "No se pudo reconectar. Actualiza la página.",
     "closePanel": "Ocultar chat",
     "addContent": "Cambiar",
     "addContentLabel": "Cambiar contenido",
-    "contentModalTitle": "Cambia lo que se reproduce",
-    "contentModalSubtitle": "Pon algo nuevo en cola sin detener lo que se reproduce.",
-    "contentModalOwn": "Lo tuyo",
-    "contentModalAddToPlaylist": "Añadir a la lista",
-    "contentModalNoScreenShare": "Compartir pantalla no está disponible en este dispositivo.",
     "playLimit": {
       "title": "Se acabaron tus minutos gratis de hoy",
       "message": "Has usado tus {limit} minutos gratis de hoy. Couple no tiene límite diario, así que puedes seguir jugando ahora.",
@@ -380,7 +396,9 @@
       "stillFull": "Sigue llena. Espera un momento e inténtalo de nuevo.",
       "tryAgain": "Intentar de nuevo",
       "ownRoom": "Crear tu propia sala"
-    }
+    },
+    "inviteTitle": "Tu sala está lista",
+    "inviteText": "Envía el enlace a tu persona favorita."
   },
   "sync": {
     "enterUrl": "Pega la URL de tu video aquí",
@@ -588,7 +606,6 @@
   },
   "auth": {
     "guestSignIn": {
-      "whatHappensNext": "Qué sucede después",
       "connecting": "Conectando...",
       "connected": "Cuenta de Google conectada",
       "notNow": "Ahora no",
@@ -596,8 +613,7 @@
       "failedTitle": "Error al iniciar sesión con Google",
       "failedBody": "No se pudo continuar con Google.",
       "hostTitle": "Inicia sesión para crear una sala",
-      "hostDescription": "Crear una fiesta de visualización requiere una cuenta completa. Puedes seguir uniéndote a salas como invitado — esto es solo para crear la tuya.",
-      "hostNextStep": "Te conectaremos con Google y abriremos tu sala de inmediato.",
+      "hostDescription": "Puedes seguir entrando a salas como invitado.",
       "checkoutTitle": "Continuar con Google",
       "checkoutDescription": "El pago solo está disponible para cuentas completas. Tu sesión de invitado puede ver los precios, pero necesitarás continuar con Google antes de pagar.",
       "checkoutDescriptionSignedOut": "Inicia sesión con Google para continuar. Tarda unos segundos y conservas el plan que acabas de elegir.",
@@ -648,15 +664,16 @@
     "title": "Comentarios",
     "helpUsImprove": "Ayúdanos a mejorar",
     "topic": "Tema",
-    "descriptionPlaceholder": "Cuéntanos qué piensas...",
+    "descriptionPlaceholder": "¿Qué tienes en mente?",
     "topicMinLength": "Ingresa al menos 3 caracteres para el tema.",
     "descriptionMinLength": "Ingresa al menos 10 caracteres para la descripción.",
-    "sendFeedback": "Enviar Comentarios",
+    "sendFeedback": "Enviar",
     "category": {
       "bug": "Error",
-      "feature": "Característica",
+      "feature": "Idea",
       "other": "Otro"
-    }
+    },
+    "windowTitle": "Cuéntanos qué piensas"
   },
   "marketing": {
     "title": "No te pierdas los descuentos 💌",
@@ -1567,8 +1584,8 @@
       "lineMineNoTime": "Guardaste un momento · en Recuerdos",
       "lineTheirsNoTime": "{name} guardó un momento · en Recuerdos",
       "tonight": "{time} juntos esta noche",
-      "leaveTitle": "Fueron {time} juntos",
-      "leaveSub": "Guardado en sus recuerdos. {name} también lo ve.",
+      "leaveTitle": "{time} juntos",
+      "leaveSub": "Guardado en sus recuerdos.",
       "momentsCount": {
         "one": "{count} momento guardado",
         "many": "{count} momentos guardados",

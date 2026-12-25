@@ -112,14 +112,16 @@ interface ReadyTileProps {
   active: boolean;
   onSelect: () => void;
   onRemove: () => void;
+  /** Only the picture (the room's window, where the name is on the big picture). */
+  compact?: boolean;
 }
 
-export const ReadyTile = ({ name, thumbnail, icon, badge, active, onSelect, onRemove }: ReadyTileProps) => {
+export const ReadyTile = ({ name, thumbnail, icon, badge, active, onSelect, onRemove, compact = false }: ReadyTileProps) => {
   const tStream = useTranslations("stream");
   const [failedPicture, setFailedPicture] = useState<string | null>(null);
   const hasPicture = !!thumbnail && thumbnail !== failedPicture;
   return (
-    <li className={`${TILE_WIDTH} relative`}>
+    <li className={`${compact ? "w-[104px] shrink-0 lg:w-[112px]" : TILE_WIDTH} relative`}>
       <button
         type="button"
         onClick={onSelect}
@@ -145,7 +147,7 @@ export const ReadyTile = ({ name, thumbnail, icon, badge, active, onSelect, onRe
             </span>
           )}
         </span>
-        <span dir="auto" className="w-full truncate">
+        <span dir="auto" className={compact ? "sr-only" : "w-full truncate"}>
           {name}
         </span>
       </button>

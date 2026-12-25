@@ -20,8 +20,13 @@ import {
 import { contentName } from "@/utils/filePlaylist";
 import { trackOurSpace } from "@/lib/analytics";
 import { formatVideoTime } from "@/utils/timeFormatter";
-import { modalBrandActionButtonClass } from "@/components/UI/Modal";
-import { roomBarPillButtonClass } from "@/components/UI/classTokens";
+import { PictureModal } from "@/components/UI/PictureModal";
+import {
+  pictureModalPrimaryButtonClass,
+  pictureModalTextButtonClass,
+  roomBarPillButtonClass,
+} from "@/components/UI/classTokens";
+import { roomWindowArt } from "@/constants/assets";
 import { useRoomTogether } from "./RoomStreakBar";
 import { Art } from "./OurSpaceWatchlist";
 import { FLAME_PATH, hoursMinutesText, useSourceLabel } from "./OurSpaceTogether";
@@ -578,19 +583,19 @@ export const nightForLeaveWindow = (night: RoomNight | null) =>
   night && night.memory_id && night.seconds >= 10 * 60 ? night : null;
 
 /**
- * "That was 1h 12m together": what was saved, a way to fix its name, the streak, and the way back
- * to Our space. In place of "Leave Party?" for a linked couple after 10 minutes together.
+ * "1h 12m together": what was saved, a way to fix its name, the streak, and the way back to
+ * Our space. In place of "Leave the room?" for a linked couple after 10 minutes together.
  */
 export function CoupleLeaveWindow({
+  open,
   night,
   streak,
-  partnerName,
   onLeave,
   onStay,
 }: {
+  open: boolean;
   night: RoomNight;
   streak: number;
-  partnerName: string;
   onLeave: () => void;
   onStay: () => void;
 }) {
@@ -598,13 +603,13 @@ export function CoupleLeaveWindow({
   const locale = useLocale();
   const sourceLabel = useSourceLabel();
   const { roomId } = useRoomContext();
+  const poster = useSelector((state: RootState) => state.room.playlist.find((item) => item.selected)?.metadata?.thumbnail);
   const [nameNight, { isLoading }] = useNameNightMutation();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(night.title || night.auto_title || "");
   const [failed, setFailed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const pencilRef = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
 
   useEffect(() => {
     if (editing) {
@@ -616,10 +621,7 @@ export function CoupleLeaveWindow({
   const name = night.title || night.auto_title || sourceLabel(night.source_type) || "";
   const plural = (key: "momentsCount" | "daysInRow", count: number) =>
     t(`${key}.${new Intl.PluralRules(locale).select(count)}`, { count });
-  const how = sourceLabel(night.source_type);
-  const details = [how && how.charAt(0).toLocaleUpperCase(locale) + how.slice(1), night.moments.length ? `★ ${plural("momentsCount", night.moments.length)}` : null]
-    .filter(Boolean)
-    .join(" · ");
+  const moments = night.moments.length ? `★ ${plural("momentsCount", night.moments.length)}` : null;
 
   const saveName = async () => {
     if (!roomId) return;
@@ -640,26 +642,43 @@ export function CoupleLeaveWindow({
   };
 
   return (
-    <div className="px-6 pb-5 pt-7 text-center text-[#f4f4f5] md:px-7" role="document" aria-labelledby={titleId}>
-      <div className="text-[34px] leading-none" aria-hidden="true">
-        🎬
-      </div>
-      <h2 id={titleId} className="mt-2 text-xl font-bold md:text-[22px]">
-        {t("leaveTitle", { time: hoursMinutesText(locale, night.seconds) })}
-      </h2>
-      <p className="mt-1.5 text-sm text-[#9c9c9c]">{t("leaveSub", { name: partnerName })}</p>
-
-      <div className="mb-1.5 mt-5 flex items-center gap-3 rounded-[14px] bg-[#1a1a1d] p-3 text-start">
-        <span
-          className="flex h-[58px] w-[58px] shrink-0 -rotate-[4deg] rounded-lg bg-white p-1 pb-3 shadow-[0_6px_14px_rgba(0,0,0,0.35)]"
-          aria-hidden="true"
-        >
-          <span className="flex flex-1 items-center justify-center rounded-[3px] bg-gradient-to-br from-[#2b1830] via-[#4a1f3f] to-[#7a2d4f]">
-            <svg width="18" height="18" viewBox="0 0 24 24">
+    <PictureModal
+      open={open}
+      onClose={onStay}
+      look="top"
+      art={roomWindowArt.together}
+      showClose={false}
+      closeOnBackdropClick={false}
+      closeOnEscape={false}
+      overlayClassName="leave-modal"
+      title={t("leaveTitle", { time: hoursMinutesText(locale, night.seconds) })}
+      text={t("leaveSub")}
+      actions={
+        <>
+          <button type="button" onClick={onLeave} className={pictureModalPrimaryButtonClass}>
+            <LuHeart size={17} aria-hidden="true" />
+            {t("backToOurSpace")}
+          </button>
+          <button type="button" onClick={onStay} className={pictureModalTextButtonClass}>
+            {t("stay")}
+          </button>
+        </>
+      }
+    >
+      <div className="mt-5 flex items-center gap-3.5 rounded-[18px] bg-white/[0.055] p-2.5 text-start">
+        {poster ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={poster} alt="" className="h-[54px] w-[74px] shrink-0 rounded-xl object-cover" />
+        ) : (
+          <span
+            className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-xl bg-orange-400/[0.14]"
+            aria-hidden="true"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24">
               <path fill="#fb923c" d={FLAME_PATH} />
             </svg>
           </span>
-        </span>
+        )}
         <div className="min-w-0 flex-1">
           {editing ? (
             <form
@@ -685,15 +704,21 @@ export function CoupleLeaveWindow({
                 onBlur={() => void saveName()}
                 disabled={isLoading}
                 aria-label={t("rename")}
-                className="w-full rounded-lg bg-[#232327] px-2 py-1 text-[15px] font-bold text-white outline-none ring-1 ring-inset ring-pink-300/50"
+                className="w-full rounded-lg bg-white/[0.09] px-2 py-1 text-base font-semibold text-dashText outline-none ring-2 ring-inset ring-pink-500/60"
               />
             </form>
           ) : (
-            <b className="block truncate text-[15px]">{name}</b>
+            <b dir="auto" className="block truncate text-start text-base font-semibold">{name}</b>
           )}
-          {details && <p className="mt-0.5 text-[13px] leading-snug text-[#9b9ba0]">{details}</p>}
+          {(streak > 0 || moments) && (
+            <p className="mt-0.5 text-sm leading-snug text-dashTextDim">
+              {streak > 0 && <span className="text-orange-300">{plural("daysInRow", streak)}</span>}
+              {streak > 0 && moments && " · "}
+              {moments}
+            </p>
+          )}
           {failed && (
-            <p role="alert" className="mt-0.5 text-xs text-rose-300">
+            <p role="alert" className="mt-0.5 text-[13px] text-rose-300">
               {t("nameError")}
             </p>
           )}
@@ -705,32 +730,12 @@ export function CoupleLeaveWindow({
             onClick={() => setEditing(true)}
             aria-label={t("rename")}
             title={t("rename")}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#9b9ba0] transition hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.07] text-dashText transition hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
-            <LuPencil size={15} aria-hidden="true" />
+            <LuPencil size={16} aria-hidden="true" />
           </button>
         )}
       </div>
-
-      {streak > 0 && (
-        <p className="mb-4 mt-3 flex items-center justify-center gap-2 text-sm text-orange-300">
-          <span aria-hidden="true">🔥</span>
-          <b>{plural("daysInRow", streak)}</b>
-        </p>
-      )}
-      {streak === 0 && <div className="h-4" />}
-
-      <button type="button" onClick={onLeave} className={`${modalBrandActionButtonClass} flex w-full items-center justify-center gap-2`}>
-        <LuHeart size={15} aria-hidden="true" />
-        {t("backToOurSpace")}
-      </button>
-      <button
-        type="button"
-        onClick={onStay}
-        className="mt-1 h-[38px] w-full rounded-xl text-sm font-semibold text-[#9c9c9c] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
-      >
-        {t("stay")}
-      </button>
-    </div>
+    </PictureModal>
   );
 }

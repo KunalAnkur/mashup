@@ -75,6 +75,19 @@ const roomArt = {
   door: "/assets/room/door.webp",
 };
 
+/** The pictures in the room's small windows (PictureModal). */
+const roomWindowArt = {
+  invite: "/assets/room/windows/invite.webp",
+  leave: "/assets/room/windows/leave.webp",
+  together: "/assets/room/windows/together.webp",
+  door: "/assets/room/windows/door.webp",
+  sofa: "/assets/room/windows/sofa.webp",
+  curtain: "/assets/room/windows/curtain.webp",
+  call: "/assets/room/windows/call.webp",
+  games: "/assets/room/windows/games.webp",
+  hourglass: "/assets/room/windows/hourglass.webp",
+};
+
 export type { AvatarKey };
 export {
   AVATARS,
@@ -83,6 +96,7 @@ export {
   fileShareArt,
   linkShareArt,
   roomArt,
+  roomWindowArt,
   avatarUrl,
   ourSpacePhotoUploads,
   logo,

@@ -3,16 +3,17 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
-import { LuLogOut } from "react-icons/lu";
 import { exitRoom } from "@/lib/store/slices/roomSlice";
 import type { RootState } from "@/lib/store";
 import { useGetOurSpaceStatusQuery, type RoomNight } from "@/lib/store/api/ourSpaceApi";
+import { roomWindowArt } from "@/constants/assets";
 import { ourSpaceEnabled } from "@/constants/common";
 import { useRoomContext } from "@/context/RoomContext";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { trackOurSpace, trackRoomLinkCopied } from "@/lib/analytics";
 import { showError } from "@/utils/toast";
-import { Modal, ModalConfirmContent, modalConfirmSurfaceClass } from "@/components/UI";
+import { PictureModal } from "@/components/UI/PictureModal";
+import { pictureModalPrimaryButtonClass, pictureModalSecondaryButtonClass } from "@/components/UI/classTokens";
 import { CoupleLeaveWindow, nightForLeaveWindow, useRoomCouple } from "@/components/OurSpace/RoomNight";
 
 /**
@@ -72,38 +73,41 @@ export function useRoomHeaderActions() {
     router.push(leaveTo);
   };
 
-  const leaveDialog = (
-    <Modal
+  const leaveDialog = leaveNight ? (
+    <CoupleLeaveWindow
+      open={showLeaveConfirm}
+      night={leaveNight}
+      streak={couple.view?.streak.current ?? 0}
+      onStay={stay}
+      onLeave={() => {
+        trackOurSpace("our_space_night_closed", { choice: "our_space" });
+        leave();
+      }}
+    />
+  ) : (
+    <PictureModal
       open={showLeaveConfirm}
       onClose={stay}
+      look="top"
+      art={roomWindowArt.leave}
+      artClassName="object-[40%_60%]"
+      showClose={false}
       closeOnBackdropClick={false}
       closeOnEscape={false}
-      overlayClassName="leave-modal z-50"
-      panelClassName={leaveNight ? `${modalConfirmSurfaceClass} !max-w-[400px] w-full` : modalConfirmSurfaceClass}
-    >
-      {leaveNight ? (
-        <CoupleLeaveWindow
-          night={leaveNight}
-          streak={couple.view?.streak.current ?? 0}
-          partnerName={couple.partnerName}
-          onStay={stay}
-          onLeave={() => {
-            trackOurSpace("our_space_night_closed", { choice: "our_space" });
-            leave();
-          }}
-        />
-      ) : (
-        <ModalConfirmContent
-          icon={<LuLogOut size={18} className="text-current" />}
-          title={tPanel("leaveParty")}
-          message={tPanel("leavePartyMessage")}
-          cancelLabel={tPanel("stay")}
-          confirmLabel={tPanel("leave")}
-          onCancel={stay}
-          onConfirm={leave}
-        />
-      )}
-    </Modal>
+      overlayClassName="leave-modal"
+      title={tPanel("leaveRoom")}
+      text={tPanel("leaveRoomMessage")}
+      actions={
+        <div className="flex gap-2.5">
+          <button type="button" onClick={stay} className={pictureModalSecondaryButtonClass}>
+            {tPanel("stay")}
+          </button>
+          <button type="button" onClick={leave} className={pictureModalPrimaryButtonClass}>
+            {tPanel("leave")}
+          </button>
+        </div>
+      }
+    />
   );
 
   return { copied, copyLink, openPlans, askToLeave, leaveDialog };

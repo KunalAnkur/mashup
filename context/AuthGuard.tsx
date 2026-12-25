@@ -370,7 +370,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         onClose={() => setShowGuestHostModal(false)}
         title={tGuest("hostTitle")}
         description={tGuest("hostDescription")}
-        nextStepText={tGuest("hostNextStep")}
         onAuthenticated={async () => {
           // Retry the creation that was blocked, now that they have a real account.
           const result = await createRoomWithRefer();
