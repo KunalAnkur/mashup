@@ -132,7 +132,8 @@
       "localFile": "Yerel dosya",
       "noVideos": "Video yok",
       "noVideosDescription": "Henüz bu partiye video dosyası eklenmedi.",
-      "noVideosUrlDescription": "Henüz bu partiye video URL'si eklenmedi."
+      "noVideosUrlDescription": "Henüz bu partiye video URL'si eklenmedi.",
+      "tab": "Liste"
     },
     "people": {
       "title": "Kişiler",
@@ -144,6 +145,8 @@
     "chat": {
       "title": "Sohbet",
       "sendMessage": "Mesaj gönder...",
+      "reply": "Yanıt yaz...",
+      "clearAll": "Tümünü temizle",
       "connecting": "Bağlanıyor...",
       "connectingToChat": "Sohbete bağlanılıyor...",
       "joiningChatRoom": "Sohbet odasına katılıyor...",
@@ -172,7 +175,9 @@
       "pinMessageErrorTitle": "Mesaj sabitlenemedi",
       "pinMessageErrorFallback": "Sabit mesaj güncellenirken bir hata oluştu.",
       "failedToSend": "Mesaj gönderilemedi",
-      "checkConnection": "Lütfen bağlantınızı kontrol edin ve tekrar deneyin."
+      "checkConnection": "Lütfen bağlantınızı kontrol edin ve tekrar deneyin.",
+      "send": "Gönder",
+      "emoji": "Emoji"
     },
     "settings": {
       "title": "Ayarlar",
@@ -207,7 +212,8 @@
       "updateFailedDescription": "Profilini güncelleyemedik. Lütfen tekrar dene.",
       "saveChanges": "Değişiklikleri Kaydet",
       "marketingEmails": "İndirimler ve haberler",
-      "marketingEmailsDesc": "Özel gün indirimleri, yeni oyunlar, blog yazıları"
+      "marketingEmailsDesc": "Özel gün indirimleri, yeni oyunlar, blog yazıları",
+      "tab": "Ayarlar"
     },
     "leaveParty": "Partiden Ayrıl?",
     "leavePartyMessage": "Bu partiden ayrılmak istediğinizden emin misiniz? Tekrar katılmak için oda ID'sine ihtiyacınız olacak.",
@@ -270,7 +276,11 @@
       "layoutHorizontal": "Yatay video düzeni",
       "layoutVertical": "Dikey video düzeni",
       "expand": "Genişlet",
-      "minimise": "Küçült"
+      "minimise": "Küçült",
+      "yours": "Mikrofonun ve kameran",
+      "swapAction": "Yüzleri büyüt, filmi küçült",
+      "swapBack": "Filmi yeniden büyüt",
+      "seeAll": "Hepsini gör"
     },
     "upgrade": {
       "callsTitle": "Görüntülü arama ekle",
@@ -306,6 +316,70 @@
       "message": "Bugünkü {limit} ücretsiz dakikanın tamamını kullandın. Couple'da günlük sınır yok, hemen oynamaya devam edebilirsin.",
       "viewerTitle": "Oyun duraklatıldı",
       "viewerMessage": "Oda sahibi bugünkü {limit} ücretsiz dakikasını kullandı. O yükseltir yükseltmez ya da dakikalar yenilendiğinde yeniden oynayabilirsin."
+    },
+    "bar": {
+      "plans": "Planlar",
+      "chat": "Sohbet",
+      "chatWithNew": "Sohbet, yeni mesaj: {count}"
+    },
+    "talk": {
+      "watch": "İzlerken konuşun",
+      "play": "Oynarken konuşun",
+      "youCanTalk": "Konuşabilirsiniz",
+      "bothOn": "İki mikrofon da açık",
+      "micsOn": "Açık mikrofon: {count}",
+      "onlyYou": "Mikrofonun açık",
+      "onlyYouHint": "Odadaki herkes seni duyuyor",
+      "theyTalk": "{name} mikrofonunu açtı",
+      "theyTalkHint": "Cevap vermek için seninkini aç",
+      "noOneHint": "Seni duyacak kimse yok henüz",
+      "heard": "{name} seni duyuyor",
+      "heardAll": "Herkes seni duyuyor",
+      "voice": "{name} konuşuyor"
+    },
+    "empty": {
+      "opening": "Odan açılıyor",
+      "emptyTitle": "Oynatma listen",
+      "emptyAccent": "boş.",
+      "emptyBody": "Bir URL, dosya veya ekran paylaşımı ekle ya da birlikte oyun başlatın.",
+      "emptyBodyPhone": "Bir URL veya dosya ekle ya da birlikte oyun başlatın.",
+      "prepTitle": "Yayının",
+      "prepAccent": "hazırlanıyor.",
+      "prepBody": "Birazdan başlıyor. İzleyiciler bekliyor.",
+      "waitTitle": "Oda sahibi",
+      "waitAccent": "bekleniyor.",
+      "waitBody": "Oda sahibi henüz başlatmadı. Otomatik olarak bağlanacaksın.",
+      "waitFor": "{name} henüz başlatmadı. Otomatik olarak bağlanacaksın.",
+      "readyBody": "Bağlandın ve hazırsın. Film birazdan başlıyor.",
+      "leftTitle": "Bu",
+      "leftAccent": "harikaydı.",
+      "left": "Oda sahibi odadan ayrıldı.",
+      "leftBy": "{name} odadan ayrıldı.",
+      "leftHint": "Arkadaşlarınla başka bir şey izlemek ister misin?",
+      "ended": "Oturum bitti",
+      "newRoom": "Yeni bir oda oluştur",
+      "backTitle": "Filmin",
+      "backAccent": "hâlâ burada."
+    },
+    "goodbye": {
+      "endTitle": "Bir tane",
+      "endAccent": "daha?",
+      "endNext": "Listende sıradaki: {name}",
+      "endBody": "Başka bir şey seç ya da tekrar izle.",
+      "playNext": "Sıradakini oynat",
+      "again": "Tekrar izle",
+      "change": "Başka bir şey seç",
+      "timeTitle": "Bugünlük",
+      "timeAccent": "bu kadar.",
+      "offlineTitle": "Bağlantın",
+      "offlineAccent": "koptu.",
+      "offlineBody": "Seni yeniden bağlayamadık. İnternetini kontrol edip tekrar dene.",
+      "fullTitle": "Bu oda",
+      "fullAccent": "dolu.",
+      "fullBody": "Bütün yerler dolu. Oda sahibinden yer açmasını iste, sonra tekrar dene.",
+      "stillFull": "Hâlâ dolu. Biraz bekleyip tekrar dene.",
+      "tryAgain": "Tekrar dene",
+      "ownRoom": "Kendi odanı kur"
     }
   },
   "sync": {

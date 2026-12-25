@@ -30,6 +30,16 @@ export interface UsePeerMeshOptions {
   logPrefix?: string;
 }
 
+/** How long an offer that came too early may still be used. */
+const EARLY_SIGNAL_MS = 4000;
+
+interface EarlySignal {
+  from: string;
+  at: number;
+  offer?: RTCSessionDescriptionInit;
+  candidate?: RTCIceCandidateInit;
+}
+
 /**
  * React binding for `PeerMesh`.
  *
@@ -52,6 +62,30 @@ export function usePeerMesh(options: UsePeerMeshOptions) {
   optionsRef.current = options;
 
   const { enabled, events } = options;
+
+  // The other side can be ready before we are: it may open the connection the moment it hears we
+  // turned a mic on, while our own mesh is still waiting for the server's reply and a render. An
+  // offer is sent only once, so one that found nobody here left the pair without voice or picture
+  // for good. Until the mesh exists we keep what arrives, briefly: an old offer is worse than none.
+  const earlyRef = useRef<EarlySignal[]>([]);
+  useEffect(() => {
+    if (enabled || !socket) return;
+
+    const keepOffer = (data: { fromPeerId: string; offer: RTCSessionDescriptionInit }) => {
+      earlyRef.current = earlyRef.current.filter((signal) => signal.from !== data.fromPeerId);
+      earlyRef.current.push({ from: data.fromPeerId, at: Date.now(), offer: data.offer });
+    };
+    const keepIce = (data: { fromPeerId: string; candidate: RTCIceCandidateInit }) => {
+      if (!earlyRef.current.some((signal) => signal.from === data.fromPeerId)) return;
+      earlyRef.current.push({ from: data.fromPeerId, at: Date.now(), candidate: data.candidate });
+    };
+    socket.on(events.offer, keepOffer);
+    socket.on(events.ice, keepIce);
+    return () => {
+      socket.off(events.offer, keepOffer);
+      socket.off(events.ice, keepIce);
+    };
+  }, [enabled, socket, events.offer, events.ice]);
 
   useEffect(() => {
     if (!enabled || !socket) return;
@@ -101,6 +135,14 @@ export function usePeerMesh(options: UsePeerMeshOptions) {
     socket.on("connect", onReconnect);
 
     mesh.setPeers(optionsRef.current.peerIds);
+
+    const early = earlyRef.current;
+    earlyRef.current = [];
+    for (const signal of early) {
+      if (Date.now() - signal.at > EARLY_SIGNAL_MS) continue;
+      if (signal.offer) void mesh.handleOffer(signal.from, signal.offer);
+      else if (signal.candidate) void mesh.handleIce(signal.from, signal.candidate);
+    }
 
     return () => {
       socket.off(events.offer, onOffer);

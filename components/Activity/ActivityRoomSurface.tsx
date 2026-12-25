@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ActivitySurface, useActivitySession } from "@movmash/arcade-client";
 import { takeHandoff } from "@/lib/activity/handoff";
@@ -11,7 +12,7 @@ import {
   trackGameStarted,
 } from "@/lib/analytics/events";
 import { ImSpinner2 } from "react-icons/im";
-import { LuArrowLeft, LuMessageCircle } from "react-icons/lu";
+import { LuArrowLeft, LuMessageCircle, LuX } from "react-icons/lu";
 
 import { RootState } from "@/lib/store";
 import { useSocket } from "@/context/SocketContext";
@@ -22,6 +23,7 @@ import { setPanelCollapsed } from "@/lib/store/slices/roomSlice";
 import {
   roomActivityBarButtonClass,
   roomActivityBarClass,
+  roomBarPillButtonClass,
   roomExitActivityClass,
 } from "@/components/UI/classTokens";
 import { useActivityTransport } from "./useActivityTransport";
@@ -42,7 +44,7 @@ import { activityDesignTokens } from "./activityTokens";
  * first one's game rather than opening a rival to it — which means the invite link
  * needs no new behaviour: share it, someone opens it, they land in the game.
  */
-export function ActivityRoomSurface() {
+export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElement | null }) {
   const { socket } = useSocket();
   const { isJoined } = useRoomContext();
   const { locale } = useI18n();
@@ -332,35 +334,46 @@ export function ActivityRoomSurface() {
   /**
    * The room's own controls, under the board rather than over it.
    *
-   * Chat is mobile-only: above md the panel is a column beside the game and is always
-   * there, so a button to summon it would do nothing. Exit is host-only — the playlist is
+   * Phones only. On a computer both live in RoomTopBar, and Exit is drawn into its slot from
+   * here (`exitSlot`), because leaving has to tell this session. Exit is host-only — the playlist is
    * shared state, so returning the surface is not a guest's call.
    *
    * Rendered even when the board is not up yet (choosing a game, waiting on a session), or
    * a host who opened the wrong game would have no way out of it.
    */
   const activityBar = (
-    <div className={roomActivityBarClass}>
-      {isHost ? (
-        <button type="button" onClick={handleExitGame} className={roomExitActivityClass}>
-          <LuArrowLeft className="text-[13px]" />
-          {t("room.exitGame")}
-        </button>
-      ) : (
-        <span />
-      )}
+    <>
+      {isHost && exitSlot
+        ? createPortal(
+            <button type="button" onClick={handleExitGame} className={`${roomBarPillButtonClass} shrink-0 px-3.5 text-sm font-bold`}>
+              <LuX size={16} className="shrink-0 text-pink-300" aria-hidden="true" />
+              <span className="whitespace-nowrap">{t("room.exitGame")}</span>
+            </button>,
+            exitSlot,
+          )
+        : null}
+      <div className={`${roomActivityBarClass} md:hidden`}>
+        {isHost ? (
+          <button type="button" onClick={handleExitGame} className={roomExitActivityClass}>
+            <LuArrowLeft className="text-[13px]" />
+            {t("room.exitGame")}
+          </button>
+        ) : (
+          <span />
+        )}
 
-      {panelCollapsed ? (
-        <button
-          type="button"
-          onClick={() => dispatch(setPanelCollapsed({ panelCollapsed: false }))}
-          className={`${roomActivityBarButtonClass} md:hidden`}
-        >
-          <LuMessageCircle className="text-[14px]" />
-          {t("room.openPanel")}
-        </button>
-      ) : null}
-    </div>
+        {panelCollapsed ? (
+          <button
+            type="button"
+            onClick={() => dispatch(setPanelCollapsed({ panelCollapsed: false }))}
+            className={`${roomActivityBarButtonClass} md:hidden`}
+          >
+            <LuMessageCircle className="text-[14px]" />
+            {t("room.openPanel")}
+          </button>
+        ) : null}
+      </div>
+    </>
   );
 
   if (!gameId) {

@@ -107,9 +107,7 @@ const PlayerWrapper = ({ fullscreenTargetRef }: PlayerWrapperProps) => {
     return (
       <StreamPlayerEmptyState
         isHost={host}
-        roomType={currentType as RoomType}
         hostLeft={roomState.host}
-        remoteStream={null}
         isInitialized={false}
       />
     );

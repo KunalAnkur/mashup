@@ -22,6 +22,7 @@ import { StatusBanner } from "./StatusBanner";
 import { PinnedMessageBanner } from "./PinnedMessageBanner";
 import { TypingIndicator } from "./TypingIndicator";
 import { EmptyState } from "./EmptyState";
+import RoomInviteCard from "@/components/Room/RoomInviteCard";
 import { ChatInput } from "./ChatInput";
 import { ReactionBar } from "./ReactionBar";
 import { RoomLinkCard, useRoomLink } from "@/components/OurSpace/RoomLinkCard";
@@ -188,12 +189,28 @@ const ChatTab = () => {
     container.scrollTop = container.scrollHeight;
   }, [messages.length]);
 
+  const listHeightRef = useRef(0);
+  // The panel gets shorter when faces come over it: stay at the newest message.
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+    if (!container) return;
+    const observer = new ResizeObserver(() => {
+      listHeightRef.current = container.clientHeight;
+      if (shouldAutoScrollRef.current) container.scrollTop = container.scrollHeight;
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
   // Handle scroll to track auto-scroll state
   const handleMessagesScroll = () => {
     const container = messagesContainerRef.current;
     if (!container) return;
 
-    shouldAutoScrollRef.current = isNearBottom(container, AUTO_SCROLL_THRESHOLD);
+    // Only the person's own scrolling counts, not the list changing its height.
+    if (container.clientHeight === listHeightRef.current) {
+      shouldAutoScrollRef.current = isNearBottom(container, AUTO_SCROLL_THRESHOLD);
+    }
 
     if (activeReactionMessageId) {
       setActiveReactionMessageId(null);
@@ -588,10 +605,12 @@ const ChatTab = () => {
       <div
         ref={messagesContainerRef}
         onScroll={handleMessagesScroll}
-        className="flex-1 flex flex-col gap-2 md:gap-3 overflow-y-auto pr-1 md:pr-2 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent"
+        className="flex-1 flex flex-col gap-2 md:gap-3 overflow-y-auto pr-1 md:pr-2 md:pb-3.5 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent"
       >
         {messages.length === 0 && isJoined && !isLoading && ourSpaceItems.length === 0 && (
-          <EmptyState message={t("noMessages")} />
+          <EmptyState message={t("noMessages")}>
+            <RoomInviteCard underText />
+          </EmptyState>
         )}
 
         {ourSpaceAt("top")}
@@ -678,6 +697,9 @@ const ChatTab = () => {
         })}
 
         {ourSpaceAt("end")}
+
+        {/* Only room lines so far ("joined", "started the video"). One written message and it is gone. */}
+        {(messages.length > 0 || ourSpaceItems.length > 0) && messages.every((message) => message.type === "system") && <RoomInviteCard />}
 
         <TypingIndicator typingDisplayNames={typingDisplayNames} t={t} />
       </div>

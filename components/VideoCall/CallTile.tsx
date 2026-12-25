@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { LuMicOff, LuVideoOff, LuVolumeX } from "react-icons/lu";
 import Avatar from "@/components/UI/Avatar";
+import VoiceWave from "./VoiceWave";
 import { useTranslations } from "@/i18n/I18nProvider";
 
 interface CallTileProps {
@@ -17,6 +18,12 @@ interface CallTileProps {
   fill?: boolean;
   /** Fill the parent's height on mobile, revert to a 16:9 box at md+. */
   responsiveFill?: boolean;
+  /** The computer room: the biggest 16:9 picture its place can hold, and this short name on a pill. */
+  roomName?: string;
+  /** In the room on a computer: who this is, so the face can glide to its next place (RoomMotion). */
+  motionKey?: string;
+  /** Buttons on top of the picture. Without a picture they take the face's place. */
+  children?: ReactNode;
 }
 
 // A small, fixed set of soft two-stop gradients — picked per name so a person keeps the same
@@ -49,6 +56,9 @@ export default function CallTile({
   avatarUrl,
   fill = false,
   responsiveFill = false,
+  roomName,
+  motionKey,
+  children,
 }: CallTileProps) {
   const t = useTranslations("room.call");
   const label = isLocal ? t("selfLabel", { name: username }) : username;
@@ -96,7 +106,21 @@ export default function CallTile({
 
   // ─── Visual styles ────────────────────────────────────────────────────────
 
-  const shapeClass = fill
+  // The tile may be out of sight (only mics on), so its own button is not enough: the browser
+  // allows sound after any click, and that is when we try again.
+  useEffect(() => {
+    if (!autoplayBlocked || isLocal) return;
+    window.addEventListener("pointerdown", handleEnableAudio);
+    window.addEventListener("keydown", handleEnableAudio);
+    return () => {
+      window.removeEventListener("pointerdown", handleEnableAudio);
+      window.removeEventListener("keydown", handleEnableAudio);
+    };
+  }, [autoplayBlocked, isLocal, handleEnableAudio]);
+
+  const shapeClass = roomName
+    ? "aspect-video w-[min(100%,calc(100cqh_*_16_/_9))] shrink-0"
+    : fill
     ? "h-full min-h-[72px]"
     : responsiveFill
       ? "h-full min-h-[72px] md:aspect-video md:h-auto md:min-h-0"
@@ -104,9 +128,14 @@ export default function CallTile({
 
   return (
     <div
-      className={`group/tile relative flex ${shapeClass} w-full items-center justify-center overflow-hidden rounded-xl bg-zinc-900 shadow-[0_2px_10px_rgba(0,0,0,0.28)] transition-all duration-300 ${
-        isLocal ? "ring-1 ring-emerald-400/30" : "ring-1 ring-white/[0.07]"
-      } ${!showVideo && !isInCall ? "opacity-45" : ""}`}
+      data-motion={motionKey ? `face:${motionKey}` : undefined}
+      className={`group/tile relative flex ${shapeClass} ${roomName ? "" : "w-full"} items-center justify-center overflow-hidden ${
+        roomName
+          ? "rounded-[20px] bg-dashSurfaceAlt shadow-[0_14px_40px_rgba(0,0,0,0.3)]"
+          : `rounded-xl bg-zinc-900 shadow-[0_2px_10px_rgba(0,0,0,0.28)] transition-all duration-300 ${
+              isLocal ? "ring-1 ring-emerald-400/30" : "ring-1 ring-white/[0.07]"
+            } ${!showVideo && !isInCall ? "opacity-45" : ""}`
+      }`}
     >
       {/*
         Mounted whenever there is a stream, not only when there is a picture to show.
@@ -138,7 +167,7 @@ export default function CallTile({
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
       )}
 
-      {!showVideo && (
+      {!showVideo && !children && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-2">
           <div
             className={`${avatarSize} flex items-center justify-center overflow-hidden rounded-full font-semibold text-white shadow-lg ring-2 ring-white/10 ${
@@ -152,7 +181,7 @@ export default function CallTile({
             )}
           </div>
 
-          <div className="flex max-w-full items-center gap-1.5">
+          <div className={`${roomName ? "hidden" : "flex"} max-w-full items-center gap-1.5`}>
             <span className="truncate text-[11px] font-semibold leading-tight text-white/85">
               {label}
             </span>
@@ -180,8 +209,21 @@ export default function CallTile({
         </button>
       )}
 
+      {roomName && (
+        <span className="pointer-events-none absolute bottom-2 start-2 z-10 inline-flex max-w-[calc(100%-16px)] items-center gap-1.5 rounded-full bg-[rgba(9,9,12,0.66)] px-2.5 py-1 text-[13px] font-bold leading-none text-white">
+          {isMuted ? (
+            <LuMicOff size={12} className="shrink-0 text-rose-300" aria-hidden="true" />
+          ) : (
+            stream && <VoiceWave streams={[stream]} bars={4} className="h-3 w-[18px] shrink-0 text-emerald-300" />
+          )}
+          <span className="truncate py-px">{roomName}</span>
+        </span>
+      )}
+
+      {children}
+
       {/* Caption pill over a live picture. */}
-      {showVideo && (
+      {showVideo && !roomName && (
         <div className="pointer-events-none absolute inset-x-1.5 bottom-1.5 z-10 flex">
           <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-black/45 px-1.5 py-[3px] text-[10px] font-medium leading-none text-white/95 backdrop-blur-sm">
             {isMuted && (

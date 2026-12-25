@@ -1,7 +1,7 @@
 "use client";
 import { PlayerWrapper } from "@/components";
 import { useSelector } from "react-redux";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { RootState } from "@/lib/store";
 import { Panel } from "@/components/Panel";
 import ReactionsContainer from "@/components/Panel/ReactionsContainer";
@@ -20,14 +20,33 @@ import { isMobile } from "react-device-detect";
 import { LuChevronDown } from "react-icons/lu";
 import { RoomContentModal } from "@/components/Room/RoomContentModal";
 import HostInvitePrompt from "@/components/Room/HostInvitePrompt";
+import RoomBackdrop from "@/components/Room/RoomBackdrop";
+import RoomMotion from "@/components/Room/RoomMotion";
+import RoomStopScreen from "@/components/Room/RoomStopScreen";
+import RoomTopBar from "@/components/Room/RoomTopBar";
+import { useIsDesktopRoom } from "@/components/Room/useIsDesktopRoom";
+import RoomCameras from "@/components/VideoCall/RoomCameras";
+import { useCallTiles } from "@/components/VideoCall/useCallTiles";
 import { usePlaylistActions } from "@/hooks/usePlaylistActions";
 import { setPanelCollapsed } from "@/lib/store/slices/roomSlice";
 import { useTranslations } from "@/i18n/I18nProvider";
 import {
   appFixedViewportPageClass,
+  roomBodyClass,
+  roomBodyFrameClass,
+  roomBodyFramePadClass,
+  roomBodyLayoutClass,
+  roomColumnClass,
+  roomFilmCardClass,
+  roomFrameClass,
+  roomPanelCardClass,
+  roomPanelHeightClass,
+  roomPanelUnderFacesClass,
   roomPanelSheetClass,
   roomPanelSheetGripClass,
   roomPanelSheetHandleClass,
+  roomStageClass,
+  type RoomCameraLayout,
 } from "@/components/UI/classTokens";
 import FloatingCallOverlay from "@/components/VideoCall/FloatingCallOverlay";
 import ActivityRoomSurface from "@/components/Activity/ActivityRoomSurface";
@@ -36,7 +55,13 @@ const Page = () => {
   const dispatch = useDispatch();
   const roomState = useSelector((state: RootState) => state.room);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { isJoined, isHost } = useRoomContext();
+  const stageRef = useRef<HTMLDivElement>(null);
+  // Where RoomTopBar keeps the place for the game's own "Exit game" button.
+  const [exitSlot, setExitSlot] = useState<HTMLElement | null>(null);
+  const { isJoined, isHost, connectionFailed, joinRefused } = useRoomContext();
+  const desktop = useIsDesktopRoom();
+  // Nothing can play: the connection is gone for good, or the room was full.
+  const stopped = desktop && (connectionFailed || joinRefused);
 
   // Warn before tab close while user is in room
   useEffect(() => {
@@ -123,7 +148,7 @@ const Page = () => {
   // `playerActive` is only ever set by the stream player's empty state, which never
   // mounts here — so an activity room would inherit whatever the last media room left
   // behind. A game always fills its surface, so treat it as active.
-  const surfaceIsActive = isActivityRoom || roomState.settings.playerActive;
+  const surfaceIsActive = !stopped && (isActivityRoom || roomState.settings.playerActive);
 
   const tRoom = useTranslations("room");
   const panelCollapsed = roomState.settings.panelCollapsed;
@@ -180,7 +205,30 @@ const Page = () => {
   // instead of a fixed 40vh — that fixed box letterboxed the picture with black bars above
   // and below. The freed height goes to the panel below it. Not for games (they fill their
   // own surface) or the empty state (it needs the taller box for its content + shelf).
-  const mobilePlayerFitsVideo = roomState.settings.playerActive && !isActivityRoom;
+  const filmIsOn = roomState.settings.playerActive && !isActivityRoom && !stopped;
+
+  /**
+   * Faces on a computer. Swap (faces big, film small) changes only this person's own screen; it
+   * needs a film to make small, and ends by itself when the last camera goes off.
+   */
+  const { anyCamera, others, iAmOn } = useCallTiles();
+  const [swapped, setSwapped] = useState(false);
+  useEffect(() => {
+    if (!anyCamera) setSwapped(false);
+  }, [anyCamera]);
+  const bigFaces = swapped && anyCamera && filmIsOn && desktop;
+  // My own only while my mic or camera is on.
+  const faces = others.length + (iAmOn ? 1 : 0);
+  const cameraLayout: RoomCameraLayout =
+    !anyCamera || !desktop ? "off" : panelCollapsed ? (bigFaces ? "swapSide" : filmIsOn ? "sideFilm" : "side") : bigFaces ? "swap" : faces <= 2 ? "stack" : "row";
+  const facesOverPanel = faces === 1 ? 1 : 2;
+
+  // On a computer the closed panel stays until it has slid out (RoomMotion).
+  const [panelGone, setPanelGone] = useState(panelCollapsed);
+  useEffect(() => {
+    if (!panelCollapsed) setPanelGone(false);
+  }, [panelCollapsed]);
+  const panelLeaving = panelCollapsed && desktop && !panelGone;
 
   const handleCloseUpgradeModal = () => {
     dispatch(setUpgradeSubscriptionModal({ open: false }));
@@ -221,10 +269,18 @@ const Page = () => {
         onScreenShareStopped={handleScreenShareStopped}
       />
 
-      <div ref={containerRef} className={`${appFixedViewportPageClass} relative h-[100dvh] overflow-hidden flex flex-col md:flex-row`}>
+      <div ref={containerRef} className={`${appFixedViewportPageClass} relative h-[100dvh] overflow-hidden flex flex-col md:flex-row ${roomFrameClass}`}>
+        <RoomBackdrop stageRef={stageRef} active={surfaceIsActive} />
+        <RoomMotion
+          rootRef={containerRef}
+          layout={cameraLayout === "off" ? "off" : `${cameraLayout}${faces}`}
+          panelOpen={!panelCollapsed}
+          enabled={desktop}
+          onPanelGone={() => setPanelGone(true)}
+        />
         <div
           className={`
-            relative z-10 w-full bg-transparent transition-all duration-300
+            relative z-10 w-full bg-transparent max-md:transition-all max-md:duration-300 ${roomColumnClass}
             ${panelCollapsed
               ? "flex-1 h-full"
               : isActivityRoom
@@ -232,22 +288,35 @@ const Page = () => {
                 // viewport whether it is up or down. Above md it is a side column and the
                 // surface shares the row as usual.
                 ? "flex-1 h-full md:h-full"
-                : mobilePlayerFitsVideo
+                : filmIsOn
                   ? "max-md:aspect-video max-md:shrink-0 md:h-full md:flex-1"
                   : "flex-1 h-[40vh] md:h-full"
             }
           `}
         >
-          {isActivityRoom ? (
-            // The exit control lives inside the surface, not here: leaving has to tell
-            // the activity runtime as well as rewrite the playlist, and the session it
-            // has to speak to only exists in there.
-            <ActivityRoomSurface />
-          ) : (
-            <PlayerWrapper fullscreenTargetRef={containerRef} />
-          )}
-          {/* Socket recovery status — inside this container so it stays visible in fullscreen */}
-          <ReconnectingBanner />
+          <RoomTopBar exitSlotRef={setExitSlot} />
+          <div className={`${roomBodyFrameClass} ${cameraLayout === "off" || cameraLayout === "stack" ? "" : roomBodyFramePadClass}`}>
+            <div className={`${roomBodyClass} ${roomBodyLayoutClass[cameraLayout]}`}>
+              <div ref={stageRef} data-mini={bigFaces} className={`group/film ${roomStageClass}`}>
+                {/* Only classes change around the player: moving it in the tree would restart the film. */}
+                <div data-motion="film" data-motion-fixed={!filmIsOn} className={`h-full w-full ${filmIsOn ? roomFilmCardClass : ""}`}>
+                  {stopped ? (
+                    <RoomStopScreen />
+                  ) : isActivityRoom ? (
+                    // The exit control lives inside the surface, not here: leaving has to tell
+                    // the activity runtime as well as rewrite the playlist, and the session it
+                    // has to speak to only exists in there.
+                    <ActivityRoomSurface exitSlot={exitSlot} />
+                  ) : (
+                    <PlayerWrapper fullscreenTargetRef={containerRef} />
+                  )}
+                </div>
+                {/* Socket recovery status — inside this container so it stays visible in fullscreen */}
+                <ReconnectingBanner />
+              </div>
+              {desktop && <RoomCameras layout={cameraLayout} canSwap={filmIsOn} onSwap={() => setSwapped(!bigFaces)} />}
+            </div>
+          </div>
           {/* Flying Emoji Animations - Inside fullscreen container to work in fullscreen mode */}
           <ReactionsContainer />
           {/* AFFILIATE GIFT (disabled) */}
@@ -255,17 +324,19 @@ const Page = () => {
           <FloatingCallOverlay />
         </div>
         <div
+          data-motion="panel"
+          inert={panelLeaving}
           className={`
-            z-10 overflow-hidden bg-transparent transition-all duration-300 ease-in-out
-            ${panelCollapsed
+            z-10 overflow-hidden bg-transparent max-md:transition-all max-md:duration-300 max-md:ease-in-out
+            ${panelCollapsed && !panelLeaving
               ? "hidden"
-              : `flex flex-col ${
+              : `flex flex-col ${roomPanelCardClass} ${
                   isActivityRoom
                     ? roomPanelSheetClass
-                    : mobilePlayerFitsVideo
+                    : filmIsOn
                       ? "max-md:min-h-0 max-md:flex-1"
                       : mobilePanelHeightClass
-                } md:h-full md:w-[25%] md:min-w-[320px] md:max-w-[420px] w-full z-40 md:z-auto shadow-2xl md:shadow-none md:relative`
+                } ${cameraLayout === "stack" ? roomPanelUnderFacesClass[facesOverPanel] : roomPanelHeightClass} md:w-[var(--room-panel)] md:shrink-0 w-full z-40 md:z-auto shadow-2xl md:shadow-none md:relative`
             }
           `}
         >

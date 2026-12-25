@@ -17,7 +17,7 @@ export const PinnedMessageBanner = ({
   t,
 }: PinnedMessageBannerProps) => {
   return (
-    <div className="relative flex items-start gap-2.5 overflow-hidden rounded-lg md:rounded-xl border border-white/[0.07] bg-white/[0.04] px-3 py-2 md:px-3.5 md:py-2.5">
+    <div className="relative flex items-start gap-2.5 overflow-hidden rounded-lg md:rounded-xl border border-white/[0.07] md:border-transparent bg-white/[0.04] md:bg-white/[0.08] px-3 py-2 md:px-3.5 md:py-2.5">
       <LuPin
         size={13}
         className="mt-[3px] shrink-0 rotate-[18deg] text-amber-300/70"

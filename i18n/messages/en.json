@@ -132,7 +132,8 @@
       "localFile": "Local file",
       "noVideos": "No videos",
       "noVideosDescription": "No video files have been added to this party yet.",
-      "noVideosUrlDescription": "No video URLs have been added to this party yet."
+      "noVideosUrlDescription": "No video URLs have been added to this party yet.",
+      "tab": "Playlist"
     },
     "people": {
       "title": "People",
@@ -144,6 +145,8 @@
     "chat": {
       "title": "Chat",
       "sendMessage": "Send a message...",
+      "reply": "Type a reply...",
+      "clearAll": "Clear all",
       "connecting": "Connecting...",
       "connectingToChat": "Connecting to chat...",
       "joiningChatRoom": "Joining chat room...",
@@ -172,7 +175,9 @@
       "pinMessageErrorTitle": "Pin message failed",
       "pinMessageErrorFallback": "Something went wrong while updating pinned message.",
       "failedToSend": "Failed to send message",
-      "checkConnection": "Please check your connection and try again."
+      "checkConnection": "Please check your connection and try again.",
+      "send": "Send",
+      "emoji": "Emoji"
     },
     "settings": {
       "title": "Settings",
@@ -207,7 +212,8 @@
       "updateFailedDescription": "We couldn't update your profile. Please try again.",
       "saveChanges": "Save Changes",
       "marketingEmails": "Discounts & news",
-      "marketingEmailsDesc": "Special-day discounts, new games, blog posts"
+      "marketingEmailsDesc": "Special-day discounts, new games, blog posts",
+      "tab": "Settings"
     },
     "leaveParty": "Leave Party?",
     "leavePartyMessage": "Are you sure you want to leave this party? You'll need the room ID to rejoin.",
@@ -270,7 +276,11 @@
       "layoutHorizontal": "Horizontal video layout",
       "layoutVertical": "Vertical video layout",
       "expand": "Expand",
-      "minimise": "Minimize"
+      "minimise": "Minimize",
+      "yours": "Your mic and camera",
+      "swapAction": "Make the faces big and the film small",
+      "swapBack": "Make the film big again",
+      "seeAll": "See all"
     },
     "upgrade": {
       "callsTitle": "Add video calls",
@@ -306,6 +316,70 @@
       "message": "You've used all {limit} free minutes for today. Couple has no daily limit, so you can keep playing now.",
       "viewerTitle": "Game paused",
       "viewerMessage": "The host has used their {limit} free minutes for today. You can play again as soon as they upgrade, or when the minutes come back."
+    },
+    "bar": {
+      "plans": "Plans",
+      "chat": "Chat",
+      "chatWithNew": "Chat, new messages: {count}"
+    },
+    "talk": {
+      "watch": "Talk while you watch",
+      "play": "Talk while you play",
+      "youCanTalk": "You can talk",
+      "bothOn": "Both mics are on",
+      "micsOn": "Mics on: {count}",
+      "onlyYou": "Your mic is on",
+      "onlyYouHint": "Everyone in the room hears you",
+      "theyTalk": "{name}'s mic is on",
+      "theyTalkHint": "Turn yours on to answer",
+      "noOneHint": "No one is here to hear you yet",
+      "heard": "{name} hears you",
+      "heardAll": "Everyone hears you",
+      "voice": "{name} is talking"
+    },
+    "empty": {
+      "opening": "Opening your room",
+      "emptyTitle": "Your playlist is",
+      "emptyAccent": "empty.",
+      "emptyBody": "Add a URL, file, or screen share — or start a game together.",
+      "emptyBodyPhone": "Add a URL or a file, or start a game together.",
+      "prepTitle": "Setting up your",
+      "prepAccent": "stream.",
+      "prepBody": "Your stream is being prepared. Viewers are waiting.",
+      "waitTitle": "Waiting for the",
+      "waitAccent": "host.",
+      "waitBody": "The host hasn't started yet. You'll connect automatically.",
+      "waitFor": "{name} hasn't started yet. You'll connect automatically.",
+      "readyBody": "You're connected and ready. The film starts shortly.",
+      "leftTitle": "That was",
+      "leftAccent": "incredible.",
+      "left": "The host has left the room.",
+      "leftBy": "{name} has left the room.",
+      "leftHint": "Want to watch something else with friends?",
+      "ended": "Session ended",
+      "newRoom": "Create another room",
+      "backTitle": "Your film is",
+      "backAccent": "still here."
+    },
+    "goodbye": {
+      "endTitle": "One",
+      "endAccent": "more?",
+      "endNext": "Next in your playlist: {name}",
+      "endBody": "Pick something else, or watch it again.",
+      "playNext": "Play next",
+      "again": "Watch again",
+      "change": "Pick something else",
+      "timeTitle": "That's it for",
+      "timeAccent": "today.",
+      "offlineTitle": "You're",
+      "offlineAccent": "offline.",
+      "offlineBody": "We couldn't connect you again. Check your internet, then try again.",
+      "fullTitle": "This room is",
+      "fullAccent": "full.",
+      "fullBody": "Every place is taken. Ask the host to make space, then try again.",
+      "stillFull": "Still full. Give it a moment, then try again.",
+      "tryAgain": "Try again",
+      "ownRoom": "Create your own room"
     }
   },
   "sync": {

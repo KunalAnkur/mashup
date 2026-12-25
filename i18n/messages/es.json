@@ -132,7 +132,8 @@
       "localFile": "Archivo local",
       "noVideos": "No hay videos",
       "noVideosDescription": "Aún no se han agregado archivos de video a esta fiesta.",
-      "noVideosUrlDescription": "Aún no se han agregado URL de video a esta fiesta."
+      "noVideosUrlDescription": "Aún no se han agregado URL de video a esta fiesta.",
+      "tab": "Lista"
     },
     "people": {
       "title": "Personas",
@@ -144,6 +145,8 @@
     "chat": {
       "title": "Chat",
       "sendMessage": "Envía un mensaje...",
+      "reply": "Escribe una respuesta...",
+      "clearAll": "Borrar todo",
       "connecting": "Conectando...",
       "connectingToChat": "Conectando al chat...",
       "joiningChatRoom": "Uniéndose a la sala de chat...",
@@ -172,7 +175,9 @@
       "pinMessageErrorTitle": "No se pudo fijar el mensaje",
       "pinMessageErrorFallback": "Ocurrió un error al actualizar el mensaje fijado.",
       "failedToSend": "Error al enviar mensaje",
-      "checkConnection": "Por favor, verifica tu conexión e inténtalo de nuevo."
+      "checkConnection": "Por favor, verifica tu conexión e inténtalo de nuevo.",
+      "send": "Enviar",
+      "emoji": "Emojis"
     },
     "settings": {
       "title": "Configuración",
@@ -207,7 +212,8 @@
       "updateFailedDescription": "No pudimos actualizar tu perfil. Inténtalo de nuevo.",
       "saveChanges": "Guardar Cambios",
       "marketingEmails": "Descuentos y novedades",
-      "marketingEmailsDesc": "Descuentos en fechas especiales, juegos nuevos, artículos del blog"
+      "marketingEmailsDesc": "Descuentos en fechas especiales, juegos nuevos, artículos del blog",
+      "tab": "Ajustes"
     },
     "leaveParty": "¿Dejar la Fiesta?",
     "leavePartyMessage": "¿Estás seguro de que quieres dejar esta fiesta? Necesitarás el ID de la sala para volver a unirte.",
@@ -270,7 +276,11 @@
       "layoutHorizontal": "Diseño de video horizontal",
       "layoutVertical": "Diseño de video vertical",
       "expand": "Expandir",
-      "minimise": "Minimizar"
+      "minimise": "Minimizar",
+      "yours": "Tu micrófono y tu cámara",
+      "swapAction": "Caras en grande y película en pequeño",
+      "swapBack": "Volver a la película en grande",
+      "seeAll": "Ver todos"
     },
     "upgrade": {
       "callsTitle": "Añade videollamadas",
@@ -306,6 +316,70 @@
       "message": "Has usado tus {limit} minutos gratis de hoy. Couple no tiene límite diario, así que puedes seguir jugando ahora.",
       "viewerTitle": "Partida en pausa",
       "viewerMessage": "El anfitrión ha usado sus {limit} minutos gratis de hoy. Podréis volver a jugar en cuanto mejore su plan, o cuando vuelvan los minutos."
+    },
+    "bar": {
+      "plans": "Planes",
+      "chat": "Chat",
+      "chatWithNew": "Chat, mensajes nuevos: {count}"
+    },
+    "talk": {
+      "watch": "Hablen mientras ven",
+      "play": "Hablen mientras juegan",
+      "youCanTalk": "Ya pueden hablar",
+      "bothOn": "Los dos micrófonos están activos",
+      "micsOn": "Micrófonos activos: {count}",
+      "onlyYou": "Tu micrófono está activo",
+      "onlyYouHint": "Todos en la sala te oyen",
+      "theyTalk": "El micrófono de {name} está activo",
+      "theyTalkHint": "Activa el tuyo para responder",
+      "noOneHint": "Todavía no hay nadie que te oiga",
+      "heard": "{name} te oye",
+      "heardAll": "Todos te oyen",
+      "voice": "{name} está hablando"
+    },
+    "empty": {
+      "opening": "Abriendo tu sala",
+      "emptyTitle": "Tu lista está",
+      "emptyAccent": "vacía.",
+      "emptyBody": "Agrega una URL, un archivo o tu pantalla, o empiecen un juego juntos.",
+      "emptyBodyPhone": "Agrega una URL o un archivo, o empiecen un juego juntos.",
+      "prepTitle": "Preparando tu",
+      "prepAccent": "transmisión.",
+      "prepBody": "Empieza en un momento. Te están esperando.",
+      "waitTitle": "Esperando al",
+      "waitAccent": "anfitrión.",
+      "waitBody": "El anfitrión aún no ha empezado. Te conectarás automáticamente.",
+      "waitFor": "{name} aún no ha empezado. Te conectarás automáticamente.",
+      "readyBody": "Ya tienes conexión. La película empieza enseguida.",
+      "leftTitle": "Eso fue",
+      "leftAccent": "increíble.",
+      "left": "El anfitrión salió de la sala.",
+      "leftBy": "{name} salió de la sala.",
+      "leftHint": "¿Quieres ver algo más con amigos?",
+      "ended": "Sesión terminada",
+      "newRoom": "Crear otra sala",
+      "backTitle": "Tu película",
+      "backAccent": "sigue aquí."
+    },
+    "goodbye": {
+      "endTitle": "¿Vemos",
+      "endAccent": "otra?",
+      "endNext": "Lo siguiente en tu lista: {name}",
+      "endBody": "Elige otra cosa o vuelve a verla.",
+      "playNext": "Ver la siguiente",
+      "again": "Ver otra vez",
+      "change": "Elegir otra cosa",
+      "timeTitle": "Eso es todo por",
+      "timeAccent": "hoy.",
+      "offlineTitle": "Estás sin",
+      "offlineAccent": "conexión.",
+      "offlineBody": "No pudimos volver a conectarte. Revisa tu internet e inténtalo de nuevo.",
+      "fullTitle": "Esta sala está",
+      "fullAccent": "llena.",
+      "fullBody": "No quedan sitios. Pide al anfitrión que haga hueco e inténtalo de nuevo.",
+      "stillFull": "Sigue llena. Espera un momento e inténtalo de nuevo.",
+      "tryAgain": "Intentar de nuevo",
+      "ownRoom": "Crear tu propia sala"
     }
   },
   "sync": {

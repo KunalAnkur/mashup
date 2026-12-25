@@ -1,5 +1,6 @@
 "use client";
 
+import { chatNoteLineClass } from "@/components/Panel/ChatTab/styles";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useSelector } from "react-redux";
 import { LuFile, LuHeart, LuMonitor, LuPencil, LuStar } from "react-icons/lu";
@@ -16,9 +17,11 @@ import {
   type SavedMoment,
   type WatchlistItem,
 } from "@/lib/store/api/ourSpaceApi";
+import { contentName } from "@/utils/filePlaylist";
 import { trackOurSpace } from "@/lib/analytics";
 import { formatVideoTime } from "@/utils/timeFormatter";
 import { modalBrandActionButtonClass } from "@/components/UI/Modal";
+import { roomBarPillButtonClass } from "@/components/UI/classTokens";
 import { useRoomTogether } from "./RoomStreakBar";
 import { Art } from "./OurSpaceWatchlist";
 import { FLAME_PATH, hoursMinutesText, useSourceLabel } from "./OurSpaceTogether";
@@ -135,7 +138,7 @@ export function MomentNoteOnFilm() {
 // ── Name it ──────────────────────────────────────────────────────────────────
 
 /** Top-left of a file or a screen share: tonight's name. YouTube and links bring their own. */
-export function RoomNightChip() {
+export function RoomNightChip({ inBar = false }: { inBar?: boolean }) {
   const t = useTranslations("ourSpace.roomNight");
   const { view, night } = useRoomCouple();
   const content = useRoomContent();
@@ -148,7 +151,7 @@ export function RoomNightChip() {
   // that was on before).
   const name =
     night?.title ||
-    (source === "screen" ? t("screenShare") : content?.metadata?.title || night?.auto_title || t("nameLabel"));
+    (source === "screen" ? t("screenShare") : (inBar && content ? contentName(content) : content?.metadata?.title) || night?.auto_title || t("nameLabel"));
   const Icon = source === "screen" ? LuMonitor : LuFile;
 
   return (
@@ -160,10 +163,14 @@ export function RoomNightChip() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`${t("nameHint")}: ${name}`}
-        className="flex h-7 max-w-[55vw] items-center gap-2 rounded-full bg-black/55 px-3 text-[13px] text-white shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset ring-white/15 backdrop-blur-sm transition hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70 sm:h-[38px] sm:max-w-[340px] sm:text-[15px]"
+        className={
+          inBar
+            ? `${roomBarPillButtonClass} max-w-full px-4 text-[15px]`
+            : "flex h-7 max-w-[55vw] items-center gap-2 rounded-full bg-black/55 px-3 text-[13px] text-white shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset ring-white/15 backdrop-blur-sm transition hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70 sm:h-[38px] sm:max-w-[340px] sm:text-[15px]"
+        }
       >
-        <Icon size={15} className="shrink-0" aria-hidden="true" />
-        <b className="min-w-0 truncate font-semibold">{name}</b>
+        <Icon size={15} className={`shrink-0 ${inBar ? "text-white/70" : ""}`} aria-hidden="true" />
+        <b className={`min-w-0 truncate font-semibold ${inBar ? "max-w-[260px]" : ""}`}>{name}</b>
         <LuPencil size={13} className="shrink-0 text-white/55" aria-hidden="true" />
       </button>
       {open && (
@@ -557,11 +564,9 @@ export function RoomMomentLine({ moment, mine, partnerName }: { moment: SavedMom
       ? t("lineTheirs", { name: partnerName, time })
       : t("lineTheirsNoTime", { name: partnerName });
   return (
-    <div className="flex justify-center py-0.5">
-      <div className="inline-flex items-center gap-1.5 text-[11px]">
-        <LuStar size={11} className="text-amber-200/80" aria-hidden="true" />
-        <span className="text-white/45">{text}</span>
-      </div>
+    <div className={chatNoteLineClass}>
+      <LuStar size={11} className="shrink-0 text-amber-200/80" aria-hidden="true" />
+      <span className="min-w-0 text-white/45">{text}</span>
     </div>
   );
 }

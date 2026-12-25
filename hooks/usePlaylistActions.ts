@@ -81,6 +81,12 @@ export const usePlaylistActions = () => {
     [isHost, roomId, playlist, syncPlaylist]
   );
 
+  /** Plays another entry that is already in the playlist. */
+  const selectContent = useCallback(
+    (id: string) => syncPlaylist(playlist.map((item) => ({ ...item, selected: item.id === id }))),
+    [playlist, syncPlaylist]
+  );
+
   /** Swaps one entry for another, in place. */
   const replaceContent = useCallback(
     (id: string, content: Playlist) => syncPlaylist(playlist.map((item) => (item.id === id ? content : item))),
@@ -145,6 +151,7 @@ export const usePlaylistActions = () => {
 
   return {
     addPlaylistContent,
+    selectContent,
     replaceContent,
     handleScreenShareStopped,
     removeActivity,

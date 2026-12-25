@@ -2,6 +2,7 @@
 
 import { LuTriangleAlert } from "react-icons/lu";
 import { useRoomContext } from "@/context/RoomContext";
+import { useIsDesktopRoom } from "@/components/Room/useIsDesktopRoom";
 import { useTranslations } from "@/i18n/I18nProvider";
 import {
   appReconnectBannerClass,
@@ -28,7 +29,11 @@ const ReconnectingBanner = () => {
   const { isReconnecting, connectionFailed } = useRoomContext();
   const t = useTranslations("room");
 
+  const desktop = useIsDesktopRoom();
+
   if (!isReconnecting && !connectionFailed) return null;
+  // Computers say it on the whole screen instead (RoomStopScreen).
+  if (connectionFailed && desktop) return null;
 
   return (
     <div className={appReconnectBannerWrapClass}>

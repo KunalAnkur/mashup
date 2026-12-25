@@ -11,13 +11,9 @@ import { LuLayoutGrid, LuLoader, LuLock, LuPhone, LuVideo } from "react-icons/lu
 import { RootState } from "@/lib/store";
 import { setContentModal } from "@/lib/store/slices/roomSlice";
 import {
-  panelRoomActionsAddClass,
   panelRoomActionsAddIconClass,
-  panelRoomActionsCardClass,
-  panelRoomActionsLockedHintClass,
   panelRoomActionsMobileAddClass,
   panelRoomActionsMobileRowClass,
-  panelRoomActionsRowClass,
 } from "@/components/UI/classTokens";
 
 export default function PanelCallSection() {
@@ -135,38 +131,6 @@ export default function PanelCallSection() {
           callCopy(true)
         )}
         {renderStartButtons(true)}
-      </div>
-
-      {/* Desktop: Change and the call buttons share one row. */}
-      <div
-        className={`hidden md:block ${panelRoomActionsCardClass} ${
-          locked ? "ring-amber-400/15" : ""
-        }`}
-      >
-        <div className={panelRoomActionsRowClass}>
-          {canAddContent ? (
-            <button
-              type="button"
-              onClick={openContentModal}
-              className={panelRoomActionsAddClass}
-            >
-              <LuLayoutGrid size={15} className={panelRoomActionsAddIconClass} />
-              <span className="truncate">{tRoom("addContentLabel")}</span>
-            </button>
-          ) : (
-            callCopy(false)
-          )}
-          {renderStartButtons()}
-        </div>
-
-        {/* The one thing the row cannot say for itself: these buttons open an upsell
-            rather than a call. Only for a host — a guest already has the copy above. */}
-        {locked && canAddContent ? (
-          <p className={panelRoomActionsLockedHintClass}>
-            <LuLock size={10} className="shrink-0 text-amber-200/80" />
-            <span className="truncate">{restingHint}</span>
-          </p>
-        ) : null}
       </div>
     </>
   );

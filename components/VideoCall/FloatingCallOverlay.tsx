@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import { useCallStream } from "@/context/CallStreamContext";
 import { useTranslations } from "@/i18n/I18nProvider";
+import { useIsDesktopRoom } from "@/components/Room/useIsDesktopRoom";
 import CallTiles from "./CallTiles";
 import { zincGlassBlurredSurfaceClass } from "@/components/UI/classTokens";
 import { LuColumns3, LuGripVertical, LuMaximize2, LuMinimize2, LuRows3 } from "react-icons/lu";
@@ -29,12 +30,14 @@ type ResizeDir =
  */
 export default function FloatingCallOverlay() {
   const { isInCall, remoteParticipants } = useCallStream();
+  // Phones only. On a computer the faces have their own place next to the film (RoomCameras).
+  const desktop = useIsDesktopRoom();
   const t = useTranslations("room.call");
   const panelCollapsed = useSelector(
     (state: RootState) => state.room.settings.panelCollapsed
   );
 
-  const visible = (isInCall || remoteParticipants.size > 0) && panelCollapsed;
+  const visible = (isInCall || remoteParticipants.size > 0) && panelCollapsed && !desktop;
 
   // ─── position + size state ────────────────────────────────────────────────
   const [rect, setRect] = useState({ x: 0, y: 0, w: DEFAULT_W, h: DEFAULT_H });

@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "@/lib/store";
 import { Player } from "@/components/VideoPlayer";
 import { ControlComponents } from "@/components/VideoPlayer/Player";
+import { useFilmEndScreen } from "@/components/Room/FilmEndScreen";
 import PlayerOverlay from "@/components/Container/PlayerOverlay";
 import StreamPlayerEmptyState from "@/components/Container/StreamPlayerEmptyState";
 import type ReactPlayer from "react-player";
@@ -271,12 +272,23 @@ const StreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
         }
     }, [isHost, isJoined, handleVideoReady]);
     
+    const endScreen = useFilmEndScreen(isHost);
+
+    // The end of a film ends its captured tracks, and useStream then closes the stream. Playing
+    // the same film again fires no "ready" that would open it, so the first play after the end does.
+    const filmEndedRef = useRef(false);
     const handleVideoEnded = useCallback(() => {
-    
-    }, []);
+        filmEndedRef.current = isHost;
+    }, [isHost]);
 
     const onPlay = useCallback((event: string) => {
         streamOnPlay(event);
+
+        if (filmEndedRef.current) {
+            filmEndedRef.current = false;
+            // Another film opens its own stream in handleVideoReady.
+            if (lastInitializedItemIdRef.current === (activeItem?.id || null)) initializeFromJoinResponse();
+        }
         
         // Track video started (first time only)
         if (!videoStartedTrackedRef.current && roomId) {
@@ -374,9 +386,7 @@ const StreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
         return (
             <StreamPlayerEmptyState
                 isHost={isHost}
-                roomType={roomType}
                 hostLeft={hostLeft}
-                remoteStream={remoteStream}
                 isInitialized={isInitialized}
                 playlist={roomState.playlist}
             />
@@ -464,6 +474,7 @@ const StreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
                 disableControls={isPlaybackBlocked ? [...controlsConfig.disableControls, ControlComponents.PLAY] : controlsConfig.disableControls}
                 hideControls={isPlaybackBlocked ? [...controlsConfig.hideControls, ControlComponents.PLAY] : controlsConfig.hideControls}
                 autoResumeOnFullscreenExit={!isHost}
+                endScreen={endScreen}
                 extraControl={(position) => <SaveMomentButton position={position} />}
             >
                 <PlayerOverlay />

@@ -9,6 +9,7 @@ import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import type { RootState } from "@/lib/store";
 import { useGetOurSpaceStatusQuery, useGetRoomTogetherQuery } from "@/lib/store/api/ourSpaceApi";
 import { appWatchLimitCardClass } from "@/components/UI/classTokens";
+import { chatNoteLineClass } from "@/components/Panel/ChatTab/styles";
 import { FLAME_PATH, hoursMinutesText } from "./OurSpaceTogether";
 
 /**
@@ -134,15 +135,13 @@ export function RoomStreakBar() {
   );
 }
 
-/** The grey line in the chat when today reaches 20 minutes together. */
+/** The line in the chat when today reaches 20 minutes together. */
 export function RoomStreakLine({ goalMinutes }: { goalMinutes: number }) {
   const t = useTranslations("ourSpace.roomStreak");
   return (
-    <div className="flex justify-center py-0.5">
-      <div className="inline-flex items-center gap-1.5 text-[11px]">
-        <Flame size={11} />
-        <span className="text-white/45">{t("line", { goal: goalMinutes })}</span>
-      </div>
+    <div className={chatNoteLineClass}>
+      <Flame size={11} />
+      <span className="text-white/45">{t("line", { goal: goalMinutes })}</span>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 "use client"
+import { takePlayNext } from "@/components/Room/FilmEndScreen";
 import { useState, useRef, useEffect, ReactNode, useCallback } from "react";
 import ReactPlayer from "react-player";
 import screenfull from "screenfull";
@@ -69,6 +70,11 @@ type VideoPlayerProps = {
     autoResumeOnFullscreenExit?: boolean; // For consumers on iOS: resume if native fullscreen exit pauses playback
     /** One more control next to volume, given where the film is (null when it can't be known). */
     extraControl?: (positionSeconds: number | null) => ReactNode;
+    /**
+     * Shown over the picture once it has played to the end. With it the player also counts the end
+     * as a pause, so one click on Play starts again instead of two.
+     */
+    endScreen?: (again: () => void) => ReactNode;
 };
 
 const VideoPlayer = ({
@@ -110,6 +116,7 @@ const VideoPlayer = ({
     disableSeekPauseResume = false,
     autoResumeOnFullscreenExit = false,
     extraControl,
+    endScreen,
 }: VideoPlayerProps) => {
     // State management
     const [playing, setPlaying] = useState(externalPlaying);
@@ -123,6 +130,7 @@ const VideoPlayer = ({
     const [buffered, setBuffered] = useState(0);
     const [fullscreen, setFullscreen] = useState(false);
     const [showControls, setShowControls] = useState(true);
+    const [ended, setEnded] = useState(false);
     const [isBuffering, setIsBuffering] = useState(false);
     const [nativeControlsActive, setNativeControlsActive] = useState(false);
     const playingRef = useRef(playing);
@@ -391,6 +399,35 @@ const VideoPlayer = ({
         if (controls) handleUserActivity();
     };
 
+    // Any way back into a film takes the end screen away.
+    useEffect(() => {
+        if (playing) setEnded(false);
+    }, [playing]);
+    useEffect(() => setEnded(false), [url]);
+
+    const handleEnded = () => {
+        onEnded?.();
+        if (!endScreen) return;
+        setEnded(true);
+        setPlaying(false);
+        onPause?.('ended');
+    };
+
+    const handleReady = () => {
+        onReady?.();
+        if (!endScreen || !takePlayNext()) return;
+        setPlaying(true);
+        onPlay?.('play');
+    };
+
+    const playAgain = () => {
+        playerRef.current?.seekTo(0, "seconds");
+        setProgress(0);
+        onSeekEnd?.(0, 0);
+        setPlaying(true);
+        onPlay?.('play');
+    };
+
     const toggleMute = () => {
         if(disableControls.includes(ControlComponents.VOLUME)) return;
         const newMuted = !muted;
@@ -562,6 +599,7 @@ const VideoPlayer = ({
         if (disableControls.includes(ControlComponents.PROGRESS)) return;
         if (!playerRef.current) return;
         const seekToTime = duration * (percent / 100);
+        setEnded(false);
         playerRef.current.seekTo(seekToTime, "seconds");
         setProgress(percent);
         onSeek?.(percent);
@@ -687,8 +725,8 @@ const VideoPlayer = ({
                     onBuffer={onBufferStart}
                     onBufferEnd={onBufferEnd}
                     onClick={showNativeControls ? undefined : togglePlay}
-                    onReady={onReady}
-                    onEnded={onEnded}
+                    onReady={handleReady}
+                    onEnded={handleEnded}
                     onPause={() => {
                         // iOS can emit pause while collapsing native fullscreen for non-host consumers.
                         resumePlaybackIfNeeded();
@@ -743,6 +781,8 @@ const VideoPlayer = ({
                         disablePlay={isPlayDisabled}
                     />
                 )}
+
+                {ended && endScreen?.(playAgain)}
 
                 {showPlayerControls && (
                     <ControlBar

@@ -1,5 +1,6 @@
 "use client";
 
+import { isDesktopRoom } from "@/components/Room/useIsDesktopRoom";
 import { createContext, useContext, useEffect, useState, useCallback, useRef, ReactNode } from "react";
 import { useSocket } from "@/context/SocketContext";
 import { useMediaStreamContext } from "@/context/MediaStreamContext";
@@ -78,6 +79,10 @@ interface RoomContextType {
     isReconnecting: boolean;
     /** Recovery gave up. The room is genuinely lost. */
     connectionFailed: boolean;
+    /** The room was full when we asked to come in. */
+    joinRefused: boolean;
+    /** Asks again after `joinRefused`. */
+    retryJoin: () => Promise<void>;
     joinResponse: JoinResponse | null;
     roomId: string | null;
     isHost: boolean;
@@ -127,6 +132,7 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
     const [streamDeliveryMode, setStreamDeliveryMode] = useState<StreamDeliveryMode | null>(null);
     const [hostLeft, setHostLeft] = useState(false);
     const [roomClosed, setRoomClosed] = useState(false);
+    const [joinRefused, setJoinRefused] = useState(false);
     const [joinResponse, setJoinResponse] = useState<JoinResponse | null>(null);
     const [participants, setParticipants] = useState<UserInfo[]>([]);
     const joinTimeRef = useRef<number | null>(null); // Track when user joined for duration calculation
@@ -226,6 +232,7 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
                 setJoinResponse(response);
                 dispatch(setHostPlaybackPlaying(response.hostPlayback?.playing === true));
                 setParticipants(response.users || []);
+                setJoinRefused(false);
                 setHostLeft(response.hostLeft === true);
                 setRoomClosed(false);
                 
@@ -237,9 +244,13 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
                 setJoinResponse(null);
                 joinAttemptedRef.current = false;
                 dispatch(setHostPlaybackPlaying(false));
+                const refused = response?.type === 'NOT_ALLOWED';
+                setJoinRefused(refused);
+                // A computer shows the whole "This room is full" screen instead (RoomStopScreen).
+                if (refused && isDesktopRoom()) return;
                 const errorMessage = response?.error || tToast("checkConnection");
                 showError(tToast("failedToJoinRoom"), errorMessage);
-                if (response?.type === 'NOT_ALLOWED') {
+                if (refused) {
                     // Open upgrade subscription modal with the message from response
                     console.log("Room joining not allowed", response);
                     dispatch(setUpgradeSubscriptionModal({
@@ -376,6 +387,7 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
             currentRoomRef.current = null;
             watchTimeRef.current = 0;
             hasJoinedRef.current = false;
+            setJoinRefused(false);
             setStreamDeliveryMode(null);
             dispatch(setHostPlaybackPlaying(false));
         }
@@ -643,6 +655,8 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
             // who never joined should just see the normal join/loading path.
             isReconnecting: isReconnecting && hasJoinedRef.current,
             connectionFailed,
+            joinRefused,
+            retryJoin: joinRoom,
             joinResponse,
             roomId,
             isHost,

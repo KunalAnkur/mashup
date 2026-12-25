@@ -17,7 +17,13 @@ Bigger jobs get a plan in `docs/plans/`.
 - Room, seen while testing Our space (2026-12-22): the same user in two tabs, closing the older tab posts "<name> left" in the chat although they are still in the room.
 - Room (2026-12-22): after the host leaves, a guest stays in the room with no "Session ended" message.
 - Room (2026-12-22): "You started the video" is posted again on every play after a pause or a content change, so the chat fills with copies.
-- Room: after a film ends the player still thinks it is playing, so the host has to click Play twice to watch it again (`onEnded` in `P2PStreamPlayer.tsx` does nothing, found 2026-12-25).
+- Room on phones: after a film ends the host has to press Play twice to watch it again (computers have the "One more?" screen, found 2026-12-25).
+- Room redesign (computers built 2026-12-25, design: canvas "Room redesign, every state"). Still open: the phone version
+  (chat look, goodbye moments and empty screens are computers only). Left out on purpose, they change behaviour and need Ankur's OK: pausing when
+  someone leaves, waiting a minute before "host left", a screen for a wrong or old link (`AuthGuard`).
+- Room chat: in a full chat the typing dots sit just below the visible part. Scrolling to them makes the list jump when they go, so they need a fixed place (2026-12-25).
+- Room: the nine pictures in `public/assets/room/` can move to asset.movmash.com like the other artwork (`roomArt` in `constants/assets.ts`).
+- Delete dead `utils/playerState.tsx` (its text is now in `room.empty`, found 2026-12-25).
 - Our space partner changes reach the other side by polling (15–30 s), not live. A socket event would make them instant (2026-12-22).
 
 ## Product backlog (moved from Zümra's MOVMASH.md §7 on 2026-12-22, written 2026-07, not all re-checked)
@@ -33,3 +39,4 @@ Bigger jobs get a plan in `docs/plans/`.
 - `UrlModal`: for an unsupported link, disable the main button and show a tooltip instead of helper text.
 - Probably done, check and remove: YouTube search (`components/YouTube/YouTubeBrowser.tsx`), `video.captureStream`
   and `window.showOpenFilePicker` support (`utils/streamSource.ts`, `utils/filePersistence.ts`).
+- `SettingTab.tsx`: "Give Feedback" is hardcoded in English in all four languages.

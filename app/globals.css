@@ -123,6 +123,26 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The film's colours behind the room, slowly flowing (RoomBackdrop). */
+@keyframes roomDrift {
+  from {
+    transform: translate3d(-3%, -2%, 0) rotate(-2deg);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) rotate(2deg) scale(1.08);
+  }
+}
+
+/* The bar under "Opening your room" (StreamPlayerEmptyState). */
+@keyframes roomOpening {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* Fade-in animation for smooth transitions */
 @keyframes fade-in {
   from {

@@ -3,8 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { RoomType } from "@/context/RoomContext";
-import getPlayerMessage from "@/utils/playerState";
 import { Playlist } from "@/types/storeTypes";
 import { ContentSelection } from "@/components/Panel/PlaylistTab/ContentSelection";
 import { usePlaylistActions } from "@/hooks/usePlaylistActions";
@@ -14,18 +12,24 @@ import * as constants from "@/constants";
 const logo = constants.assets.logo192;
 import { FileReopenCard } from "@/components/FileShare/FileReopenCard";
 import { useFileContext } from "@/context/FileContext";
-import { filePlaylistItem } from "@/utils/filePlaylist";
 import { useDispatch } from "react-redux";
 import { setPlayerActive } from "@/lib/store/slices/roomSlice";
+import { LuFolderPlus, LuPlay, LuPlus } from "react-icons/lu";
+import { useRoomContext } from "@/context/RoomContext";
+import { useTranslations } from "@/i18n/I18nProvider";
+import { RoomEmptyScreen, RoomEmptyWave } from "@/components/Room/RoomEmptyScreen";
+import { useIsDesktopRoom } from "@/components/Room/useIsDesktopRoom";
+import { BrowserAsking, useReopenFile } from "@/components/FileShare/FileReopenCard";
+import type { LockedFile } from "@/utils/filePersistence";
+import { filePlaylistItem, filmName } from "@/utils/filePlaylist";
+import { roomEmptyPrimaryButtonClass, roomEmptySecondaryButtonClass } from "@/components/UI/classTokens";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type StreamPlayerEmptyStateProps = {
     isHost: boolean;
-    roomType: RoomType | null;
     hostLeft: boolean;
     playlist?: Playlist[];
-    remoteStream: MediaStream | null;
     isInitialized: boolean;
 };
 
@@ -42,12 +46,19 @@ type StreamPlayerEmptyStateProps = {
  */
 const StreamPlayerEmptyState = ({
     isHost,
-    roomType,
     hostLeft,
-    remoteStream,
     isInitialized,
     playlist = [],
 }: StreamPlayerEmptyStateProps) => {
+    const t = useTranslations("room.empty");
+    // The picture version is for computers; a phone has no room for it and keeps the short one.
+    const desktop = useIsDesktopRoom();
+    const { participants } = useRoomContext();
+    // Kept after the host has gone, so the goodbye can still say who left.
+    const host = participants.find((person) => person.host);
+    const currentHostName = (host?.name || host?.username || "").split(" ")[0];
+    const [hostName, setHostName] = useState(currentHostName);
+    if (currentHostName && currentHostName !== hostName) setHostName(currentHostName);
     const [isLoading, setIsLoading] = useState(true);
     const [contentVisible, setContentVisible] = useState(false);
 
@@ -91,14 +102,61 @@ const StreamPlayerEmptyState = ({
                 )
             );
         };
+        if (desktop) return <DesktopReopen key={lockedFilm.id} film={lockedFilm} onChooseAnother={chooseAnother} />;
         return <FileReopenCard key={lockedFilm.id} film={lockedFilm} onChooseAnother={chooseAnother} />;
+    }
+
+    const leftBody = hostName ? t("leftBy", { name: hostName }) : t("left");
+    const waitBody = isInitialized ? t("readyBody") : hostName ? t("waitFor", { name: hostName }) : t("waitBody");
+
+    if (desktop) {
+        if (isLoading) {
+            return (
+                <RoomEmptyScreen art="reel">
+                    <div className="h-1 w-[180px] overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+                        <div className="h-full w-full origin-left animate-[roomOpening_2.2s_ease-out_forwards] rounded-full bg-secondary rtl:origin-right" />
+                    </div>
+                    <p className="mt-4 text-[17px] text-dashTextDim" role="status">{t("opening")}</p>
+                </RoomEmptyScreen>
+            );
+        }
+        if (hostLeft && !isHost) {
+            return (
+                <RoomEmptyScreen art="popcorn" title={t("leftTitle")} accent={t("leftAccent")} body={`${leftBody} ${t("leftHint")}`}>
+                    <Link href="/" className={`${roomEmptyPrimaryButtonClass} mt-6`}>
+                        <LuPlus size={19} aria-hidden="true" />
+                        {t("newRoom")}
+                    </Link>
+                </RoomEmptyScreen>
+            );
+        }
+        if (isHostWithoutPlaylist) {
+            return (
+                <RoomEmptyScreen art="seats" title={t("emptyTitle")} accent={t("emptyAccent")} body={t("emptyBody")}>
+                    <div className="mt-6 w-full max-w-[642px]">
+                        <ContentSelection variant="hero" onAddContent={addPlaylistContent} onScreenShareStopped={handleScreenShareStopped} />
+                    </div>
+                </RoomEmptyScreen>
+            );
+        }
+        if (isHost) {
+            return (
+                <RoomEmptyScreen art="projector" title={t("prepTitle")} accent={t("prepAccent")} body={t("prepBody")}>
+                    <RoomEmptyWave />
+                </RoomEmptyScreen>
+            );
+        }
+        return (
+            <RoomEmptyScreen art="curtain" title={t("waitTitle")} accent={t("waitAccent")} body={waitBody}>
+                {isInitialized && <RoomEmptyWave />}
+            </RoomEmptyScreen>
+        );
     }
 
     if (isLoading) return <LoadingScreen />;
 
     if (hostLeft && !isHost) {
-        const message = getPlayerMessage(isHost, roomType || "sync", hostLeft, remoteStream) as string;
-        return <HostLeftScreen message={message} contentVisible={contentVisible} />;
+        return <HostLeftScreen message={leftBody} contentVisible={contentVisible} />;
     }
 
     if (isHostWithoutPlaylist) {
@@ -113,10 +171,37 @@ const StreamPlayerEmptyState = ({
 
     if (isHost) return <HostPreparingScreen contentVisible={contentVisible} />;
 
-    return <ViewerWaitingScreen contentVisible={contentVisible} isInitialized={isInitialized} />;
+    return <ViewerWaitingScreen contentVisible={contentVisible} isInitialized={isInitialized} body={waitBody} />;
 };
 
-// ─── Screen Components ────────────────────────────────────────────────────────
+/** After a refresh, when the browser wants a click before it opens the film again (computers). */
+const DesktopReopen = ({ film, onChooseAnother }: { film: LockedFile; onChooseAnother: () => void }) => {
+    const t = useTranslations("room.empty");
+    const tStream = useTranslations("stream");
+    const { reopen, isAsking } = useReopenFile();
+    return (
+        <RoomEmptyScreen
+            art="reel"
+            title={t("backTitle")}
+            accent={t("backAccent")}
+            body={<bdi className="line-clamp-2 break-words">{filmName(film.name)}</bdi>}
+        >
+            {isAsking && <BrowserAsking />}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button type="button" onClick={() => reopen(film.id)} disabled={isAsking} className={roomEmptyPrimaryButtonClass}>
+                    <LuPlay size={18} className="fill-current" aria-hidden="true" />
+                    {tStream("fileOpenAgain")}
+                </button>
+                <button type="button" onClick={onChooseAnother} disabled={isAsking} className={roomEmptySecondaryButtonClass}>
+                    <LuFolderPlus size={18} aria-hidden="true" />
+                    {tStream("fileChooseAnother")}
+                </button>
+            </div>
+        </RoomEmptyScreen>
+    );
+};
+
+// ─── Screen Components (phones) ────────────────────────────────────────────────────────
 
 const LoadingScreen = () => (
     <ScreenShell shellClassName="sp-shell--loading">
@@ -138,7 +223,7 @@ const LoadingScreen = () => (
                 <div className="sp-progress-fill" />
             </div>
 
-            <p className="sp-loading-label">Initializing stream</p>
+            <p className="sp-loading-label"><EmptyText k="opening" /></p>
         </div>
     </ScreenShell>
 );
@@ -159,19 +244,19 @@ const HostLeftScreen = ({
             {/* Logo mark with a subtle "ended" indicator */}
             <BrandMark variant="ended" />
 
-            <div className="sp-chip sp-chip--host-left">Session ended</div>
+            <div className="sp-chip sp-chip--host-left"><EmptyText k="ended" /></div>
 
             <h2 className="sp-heading">
-                That was <span className="sp-accent">incredible.</span>
+                <EmptyText k="leftTitle" /> <span className="sp-accent"><EmptyText k="leftAccent" /></span>
             </h2>
 
-            <p className="sp-body">{message || "The host has left the room."}</p>
+            <p className="sp-body">{message}</p>
 
-            <p className="sp-hint sp-hint--host-left">Want to watch something else with friends?</p>
+            <p className="sp-hint sp-hint--host-left"><EmptyText k="leftHint" /></p>
 
             <Link href="/" className="sp-cta-btn sp-cta-btn--host-left">
-                Create another room
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                <EmptyText k="newRoom" />
+                <svg className="rtl:rotate-180" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
             </Link>
@@ -197,11 +282,11 @@ const HostEmptyPlaylistScreen = ({
             <BrandMark variant="idle" />
 
             <h2 className="sp-heading">
-                Your playlist is <span className="sp-accent">empty.</span>
+                <EmptyText k="emptyTitle" /> <span className="sp-accent"><EmptyText k="emptyAccent" /></span>
             </h2>
 
             <p className="sp-body">
-                Add a URL, file, or screen share — or start a game together.
+                <EmptyText k="emptyBodyPhone" />
             </p>
 
             <div className="sp-content-sel">
@@ -226,14 +311,13 @@ const HostPreparingScreen = ({ contentVisible }: { contentVisible: boolean }) =>
             <BrandMark variant="active" />
 
             <h2 className="sp-heading">
-                Setting up your <span className="sp-accent">stream.</span>
+                <EmptyText k="prepTitle" /> <span className="sp-accent"><EmptyText k="prepAccent" /></span>
             </h2>
 
-            <p className="sp-body">Your stream is being prepared. Viewers are waiting.</p>
+            <p className="sp-body"><EmptyText k="prepBody" /></p>
 
             <AudioWave />
 
-            <StatusPill variant="purple" label="Preparing stream" />
         </FadeInContent>
     </ScreenShell>
 );
@@ -243,9 +327,11 @@ const HostPreparingScreen = ({ contentVisible }: { contentVisible: boolean }) =>
 const ViewerWaitingScreen = ({
     contentVisible,
     isInitialized,
+    body,
 }: {
     contentVisible: boolean;
     isInitialized: boolean;
+    body: string;
 }) => (
     // AFFILIATE GIFT (disabled): bottom={<ProductCarousel placement="viewer-waiting" />}
     <ScreenShell>
@@ -254,27 +340,20 @@ const ViewerWaitingScreen = ({
             <BrandMark variant={isInitialized ? "active" : "idle"} />
 
             <h2 className="sp-heading">
-                Waiting for the <span className="sp-accent">host.</span>
+                <EmptyText k="waitTitle" /> <span className="sp-accent"><EmptyText k="waitAccent" /></span>
             </h2>
 
             <p className="sp-body">
-                {isInitialized
-                    ? "You're connected and ready. The stream starts shortly."
-                    : "The host hasn't started yet. You'll connect automatically."}
+                {body}
             </p>
-
-            <div className="hidden md:block">
-                <AudioWave />
-            </div>
-
-            {isInitialized && (
-                <div className="hidden md:block">
-                    <StatusPill variant="green" label="Ready to receive stream" />
-                </div>
-            )}
         </FadeInContent>
     </ScreenShell>
 );
+
+const EmptyText = ({ k }: { k: string }) => {
+    const t = useTranslations("room.empty");
+    return <>{t(k)}</>;
+};
 
 // ─── Shared UI Primitives ─────────────────────────────────────────────────────
 
@@ -337,14 +416,6 @@ const AudioWave = () => (
         {[0, 1, 2, 3, 4].map((i) => (
             <span key={i} className="sp-wave-bar" style={{ animationDelay: `${i * 0.12}s` }} />
         ))}
-    </div>
-);
-
-/** Status pill with pulsing indicator dot */
-const StatusPill = ({ variant, label }: { variant: "purple" | "green"; label: string }) => (
-    <div className={`sp-pill sp-pill--${variant}`}>
-        <span className="sp-pill-dot" />
-        {label}
     </div>
 );
 

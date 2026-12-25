@@ -7,6 +7,7 @@ import { ControlComponents } from "@/components/VideoPlayer/Player";
 import PlaybackBlockedOverlay from "./PlaybackBlockedOverlay";
 import { RootState, store } from "@/lib/store";
 import { Player } from "@/components/VideoPlayer";
+import { useFilmEndScreen } from "@/components/Room/FilmEndScreen";
 import PlayerOverlay from "@/components/Container/PlayerOverlay";
 import StreamPlayerEmptyState from "@/components/Container/StreamPlayerEmptyState";
 import type ReactPlayer from "react-player";
@@ -251,6 +252,8 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
         }
     }, [isHost, isJoined, handleVideoReady]);
     
+    const endScreen = useFilmEndScreen(isHost);
+
     const handleVideoEnded = useCallback(() => {
         // Handle video ended
     }, []);
@@ -328,9 +331,7 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
         return (
             <StreamPlayerEmptyState
                 isHost={isHost}
-                roomType={roomType}
                 hostLeft={hostLeft}
-                remoteStream={remoteStream}
                 isInitialized={isInitialized}
                 playlist={roomState.playlist}
             />
@@ -414,6 +415,7 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
                         : helper.getPlayerControlsConfig(source, isHost).hideControls
                 }
                 autoResumeOnFullscreenExit={!isHost}
+                endScreen={endScreen}
                 extraControl={(position) => <SaveMomentButton position={position} />}
             >
                 <PlayerOverlay />

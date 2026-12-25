@@ -87,7 +87,7 @@ export default function WatchLimitIndicator() {
             {isHost && (
               <button
                 onClick={() => setModalOpen(true)}
-                className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1.5 text-[10px] font-semibold text-amber-200 ring-1 ring-amber-400/20 transition-colors hover:bg-amber-500/25"
+                className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1.5 text-[10px] font-semibold text-amber-200 transition-colors hover:bg-amber-500/25"
               >
                 <LuSparkles size={10} />
                 {t("watchLimit.upgrade")}

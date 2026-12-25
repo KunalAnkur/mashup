@@ -2,7 +2,7 @@
 
 import {
   createContext, useContext, useState, useCallback,
-  useRef, useEffect, ReactNode,
+  useRef, useEffect, useMemo, ReactNode,
 } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
@@ -41,7 +41,7 @@ const CallStreamContext = createContext<CallStreamContextType | null>(null);
 // ─── Provider ────────────────────────────────────────────────────────────────
 
 export function CallStreamProvider({ children }: { children: ReactNode }) {
-  const { isJoined, hostIsPremium, isHost, callDeliveryMode } = useRoomContext();
+  const { isJoined, hostIsPremium, isHost, callDeliveryMode, participants } = useRoomContext();
   const { socket } = useSocket();
   const roomState = useSelector((state: RootState) => state.room);
   const roomId = roomState.roomId ?? null;
@@ -60,6 +60,17 @@ export function CallStreamProvider({ children }: { children: ReactNode }) {
   const [isCameraOn, setIsCameraOn] = useState(true);
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [remoteParticipants, setRemoteParticipants] = useState<Map<string, CallParticipant>>(new Map());
+
+  // "They left the call" is one message, and it is lost if we were offline at that moment: the person
+  // then stayed in the call for good. So whoever was in the room's list and is not any more is out.
+  const [seenIds, setSeenIds] = useState<string[]>([]);
+  const newIds = participants.map((person) => person.socketId).filter((id) => !seenIds.includes(id));
+  if (newIds.length > 0) setSeenIds([...seenIds, ...newIds]);
+  const presentRemotes = useMemo(() => {
+    if (participants.length === 0) return remoteParticipants;
+    const here = new Set(participants.map((person) => person.socketId));
+    return new Map([...remoteParticipants].filter(([id]) => here.has(id) || !seenIds.includes(id)));
+  }, [participants, remoteParticipants, seenIds]);
 
   // Refs so toggle callbacks read current values without stale closures
   const isMicOnRef = useRef(true);
@@ -296,7 +307,7 @@ export function CallStreamProvider({ children }: { children: ReactNode }) {
   return (
     <CallStreamContext.Provider value={{
       isInCall, isJoining, isPremium, hostIsPremium, isHost,
-      isMicOn, isCameraOn, localStream, remoteParticipants,
+      isMicOn, isCameraOn, localStream, remoteParticipants: presentRemotes,
       joinCall, leaveCall, toggleMic, toggleCamera,
     }}>
       {children}

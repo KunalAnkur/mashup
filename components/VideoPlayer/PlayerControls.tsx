@@ -117,8 +117,8 @@ const PlayerControls = ({
                 {showDuration && (
                     <div className="rounded-2xl bg-black/30 px-3 py-[10.25px] text-[13px] font-medium text-white/90 backdrop-blur-md shadow-[0_8px_22px_rgba(0,0,0,0.25)]">
                         <span className="tabular-nums">{currentTime}</span>
-                        <span className="mx-1 text-white/50">/</span>
-                        <span className="tabular-nums text-white/75">{totalTime}</span>
+                        <span className="mx-1 text-white/50 group-data-[mini=true]/film:hidden">/</span>
+                        <span className="tabular-nums text-white/75 group-data-[mini=true]/film:hidden">{totalTime}</span>
                     </div>
                 )}
             </div>
@@ -130,7 +130,8 @@ const PlayerControls = ({
             </button>} */}
             {(hasRightPill || extra) && (
                 <div className="ms-auto flex items-center gap-2">
-                {extra}
+                {/* `mini` = the film is small because the faces are big (Swap): only what fits stays. */}
+                {extra && <div className="contents group-data-[mini=true]/film:hidden">{extra}</div>}
                 {hasRightPill && (
                 <div className="flex items-center gap-2 rounded-2xl bg-black/30 px-2 py-1 backdrop-blur-lg shadow-[0_8px_22px_rgba(0,0,0,0.35)]">
                     {showVolume && (
@@ -165,12 +166,12 @@ const PlayerControls = ({
                         </div>
                     )}
 
-                    {showHideControls && <CtrlBtn onClick={() => onHiddingFullControls?.()} title={"Hide controls"}>
+                    {showHideControls && <CtrlBtn onClick={() => onHiddingFullControls?.()} title={"Hide controls"} className="group-data-[mini=true]/film:hidden">
                         <MdPlayDisabled size={24} />
                     </CtrlBtn>}
 
                     {canChangeContent && (
-                        <CtrlBtn onClick={() => onChangeContent?.()} title="Change content">
+                        <CtrlBtn onClick={() => onChangeContent?.()} title="Change content" className="group-data-[mini=true]/film:hidden">
                             <LuLayoutGrid size={17} />
                         </CtrlBtn>
                     )}
