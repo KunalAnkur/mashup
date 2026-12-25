@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { AddedUrl } from "@/types/ModalTypes/addedUrlTypes";
 import {
   validateUrl,
@@ -34,6 +35,7 @@ type UrlMetadataResponseItem = {
 
 export const useUrlManagement = (options?: UseUrlManagementOptions) => {
   const { onUrlAdded, persistToLocalStorage = !options?.onUrlAdded } = options || {};
+  const tToast = useTranslations("toast");
   const authState = useSelector((state: RootState) => state.auth);
   const roomState = useSelector((state: RootState) => state.room);
   const roomUrls = useMemo(
@@ -139,16 +141,15 @@ export const useUrlManagement = (options?: UseUrlManagementOptions) => {
       setTooltipMessage("");
       return;
     }
-    const { valid, tooltip } = validateUrl(sourceUrlInput);
-    setAddDisabled(!valid);
-    setTooltipMessage(tooltip);
-  }, [sourceUrlInput]);
+    const problem = validateUrl(sourceUrlInput);
+    setAddDisabled(!!problem);
+    setTooltipMessage(problem ? tToast(problem) : "");
+  }, [sourceUrlInput, tToast]);
 
   
 
   const handleAddUrl = async () => {
-    const validation = validateUrl(sourceUrlInput);
-    if (!validation.valid || isAdding) return;
+    if (validateUrl(sourceUrlInput) || isAdding) return;
 
     setIsAdding(true);
     setUrlError("");
@@ -223,7 +224,7 @@ export const useUrlManagement = (options?: UseUrlManagementOptions) => {
           const errorMessage = 
             error?.message || 
             error?.error ||
-            "Failed to add URLs. Please try again.";
+            tToast("failedToAddUrl");
           setUrlError(errorMessage);
           throw error; // Re-throw to prevent clearing input
         }
@@ -295,7 +296,7 @@ export const useUrlManagement = (options?: UseUrlManagementOptions) => {
       const message =
         error instanceof Error
           ? error.message
-          : "Could not add this URL. Please try a different one.";
+          : tToast("failedToAddUrl");
 
       if (onUrlAdded) {
         setUrlError(message);

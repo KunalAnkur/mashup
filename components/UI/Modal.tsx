@@ -12,6 +12,7 @@ import {
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { LuX } from "react-icons/lu";
+import { useTranslations } from "@/i18n/I18nProvider";
 import {
   dangerModalIconWrapClass,
   movmashModalGradientStopsClass,
@@ -113,18 +114,22 @@ interface ModalCloseButtonProps
 const ModalCloseButton = ({
   className = "",
   icon = <LuX size={20} />,
-  label = "Close modal",
+  label,
   ...props
-}: ModalCloseButtonProps) => (
-  <button
-    type="button"
-    aria-label={label}
-    className={[modalCloseButtonBaseClass, className].filter(Boolean).join(" ")}
-    {...props}
-  >
-    {icon}
-  </button>
-);
+}: ModalCloseButtonProps) => {
+  const tCommon = useTranslations("common");
+
+  return (
+    <button
+      type="button"
+      aria-label={label ?? tCommon("close")}
+      className={[modalCloseButtonBaseClass, className].filter(Boolean).join(" ")}
+      {...props}
+    >
+      {icon}
+    </button>
+  );
+};
 
 interface ModalIconActionButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "aria-label"> {

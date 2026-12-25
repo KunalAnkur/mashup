@@ -1,6 +1,8 @@
 import React from "react";
 import { FaTimes, FaVideo } from "react-icons/fa";
 import { AddedUrl } from "@/types/ModalTypes/addedUrlTypes";
+import { useTranslations } from "@/i18n/I18nProvider";
+import { getPlatformName } from "@/types/ModalTypes/urlUtils";
 import { Platform } from "@/types/ModalTypes/urlPlatformTypes";
 import {
   appSyncCardClass,
@@ -32,7 +34,7 @@ const UrlCardThumbnail: React.FC<{
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={thumbnail}
-        alt={title || "Video thumbnail"}
+        alt={title || ""}
         className="h-full w-full object-cover object-center"
       />
     ) : null}
@@ -53,9 +55,9 @@ const UrlCardMetadata: React.FC<{
   isLoading: boolean;
   hasMetadata: boolean;
   metadata?: AddedUrl["metadata"];
-  platform: Platform | undefined;
+  platformName: string | undefined;
   urlDisplayName: string;
-}> = ({ isLoading, hasMetadata, metadata, platform, urlDisplayName }) => (
+}> = ({ isLoading, hasMetadata, metadata, platformName, urlDisplayName }) => (
   <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 overflow-hidden">
     {isLoading ? (
       <div className="space-y-1.5">
@@ -71,8 +73,8 @@ const UrlCardMetadata: React.FC<{
           {metadata.author ? (
             <span className="truncate max-w-[112px]">{metadata.author}</span>
           ) : null}
-          {metadata.author && platform ? <span>•</span> : null}
-          {platform ? <span className="truncate">{platform.name}</span> : null}
+          {metadata.author && platformName ? <span>•</span> : null}
+          {platformName ? <span className="truncate">{platformName}</span> : null}
         </div>
       </>
     ) : (
@@ -80,8 +82,8 @@ const UrlCardMetadata: React.FC<{
         <p className="truncate text-xs font-semibold tracking-tight text-dashText sm:text-[13px]">
           {urlDisplayName}
         </p>
-        {platform ? (
-          <p className="truncate text-[10px] text-dashTextMute sm:text-[11px]">{platform.name}</p>
+        {platformName ? (
+          <p className="truncate text-[10px] text-dashTextMute sm:text-[11px]">{platformName}</p>
         ) : null}
       </>
     )}
@@ -96,6 +98,8 @@ export const UrlCard: React.FC<UrlCardProps> = ({
   onRemove,
   getUrlDisplayName,
 }) => {
+  const tCommon = useTranslations("common");
+  const tSync = useTranslations("sync");
   const hasMetadata = !!(
     url.metadata && (url.metadata.title || url.metadata.thumbnail)
   );
@@ -117,7 +121,7 @@ export const UrlCard: React.FC<UrlCardProps> = ({
         isLoading={isLoading}
         hasMetadata={hasMetadata}
         metadata={url.metadata}
-        platform={platform}
+        platformName={platform && getPlatformName(platform, tSync)}
         urlDisplayName={getUrlDisplayName(url.url)}
       />
 
@@ -125,7 +129,7 @@ export const UrlCard: React.FC<UrlCardProps> = ({
         type="button"
         onClick={() => onRemove(index)}
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-dashTextMute transition-colors duration-200 hover:text-rose-400"
-        aria-label="Remove URL"
+        aria-label={tCommon("remove")}
       >
         <FaTimes className="text-[11px]" />
       </button>

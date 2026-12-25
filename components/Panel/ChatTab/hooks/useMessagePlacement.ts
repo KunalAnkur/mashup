@@ -63,11 +63,15 @@ export const useMessagePlacement = (
 
       const bubbleRect = bubbleElement.getBoundingClientRect();
       const containerRect = containerElement.getBoundingClientRect();
-      const availableRightSpace = containerRect.right - bubbleRect.right;
+      // The buttons sit after the bubble: on its right, or on its left in Arabic.
+      const isRtl = document.documentElement.dir === "rtl";
+      const availableSideSpace = isRtl
+        ? bubbleRect.left - containerRect.left
+        : containerRect.right - bubbleRect.right;
       const isWideBubble =
         bubbleRect.width >= containerRect.width * MESSAGE_ACTIONS_WIDE_BUBBLE_RATIO;
 
-      if (isWideBubble || availableRightSpace < MESSAGE_ACTIONS_MIN_SIDE_SPACE) {
+      if (isWideBubble || availableSideSpace < MESSAGE_ACTIONS_MIN_SIDE_SPACE) {
         return "top";
       }
 

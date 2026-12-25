@@ -145,10 +145,10 @@ const SettingTab = () => {
     }
 
     // Validate username format
-    const usernameValidation = validateUsername(username);
-    if (!usernameValidation.valid) {
-      setUsernameError(usernameValidation.error || "");
-      showError(t("invalidUsername"), usernameValidation.error || t("enterValidUsername"));
+    const problem = validateUsername(username);
+    if (problem) {
+      setUsernameError(t(problem));
+      showError(t("invalidUsername"), t(problem));
       return;
     }
 
@@ -330,12 +330,8 @@ const SettingTab = () => {
                             setUsername(newUsername);
 
                             if (newUsername.trim()) {
-                              const validation = validateUsername(newUsername);
-                              if (!validation.valid) {
-                                setUsernameError(validation.error || "");
-                              } else {
-                                setUsernameError("");
-                              }
+                              const problem = validateUsername(newUsername);
+                              setUsernameError(problem ? t(problem) : "");
                             } else {
                               setUsernameError("");
                             }
@@ -460,7 +456,7 @@ const SettingTab = () => {
                     {tFeedback("helpUsImprove")}
                   </p>
                   <span className={actionPillClass}>
-                    Give Feedback
+                    {tFeedback("give")}
                   </span>
                 </div>
               </button>

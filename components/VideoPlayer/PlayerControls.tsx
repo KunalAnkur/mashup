@@ -5,6 +5,7 @@ import { ControlComponents } from "./Player";
 import { FaPlay, FaPause, FaVolumeMute, FaVolumeUp, FaExpandAlt, FaCompressAlt } from "react-icons/fa"
 import { LuLayoutGrid } from "react-icons/lu"
 import { MdPlayDisabled } from "react-icons/md";
+import { useTranslations } from "@/i18n/I18nProvider";
 
 interface PlayerControlsProps {
     playing: boolean;
@@ -87,6 +88,7 @@ const PlayerControls = ({
     // onOpenStore
 }: PlayerControlsProps) => {
     const currentTime = formatTime((progress / 100) * duration || 0);
+    const t = useTranslations("room");
     const knowsPosition = Number.isFinite(duration) && duration > 0;
     const extra = extraControl?.(knowsPosition ? Math.max(0, Math.round((progress / 100) * duration)) : null);
     const totalTime = formatTime(duration || 0);
@@ -108,7 +110,7 @@ const PlayerControls = ({
             <div className="flex min-w-0 items-center gap-2">
                 {showPlay && (
                     <div className="rounded-2xl bg-black/30 px-1 py-1 backdrop-blur-lg shadow-[0_8px_22px_rgba(0,0,0,0.35)]">
-                        <CtrlBtn onClick={onPlayPause} title={playing ? "Pause" : "Play"} active={playing}>
+                        <CtrlBtn onClick={onPlayPause} title={t(playing ? "player.pause" : "player.play")} active={playing}>
                             {playing ? <FaPause size={15} /> : <FaPlay size={15} />}
                         </CtrlBtn>
                     </div>
@@ -156,27 +158,27 @@ const PlayerControls = ({
                                     value={muted ? 0 : volume}
                                     onChange={(event) => onVolumeChange(parseFloat(event.target.value))}
                                     className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                                    aria-label="Volume"
+                                    aria-label={t("player.volume")}
                                 />
                             </div>
-                            <CtrlBtn onClick={onMuteToggle} title={muted ? "Unmute" : "Mute"}>
+                            <CtrlBtn onClick={onMuteToggle} title={t(muted ? "player.unmute" : "player.mute")}>
                                 {muted ? <FaVolumeMute size={18} /> : <FaVolumeUp size={18} />}
                             </CtrlBtn>
                         </div>
                     )}
 
-                    {showHideControls && <CtrlBtn onClick={() => onHiddingFullControls?.()} title={"Hide controls"}>
+                    {showHideControls && <CtrlBtn onClick={() => onHiddingFullControls?.()} title={t("player.hideControls")}>
                         <MdPlayDisabled size={24} />
                     </CtrlBtn>}
 
                     {canChangeContent && (
-                        <CtrlBtn onClick={() => onChangeContent?.()} title="Change content">
+                        <CtrlBtn onClick={() => onChangeContent?.()} title={t("addContentLabel")}>
                             <LuLayoutGrid size={17} />
                         </CtrlBtn>
                     )}
 
                     {showFullscreen && (
-                        <CtrlBtn onClick={onFullscreenToggle} title={fullscreen ? "Exit fullscreen" : "Fullscreen"}>
+                        <CtrlBtn onClick={onFullscreenToggle} title={t(fullscreen ? "player.exitFullscreen" : "player.fullscreen")}>
                             {fullscreen ? <FaCompressAlt size={18} /> : <FaExpandAlt size={18} />}
                         </CtrlBtn>
                     )}

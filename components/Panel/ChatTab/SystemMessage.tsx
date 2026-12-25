@@ -8,6 +8,7 @@ import {
   LuInfo,
 } from "react-icons/lu";
 import { ChatMessage } from "@/types/chatTypes";
+import { useLocale } from "@/i18n/I18nProvider";
 import { formatChatTime } from "@/utils/timeFormatter";
 import { chatSystemMessageTimestampClass } from "./styles";
 import { getUserColor } from "./utils";
@@ -40,6 +41,7 @@ export const SystemMessage = ({
   isHostControlMessage,
   t,
 }: SystemMessageProps) => {
+  const locale = useLocale();
   const userColor = getUserColor(displayName);
   const kind = getSystemMessageKind(message);
   const Icon = KIND_ICON[kind];
@@ -68,7 +70,7 @@ export const SystemMessage = ({
           <span className={`font-medium ${userColor.text}`}>{displayName}</span>
           <span className="text-white/35">{isJoin ? t("joined") : t("left")}</span>
           <span className={chatSystemMessageTimestampClass}>
-            {formatChatTime(message.timestamp)}
+            {formatChatTime(message.timestamp, locale)}
           </span>
         </div>
       </div>
@@ -101,7 +103,7 @@ export const SystemMessage = ({
           )}
         </span>
         <span className={chatSystemMessageTimestampClass}>
-          {formatChatTime(message.timestamp)}
+          {formatChatTime(message.timestamp, locale)}
         </span>
       </div>
     </div>

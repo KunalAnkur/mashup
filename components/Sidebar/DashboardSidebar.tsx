@@ -192,7 +192,7 @@ const DashboardSidebar = () => {
           >
             <LuGamepad2 size={18} className={isGames ? "text-pink-600" : undefined} />
             {t("game")}
-            <span className={dashNavItemBadgeClass}>NEW</span>
+            <span className={dashNavItemBadgeClass}>{tHome("discover.new")}</span>
           </button>
 
           <a

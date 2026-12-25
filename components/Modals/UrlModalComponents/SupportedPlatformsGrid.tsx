@@ -2,6 +2,7 @@
 
 import React from "react";
 import { platforms } from "@/constants/urlPlatforms";
+import { getPlatformName } from "@/types/ModalTypes/urlUtils";
 import { SectionTitle } from "../DeviceModalComponents/SectionTitle";
 import { useTranslations } from "@/i18n/I18nProvider";
 import {
@@ -13,9 +14,10 @@ import {
 
 interface PlatformCardProps {
   platform: (typeof platforms)[0];
+  name: string;
 }
 
-const PlatformCard: React.FC<PlatformCardProps> = ({ platform }) => (
+const PlatformCard: React.FC<PlatformCardProps> = ({ platform, name }) => (
   <div
     style={platform.bgStyle}
     className={appSyncPlatformCardClass}
@@ -23,7 +25,7 @@ const PlatformCard: React.FC<PlatformCardProps> = ({ platform }) => (
     <div className={appSyncPlatformCardOverlayClass} />
     <div className="relative z-10 flex flex-col items-center">
       <div className={appSyncPlatformIconClass}>{platform.icon}</div>
-      <span className={appSyncPlatformLabelClass}>{platform.name}</span>
+      <span className={appSyncPlatformLabelClass}>{name}</span>
     </div>
   </div>
 );
@@ -41,7 +43,11 @@ export const SupportedPlatformsGrid: React.FC = () => {
           standalone box below the URL panel, not a height-matched side column. */}
       <div className="grid w-full grid-cols-6 gap-1.5 md:gap-2">
         {platforms.map((platform) => (
-          <PlatformCard key={platform.id} platform={platform} />
+          <PlatformCard
+            key={platform.id}
+            platform={platform}
+            name={getPlatformName(platform, t)}
+          />
         ))}
       </div>
     </div>

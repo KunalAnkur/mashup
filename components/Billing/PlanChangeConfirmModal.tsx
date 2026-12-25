@@ -10,9 +10,9 @@ import {
   useLazyPreviewChangePlanQuery,
   useChangePlanMutation,
 } from "@/lib/store/api/billingApi";
-import { formatPlanPrice } from "@/utils/subscription";
+import { formatPlanDate, formatPlanPrice } from "@/utils/subscription";
 import { getApiErrorMessage } from "@/utils/apiError";
-import { useTranslations } from "@/i18n/I18nProvider";
+import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { showError, showSuccess } from "@/utils/toast";
 
 type Props = {
@@ -23,17 +23,6 @@ type Props = {
   onChanged?: () => void;
 };
 
-function formatDate(value?: string | null): string {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-}
-
 export default function PlanChangeConfirmModal({
   open,
   onClose,
@@ -42,6 +31,7 @@ export default function PlanChangeConfirmModal({
   onChanged,
 }: Props) {
   const t = useTranslations("planChange");
+  const locale = useLocale();
   const [
     fetchPreview,
     { data: previewResponse, isFetching: isPreviewLoading, error: previewError },
@@ -109,11 +99,11 @@ export default function PlanChangeConfirmModal({
             preview.direction === "upgrade"
               ? t("upgradeMessage", {
                   amount: formatPlanPrice(preview.amountDueToday, preview.currency),
-                  date: formatDate(preview.nextBillingDate),
+                  date: formatPlanDate(preview.nextBillingDate, locale) ?? "",
                 })
               : t("downgradeMessage", {
                   plan: targetPlanName,
-                  date: formatDate(preview.nextBillingDate),
+                  date: formatPlanDate(preview.nextBillingDate, locale) ?? "",
                 })
           }
           cancelLabel={t("keepCurrentPlan")}

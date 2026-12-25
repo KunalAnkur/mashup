@@ -95,6 +95,7 @@ const Panel = () => {
   const tToast = useTranslations("toast");
   const tPanel = useTranslations("panel");
   const tCommon = useTranslations("common");
+  const tSubscription = useTranslations("subscription");
 
   const roomUrl = roomId ? `${typeof window !== 'undefined' ? window.location.origin : ''}/room/${roomId}` : '';
 
@@ -182,7 +183,7 @@ const Panel = () => {
       case Tabs.CHAT: return tPanel("chat.title");
       case Tabs.PEOPLE: return tPanel("people.title");
       case Tabs.SETTINGS: return tPanel("settings.title");
-      case Tabs.PLAYLIST: return tPanel("playlist.title");
+      case Tabs.PLAYLIST: return tPanel("playlist.tab");
       default: return tab;
     }
   };
@@ -330,7 +331,7 @@ const Panel = () => {
             <div className="absolute inset-0 bg-gradient-to-r from-rose-500/20 via-pink-500/20 to-fuchsia-500/20 rounded-full blur-md opacity-50"></div>
             <Image
               src={constants.assets.logo}
-              alt="Logo"
+              alt="Movmash"
               width={26}
               height={26}
               className="relative"
@@ -381,7 +382,7 @@ const Panel = () => {
             <PanelHeaderActionButton
               onClick={handleOpenSubscription}
               className="bg-amber-500/10 text-amber-300 hover:text-amber-200"
-              aria-label="Subscription"
+              aria-label={tSubscription("title")}
             >
               <LuCrown size={15} />
             </PanelHeaderActionButton>
@@ -413,7 +414,7 @@ const Panel = () => {
                   <div className="absolute inset-0 bg-gradient-to-r from-rose-500/20 via-pink-500/20 to-fuchsia-500/20 rounded-full blur-md opacity-50"></div>
                   <Image
                     src={constants.assets.logo}
-                    alt="Logo"
+                    alt="Movmash"
                     width={26}
                     height={26}
                     className="relative"
@@ -446,7 +447,7 @@ const Panel = () => {
                 <PanelHeaderActionButton
                   onClick={handleOpenSubscription}
                   className="bg-gradient-to-br from-zinc-800/15 via-zinc-700/15 to-zinc-800/15 backdrop-blur-xl text-white/70 hover:from-amber-500/20 hover:via-yellow-500/16 hover:to-orange-500/20 hover:text-amber-200"
-                  aria-label="Subscription"
+                  aria-label={tSubscription("title")}
                 >
                   <LuCrown size={16} />
                 </PanelHeaderActionButton>
@@ -467,7 +468,7 @@ const Panel = () => {
           <div>
             <div
               className={desktopTabRailClass}
-              style={{ gridTemplateColumns: `repeat(${visibleTabs.length}, minmax(0, 1fr))` }}
+              style={{ gridTemplateColumns: `repeat(${visibleTabs.length}, minmax(min-content, 1fr))` }}
             >
               {visibleTabs.map((tab) => {
                 const isActive = activeTab === tab;

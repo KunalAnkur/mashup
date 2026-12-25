@@ -56,7 +56,7 @@ const SidebarProfileMenu = ({ onNavigate }: SidebarProfileMenuProps) => {
 
   const isPremiumUser = hasActivePaidSubscription(subscription);
   const tierDisplayName = getTierDisplayName(subscription?.tier);
-  const displayName = user?.name || user?.username || "Guest";
+  const displayName = user?.name || user?.username || tCommon("guest");
   // Guests get an auto-generated username/no email — showing that verbatim reads exactly
   // like a real account's handle. Show an explicit "Guest account" label instead so it's
   // never mistaken for a logged-in user.

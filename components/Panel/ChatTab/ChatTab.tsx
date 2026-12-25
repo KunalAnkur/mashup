@@ -381,12 +381,12 @@ const ChatTab = () => {
           return participantEmailPrefix;
         }
 
-        return "User";
+        return tCommon("user");
       })
       .filter((name) => name.trim().length > 0);
 
     return Array.from(new Set(resolvedNames));
-  }, [typingUsers, participants, latestMessageNameByUserId]);
+  }, [typingUsers, participants, latestMessageNameByUserId, tCommon]);
 
   // Handlers
   const handleEmojiClick = (emojiData: EmojiClickData) => {
@@ -568,7 +568,7 @@ const ChatTab = () => {
       if (emailUsername) displayUserName = emailUsername;
     }
 
-    return displayUserName;
+    return displayUserName === "Unknown User" ? tCommon("user") : displayUserName;
   };
 
   return (

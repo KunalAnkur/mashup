@@ -1,5 +1,6 @@
 import { isMobile } from "react-device-detect";
 import { ChatMessage, ReactionType } from "@/types/chatTypes";
+import { useLocale } from "@/i18n/I18nProvider";
 import { formatChatTime } from "@/utils/timeFormatter";
 import MessageReactionPicker from "../MessageReactionPicker";
 import { UserAvatar } from "./UserAvatar";
@@ -80,6 +81,7 @@ export const UserMessage = ({
   t,
   tCommon,
 }: UserMessageProps) => {
+  const locale = useLocale();
   const onlyEmojis = isOnlyEmojis(message.message);
   const reactionGroups = getMessageReactionGroups(message, currentReactionOwnerKey);
   const actionPlacement = messageActionPlacements[message.id] || "side";
@@ -109,7 +111,7 @@ export const UserMessage = ({
           />
         ) : (
           <span className={chatMessageGutterTimestampClass}>
-            {formatChatTime(message.timestamp)}
+            {formatChatTime(message.timestamp, locale)}
           </span>
         )}
       </div>
@@ -124,7 +126,7 @@ export const UserMessage = ({
               {displayUserName}
             </span>
             <span className={chatMessageHeaderTimestampClass}>
-              {formatChatTime(message.timestamp)}
+              {formatChatTime(message.timestamp, locale)}
             </span>
           </div>
         )}

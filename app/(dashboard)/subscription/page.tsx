@@ -45,8 +45,9 @@ import {
   useUpdatePaymentMethodMutation,
 } from "@/lib/store/api/billingApi";
 import { setSubscription } from "@/lib/store/slices/subscriptionSlice";
-import { useTranslations } from "@/i18n/I18nProvider";
+import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import {
+  formatPlanDate,
   formatPlanPrice,
   getTierDisplayName,
   hasActivePaidSubscription,
@@ -55,28 +56,14 @@ import { getApiErrorMessage } from "@/utils/apiError";
 import { SubscriptionStatus } from "@/types/subscriptionTypes";
 import { showError, showSuccess } from "@/utils/toast";
 
-const formatDate = (value?: string | Date | null) => {
-  if (!value) {
-    return null;
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-};
-
 const skeletonBannerClass = `${subPlanBannerClass} ${appPulseSurfaceClass} h-[250px]`;
 
 export default function SubscriptionPage() {
   const dispatch = useDispatch();
   const t = useTranslations("subscription");
+  const tPricing = useTranslations("pricing");
+  const locale = useLocale();
+  const formatDate = (value?: string | Date | null) => formatPlanDate(value, locale);
   const storedSubscription = useSelector(
     (state: RootState) => state.subscription.subscription,
   );
@@ -238,7 +225,11 @@ export default function SubscriptionPage() {
                         <span className={subPlanPriceClass}>
                           {formatPlanPrice(displayPrice.amount, displayPrice.currency)}
                         </span>
-                        <span className={subPlanCadenceClass}>/{plan.billing_cycle}</span>
+                        {plan.billing_cycle !== "lifetime" ? (
+                          <span className={subPlanCadenceClass}>
+                            {tPricing(plan.billing_cycle === "yearly" ? "perYear" : "perMonth")}
+                          </span>
+                        ) : null}
                       </div>
 
                       <div className={subPlanPerksRowClass}>

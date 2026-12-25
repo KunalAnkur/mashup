@@ -41,8 +41,8 @@ export const MessageBubbleActions = ({
     <div
       className={`pointer-events-none absolute z-20 flex items-center gap-0.5 ${
         actionPlacement === "top"
-          ? "right-1.5 top-0 -translate-y-[42%]"
-          : "left-full top-1/2 ml-1 -translate-y-1/2"
+          ? "end-1.5 top-0 -translate-y-[42%]"
+          : "start-full top-1/2 ms-1 -translate-y-1/2"
       }`}
     >
       <div className={`${chatMessageActionsBubbleClass} ${visibilityClass}`}>

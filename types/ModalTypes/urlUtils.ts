@@ -39,15 +39,13 @@ export const detectPlatform = (url: string): string => {
   return "custom";
 };
 
-export const validateUrl = (
-  url: string
-): { valid: boolean; tooltip: string } => {
+/** What is wrong with a link, as a key of the `toast` messages, or null when it can be played. */
+export const validateUrl = (url: string): "pleaseEnterUrl" | "invalidUrl" | null => {
   const normalized = normalizeUrlForPlayer(url);
 
-  if (!normalized.trim()) return { valid: false, tooltip: "Enter a URL" };
-  if (!ReactPlayer.canPlay(normalized))
-    return { valid: false, tooltip: "URL is not supported" };
-  return { valid: true, tooltip: "" };
+  if (!normalized.trim()) return "pleaseEnterUrl";
+  if (!ReactPlayer.canPlay(normalized)) return "invalidUrl";
+  return null;
 };
 
 export const getUrlDisplayName = (url: string): string => {
@@ -65,6 +63,10 @@ export const getUrlDisplayName = (url: string): string => {
 
 export const getPlatformById = (id: string): Platform | undefined =>
   platforms.find((p) => p.id === id);
+
+/** The platform's name; a link from anywhere else is named in the reader's language (`sync` messages). */
+export const getPlatformName = (platform: Platform, tSync: (key: string) => string): string =>
+  platform.id === "custom" ? tSync("otherLink") : platform.name;
 
 export const getPlatformByLink = (link: string): Platform | null =>
   platforms.find((p) => p.urlPatterns.some((pattern) => pattern.test(link))) || null;

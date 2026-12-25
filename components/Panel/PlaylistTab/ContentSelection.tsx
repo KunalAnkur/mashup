@@ -318,9 +318,9 @@ const ContentSelection = ({
             setUrlError(tToast("pleaseEnterUrl"));
             return;
         }
-        const validation = validateUrl(rawUrl);
-        if (!validation.valid) {
-            setUrlError(validation.tooltip || tToast("invalidUrl"));
+        const problem = validateUrl(rawUrl);
+        if (problem) {
+            setUrlError(tToast(problem));
             return;
         }
         setIsAddingUrls(true);

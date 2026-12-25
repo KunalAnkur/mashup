@@ -923,9 +923,9 @@ were replaced, but the general rules in them (shared tokens, no layout shifts, c
 - Error: `components/Container/RoomPreparingSplash.tsx` is defined and exported but imported nowhere — it is not part of any render path.
 - Root cause: Left behind after an earlier room-loading rework.
 - Prevention checklist:
-  - Do not target `RoomPreparingSplash` when changing room loading/reconnect UI; it will have no effect.
+  - (No longer true, 2026-12-25: `context/AuthGuard.tsx` shows `RoomPreparingSplash` while a room link is checked. Keep it.)
   - Verify real imports before assuming a `Container/` component is on screen.
-- Follow-up action: Confirm it is genuinely unwanted, then delete it along with any stale support types.
+- Follow-up action: none, it is in use.
 
 ## 2026-08-07 (P2P Host Reconnect Never Re-Offered The Stream)
 
@@ -976,3 +976,12 @@ were replaced, but the general rules in them (shared tokens, no layout shifts, c
   - Chat lines vanished when the room switched between its phone and desktop layouts: `ChatTab` remounts there, so state that must last the whole room visit lives in a module-level map keyed by room id, not in component state.
   - Disabling a button while it saves drops keyboard focus to the page. Keep it enabled with `aria-busy` and ignore clicks while busy.
   - In `pnpm dev`, editing a file re-runs modules that export non-components and resets their module-level maps. A line that disappears right after an edit is not a bug until it also happens after a reload with no edit in between.
+
+## 2026-12-25 (English left in translated screens)
+
+- Date: 2026-12-25
+- Context: Moving the last English text into the message files.
+- Errors and rules:
+  - `validateUsername()` and `validateUrl()` returned English sentences. A helper outside React returns a message key; the component translates it.
+  - Dates and times pass the app's language to `Intl.DateTimeFormat`, never `"en-US"` or a fixed AM/PM pattern.
+  - A popover placed from `getBoundingClientRect()` ignored direction and opened off screen in Arabic (`ReactionPicker`). Use `insetInlineEnd` and measure from the end side.

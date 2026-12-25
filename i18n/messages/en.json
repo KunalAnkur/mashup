@@ -56,7 +56,8 @@
     "clearQueue": "Clear",
     "createRoom": "Create room",
     "creatingRoom": "Creating…",
-    "removeFromQueue": "Remove {title}"
+    "removeFromQueue": "Remove {title}",
+    "live": "LIVE"
   },
   "sidebar": {
     "home": "Home",
@@ -113,7 +114,10 @@
     "or": "or",
     "linkCopied": "Link copied!",
     "copyLink": "Copy Link",
-    "upgradePlan": "Upgrade plan"
+    "upgradePlan": "Upgrade plan",
+    "user": "User",
+    "guest": "Guest",
+    "back": "Go back"
   },
   "panel": {
     "playlist": {
@@ -132,7 +136,8 @@
       "localFile": "Local file",
       "noVideos": "No videos",
       "noVideosDescription": "No video files have been added to this party yet.",
-      "noVideosUrlDescription": "No video URLs have been added to this party yet."
+      "noVideosUrlDescription": "No video URLs have been added to this party yet.",
+      "tab": "Playlist"
     },
     "people": {
       "title": "People",
@@ -172,7 +177,10 @@
       "pinMessageErrorTitle": "Pin message failed",
       "pinMessageErrorFallback": "Something went wrong while updating pinned message.",
       "failedToSend": "Failed to send message",
-      "checkConnection": "Please check your connection and try again."
+      "checkConnection": "Please check your connection and try again.",
+      "clearAll": "Clear All",
+      "clearAllMessages": "Clear all messages",
+      "reply": "Type a reply..."
     },
     "settings": {
       "title": "Settings",
@@ -207,7 +215,10 @@
       "updateFailedDescription": "We couldn't update your profile. Please try again.",
       "saveChanges": "Save Changes",
       "marketingEmails": "Discounts & news",
-      "marketingEmailsDesc": "Special-day discounts, new games, blog posts"
+      "marketingEmailsDesc": "Special-day discounts, new games, blog posts",
+      "usernameTooShort": "Username must be at least 3 characters long",
+      "usernameTooLong": "Username must be at most 30 characters long",
+      "usernameNoSpaces": "Username cannot contain spaces"
     },
     "leaveParty": "Leave Party?",
     "leavePartyMessage": "Are you sure you want to leave this party? You'll need the room ID to rejoin.",
@@ -222,6 +233,16 @@
       "upgrade": "Upgrade",
       "nudgeTitle": "{minutes} minutes left today",
       "nudgeMessage": "Upgrade now to keep watching without interruption."
+    },
+    "reactions": {
+      "add": "Add more reactions",
+      "title": "Pin Reactions ({count}/{max})",
+      "hint": "Click to pin/unpin • Max {max} reactions",
+      "all": "All",
+      "smilies": "Smilies",
+      "gestures": "Hand gestures",
+      "objects": "Objects",
+      "send": "Send {emoji} reaction"
     }
   },
   "room": {
@@ -304,7 +325,47 @@
       "message": "You've used all {limit} free minutes for today. Couple has no daily limit, so you can keep playing now.",
       "viewerTitle": "Game paused",
       "viewerMessage": "The host has used their {limit} free minutes for today. You can play again as soon as they upgrade, or when the minutes come back."
-    }
+    },
+    "preparing": {
+      "title": "Preparing your room",
+      "subtitle": "Getting everything ready for your watch party",
+      "initializing": "Initializing"
+    },
+    "stage": {
+      "loading": "Initializing stream",
+      "endedChip": "Session ended",
+      "endedTitle": "That was",
+      "endedTitleAccent": "incredible.",
+      "endedBody": "The host has left the room.",
+      "endedHint": "Want to watch something else with friends?",
+      "createAnother": "Create another room",
+      "emptyTitle": "Your playlist is",
+      "emptyTitleAccent": "empty.",
+      "emptyBody": "Add a URL, file, or screen share — or start a game together.",
+      "preparingTitle": "Setting up your",
+      "preparingTitleAccent": "stream.",
+      "preparingBody": "Your stream is being prepared. Viewers are waiting.",
+      "preparingStatus": "Preparing stream",
+      "waitingTitle": "Waiting for the",
+      "waitingTitleAccent": "host.",
+      "waitingReady": "You're connected and ready. The stream starts shortly.",
+      "waitingNotStarted": "The host hasn't started yet. You'll connect automatically.",
+      "waitingStatus": "Ready to receive stream"
+    },
+    "player": {
+      "play": "Play",
+      "pause": "Pause",
+      "volume": "Volume",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "tapToUnmute": "Tap to unmute",
+      "clickToUnmute": "Click to unmute",
+      "hideControls": "Hide controls",
+      "fullscreen": "Fullscreen",
+      "exitFullscreen": "Exit fullscreen",
+      "live": "Live"
+    },
+    "shareVia": "Share via {app}"
   },
   "sync": {
     "title": "Enter Source URL",
@@ -322,7 +383,8 @@
     "adding": "Adding...",
     "tip1": "Add multiple URLs for a playlist experience",
     "tip2": "Supports direct video links from all platforms",
-    "tip3": "URLs will appear here as cards after adding"
+    "tip3": "URLs will appear here as cards after adding",
+    "otherLink": "Other link"
   },
   "stream": {
     "title": "Stream Options",
@@ -379,7 +441,9 @@
     "selectTabForBestAudio": "For best audio quality, select the specific tab with your content.",
     "creatingRoom": "Creating Room...",
     "startSharing": "Start Sharing",
-    "roomWillBeCreated": "Your room will be created and you can enjoy watching together!"
+    "roomWillBeCreated": "Your room will be created and you can enjoy watching together!",
+    "dropFiles": "Drop your files here",
+    "releaseToUpload": "Release to upload"
   },
   "toast": {
     "logoutFailed": "Logout failed",
@@ -441,7 +505,9 @@
     "authenticationFailed": "Authentication failed",
     "failedToSelectFiles": "Failed to select files",
     "reconnected": "Reconnected",
-    "reconnecting": "Reconnecting..."
+    "reconnecting": "Reconnecting...",
+    "callFailed": "Call failed",
+    "callNoDevices": "Could not access camera or microphone."
   },
   "auth": {
     "guestSignIn": {
@@ -513,7 +579,8 @@
       "bug": "Bug",
       "feature": "Feature",
       "other": "Other"
-    }
+    },
+    "give": "Give Feedback"
   },
   "marketing": {
     "title": "Don't miss the discounts 💌",
@@ -1437,5 +1504,24 @@
     "close": "Close",
     "saved": "Picture updated",
     "failed": "Couldn't save your picture. Please try again."
+  },
+  "checkout": {
+    "backHome": "Back to Home",
+    "success": {
+      "title": "Payment successful",
+      "message": "Your subscription is being activated. If it doesn't show up straight away, refresh your account or check back in a moment.",
+      "processingTitle": "Payment processing",
+      "processingMessage": "We're finalizing your subscription. This may take up to a minute — your new plan will unlock automatically once it's done.",
+      "goToStreaming": "Go to Streaming"
+    },
+    "cancel": {
+      "title": "Checkout cancelled",
+      "message": "Your payment was not completed. You can return and try upgrading again anytime.",
+      "backToPricing": "Back to Pricing"
+    },
+    "failure": {
+      "title": "Payment failed",
+      "message": "Your payment couldn't be completed. No charges were made. You can try again anytime."
+    }
   }
 }

@@ -56,7 +56,8 @@
     "clearQueue": "Temizle",
     "createRoom": "Oda oluştur",
     "creatingRoom": "Oluşturuluyor…",
-    "removeFromQueue": "{title} kaldır"
+    "removeFromQueue": "{title} kaldır",
+    "live": "CANLI"
   },
   "sidebar": {
     "home": "Ana Sayfa",
@@ -113,7 +114,10 @@
     "or": "veya",
     "linkCopied": "Bağlantı kopyalandı!",
     "copyLink": "Bağlantıyı Kopyala",
-    "upgradePlan": "Planı yükselt"
+    "upgradePlan": "Planı yükselt",
+    "user": "Kullanıcı",
+    "guest": "Misafir",
+    "back": "Geri dön"
   },
   "panel": {
     "playlist": {
@@ -132,7 +136,8 @@
       "localFile": "Yerel dosya",
       "noVideos": "Video yok",
       "noVideosDescription": "Henüz bu partiye video dosyası eklenmedi.",
-      "noVideosUrlDescription": "Henüz bu partiye video URL'si eklenmedi."
+      "noVideosUrlDescription": "Henüz bu partiye video URL'si eklenmedi.",
+      "tab": "Liste"
     },
     "people": {
       "title": "Kişiler",
@@ -172,7 +177,10 @@
       "pinMessageErrorTitle": "Mesaj sabitlenemedi",
       "pinMessageErrorFallback": "Sabit mesaj güncellenirken bir hata oluştu.",
       "failedToSend": "Mesaj gönderilemedi",
-      "checkConnection": "Lütfen bağlantınızı kontrol edin ve tekrar deneyin."
+      "checkConnection": "Lütfen bağlantınızı kontrol edin ve tekrar deneyin.",
+      "clearAll": "Tümünü temizle",
+      "clearAllMessages": "Tüm mesajları temizle",
+      "reply": "Yanıt yaz..."
     },
     "settings": {
       "title": "Ayarlar",
@@ -207,7 +215,10 @@
       "updateFailedDescription": "Profilini güncelleyemedik. Lütfen tekrar dene.",
       "saveChanges": "Değişiklikleri Kaydet",
       "marketingEmails": "İndirimler ve haberler",
-      "marketingEmailsDesc": "Özel gün indirimleri, yeni oyunlar, blog yazıları"
+      "marketingEmailsDesc": "Özel gün indirimleri, yeni oyunlar, blog yazıları",
+      "usernameTooShort": "Kullanıcı adı en az 3 karakter olmalı",
+      "usernameTooLong": "Kullanıcı adı en fazla 30 karakter olabilir",
+      "usernameNoSpaces": "Kullanıcı adında boşluk olamaz"
     },
     "leaveParty": "Partiden Ayrıl?",
     "leavePartyMessage": "Bu partiden ayrılmak istediğinizden emin misiniz? Tekrar katılmak için oda ID'sine ihtiyacınız olacak.",
@@ -222,6 +233,16 @@
       "upgrade": "Yükselt",
       "nudgeTitle": "Bugün {minutes} dakika kaldı",
       "nudgeMessage": "Kesintisiz izlemeye devam etmek için şimdi yükseltin."
+    },
+    "reactions": {
+      "add": "Başka tepkiler ekle",
+      "title": "Tepkileri sabitle ({count}/{max})",
+      "hint": "Sabitlemek ya da kaldırmak için tıkla • En fazla {max} tepki",
+      "all": "Tümü",
+      "smilies": "Yüzler",
+      "gestures": "El işaretleri",
+      "objects": "Nesneler",
+      "send": "{emoji} tepkisi gönder"
     }
   },
   "room": {
@@ -304,7 +325,47 @@
       "message": "Bugünkü {limit} ücretsiz dakikanın tamamını kullandın. Couple'da günlük sınır yok, hemen oynamaya devam edebilirsin.",
       "viewerTitle": "Oyun duraklatıldı",
       "viewerMessage": "Oda sahibi bugünkü {limit} ücretsiz dakikasını kullandı. O yükseltir yükseltmez ya da dakikalar yenilendiğinde yeniden oynayabilirsin."
-    }
+    },
+    "preparing": {
+      "title": "Odan hazırlanıyor",
+      "subtitle": "İzleme partin için her şeyi hazırlıyoruz",
+      "initializing": "Başlatılıyor"
+    },
+    "stage": {
+      "loading": "Yayın başlatılıyor",
+      "endedChip": "Oturum bitti",
+      "endedTitle": "Bu",
+      "endedTitleAccent": "harikaydı.",
+      "endedBody": "Oda sahibi odadan ayrıldı.",
+      "endedHint": "Arkadaşlarınla başka bir şey izlemek ister misin?",
+      "createAnother": "Yeni oda oluştur",
+      "emptyTitle": "Çalma listen",
+      "emptyTitleAccent": "boş.",
+      "emptyBody": "Bağlantı ya da dosya ekle, ekranını paylaş veya birlikte oyun başlatın.",
+      "preparingTitle": "Yayının",
+      "preparingTitleAccent": "hazırlanıyor.",
+      "preparingBody": "Yayının hazırlanıyor. İzleyiciler bekliyor.",
+      "preparingStatus": "Yayın hazırlanıyor",
+      "waitingTitle": "Oda sahibi",
+      "waitingTitleAccent": "bekleniyor.",
+      "waitingReady": "Bağlandın, hazırsın. Yayın birazdan başlıyor.",
+      "waitingNotStarted": "Oda sahibi henüz başlatmadı. Başlayınca kendiliğinden bağlanacaksın.",
+      "waitingStatus": "Yayını almaya hazır"
+    },
+    "player": {
+      "play": "Oynat",
+      "pause": "Duraklat",
+      "volume": "Ses düzeyi",
+      "mute": "Sesi kapat",
+      "unmute": "Sesi aç",
+      "tapToUnmute": "Sesi açmak için dokun",
+      "clickToUnmute": "Sesi açmak için tıkla",
+      "hideControls": "Kontrolleri gizle",
+      "fullscreen": "Tam ekran",
+      "exitFullscreen": "Tam ekrandan çık",
+      "live": "Canlı"
+    },
+    "shareVia": "{app} ile paylaş"
   },
   "sync": {
     "title": "Kaynak URL Girin",
@@ -322,7 +383,8 @@
     "adding": "Ekleniyor...",
     "tip1": "Çalma listesi deneyimi için birden fazla URL ekleyin",
     "tip2": "Tüm platformlardan doğrudan video bağlantılarını destekler",
-    "tip3": "URL'ler ekledikten sonra burada kartlar olarak görünecek"
+    "tip3": "URL'ler ekledikten sonra burada kartlar olarak görünecek",
+    "otherLink": "Diğer bağlantı"
   },
   "stream": {
     "title": "Yayın Seçenekleri",
@@ -379,7 +441,9 @@
     "selectTabForBestAudio": "En iyi ses kalitesi için içeriğinizin bulunduğu belirli sekmeyi seçin.",
     "creatingRoom": "Oda Oluşturuluyor...",
     "startSharing": "Paylaşımı Başlat",
-    "roomWillBeCreated": "Odanız oluşturulacak ve birlikte izlemenin keyfini çıkarabilirsiniz!"
+    "roomWillBeCreated": "Odanız oluşturulacak ve birlikte izlemenin keyfini çıkarabilirsiniz!",
+    "dropFiles": "Dosyalarını buraya bırak",
+    "releaseToUpload": "Yüklemek için bırak"
   },
   "toast": {
     "logoutFailed": "Çıkış başarısız",
@@ -441,7 +505,9 @@
     "authenticationFailed": "Kimlik doğrulama başarısız",
     "failedToSelectFiles": "Dosya seçilemedi",
     "reconnected": "Yeniden bağlanıldı",
-    "reconnecting": "Yeniden bağlanılıyor..."
+    "reconnecting": "Yeniden bağlanılıyor...",
+    "callFailed": "Arama başarısız",
+    "callNoDevices": "Kameraya veya mikrofona erişilemedi."
   },
   "auth": {
     "guestSignIn": {
@@ -513,7 +579,8 @@
       "bug": "Hata",
       "feature": "Özellik",
       "other": "Diğer"
-    }
+    },
+    "give": "Geri bildirim ver"
   },
   "marketing": {
     "title": "İndirimleri kaçırma 💌",
@@ -1437,5 +1504,24 @@
     "close": "Kapat",
     "saved": "Resmin güncellendi",
     "failed": "Resmin kaydedilemedi. Lütfen tekrar dene."
+  },
+  "checkout": {
+    "backHome": "Ana sayfaya dön",
+    "success": {
+      "title": "Ödeme başarılı",
+      "message": "Aboneliğin etkinleştiriliyor. Hemen görünmezse sayfayı yenile ya da birazdan tekrar bak.",
+      "processingTitle": "Ödeme işleniyor",
+      "processingMessage": "Aboneliğini tamamlıyoruz. Bu bir dakika kadar sürebilir; bitince yeni planın kendiliğinden açılacak.",
+      "goToStreaming": "Yayına geç"
+    },
+    "cancel": {
+      "title": "Ödeme iptal edildi",
+      "message": "Ödemen tamamlanmadı. İstediğin zaman dönüp planını yeniden yükseltebilirsin.",
+      "backToPricing": "Fiyatlara dön"
+    },
+    "failure": {
+      "title": "Ödeme başarısız",
+      "message": "Ödemen tamamlanamadı ve senden ücret alınmadı. İstediğin zaman tekrar deneyebilirsin."
+    }
   }
 }

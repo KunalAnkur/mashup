@@ -124,7 +124,7 @@ const ModalOnRoomCreate = ({
   const shareButtons = [
     {
       key: "whatsapp",
-      label: "Share via WhatsApp",
+      label: t("shareVia", { app: "WhatsApp" }),
       onClick: handleShareWhatsApp,
       hoverClass: "hover:from-green-600/20 hover:via-emerald-600/20 hover:to-teal-600/20",
       icon: (
@@ -135,7 +135,7 @@ const ModalOnRoomCreate = ({
     },
     {
       key: "telegram",
-      label: "Share via Telegram",
+      label: t("shareVia", { app: "Telegram" }),
       onClick: handleShareTelegram,
       hoverClass: "hover:from-blue-600/20 hover:via-cyan-600/20 hover:to-sky-600/20",
       icon: (
@@ -146,7 +146,7 @@ const ModalOnRoomCreate = ({
     },
     {
       key: "twitter",
-      label: "Share via Twitter",
+      label: t("shareVia", { app: "Twitter" }),
       onClick: handleShareTwitter,
       hoverClass: "hover:from-sky-600/20 hover:via-blue-600/20 hover:to-cyan-600/20",
       icon: (
@@ -157,7 +157,7 @@ const ModalOnRoomCreate = ({
     },
     {
       key: "instagram",
-      label: "Share via Instagram",
+      label: t("shareVia", { app: "Instagram" }),
       onClick: handleShareInstagram,
       hoverClass: "hover:from-pink-600/20 hover:via-rose-600/20 hover:to-fuchsia-600/20",
       icon: (
@@ -168,7 +168,7 @@ const ModalOnRoomCreate = ({
     },
     {
       key: "discord",
-      label: "Share via Discord",
+      label: t("shareVia", { app: "Discord" }),
       onClick: handleShareDiscord,
       hoverClass: "hover:from-indigo-600/20 hover:via-purple-600/20 hover:to-violet-600/20",
       icon: (

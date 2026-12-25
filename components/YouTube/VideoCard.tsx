@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { LuCheck, LuPlus } from "react-icons/lu";
 
-import { useI18n } from "@/i18n/I18nProvider";
+import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import type { YouTubeVideoCard } from "@/lib/store/api/youtubeApi";
 import {
   ytCardAddClass,
@@ -82,7 +82,8 @@ export function VideoCard({
   onToggle: (video: YouTubeVideoCard) => void;
   position?: number;
 }) {
-  const { locale } = useI18n();
+  const t = useTranslations("youtube");
+  const locale = useLocale();
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const showAvatar = video.channelThumbnail && !avatarFailed;
@@ -106,7 +107,7 @@ export function VideoCard({
           className={ytCardThumbImgClass}
         />
         {video.isLive ? (
-          <span className={ytCardLiveClass}>LIVE</span>
+          <span className={ytCardLiveClass}>{t("live")}</span>
         ) : video.durationSeconds > 0 ? (
           <span className={ytCardDurationClass}>{formatDuration(video.durationSeconds)}</span>
         ) : null}

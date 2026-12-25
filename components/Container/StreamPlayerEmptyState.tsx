@@ -3,8 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { RoomType } from "@/context/RoomContext";
-import getPlayerMessage from "@/utils/playerState";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { Playlist } from "@/types/storeTypes";
 import { ContentSelection } from "@/components/Panel/PlaylistTab/ContentSelection";
 import { usePlaylistActions } from "@/hooks/usePlaylistActions";
@@ -19,10 +18,8 @@ import { setPlayerActive } from "@/lib/store/slices/roomSlice";
 
 type StreamPlayerEmptyStateProps = {
     isHost: boolean;
-    roomType: RoomType | null;
     hostLeft: boolean;
     playlist?: Playlist[];
-    remoteStream: MediaStream | null;
     isInitialized: boolean;
 };
 
@@ -38,9 +35,7 @@ type StreamPlayerEmptyStateProps = {
  */
 const StreamPlayerEmptyState = ({
     isHost,
-    roomType,
     hostLeft,
-    remoteStream,
     isInitialized,
     playlist = [],
 }: StreamPlayerEmptyStateProps) => {
@@ -73,8 +68,7 @@ const StreamPlayerEmptyState = ({
     if (isLoading) return <LoadingScreen />;
 
     if (hostLeft && !isHost) {
-        const message = getPlayerMessage(isHost, roomType || "sync", hostLeft, remoteStream) as string;
-        return <HostLeftScreen message={message} contentVisible={contentVisible} />;
+        return <HostLeftScreen contentVisible={contentVisible} />;
     }
 
     if (isHostWithoutPlaylist) {
@@ -94,66 +88,68 @@ const StreamPlayerEmptyState = ({
 
 // ─── Screen Components ────────────────────────────────────────────────────────
 
-const LoadingScreen = () => (
-    <ScreenShell shellClassName="sp-shell--loading">
-        <GlobalStyles />
-        <div className="sp-loader">
-            {/* Concentric scanner rings */}
-            <div className="sp-rings">
-                <span className="sp-ring sp-ring--1" />
-                <span className="sp-ring sp-ring--2" />
-                <span className="sp-ring sp-ring--3" />
-                {/* Logo at center */}
-                <div className="sp-logo-wrap">
-                    <Image src={logo} alt="Logo" width={36} height={36} className="sp-logo-img" />
+const LoadingScreen = () => {
+    const t = useTranslations("room.stage");
+
+    return (
+        <ScreenShell shellClassName="sp-shell--loading">
+            <GlobalStyles />
+            <div className="sp-loader">
+                {/* Concentric scanner rings */}
+                <div className="sp-rings">
+                    <span className="sp-ring sp-ring--1" />
+                    <span className="sp-ring sp-ring--2" />
+                    <span className="sp-ring sp-ring--3" />
+                    {/* Logo at center */}
+                    <div className="sp-logo-wrap">
+                        <Image src={logo} alt="Movmash" width={36} height={36} className="sp-logo-img" />
+                    </div>
                 </div>
-            </div>
 
-            {/* Segmented progress bar */}
-            <div className="sp-progress">
-                <div className="sp-progress-fill" />
-            </div>
+                {/* Segmented progress bar */}
+                <div className="sp-progress">
+                    <div className="sp-progress-fill" />
+                </div>
 
-            <p className="sp-loading-label">Initializing stream</p>
-        </div>
-    </ScreenShell>
-);
+                <p className="sp-loading-label">{t("loading")}</p>
+            </div>
+        </ScreenShell>
+    );
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-const HostLeftScreen = ({
-    message,
-    contentVisible,
-}: {
-    message: string;
-    contentVisible: boolean;
-}) => (
+const HostLeftScreen = ({ contentVisible }: { contentVisible: boolean }) => {
+    const t = useTranslations("room.stage");
+
     // AFFILIATE GIFT (disabled): bottom={<ProductCarousel placement="host-left" />}
-    <ScreenShell>
-        <GlobalStyles />
-        <FadeInContent visible={contentVisible}>
-            {/* Logo mark with a subtle "ended" indicator */}
-            <BrandMark variant="ended" />
+    return (
+        <ScreenShell>
+            <GlobalStyles />
+            <FadeInContent visible={contentVisible}>
+                {/* Logo mark with a subtle "ended" indicator */}
+                <BrandMark variant="ended" />
 
-            <div className="sp-chip sp-chip--host-left">Session ended</div>
+                <div className="sp-chip sp-chip--host-left">{t("endedChip")}</div>
 
-            <h2 className="sp-heading">
-                That was <span className="sp-accent">incredible.</span>
-            </h2>
+                <h2 className="sp-heading">
+                    {t("endedTitle")} <span className="sp-accent">{t("endedTitleAccent")}</span>
+                </h2>
 
-            <p className="sp-body">{message || "The host has left the room."}</p>
+                <p className="sp-body">{t("endedBody")}</p>
 
-            <p className="sp-hint sp-hint--host-left">Want to watch something else with friends?</p>
+                <p className="sp-hint sp-hint--host-left">{t("endedHint")}</p>
 
-            <Link href="/" className="sp-cta-btn sp-cta-btn--host-left">
-                Create another room
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-            </Link>
-        </FadeInContent>
-    </ScreenShell>
-);
+                <Link href="/" className="sp-cta-btn sp-cta-btn--host-left">
+                    {t("createAnother")}
+                    <svg className="rtl:rotate-180" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </Link>
+            </FadeInContent>
+        </ScreenShell>
+    );
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -165,54 +161,60 @@ const HostEmptyPlaylistScreen = ({
     contentVisible: boolean;
     onAddContent: ReturnType<typeof usePlaylistActions>["addPlaylistContent"];
     onScreenShareStopped: ReturnType<typeof usePlaylistActions>["handleScreenShareStopped"];
-}) => (
+}) => {
+    const t = useTranslations("room.stage");
+
     // AFFILIATE GIFT (disabled): bottom={<ProductCarousel placement="host-empty" />}
-    <ScreenShell>
-        <GlobalStyles />
-        <FadeInContent visible={contentVisible} wide>
-            <BrandMark variant="idle" />
+    return (
+        <ScreenShell>
+            <GlobalStyles />
+            <FadeInContent visible={contentVisible} wide>
+                <BrandMark variant="idle" />
 
-            <h2 className="sp-heading">
-                Your playlist is <span className="sp-accent">empty.</span>
-            </h2>
+                <h2 className="sp-heading">
+                    {t("emptyTitle")} <span className="sp-accent">{t("emptyTitleAccent")}</span>
+                </h2>
 
-            <p className="sp-body">
-                Add a URL, file, or screen share — or start a game together.
-            </p>
+                <p className="sp-body">{t("emptyBody")}</p>
 
-            <div className="sp-content-sel">
-                {/* hero: the panel's dense 10px toolbar is built for a 272px column and
-                    reads as an afterthought out here. Same buttons, same handlers. */}
-                <ContentSelection
-                    variant="hero"
-                    onAddContent={onAddContent}
-                    onScreenShareStopped={onScreenShareStopped}
-                />
-            </div>
-        </FadeInContent>
-    </ScreenShell>
-);
+                <div className="sp-content-sel">
+                    {/* hero: the panel's dense 10px toolbar is built for a 272px column and
+                        reads as an afterthought out here. Same buttons, same handlers. */}
+                    <ContentSelection
+                        variant="hero"
+                        onAddContent={onAddContent}
+                        onScreenShareStopped={onScreenShareStopped}
+                    />
+                </div>
+            </FadeInContent>
+        </ScreenShell>
+    );
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-const HostPreparingScreen = ({ contentVisible }: { contentVisible: boolean }) => (
-    <ScreenShell>
-        <GlobalStyles />
-        <FadeInContent visible={contentVisible}>
-            <BrandMark variant="active" />
+const HostPreparingScreen = ({ contentVisible }: { contentVisible: boolean }) => {
+    const t = useTranslations("room.stage");
 
-            <h2 className="sp-heading">
-                Setting up your <span className="sp-accent">stream.</span>
-            </h2>
+    return (
+        <ScreenShell>
+            <GlobalStyles />
+            <FadeInContent visible={contentVisible}>
+                <BrandMark variant="active" />
 
-            <p className="sp-body">Your stream is being prepared. Viewers are waiting.</p>
+                <h2 className="sp-heading">
+                    {t("preparingTitle")} <span className="sp-accent">{t("preparingTitleAccent")}</span>
+                </h2>
 
-            <AudioWave />
+                <p className="sp-body">{t("preparingBody")}</p>
 
-            <StatusPill variant="purple" label="Preparing stream" />
-        </FadeInContent>
-    </ScreenShell>
-);
+                <AudioWave />
+
+                <StatusPill variant="purple" label={t("preparingStatus")} />
+            </FadeInContent>
+        </ScreenShell>
+    );
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -222,35 +224,35 @@ const ViewerWaitingScreen = ({
 }: {
     contentVisible: boolean;
     isInitialized: boolean;
-}) => (
+}) => {
+    const t = useTranslations("room.stage");
+
     // AFFILIATE GIFT (disabled): bottom={<ProductCarousel placement="viewer-waiting" />}
-    <ScreenShell>
-        <GlobalStyles />
-        <FadeInContent visible={contentVisible}>
-            <BrandMark variant={isInitialized ? "active" : "idle"} />
+    return (
+        <ScreenShell>
+            <GlobalStyles />
+            <FadeInContent visible={contentVisible}>
+                <BrandMark variant={isInitialized ? "active" : "idle"} />
 
-            <h2 className="sp-heading">
-                Waiting for the <span className="sp-accent">host.</span>
-            </h2>
+                <h2 className="sp-heading">
+                    {t("waitingTitle")} <span className="sp-accent">{t("waitingTitleAccent")}</span>
+                </h2>
 
-            <p className="sp-body">
-                {isInitialized
-                    ? "You're connected and ready. The stream starts shortly."
-                    : "The host hasn't started yet. You'll connect automatically."}
-            </p>
+                <p className="sp-body">{t(isInitialized ? "waitingReady" : "waitingNotStarted")}</p>
 
-            <div className="hidden md:block">
-                <AudioWave />
-            </div>
-
-            {isInitialized && (
                 <div className="hidden md:block">
-                    <StatusPill variant="green" label="Ready to receive stream" />
+                    <AudioWave />
                 </div>
-            )}
-        </FadeInContent>
-    </ScreenShell>
-);
+
+                {isInitialized && (
+                    <div className="hidden md:block">
+                        <StatusPill variant="green" label={t("waitingStatus")} />
+                    </div>
+                )}
+            </FadeInContent>
+        </ScreenShell>
+    );
+};
 
 // ─── Shared UI Primitives ─────────────────────────────────────────────────────
 
@@ -285,7 +287,7 @@ const BrandMark = ({ variant }: { variant: "idle" | "active" | "ended" }) => (
         <span className="sp-ring sp-ring--2" />
         <span className="sp-ring sp-ring--3" />
         <div className="sp-logo-wrap">
-            <Image src={logo} alt="Logo" width={42} height={42} className="sp-logo-img" />
+            <Image src={logo} alt="Movmash" width={42} height={42} className="sp-logo-img" />
         </div>
         {/* State dot */}
         <span className={`sp-dot sp-dot--${variant}`} />

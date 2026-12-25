@@ -11,7 +11,7 @@ import {
     LuX,
 } from "react-icons/lu";
 import { useSelector } from "react-redux";
-import { getPlatformById, getUrlDisplayName, detectPlatform, getPlatformByLink } from "@/types/ModalTypes/urlUtils";
+import { getPlatformById, getPlatformName, getUrlDisplayName, detectPlatform, getPlatformByLink } from "@/types/ModalTypes/urlUtils";
 import { useFileContext } from "@/context/FileContext";
 import { useMediaStreamContext } from "@/context/MediaStreamContext";
 import { Playlist } from "@/types/storeTypes";
@@ -66,6 +66,7 @@ const PlaylistCard: React.FC<PlaylistCardProps> = ({
     const { files, getThumbnail } = useFileContext();
     const { screenType, stream, handleStopScreenSharing } = useMediaStreamContext();
     const t = useTranslations("panel.playlist");
+    const tSync = useTranslations("sync");
     const tStream = useTranslations("stream");
     const handleClick = () => {
         if (isClickable && onSelect) {
@@ -209,7 +210,7 @@ const PlaylistCard: React.FC<PlaylistCardProps> = ({
                 return (
                     <img
                         src={metadata.thumbnail}
-                        alt={metadata?.title || "Video thumbnail"}
+                        alt={metadata?.title || ""}
                         className="w-full h-full object-cover"
                         onError={(e) => {
                             const target = e.target as HTMLImageElement;
@@ -294,7 +295,7 @@ const PlaylistCard: React.FC<PlaylistCardProps> = ({
                                 <span className="truncate max-w-[60px] md:max-w-[80px]">{metadata.author}</span>
                             )}
                             {metadata.author && platform && <span>•</span>}
-                            {platform && <span className="truncate">{platform.name}</span>}
+                            {platform && <span className="truncate">{getPlatformName(platform, tSync)}</span>}
                         </div>
                     </>
                 );
@@ -310,7 +311,7 @@ const PlaylistCard: React.FC<PlaylistCardProps> = ({
                         </p>
                     </div>
                     {platform && (
-                        <p className={`${secondaryTextClass} truncate`}>{platform.name}</p>
+                        <p className={`${secondaryTextClass} truncate`}>{getPlatformName(platform, tSync)}</p>
                     )}
                 </>
             );

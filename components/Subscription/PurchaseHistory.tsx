@@ -12,10 +12,10 @@ import {
   LuSearch,
 } from "react-icons/lu";
 
-import { useTranslations } from "@/i18n/I18nProvider";
+import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import type { PaymentTransactionSummary } from "@/lib/store/api/billingApi";
 import { PaymentStatus } from "@/types/subscriptionTypes";
-import { formatPlanPrice } from "@/utils/subscription";
+import { formatPlanDate, formatPlanPrice } from "@/utils/subscription";
 import {
   appPulseSurfaceClass,
   appTransactionStatusBadgeClass,
@@ -83,16 +83,6 @@ const DATE_OPTIONS: DateFilter[] = ["all", "30d", "90d", "year"];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const formatDate = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-};
-
 function withinRange(value: string, range: DateFilter, now: number): boolean {
   if (range === "all") return true;
   const at = new Date(value).getTime();
@@ -110,6 +100,7 @@ export function PurchaseHistory({
   isLoading: boolean;
 }) {
   const t = useTranslations("subscription");
+  const locale = useLocale();
 
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
@@ -305,7 +296,7 @@ export function PurchaseHistory({
                     </div>
                   </td>
                   <td className={`${subHistoryCellClass} whitespace-nowrap tabular-nums text-white/58`}>
-                    {formatDate(tx.createdAt)}
+                    {formatPlanDate(tx.createdAt, locale) ?? "—"}
                   </td>
                   <td className={subHistoryCellClass}>
                     <span

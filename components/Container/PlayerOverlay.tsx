@@ -27,6 +27,7 @@ const PlayerOverlay = () => {
   // Get chat context
   const { messages, isJoined, sendMessage, sendReaction } = useChatContext();
   const tToast = useTranslations("toast");
+  const tChat = useTranslations("panel.chat");
 
   // Track displayed messages to avoid showing old messages
   const [displayedMessageIds, setDisplayedMessageIds] = useState<Set<string>>(
@@ -303,7 +304,7 @@ const PlayerOverlay = () => {
 
       {/* Overlay Messages, Reactions, and Input Container - Only show when panel is closed */}
       {panelCollapsed && (
-        <div className="  z-30 absolute bottom-16 right-4 flex flex-col items-end pointer-events-none">
+        <div className="  z-30 absolute bottom-16 end-4 flex flex-col items-end pointer-events-none">
           {/* Message Bubbles */}
           <div className="pointer-events-auto overflow-visible">
             <div className="flex flex-col">
@@ -313,10 +314,10 @@ const PlayerOverlay = () => {
                   <button
                     onClick={handleClearAllMessages}
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-br from-zinc-800/15 via-zinc-700/15 to-zinc-800/15 backdrop-blur-xl hover:from-red-600/20 hover:via-rose-600/20 hover:to-pink-600/20 hover:border-red-500/30  rounded-lg text-white/70 hover:text-white text-xs font-medium transition-all duration-200"
-                    title="Clear all messages"
+                    title={tChat("clearAllMessages")}
                   >
                     <FiX size={14} />
-                    <span>Clear All</span>
+                    <span>{tChat("clearAll")}</span>
                   </button>
                 </div>
               )}
@@ -400,14 +401,14 @@ const PlayerOverlay = () => {
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
                       onKeyDown={handleKeyDown}
-                      placeholder="Type a reply..."
-                      className="w-full bg-transparent rounded-xl pl-4 pr-12 py-1.5 text-white text-base placeholder:text-white/40 transition-all outline-none"
+                      placeholder={tChat("reply")}
+                      className="w-full bg-transparent rounded-xl ps-4 pe-12 py-1.5 text-white text-base placeholder:text-white/40 transition-all outline-none"
                       disabled={isSending}
                     />
                     <button
                       type="submit"
                       disabled={!replyText.trim() || isSending}
-                      className="absolute right-2 bg-gradient-to-r from-purple-600 via-pink-600 to-fuchsia-600 hover:from-purple-500 hover:via-pink-500 hover:to-fuchsia-500 rounded-lg p-2 text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed border border-purple-500/30 shadow-lg shadow-purple-500/20"
+                      className="absolute end-2 bg-gradient-to-r from-purple-600 via-pink-600 to-fuchsia-600 hover:from-purple-500 hover:via-pink-500 hover:to-fuchsia-500 rounded-lg p-2 text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed border border-purple-500/30 shadow-lg shadow-purple-500/20"
                     >
                       <FaPaperPlane size={12} />
                     </button>

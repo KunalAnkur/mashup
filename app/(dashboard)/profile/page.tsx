@@ -44,7 +44,7 @@ const ProfilePage = () => {
 
   const isGuest = !!authState.user?.isGuestUser;
   const showEmailField = !isGuest;
-  const displayName = authState.user?.name || authState.user?.username || "Guest";
+  const displayName = authState.user?.name || authState.user?.username || tCommon("guest");
 
   const handleSave = async () => {
     if (!authState.user?.id) {
@@ -56,10 +56,10 @@ const ProfilePage = () => {
       return;
     }
 
-    const validation = validateUsername(username);
-    if (!validation.valid) {
-      setUsernameError(validation.error || "");
-      showError(t("invalidUsername"), validation.error || t("enterValidUsername"));
+    const problem = validateUsername(username);
+    if (problem) {
+      setUsernameError(t(problem));
+      showError(t("invalidUsername"), t(problem));
       return;
     }
     setUsernameError("");
@@ -201,8 +201,8 @@ const ProfilePage = () => {
                     setUsernameError("");
                     return;
                   }
-                  const validation = validateUsername(next);
-                  setUsernameError(validation.valid ? "" : validation.error || "");
+                  const problem = validateUsername(next);
+                  setUsernameError(problem ? t(problem) : "");
                 }}
                 placeholder={t("enterUsername")}
                 className={dashSettingsFieldInputClass}

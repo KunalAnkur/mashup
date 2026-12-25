@@ -327,9 +327,7 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
         return (
             <StreamPlayerEmptyState
                 isHost={isHost}
-                roomType={roomType}
                 hostLeft={hostLeft}
-                remoteStream={remoteStream}
                 isInitialized={isInitialized}
                 playlist={roomState.playlist}
             />

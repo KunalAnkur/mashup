@@ -10,6 +10,7 @@ import { SourceProps } from "react-player/base";
 import { FileConfig } from "react-player/file";
 import { formatVideoTime } from "@/utils/timeFormatter";
 import { FaVolumeMute } from "react-icons/fa"
+import { useTranslations } from "@/i18n/I18nProvider";
 type IOSVideoElement = HTMLVideoElement & {
     webkitEnterFullscreen?: () => void;
     webkitDisplayingFullscreen?: boolean;
@@ -107,6 +108,7 @@ const VideoPlayer = ({
     autoResumeOnFullscreenExit = false,
     extraControl,
 }: VideoPlayerProps) => {
+    const t = useTranslations("room.player");
     // State management
     const [playing, setPlaying] = useState(externalPlaying);
     const [muted, setMuted] = useState(externalMuted);
@@ -699,11 +701,11 @@ const VideoPlayer = ({
                             type="button"
                             onClick={handleUnmuteOverlayClick}
                             className="flex flex-col items-center gap-2 text-center text-white/90"
-                            aria-label={isMobile ? "Tap to unmute" : "Click to unmute"}
+                            aria-label={t(isMobile ? "tapToUnmute" : "clickToUnmute")}
                         >
                             <FaVolumeMute size={25}/>
                             <span className="text-sm font-semibold">
-                                {isMobile ? "Tap to unmute" : "Click to unmute"}
+                                {t(isMobile ? "tapToUnmute" : "clickToUnmute")}
                             </span>
                         </button>
                     </div>

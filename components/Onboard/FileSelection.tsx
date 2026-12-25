@@ -330,7 +330,7 @@ const FileSelection = () => {
                         handleFileRemove(extFile.id);
                       }}
                       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-dashTextMute transition-colors duration-200 hover:text-rose-400"
-                      aria-label="Remove file"
+                      aria-label={tCommon("remove")}
                     >
                       <FaTimes className="text-[11px]" />
                     </button>
