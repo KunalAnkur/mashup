@@ -137,12 +137,9 @@ const roomSlice = createSlice({
     },
     setUpgradeSubscriptionModal: (
       state,
-      action: PayloadAction<{ open: boolean; message?: string; context?: "room_full" | "watch_time_session" | "games" }>,
+      action: PayloadAction<{ open: boolean; context?: "room_full" | "watch_time_session" | "games" }>,
     ) => {
       state.settings.upgradeSubscriptionModal = action.payload.open;
-      if (action.payload.message) {
-        state.settings.upgradeSubscriptionMessage = action.payload.message;
-      }
       if (action.payload.context) {
         state.settings.upgradeSubscriptionContext = action.payload.context;
       }

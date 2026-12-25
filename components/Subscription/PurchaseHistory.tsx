@@ -12,6 +12,7 @@ import {
   LuSearch,
 } from "react-icons/lu";
 
+import { usePaymentFailureText } from "@/hooks/usePaymentFailureText";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import type { PaymentTransactionSummary } from "@/lib/store/api/billingApi";
 import { PaymentStatus } from "@/types/subscriptionTypes";
@@ -101,6 +102,7 @@ export function PurchaseHistory({
 }) {
   const t = useTranslations("subscription");
   const locale = useLocale();
+  const failureText = usePaymentFailureText();
 
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
@@ -289,7 +291,7 @@ export function PurchaseHistory({
                         </span>
                         {tx.status === PaymentStatus.FAILED && tx.failureMessage ? (
                           <span className={subHistoryFailureReasonClass}>
-                            {tx.failureMessage}
+                            {failureText(tx)}
                           </span>
                         ) : null}
                       </span>

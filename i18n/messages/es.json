@@ -496,8 +496,6 @@
     "alreadySubscribed": "Ya tienes el plan {plan}.",
     "alreadySubscribedCancelled": "Tu plan {plan} sigue activo y terminará al final del periodo de facturación actual.",
     "checkoutStartFailed": "No se pudo iniciar el pago",
-    "checkoutSessionFailed": "No se pudo crear la sesión de pago",
-    "checkoutUrlMissing": "Falta la URL de pago",
     "failedToAddUrl": "Error al agregar URL. Por favor, inténtalo de nuevo.",
     "pleaseEnterUrl": "Por favor, ingresa una URL",
     "invalidUrl": "URL inválida. Por favor, ingresa una URL de video soportada.",
@@ -1533,7 +1531,21 @@
     },
     "failure": {
       "title": "El pago falló",
-      "message": "No se pudo completar tu pago y no se te cobró nada. Puedes intentarlo de nuevo cuando quieras."
+      "message": "No se pudo completar tu pago y no se te cobró nada. Puedes intentarlo de nuevo cuando quieras.",
+      "reasons": {
+        "generic": "No pudimos completar tu pago, así que no se te ha cobrado este plan. Si tu banco muestra un cargo, es una retención temporal que se devolverá automáticamente en 3-5 días hábiles. Puedes volver a intentarlo con tranquilidad.",
+        "securityBlock": "Tu banco bloqueó este pago por motivos de seguridad.",
+        "declined": "Tu banco rechazó el cobro.",
+        "insufficientFunds": "Tu tarjeta no tenía saldo suficiente para este cobro.",
+        "expiredCard": "Tu tarjeta ha caducado.",
+        "incorrectCvc": "El código de seguridad (CVC) de la tarjeta no coincide.",
+        "incorrectNumber": "No se reconoció el número de la tarjeta.",
+        "cardNotSupported": "Tu banco no admite este tipo de pago.",
+        "currencyNotSupported": "Tu banco no admite pagos en esta moneda.",
+        "onlinePaymentNotAllowed": "Tu banco no permite este tipo de pago en línea.",
+        "needsVerification": "Tu banco debe verificar este pago antes de aprobarlo.",
+        "networkError": "Algo falló en la red de pagos."
+      }
     }
   }
 }

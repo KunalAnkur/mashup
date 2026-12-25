@@ -383,7 +383,7 @@ export function ActivityRoomSurface() {
         <Centered>
         {session.error ? (
           <p className="max-w-xs text-center text-sm text-rose-300">
-            {session.error.message || t("room.unavailable")}
+            {t("room.unavailable")}
           </p>
         ) : (
           <p className="flex items-center gap-2 text-sm text-white/40">

@@ -52,7 +52,6 @@ import {
   getTierDisplayName,
   hasActivePaidSubscription,
 } from "@/utils/subscription";
-import { getApiErrorMessage } from "@/utils/apiError";
 import { SubscriptionStatus } from "@/types/subscriptionTypes";
 import { showError, showSuccess } from "@/utils/toast";
 
@@ -155,8 +154,8 @@ export default function SubscriptionPage() {
       await refetch();
       showSuccess(t("toast.pendingChangeCancelled"));
     } catch (cancelError: unknown) {
-      const message = getApiErrorMessage(cancelError, t("toast.pendingChangeCancelFailed"));
-      showError(t("toast.cancelFailedTitle"), message);
+      console.error(cancelError);
+      showError(t("toast.cancelFailedTitle"), t("toast.pendingChangeCancelFailed"));
     }
   };
 
@@ -167,8 +166,8 @@ export default function SubscriptionPage() {
       }).unwrap();
       window.location.href = response.data.url;
     } catch (updateError: unknown) {
-      const message = getApiErrorMessage(updateError, t("toast.paymentUpdateFailedDefault"));
-      showError(t("toast.paymentUpdateFailedTitle"), message);
+      console.error(updateError);
+      showError(t("toast.paymentUpdateFailedTitle"), t("toast.paymentUpdateFailedDefault"));
     }
   };
 
@@ -184,8 +183,8 @@ export default function SubscriptionPage() {
       dispatch(setSubscription(response.data));
       showSuccess(t("toast.reactivateSuccess"));
     } catch (reactivateError: unknown) {
-      const message = getApiErrorMessage(reactivateError, t("toast.reactivateFailedDefault"));
-      showError(t("toast.reactivateFailedTitle"), message);
+      console.error(reactivateError);
+      showError(t("toast.reactivateFailedTitle"), t("toast.reactivateFailedDefault"));
     }
   };
 

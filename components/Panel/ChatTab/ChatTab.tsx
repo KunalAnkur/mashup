@@ -407,7 +407,7 @@ const ChatTab = () => {
     if (!result.success) {
       setMessageInput(trimmedMessage);
       console.error("Failed to send message:", result.error);
-      showError(tToast("failedToSendMessage"), result.error || tToast("checkConnection"));
+      showError(tToast("failedToSendMessage"), tToast("checkConnection"));
     }
   };
 
@@ -463,7 +463,7 @@ const ChatTab = () => {
     setPinActionLoadingId(null);
 
     if (!response.success) {
-      showError(t("pinMessageErrorTitle"), response.error || t("pinMessageErrorFallback"));
+      showError(t("pinMessageErrorTitle"), t("pinMessageErrorFallback"));
     }
   };
 
@@ -475,7 +475,7 @@ const ChatTab = () => {
     setPinActionLoadingId(null);
 
     if (!response.success) {
-      showError(t("pinMessageErrorTitle"), response.error || t("pinMessageErrorFallback"));
+      showError(t("pinMessageErrorTitle"), t("pinMessageErrorFallback"));
     }
   };
 

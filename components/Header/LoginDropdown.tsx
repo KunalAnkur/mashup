@@ -104,19 +104,7 @@ const LoginDropdown = ({ onClose, id, ariaLabel, panelClassName, compact = false
       if (onClose) onClose();
     } catch (error) {
       console.error("Guest signup failed:", error);
-      const errorMessage =
-        error && typeof error === "object"
-          ? "data" in error &&
-            error.data &&
-            typeof error.data === "object" &&
-            "message" in error.data &&
-            typeof error.data.message === "string"
-            ? error.data.message
-            : "message" in error && typeof error.message === "string"
-              ? error.message
-              : tToast("unableToContinueAsGuest")
-          : tToast("unableToContinueAsGuest");
-      showError(tToast("guestSignupFailed"), errorMessage);
+      showError(tToast("guestSignupFailed"), tToast("unableToContinueAsGuest"));
     } finally {
       setIsGuestProcessing(false);
     }

@@ -14,7 +14,7 @@ were replaced, but the general rules in them (shared tokens, no layout shifts, c
 - Error: Locale JSON files matched each other structurally, but the app still had missing translation keys in code, wrong namespaces, and hardcoded English fallbacks in active flows.
 - Root cause: Locale-file parity was treated as enough validation, while code-used translation keys and namespace alignment were not audited after copy changes.
 - Prevention checklist:
-  - Keep locale dictionaries synchronized across all four languages whenever user-facing copy changes.
+  - Keep locale dictionaries synchronized across every language whenever user-facing copy changes.
   - Audit code-used translation keys after localization work; do not rely on JSON parity alone.
   - Fix wrong `useTranslations(...)` namespaces at the call site instead of duplicating strings under the wrong namespace.
   - Replace hardcoded toast strings and touched visible UI copy in the areas being edited.
@@ -985,3 +985,5 @@ were replaced, but the general rules in them (shared tokens, no layout shifts, c
   - `validateUsername()` and `validateUrl()` returned English sentences. A helper outside React returns a message key; the component translates it.
   - Dates and times pass the app's language to `Intl.DateTimeFormat`, never `"en-US"` or a fixed AM/PM pattern.
   - A popover placed from `getBoundingClientRect()` ignored direction and opened off screen in Arabic (`ReactionPicker`). Use `insetInlineEnd` and measure from the end side.
+  - `error.data.message || t("...")` puts guardian's English on a translated screen. Show our own text and log the server's.
+    When the reader needs the reason (a declined card), guardian sends a code and costume translates it.

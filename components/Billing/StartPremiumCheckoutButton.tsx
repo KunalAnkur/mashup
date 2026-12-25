@@ -112,17 +112,15 @@ export default function StartPremiumCheckoutButton({
         });
         const json = await resp.json();
         if (!resp.ok || !json?.success) {
-          throw new Error(json?.message || tToast("checkoutSessionFailed"));
+          throw new Error(json?.message || `Checkout answered ${resp.status}`);
         }
         const checkoutUrl: string | undefined = json?.data?.checkout_url;
-        if (!checkoutUrl) throw new Error(tToast("checkoutUrlMissing"));
+        if (!checkoutUrl) throw new Error("Checkout answered without a URL");
         trackCheckoutStarted(planSlug, autoStartedRef.current ? "plan_link" : "pricing_page");
         window.location.href = checkoutUrl;
-      } catch (error: any) {
-        showError(
-          tToast("checkoutStartFailed"),
-          error?.message || tToast("tryAgain"),
-        );
+      } catch (error) {
+        console.error("Checkout failed to start:", error);
+        showError(tToast("checkoutStartFailed"), tToast("tryAgain"));
       } finally {
         setLoading(false);
       }

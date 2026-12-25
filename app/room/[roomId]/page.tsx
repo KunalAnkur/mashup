@@ -191,7 +191,6 @@ const Page = () => {
       <UpgradeSubscriptionModal
         isOpen={roomState.settings.upgradeSubscriptionModal}
         onClose={handleCloseUpgradeModal}
-        message={roomState.settings.upgradeSubscriptionMessage}
         // A per-session watch cap is a watch-time problem, so it gets the watch-limit copy and
         // the plan that removes it; analytics still records it under its own name.
         context={

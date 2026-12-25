@@ -11,7 +11,6 @@ import {
   useChangePlanMutation,
 } from "@/lib/store/api/billingApi";
 import { formatPlanDate, formatPlanPrice } from "@/utils/subscription";
-import { getApiErrorMessage } from "@/utils/apiError";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { showError, showSuccess } from "@/utils/toast";
 
@@ -56,8 +55,8 @@ export default function PlanChangeConfirmModal({
         preview?.direction === "downgrade" ? t("downgradeStarted") : t("upgradeStarted"),
       );
       onChanged?.();
-    } catch (err) {
-      showError(t("changeFailedTitle"), getApiErrorMessage(err, t("changeFailedDefault")));
+    } catch {
+      showError(t("changeFailedTitle"), t("changeFailedDefault"));
     }
   };
 
@@ -77,7 +76,7 @@ export default function PlanChangeConfirmModal({
       ) : previewError || !preview ? (
         <div className="px-4 py-8 text-center md:px-5">
           <p className="text-sm text-white/72">
-            {getApiErrorMessage(previewError, t("changeFailedDefault"))}
+            {t("changeFailedDefault")}
           </p>
           <button
             type="button"

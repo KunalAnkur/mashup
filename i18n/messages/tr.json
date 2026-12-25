@@ -496,8 +496,6 @@
     "alreadySubscribed": "Zaten {plan} planındasın.",
     "alreadySubscribedCancelled": "{plan} planın hâlâ aktif ve mevcut fatura döneminin sonunda sona erecek.",
     "checkoutStartFailed": "Ödeme başlatılamadı",
-    "checkoutSessionFailed": "Ödeme oturumu oluşturulamadı",
-    "checkoutUrlMissing": "Ödeme adresi eksik",
     "failedToAddUrl": "URL eklenemedi. Lütfen tekrar deneyin.",
     "pleaseEnterUrl": "Lütfen bir URL girin",
     "invalidUrl": "Geçersiz URL. Lütfen desteklenen bir video URL'si girin.",
@@ -1521,7 +1519,21 @@
     },
     "failure": {
       "title": "Ödeme başarısız",
-      "message": "Ödemen tamamlanamadı ve senden ücret alınmadı. İstediğin zaman tekrar deneyebilirsin."
+      "message": "Ödemen tamamlanamadı ve senden ücret alınmadı. İstediğin zaman tekrar deneyebilirsin.",
+      "reasons": {
+        "generic": "Ödemeni tamamlayamadık, bu plan için senden ücret alınmadı. Bankanda çekilmiş bir tutar görünüyorsa bu geçici bir bloke; 3-5 iş günü içinde kendiliğinden iade edilir. Güvenle tekrar deneyebilirsin.",
+        "securityBlock": "Bankan bu ödemeyi güvenlik nedeniyle engelledi.",
+        "declined": "Bankan ödemeyi reddetti.",
+        "insufficientFunds": "Kartında bu ödeme için yeterli bakiye yoktu.",
+        "expiredCard": "Kartının süresi dolmuş.",
+        "incorrectCvc": "Kartın güvenlik kodu (CVC) eşleşmedi.",
+        "incorrectNumber": "Kart numarası tanınmadı.",
+        "cardNotSupported": "Bankan bu ödeme türünü desteklemiyor.",
+        "currencyNotSupported": "Bankan bu para biriminde ödemeyi desteklemiyor.",
+        "onlinePaymentNotAllowed": "Bankan bu tür internet ödemelerine izin vermiyor.",
+        "needsVerification": "Ödemenin geçmesi için bankanın onu doğrulaması gerekiyor.",
+        "networkError": "Ödeme ağında bir sorun oluştu."
+      }
     }
   }
 }

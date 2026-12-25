@@ -24,7 +24,6 @@ import {
 interface UpgradeSubscriptionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  message?: string;
   isHost?: boolean;
   /** What the user was trying to do. Drives the copy — asking about calls should not be
    *  told the room is full, which is what happened when every caller shared one message. */
@@ -37,7 +36,6 @@ interface UpgradeSubscriptionModalProps {
 const UpgradeSubscriptionModal = ({
   isOpen,
   onClose,
-  message,
   isHost: isHostProp,
   context = "room_full",
   analyticsContext: analyticsContextProp,
@@ -65,7 +63,6 @@ const UpgradeSubscriptionModal = ({
     },
   }[context];
 
-  const displayMessage = message || copy.message;
   const modalTitle = copy.title;
   const modalIcon = isHost ? <LuSparkles size={18} /> : <LuInfo size={18} />;
   const analyticsContext = analyticsContextProp ?? context;
@@ -119,7 +116,7 @@ const UpgradeSubscriptionModal = ({
         <div className={modalBalancedContentClass}>
           {/* Message */}
           <p className="mb-4 text-xs leading-relaxed text-white/70 md:mb-5 md:text-sm">
-            {displayMessage}
+            {copy.message}
           </p>
 
           {offer ? (

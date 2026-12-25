@@ -496,8 +496,6 @@
     "alreadySubscribed": "You're already on the {plan} plan.",
     "alreadySubscribedCancelled": "Your {plan} plan is already active and set to end at the close of the current billing period.",
     "checkoutStartFailed": "Unable to start checkout",
-    "checkoutSessionFailed": "Failed to create checkout session",
-    "checkoutUrlMissing": "Missing checkout_url",
     "failedToAddUrl": "Failed to add URL. Please try again.",
     "pleaseEnterUrl": "Please enter a URL",
     "invalidUrl": "Invalid URL. Please enter a supported video URL.",
@@ -1521,7 +1519,21 @@
     },
     "failure": {
       "title": "Payment failed",
-      "message": "Your payment couldn't be completed. No charges were made. You can try again anytime."
+      "message": "Your payment couldn't be completed. No charges were made. You can try again anytime.",
+      "reasons": {
+        "generic": "We couldn't complete your payment, so you have not been charged for this plan. If your bank shows an amount debited, it is a temporary hold and will be returned automatically within 3-5 business days. You can safely try again.",
+        "securityBlock": "Your bank blocked this payment for security reasons.",
+        "declined": "Your bank declined the charge.",
+        "insufficientFunds": "Your card didn't have enough available balance for this charge.",
+        "expiredCard": "Your card has expired.",
+        "incorrectCvc": "The card's security code (CVC) didn't match.",
+        "incorrectNumber": "The card number wasn't recognised.",
+        "cardNotSupported": "Your bank doesn't support this type of payment.",
+        "currencyNotSupported": "Your bank doesn't support payments in this currency.",
+        "onlinePaymentNotAllowed": "Your bank doesn't allow this kind of online payment.",
+        "needsVerification": "Your bank needs to verify this payment before it can go through.",
+        "networkError": "Something went wrong on the payment network."
+      }
     }
   }
 }

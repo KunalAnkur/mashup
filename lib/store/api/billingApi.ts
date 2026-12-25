@@ -20,6 +20,8 @@ export interface PaymentTransactionSummary {
   invoiceUrl: string | null;
   /** Why a failed charge failed, already customer-safe. Null unless status is failed. */
   failureMessage: string | null;
+  /** The same reason as a code: a key of `checkout.failure.reasons`. */
+  failureReason: string | null;
   createdAt: string;
 }
 

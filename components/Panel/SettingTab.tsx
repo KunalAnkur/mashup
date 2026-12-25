@@ -20,6 +20,7 @@ import {
   panelTabScrollAreaClass,
 } from "./panelCardStyles";
 import { appInputRadiusClass } from "@/components/UI/classTokens";
+import { isUsernameTaken } from "@/utils/apiError";
 
 const sectionClass = "space-y-3";
 const sectionLabelClass = panelMetaMutedLabelClass;
@@ -186,25 +187,9 @@ const SettingTab = () => {
       setActiveEditField(null);
     } catch (error: unknown) {
       console.error("Failed to update profile:", error);
-      const errorMessage =
-        typeof error === "object" &&
-        error !== null &&
-        "data" in error &&
-        typeof (error as { data?: { message?: string } }).data?.message === "string"
-          ? (error as { data?: { message?: string } }).data?.message || t("updateFailedDescription")
-          : typeof error === "object" &&
-              error !== null &&
-              "message" in error &&
-              typeof (error as { message?: string }).message === "string"
-            ? (error as { message?: string }).message || t("updateFailedDescription")
-            : t("updateFailedDescription");
-
-      if (errorMessage.toLowerCase().includes("username already exists") ||
-        errorMessage.toLowerCase().includes("already exists")) {
-        setUsernameError(t("usernameTaken"));
-      }
-
-      showError(tToast("updateFailed"), errorMessage);
+      const taken = isUsernameTaken(error);
+      if (taken) setUsernameError(t("usernameTaken"));
+      showError(tToast("updateFailed"), t(taken ? "usernameTaken" : "updateFailedDescription"));
     }
   };
 

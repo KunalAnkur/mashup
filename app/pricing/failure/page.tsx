@@ -10,6 +10,7 @@ import {
   appEntrySecondaryButtonClass,
   pricingFailureReasonClass,
 } from "@/components/UI/classTokens";
+import { usePaymentFailureText } from "@/hooks/usePaymentFailureText";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { trackCheckoutFailed } from "@/lib/analytics";
 import type { RootState } from "@/lib/store";
@@ -34,6 +35,7 @@ const RECENT_FAILURE_MS = 15 * 60 * 1000;
 export default function FailurePage() {
   const t = useTranslations("checkout");
   const tError = useTranslations("errorPage");
+  const failureText = usePaymentFailureText();
   const searchParams = useSearchParams();
   const status = (searchParams.get("status") || "").toLowerCase();
   const paymentId = searchParams.get("payment_id");
@@ -88,7 +90,7 @@ export default function FailurePage() {
         <h1 className="text-3xl font-semibold text-white">{t("failure.title")}</h1>
         {failed?.failureMessage ? (
           <>
-            <p className={pricingFailureReasonClass}>{failed.failureMessage}</p>
+            <p className={pricingFailureReasonClass}>{failureText(failed)}</p>
             <p className="mt-3 text-[12px] text-white/45">
               {tError("reference")} <span className="font-mono">{failed.transactionId}</span>
             </p>

@@ -237,16 +237,12 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
                 setJoinResponse(null);
                 joinAttemptedRef.current = false;
                 dispatch(setHostPlaybackPlaying(false));
-                const errorMessage = response?.error || tToast("checkConnection");
-                showError(tToast("failedToJoinRoom"), errorMessage);
                 if (response?.type === 'NOT_ALLOWED') {
-                    // Open upgrade subscription modal with the message from response
-                    console.log("Room joining not allowed", response);
-                    dispatch(setUpgradeSubscriptionModal({
-                        open: true,
-                        message: response?.message,
-                        context: "room_full"
-                    }));
+                    // The modal says why, in the reader's language; a toast would only repeat it.
+                    dispatch(setUpgradeSubscriptionModal({ open: true, context: "room_full" }));
+                } else {
+                    console.error("Room join refused:", response?.error);
+                    showError(tToast("failedToJoinRoom"), tToast("checkConnection"));
                 }
             }
         } catch (error: any) {
@@ -254,8 +250,7 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
             setIsJoined(false);
             joinAttemptedRef.current = false;
             dispatch(setHostPlaybackPlaying(false));
-            const errorMessage = error?.message || tToast("checkConnection");
-            showError(tToast("failedToJoinRoom"), errorMessage);
+            showError(tToast("failedToJoinRoom"), tToast("checkConnection"));
         } finally {
             setIsLoading(false);
         }
@@ -506,14 +501,12 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
                     case "NOT_ALLOWED":
                         dispatch(setUpgradeSubscriptionModal({
                             open: true,
-                            message: data?.message,
                             context: "room_full"
                         }));
                         return
                     case "WATCH_TIME_LIMIT_EXCEEDED":
                         dispatch(setUpgradeSubscriptionModal({
                             open: true,
-                            message: data?.message,
                             context: "watch_time_session"
                         }));
                         return;

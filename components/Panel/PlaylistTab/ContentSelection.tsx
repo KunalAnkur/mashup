@@ -354,11 +354,8 @@ const ContentSelection = ({
             const data = await response.json();
 
             if (!response.ok) {
-                const message =
-                    data?.message ||
-                    data?.error ||
-                    `Failed to fetch metadata: ${response.statusText}`;
-                setUrlError(message);
+                console.error("Link details failed:", response.status, data);
+                setUrlError(tToast("failedToAddUrl"));
                 return;
             }
 
@@ -416,16 +413,7 @@ const ContentSelection = ({
             handleCloseAddUrlModal();
         } catch (error: unknown) {
             console.error("error", error);
-            const errorMessage =
-                error instanceof Error
-                    ? error.message
-                    : typeof error === "object" &&
-                        error !== null &&
-                        "error" in error &&
-                        typeof (error as { error?: string }).error === "string"
-                      ? (error as { error?: string }).error || tToast("failedToAddUrl")
-                      : tToast("failedToAddUrl");
-            setUrlError(errorMessage);
+            setUrlError(tToast("failedToAddUrl"));
         } finally {
             setIsAddingUrls(false);
         }

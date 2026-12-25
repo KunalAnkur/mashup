@@ -187,12 +187,8 @@ export const useUrlManagement = (options?: UseUrlManagementOptions) => {
       const data = await response.json();
 
       if (!response.ok) {
-        const message =
-          data?.message ||
-          data?.error ||
-          `Failed to fetch metadata: ${response.statusText}`;
-
-        // Show error message
+        console.error("Link details failed:", response.status, data);
+        const message = tToast("failedToAddUrl");
         if (onUrlAdded) {
           setUrlError(message);
         } else {
@@ -220,12 +216,8 @@ export const useUrlManagement = (options?: UseUrlManagementOptions) => {
         try {
           await onUrlAdded(urlsToAdd);
           setSourceUrlInput(""); // Clear input on success
-        } catch (error: any) {
-          const errorMessage = 
-            error?.message || 
-            error?.error ||
-            tToast("failedToAddUrl");
-          setUrlError(errorMessage);
+        } catch (error) {
+          setUrlError(tToast("failedToAddUrl"));
           throw error; // Re-throw to prevent clearing input
         }
         return;
@@ -293,10 +285,7 @@ export const useUrlManagement = (options?: UseUrlManagementOptions) => {
     } catch (error) {
       console.error("Error adding URL:", error);
 
-      const message =
-        error instanceof Error
-          ? error.message
-          : tToast("failedToAddUrl");
+      const message = tToast("failedToAddUrl");
 
       if (onUrlAdded) {
         setUrlError(message);
