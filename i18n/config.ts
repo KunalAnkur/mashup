@@ -1,6 +1,6 @@
 // Shared i18n configuration - can be used by both client and server components
 
-export const locales = ['en', 'tr', 'es', 'ar'] as const;
+export const locales = ['en', 'tr', 'es', 'pt', 'fr', 'de', 'id', 'ar'] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'en';
 
@@ -9,6 +9,10 @@ export const languageNames: Record<Locale, { name: string; nativeName: string; f
   en: { name: 'English', nativeName: 'English', flag: '🇺🇸' },
   tr: { name: 'Turkish', nativeName: 'Türkçe', flag: '🇹🇷' },
   es: { name: 'Spanish', nativeName: 'Español', flag: '🇪🇸' },
+  pt: { name: 'Portuguese', nativeName: 'Português', flag: '🇧🇷' },
+  fr: { name: 'French', nativeName: 'Français', flag: '🇫🇷' },
+  de: { name: 'German', nativeName: 'Deutsch', flag: '🇩🇪' },
+  id: { name: 'Indonesian', nativeName: 'Bahasa Indonesia', flag: '🇮🇩' },
   ar: { name: 'Arabic', nativeName: 'العربية', flag: '🇸🇦' },
 };
 

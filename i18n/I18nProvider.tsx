@@ -4,12 +4,17 @@ import { createContext, useContext, useState, useEffect, useCallback, useMemo, R
 import { locales, defaultLocale, isRtlLocale, type Locale } from "./config";
 import enMessages from "./messages/en.json";
 
-type Messages = typeof enMessages;
+/** English's keys, each optional: Indonesian has no singular form. scripts/messages.test.mjs guards the rest. */
+type Messages<T = typeof enMessages> = { [K in keyof T]?: T[K] extends string ? string : Messages<T[K]> };
 
 /** English ships with the app because it is the fallback; every other language is its own download. */
 const messageLoaders: Record<Exclude<Locale, "en">, () => Promise<{ default: Messages }>> = {
   tr: () => import("./messages/tr.json"),
   es: () => import("./messages/es.json"),
+  pt: () => import("./messages/pt.json"),
+  fr: () => import("./messages/fr.json"),
+  de: () => import("./messages/de.json"),
+  id: () => import("./messages/id.json"),
   ar: () => import("./messages/ar.json"),
 };
 

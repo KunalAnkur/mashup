@@ -1011,7 +1011,7 @@ export const dashSectionHeadLinkClass =
 // arrow had to hide below 1700px to buy the copy 22px. One line of content removes all
 // three rules — the tile is a single row at every width now.
 export const dashActionsGridClass =
-  "grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 min-[900px]:grid-cols-3 min-[1180px]:grid-cols-4";
+  "grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 min-[900px]:grid-cols-3 min-[1240px]:grid-cols-4";
 
 /**
  * Each tile carries its action's colour in a `--tile-rgb` custom property, set inline from
@@ -1056,16 +1056,18 @@ export const dashActionIconClass =
   "shadow-[0_4px_14px_-2px_rgb(var(--tile-rgb)/0.55)] transition-shadow duration-200 " +
   "group-hover:shadow-[0_6px_18px_-2px_rgb(var(--tile-rgb)/0.75)]";
 
-// `truncate` rather than wrap: in a narrow card a title on two lines makes one tile taller
-// than its neighbours and the row goes ragged.
+// Two lines, not `truncate`: in Portuguese "share screen" and "share file" start with the same
+// long word, so cut to one line both tiles read "Comparti…". Two lines at this size are no
+// taller than the h-8 icon, so a wrapped title does not make its tile taller than the others.
 export const dashActionLabelClass =
-  "relative z-10 min-w-0 flex-1 truncate text-[12.5px] font-bold leading-tight text-dashText";
+  "relative z-10 line-clamp-2 min-w-0 flex-1 text-[12.5px] font-bold leading-tight text-dashText";
 
 // Fills the space to the right of the label — which four across is considerable — and says
 // the tile goes somewhere, which all four of them do. Dim and still at rest so the row is
-// not four arrows demanding attention; it colours and steps outward on hover.
+// not four arrows demanding attention; it colours and steps outward on hover. It steps aside
+// where the row has just gone four across, the narrowest the tiles get, so long words fit.
 export const dashActionArrowClass =
-  "relative z-10 shrink-0 text-[14px] text-white/20 " +
+  "relative z-10 shrink-0 text-[14px] text-white/20 min-[1240px]:max-[1399px]:hidden " +
   "transition-[color,transform] duration-200 " +
   "group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-[rgb(var(--tile-rgb))]";
 
