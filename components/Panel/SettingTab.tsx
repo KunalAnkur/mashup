@@ -39,9 +39,9 @@ const actionPillSuccessClass =
 const valueRowClass =
   "flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0";
 const valueBoxClass =
-  `flex min-w-0 items-center gap-2 ${appInputRadiusClass} border border-white/[0.06] bg-transparent px-3 h-10`;
+  `flex min-w-0 items-center gap-2 ${appInputRadiusClass} border border-white/[0.06] bg-transparent px-3 h-10 md:border-transparent md:bg-white/[0.06]`;
 const inputCardClass =
-  `flex min-w-0 items-center gap-2 ${appInputRadiusClass} border border-white/[0.07] bg-transparent px-3 h-10 transition-colors duration-200 focus-within:border-pink-400/26`;
+  `flex min-w-0 items-center gap-2 ${appInputRadiusClass} border border-white/[0.07] bg-transparent px-3 h-10 transition-colors duration-200 focus-within:border-pink-400/26 md:border-transparent md:bg-white/[0.06] md:focus-within:bg-white/[0.1]`;
 const textInputClass =
   "settings-input min-w-0 flex-1 appearance-none bg-transparent text-base leading-5 text-white placeholder:text-gray-500 outline-none";
 const rowActionButtonClass =
@@ -229,7 +229,7 @@ const SettingTab = () => {
                       <LuLink size={14} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium leading-4 text-white">
+                      <p className="line-clamp-2 text-[13px] font-medium leading-4 text-white">
                         {t("inviteFriends")}
                       </p>
                       {roomId ? (
@@ -318,7 +318,7 @@ const SettingTab = () => {
                     <div className="space-y-1.5">
                       <div
                         className={`${inputCardClass} ${
-                          usernameError ? "border-red-500/30" : ""
+                          usernameError ? "border-red-500/30 md:!border-red-500/50" : ""
                         }`}
                       >
                         <Input
@@ -456,7 +456,7 @@ const SettingTab = () => {
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-400/12 text-rose-200">
                     <LuMessageSquare size={14} />
                   </div>
-                  <p className="min-w-0 flex-1 truncate text-[13px] font-medium leading-4 text-white">
+                  <p className="line-clamp-2 min-w-0 flex-1 text-[13px] font-medium leading-4 text-white">
                     {tFeedback("helpUsImprove")}
                   </p>
                   <span className={actionPillClass}>

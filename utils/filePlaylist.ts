@@ -25,5 +25,11 @@ export const isMediaFile = (file: File) => /^(video|audio)\//.test(file.type) ||
 export const toExtendedFile = (file: File) =>
   ({ id: crypto.randomUUID(), selected: false, onlyAudio: file.type.startsWith("audio/"), file }) as ExtendedFile;
 
+/** What a playlist entry is called on screen: the name the host gave it, else its own. */
+export const contentName = (item: Playlist) => {
+  const title = item.metadata?.title || item.link;
+  return item.source === "file" && title === item.link ? filmName(title) : title;
+};
+
 /** "The Quiet Coast.mp4" → "The Quiet Coast" */
 export const filmName = (fileName: string) => fileName.replace(/\.[a-z0-9]{2,4}$/i, "") || fileName;

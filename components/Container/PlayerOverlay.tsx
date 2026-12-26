@@ -11,6 +11,7 @@ import { FaAngleRight } from "react-icons/fa";
 import { FaPaperPlane } from "react-icons/fa";
 import { RootState } from "@/lib/store";
 import { ChatMessage, ReactionType } from "@/types/chatTypes";
+import { roomFilmMessageClass } from "@/components/UI/classTokens";
 import OverlayMessageBubble from "./OverlayMessageBubble";
 import AnimatedReaction from "../Panel/AnimatedReaction";
 import { showError } from "@/utils/toast";
@@ -27,6 +28,9 @@ const PlayerOverlay = () => {
   // Get chat context
   const { messages, isJoined, sendMessage, sendReaction } = useChatContext();
   const tToast = useTranslations("toast");
+  const t = useTranslations("panel.chat");
+  const tPanel = useTranslations("panel");
+  const tRoom = useTranslations("room");
 
   // Track displayed messages to avoid showing old messages
   const [displayedMessageIds, setDisplayedMessageIds] = useState<Set<string>>(
@@ -269,22 +273,23 @@ const PlayerOverlay = () => {
 
   return (
     <>
-      {/* Top Controls */}
-      <div className="z-20 flex justify-between gap-2 absolute top-0 left-0 w-full h-16 md:h-20 p-3 md:p-4">
+      {/* Top controls: phones and full screen. On a computer they are in RoomTopBar. */}
+      <div className="z-20 flex room:hidden [:fullscreen_&]:flex justify-between gap-2 absolute top-0 left-0 w-full h-16 room:h-20 p-3 room:p-4">
         {/* Our space: tonight's name on a file or screen share (linked couples only). */}
         <RoomNightChip />
-        <div className="ms-auto flex gap-2 md:gap-3">
+        <div className="ms-auto flex gap-2 room:gap-3">
 
           <button
-            className="rounded-2xl flex justify-center items-center bg-black/45 h-7 w-7 sm:h-fit sm:w-fit sm:p-4 backdrop-blur-sm sm:backdrop-blur-lg shadow-[0_8px_22px_rgba(0,0,0,0.35)]"
+            className="rounded-2xl flex justify-center items-center bg-black/45 h-8 w-8 sm:h-fit sm:w-fit sm:p-4 backdrop-blur-sm sm:backdrop-blur-lg shadow-[0_8px_22px_rgba(0,0,0,0.35)]"
             onClick={handleTogglePanelExpand}
+            aria-label={panelCollapsed ? tRoom("bar.chat") : tPanel("closePanel")}
           >
             {isMobile ? (
-              // On mobile: show up arrow when panel is collapsed (to open it), down arrow when open (to close it)
+              // The panel is under the film, and beside it when a small phone is held sideways.
               panelCollapsed ? (
-                <FiChevronDown size={15} className="md:w-5 md:h-5 transition rotate-180" />
+                <FiChevronDown size={17} className="room:w-5 room:h-5 transition rotate-180 max-room:landscape:rotate-90 rtl:max-room:landscape:-rotate-90" />
               ) : (
-                <FiChevronDown size={15} className="md:w-5 md:h-5 transition" />
+                <FiChevronDown size={17} className="room:w-5 room:h-5 transition max-room:landscape:-rotate-90 rtl:max-room:landscape:rotate-90" />
               )
             ) : (
               // On desktop: show left/right arrows
@@ -301,25 +306,27 @@ const PlayerOverlay = () => {
 
       <MomentNoteOnFilm />
 
-      {/* Overlay Messages, Reactions, and Input Container - Only show when panel is closed */}
+      {/* Messages while the chat is hidden: at the top of the film, under the top buttons where there
+          are any (phones, full screen). They end above the time bar (bottom-28), so the two never meet;
+          in a low film the older messages scroll away. Not on the small film of Swap: they don't fit. */}
       {panelCollapsed && (
-        <div className="  z-30 absolute bottom-16 right-4 flex flex-col items-end pointer-events-none">
-          {/* Message Bubbles */}
-          <div className="pointer-events-auto overflow-visible">
+        <div className="absolute bottom-28 end-3 top-14 z-[35] flex flex-col items-end pointer-events-none room:end-4 room:top-4 [:fullscreen_&]:room:top-20 group-data-[mini=true]/film:hidden">
+          {/* Clear All Button - Only show when there are messages */}
+          {overlayMessages.filter((msg) => !ignoredMessageIds.has(msg.id)).length > 0 && (
+            <div className="pointer-events-auto mb-2 flex shrink-0 justify-end">
+              <button
+                onClick={handleClearAllMessages}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-white/80 transition-colors duration-200 hover:text-white ${roomFilmMessageClass}`}
+                title={t("clearAll")}
+              >
+                <FiX size={14} />
+                <span>{t("clearAll")}</span>
+              </button>
+            </div>
+          )}
+          {/* Reversed: it starts, and stays, at the newest message. */}
+          <div className="pointer-events-auto flex min-h-0 flex-col-reverse overflow-y-auto overscroll-contain scrollbar-hide">
             <div className="flex flex-col">
-              {/* Clear All Button - Only show when there are messages */}
-              {overlayMessages.filter((msg) => !ignoredMessageIds.has(msg.id)).length > 0 && (
-                <div className="flex justify-end mb-2">
-                  <button
-                    onClick={handleClearAllMessages}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-br from-zinc-800/15 via-zinc-700/15 to-zinc-800/15 backdrop-blur-xl hover:from-red-600/20 hover:via-rose-600/20 hover:to-pink-600/20 hover:border-red-500/30  rounded-lg text-white/70 hover:text-white text-xs font-medium transition-all duration-200"
-                    title="Clear all messages"
-                  >
-                    <FiX size={14} />
-                    <span>Clear All</span>
-                  </button>
-                </div>
-              )}
               <AnimatePresence mode="popLayout">
                 {overlayMessages
                   .filter((msg) => !ignoredMessageIds.has(msg.id))
@@ -364,10 +371,10 @@ const PlayerOverlay = () => {
                     hideInputTimeoutRef.current = null;
                   }, 300);
                 }}
-                className="flex flex-col  pointer-events-auto w-[280px]"
+                className="flex shrink-0 flex-col pointer-events-auto w-[280px]"
               >
                 {/* Reactions - Glassmorphism Container */}
-                <div className="bg-gradient-to-br from-zinc-800/15 via-zinc-700/15 to-zinc-800/15 backdrop-blur-xl rounded-2xl p-2 mb-2">
+                <div className={`mb-2 rounded-2xl p-2 ${roomFilmMessageClass}`}>
                   <div className="flex items-center justify-center gap-2">
                     {pinnedReactions.map((emoji) => (
                       <AnimatedReaction
@@ -391,7 +398,7 @@ const PlayerOverlay = () => {
                 {/* Input with Send Button Inside - Glassmorphism Container */}
                 <form
                   onSubmit={handleSendReply}
-                  className="bg-gradient-to-br from-zinc-800/15 via-zinc-700/15 to-zinc-800/15 backdrop-blur-xl rounded-2xl"
+                  className={`rounded-2xl ${roomFilmMessageClass}`}
                 >
                   <div className="relative flex items-center p-2">
                     <input
@@ -400,8 +407,8 @@ const PlayerOverlay = () => {
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
                       onKeyDown={handleKeyDown}
-                      placeholder="Type a reply..."
-                      className="w-full bg-transparent rounded-xl pl-4 pr-12 py-1.5 text-white text-base placeholder:text-white/40 transition-all outline-none"
+                      placeholder={t("reply")}
+                      className="w-full bg-transparent rounded-xl pl-4 pr-12 py-1.5 text-white text-base placeholder:text-white/55 transition-all outline-none"
                       disabled={isSending}
                     />
                     <button

@@ -67,11 +67,12 @@ export const useMessagePlacement = (
       const isWideBubble =
         bubbleRect.width >= containerRect.width * MESSAGE_ACTIONS_WIDE_BUBBLE_RATIO;
 
-      if (isWideBubble || availableRightSpace < MESSAGE_ACTIONS_MIN_SIDE_SPACE) {
-        return "top";
-      }
+      if (isWideBubble) return "top";
+      if (availableRightSpace >= MESSAGE_ACTIONS_MIN_SIDE_SPACE) return "side";
+      // In Arabic the messages start on the right, so their free space is on the left.
+      if (bubbleRect.left - containerRect.left >= MESSAGE_ACTIONS_MIN_SIDE_SPACE) return "side-left";
 
-      return "side";
+      return "top";
     },
     [messageBubbleRefs, messagesContainerRef]
   );

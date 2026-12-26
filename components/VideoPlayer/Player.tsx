@@ -1,4 +1,5 @@
 "use client"
+import { forgetFilmPlace, noteFilmPlace, selectedFilmId, takeFilmWish, type FilmControls } from "@/components/Room/filmMoments";
 import { useState, useRef, useEffect, ReactNode, useCallback } from "react";
 import ReactPlayer from "react-player";
 import screenfull from "screenfull";
@@ -67,8 +68,15 @@ type VideoPlayerProps = {
     hasVideoTrack?: boolean; // External prop to indicate if video track exists (for AudioVisualizer)
     disableSeekPauseResume?: boolean; // If true, video won't pause on seek start or resume on seek end
     autoResumeOnFullscreenExit?: boolean; // For consumers on iOS: resume if native fullscreen exit pauses playback
-    /** One more control next to volume, given where the film is (null when it can't be known). */
-    extraControl?: (positionSeconds: number | null) => ReactNode;
+    /** One more control, given where the film is (null when it can't be known) and if it is full screen. */
+    extraControl?: (positionSeconds: number | null, fullscreen: boolean) => ReactNode;
+    /**
+     * Shown over the picture once it has played to the end. With it the player also counts the end
+     * as a pause, so one click on Play starts again instead of two.
+     */
+    endScreen?: (again: () => void) => ReactNode;
+    /** The host's notes over the film: someone left, someone is back. */
+    moments?: (film: FilmControls) => ReactNode;
 };
 
 const VideoPlayer = ({
@@ -110,6 +118,8 @@ const VideoPlayer = ({
     disableSeekPauseResume = false,
     autoResumeOnFullscreenExit = false,
     extraControl,
+    endScreen,
+    moments,
 }: VideoPlayerProps) => {
     // State management
     const [playing, setPlaying] = useState(externalPlaying);
@@ -122,7 +132,10 @@ const VideoPlayer = ({
     const [duration, setDuration] = useState(externalDuration);
     const [buffered, setBuffered] = useState(0);
     const [fullscreen, setFullscreen] = useState(false);
+    /** Counts up each time a film is ready: only then there is a <video> to listen to. */
+    const [filmsReady, setFilmsReady] = useState(0);
     const [showControls, setShowControls] = useState(true);
+    const [ended, setEnded] = useState(false);
     const [isBuffering, setIsBuffering] = useState(false);
     const [nativeControlsActive, setNativeControlsActive] = useState(false);
     const playingRef = useRef(playing);
@@ -317,6 +330,11 @@ const VideoPlayer = ({
         startInactivityTimer();
     };
 
+    /** On a phone "Save moment" is drawn in the panel but is still a child here: a tap there is not on the film. */
+    const handlePointerOnFilm = (event: React.SyntheticEvent<HTMLElement>) => {
+        if (event.currentTarget.contains(event.target as Node)) handleUserActivity();
+    };
+
     // A new film starts muted again. Somebody who turned the sound on for the last one has already
     // interacted, so without `askToUnmute` they would sit in silence and not know why. Somebody who
     // muted this film themselves is left alone.
@@ -385,10 +403,81 @@ const VideoPlayer = ({
         const newPlaying = !playing;
         setPlaying(newPlaying);
 
+        notePlace(newPlaying);
         if (newPlaying) onPlay?.('play');
         else onPause?.('pause');
 
         if (controls) handleUserActivity();
+    };
+
+    // Any way back into a film takes the end screen away.
+    useEffect(() => {
+        if (playing) setEnded(false);
+    }, [playing]);
+    useEffect(() => setEnded(false), [url]);
+
+    // The host's place in this film, for "Back to …" after a change (FilmUndoNote). The id is taken
+    // when the film is ready: the playlist has already moved on while the old one is still playing.
+    const filmIdRef = useRef<string | null>(null);
+    useEffect(() => {
+        filmIdRef.current = null;
+    }, [url]);
+    const currentSeconds = () => playerRef.current?.getCurrentTime?.() || 0;
+    const notePlace = (isPlaying: boolean) => {
+        if (endScreen && filmIdRef.current) noteFilmPlace(filmIdRef.current, { seconds: currentSeconds(), playing: isPlaying });
+    };
+
+    const handleEnded = () => {
+        onEnded?.();
+        if (!endScreen) return;
+        if (filmIdRef.current) forgetFilmPlace(filmIdRef.current);
+        filmIdRef.current = null;
+        setEnded(true);
+        setPlaying(false);
+        onPause?.('ended');
+    };
+
+    const handleReady = () => {
+        setFilmsReady((count) => count + 1);
+        onReady?.();
+        if (!endScreen) return;
+        filmIdRef.current = selectedFilmId();
+        const wish = takeFilmWish();
+        if (wish?.at) goTo(wish.at);
+        if (wish?.play) startPlaying();
+    };
+
+    const startPlaying = () => {
+        setPlaying(true);
+        onPlay?.('play');
+    };
+
+    const goTo = (seconds: number) => {
+        playerRef.current?.seekTo(seconds, "seconds");
+        onSeekEnd?.(seconds);
+    };
+
+    const playAgain = () => {
+        playerRef.current?.seekTo(0, "seconds");
+        setProgress(0);
+        onSeekEnd?.(0, 0);
+        filmIdRef.current = selectedFilmId();
+        startPlaying();
+    };
+
+    const film: FilmControls = {
+        playing,
+        seconds: currentSeconds,
+        pause: (at) => {
+            if (at !== undefined) {
+                // No onSeekEnd: whoever comes in gets the time with the paused film.
+                playerRef.current?.seekTo(at, "seconds");
+                if (duration > 0) setProgress((at / duration) * 100);
+            }
+            setPlaying(false);
+            onPause?.('pause');
+        },
+        play: startPlaying,
     };
 
     const toggleMute = () => {
@@ -531,6 +620,7 @@ const VideoPlayer = ({
             setProgress(state.played * 100);
         }
         setBuffered(state.loaded * 100);
+        notePlace(playing);
         onProgress?.();
     };
 
@@ -562,6 +652,7 @@ const VideoPlayer = ({
         if (disableControls.includes(ControlComponents.PROGRESS)) return;
         if (!playerRef.current) return;
         const seekToTime = duration * (percent / 100);
+        setEnded(false);
         playerRef.current.seekTo(seekToTime, "seconds");
         setProgress(percent);
         onSeek?.(percent);
@@ -655,7 +746,7 @@ const VideoPlayer = ({
             videoElement.removeEventListener('webkitbeginfullscreen', handleWebkitBeginFullscreen);
             videoElement.removeEventListener('webkitendfullscreen', handleWebkitEndFullscreen);
         };
-    }, [onFullscreenChange, playerRef, resumePlaybackIfNeeded]);
+    }, [onFullscreenChange, playerRef, resumePlaybackIfNeeded, filmsReady]);
 
     return (
         // TODO: Need to check about the fullscreen if there is no external control for fullscreen
@@ -663,9 +754,9 @@ const VideoPlayer = ({
             // ref={playerContainerRef}
             className={`flex items-center justify-center h-full ${false ? "fixed inset-0 z-50 bg-black" : ""
                 }`}
-            onMouseMove={controls ? handleUserActivity : undefined}
-            onMouseEnter={controls ? handleUserActivity : undefined}
-            onTouchStart={controls ? handleUserActivity : undefined}
+            onMouseMove={controls ? handlePointerOnFilm : undefined}
+            onMouseEnter={controls ? handlePointerOnFilm : undefined}
+            onTouchStart={controls ? handlePointerOnFilm : undefined}
         >
             <div
                 className={`${false ? "w-full h-full" : "h-full w-full"
@@ -687,8 +778,8 @@ const VideoPlayer = ({
                     onBuffer={onBufferStart}
                     onBufferEnd={onBufferEnd}
                     onClick={showNativeControls ? undefined : togglePlay}
-                    onReady={onReady}
-                    onEnded={onEnded}
+                    onReady={handleReady}
+                    onEnded={handleEnded}
                     onPause={() => {
                         // iOS can emit pause while collapsing native fullscreen for non-host consumers.
                         resumePlaybackIfNeeded();
@@ -743,6 +834,10 @@ const VideoPlayer = ({
                         disablePlay={isPlayDisabled}
                     />
                 )}
+
+                {ended && endScreen?.(playAgain)}
+
+                {moments?.(film)}
 
                 {showPlayerControls && (
                     <ControlBar

@@ -62,7 +62,7 @@ export default function WatchLimitIndicator() {
     <>
       {/* On mobile this is folded into PanelMobilePlanBar to save panel height; the nudge
           toast + zero-minutes modal above still fire on every breakpoint. */}
-      <section className="hidden shrink-0 px-2 pb-3 md:block">
+      <section className="hidden shrink-0 px-2 pb-3 room:block">
         <div className={isUrgent ? appWatchLimitCardUrgentClass : appWatchLimitCardClass}>
           <div className="flex items-center gap-2.5">
             <div
@@ -73,7 +73,7 @@ export default function WatchLimitIndicator() {
             </div>
             <div className="min-w-0 flex-1">
               <p
-                className={`truncate text-[11px] font-semibold leading-tight ${isUrgent ? "text-rose-200" : "text-white/85"
+                className={`line-clamp-2 text-[11px] font-semibold leading-tight ${isUrgent ? "text-rose-200" : "text-white/85"
                   }`}
               >
                 {/* The allowance is the host's. Saying just "43 min left" to a viewer reads as
@@ -87,7 +87,7 @@ export default function WatchLimitIndicator() {
             {isHost && (
               <button
                 onClick={() => setModalOpen(true)}
-                className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1.5 text-[10px] font-semibold text-amber-200 ring-1 ring-amber-400/20 transition-colors hover:bg-amber-500/25"
+                className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1.5 text-[10px] font-semibold text-amber-200 transition-colors hover:bg-amber-500/25"
               >
                 <LuSparkles size={10} />
                 {t("watchLimit.upgrade")}

@@ -10,6 +10,7 @@ import { useVerifyTokenMutation } from "@/lib/store/api/authApi";
 import { useCreateRoomMutation, useGetRoomByRoomIdMutation } from "@/lib/store/api/roomApi";
 import { useLazyGetMySubscriptionQuery } from "@/lib/store/api/userApi";
 import RoomPreparingSplash from "@/components/Container/RoomPreparingSplash";
+import RoomClosedScreen from "@/components/Room/RoomClosedScreen";
 import GuestSignInModal from "@/components/Billing/GuestSignInModal";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { trackRoomCreated, trackRoomJoined } from "@/lib/analytics";
@@ -30,6 +31,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams();
   const tGuest = useTranslations("auth.guestSignIn");
   const [showGuestHostModal, setShowGuestHostModal] = useState(false);
+  /** The address of a room that is not there: an old or a wrong link. */
+  const [closedRoom, setClosedRoom] = useState<string | null>(null);
 
   const refreshAuthState = async () => {
     try {
@@ -296,11 +299,12 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
               await fetchRoomDetailsByRoomId(roomRoutId as string);
               // Wait for Redux state to update and DOM to render
               await new Promise((resolve) => setTimeout(resolve, 250));
-            } catch {
-              // Notify user about the error
-              // console.error("Error fetching room details:", error);
-              // showError("Failed to load room", "The room may not exist or you may not have access. Please check the room ID and try again.");
-              router.replace("/");
+            } catch (error) {
+              // 404: closed or never there. 422: not even shaped like a room. Anything else (server
+              // busy, no internet) says nothing about the room, so it does not claim it is closed.
+              const status = (error as { status?: unknown })?.status;
+              if (status === 404 || status === 422) setClosedRoom(roomRoutId as string);
+              else router.replace("/");
               dispatch(setRoomLoading(false));
               return;
             }
@@ -370,7 +374,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         onClose={() => setShowGuestHostModal(false)}
         title={tGuest("hostTitle")}
         description={tGuest("hostDescription")}
-        nextStepText={tGuest("hostNextStep")}
         onAuthenticated={async () => {
           // Retry the creation that was blocked, now that they have a real account.
           const result = await createRoomWithRefer();
@@ -380,7 +383,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         }}
       />
 
-      {shouldShowSkeleton ? (
+      {isRoomRoute && closedRoom && closedRoom === roomRoutId ? (
+        <RoomClosedScreen />
+      ) : shouldShowSkeleton ? (
         <div className="animate-fade-in">
           <RoomPreparingSplash />
         </div>

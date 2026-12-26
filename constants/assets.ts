@@ -62,6 +62,32 @@ const linkShareArt = {
   them: `${watchTogetherArtBase}/link-share/them.webp`,
 };
 
+/** The room with nothing to show (computers). See-through, on the dark page. */
+const roomArt = {
+  seats: "/assets/room/seats.webp",
+  projector: "/assets/room/projector.webp",
+  reel: "/assets/room/reel.webp",
+  curtain: "/assets/room/curtain.webp",
+  popcorn: "/assets/room/popcorn.webp",
+  tickets: "/assets/room/tickets.webp",
+  moon: "/assets/room/moon.webp",
+  plug: "/assets/room/plug.webp",
+  door: "/assets/room/door.webp",
+};
+
+/** The pictures in the room's small windows (PictureModal). */
+const roomWindowArt = {
+  invite: "/assets/room/windows/invite.webp",
+  leave: "/assets/room/windows/leave.webp",
+  together: "/assets/room/windows/together.webp",
+  door: "/assets/room/windows/door.webp",
+  sofa: "/assets/room/windows/sofa.webp",
+  curtain: "/assets/room/windows/curtain.webp",
+  call: "/assets/room/windows/call.webp",
+  games: "/assets/room/windows/games.webp",
+  hourglass: "/assets/room/windows/hourglass.webp",
+};
+
 export type { AvatarKey };
 export {
   AVATARS,
@@ -69,6 +95,8 @@ export {
   screenShareArt,
   fileShareArt,
   linkShareArt,
+  roomArt,
+  roomWindowArt,
   avatarUrl,
   ourSpacePhotoUploads,
   logo,

@@ -106,6 +106,9 @@ export type Playlist = {
   metadata: UrlMetadata;
 }
 
+/** The sections of the room's "Change content" window. */
+export type RoomContentSection = "youtube" | "link" | "file" | "screen" | "game";
+
 export type RoomSetting = {
   upgradeSubscriptionModal: boolean;
   upgradeSubscriptionMessage?: string;
@@ -117,6 +120,8 @@ export type RoomSetting = {
    * card — and the modal itself is mounted once, by the room page.
    */
   contentModal: boolean;
+  /** Where the "Change content" window opens; YouTube when left out. */
+  contentSection?: RoomContentSection;
   bottomSheet: boolean;
   playerActive: boolean;
   isPlaybackBlocked: boolean;

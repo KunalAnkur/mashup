@@ -5,15 +5,16 @@ import { motion } from "framer-motion";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import { ChatMessage } from "@/types/chatTypes";
+import { roomFilmMessageClass } from "@/components/UI/classTokens";
 import { formatChatTime } from "@/utils/timeFormatter";
 
 const overlayMessageBubbleSurfaceClass =
-  "relative rounded-2xl bg-gradient-to-br from-purple-600/15 via-pink-600/10 to-fuchsia-600/10 p-3 backdrop-blur-xl transition-all duration-200";
+  `relative rounded-2xl p-3 ${roomFilmMessageClass}`;
 const overlayMessageBubbleContentRowClass = "flex justify-end mt-1.5";
 const overlayMessageBubbleTextClass =
   "text-sm leading-relaxed text-white/90 whitespace-pre-wrap break-words";
 const overlayMessageBubbleTimestampClass =
-  "text-[10px] font-medium text-white/50";
+  "text-[10px] font-medium text-white/60";
 
 interface OverlayMessageBubbleProps {
   message: ChatMessage;

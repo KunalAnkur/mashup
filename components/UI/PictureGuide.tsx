@@ -10,7 +10,29 @@ import {
 /** How long each picture stays before the next one, until the person picks a step themselves. */
 const STEP_MS = 3500;
 
-interface PictureGuideProps {
+/** Which step's picture shows: plays by itself until somebody picks a step, waits under the mouse. */
+export const usePictureSteps = (count: number, held: boolean) => {
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const paused = !playing || hovered || held;
+
+  useEffect(() => {
+    if (paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setTimeout(() => setStep((current) => (current + 1) % count), STEP_MS);
+    return () => clearTimeout(timer);
+  }, [step, paused, count]);
+
+  const pickStep = (index: number) => {
+    setPlaying(false);
+    setStep(index);
+  };
+  const hoverHandlers = { onMouseEnter: () => setHovered(true), onMouseLeave: () => setHovered(false) };
+  return { step, pickStep, hoverHandlers };
+};
+
+export interface PictureGuideProps {
   title: string;
   steps: { label: string; picture: React.ReactNode }[];
   /** The one big button. A page that needs something else there (a field) passes it as children. */
@@ -29,24 +51,13 @@ interface PictureGuideProps {
  * one big picture that plays them on the other.
  */
 export const PictureGuide = ({ title, steps, action, children, hint, overlay, still }: PictureGuideProps) => {
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [hovered, setHovered] = useState(false);
-  const paused = !playing || hovered || !!action?.busy || !!overlay || !!still;
+  const { step, pickStep, hoverHandlers } = usePictureSteps(steps.length, !!action?.busy || !!overlay || !!still);
   const shown = still?.step ?? step;
-
-  useEffect(() => {
-    if (paused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setTimeout(() => setStep((current) => (current + 1) % steps.length), STEP_MS);
-    return () => clearTimeout(timer);
-  }, [step, paused, steps.length]);
 
   return (
     <div
       className="flex w-full max-w-[640px] flex-col-reverse gap-4 lg:max-w-[1180px] lg:flex-row lg:items-center lg:gap-8 xl:gap-12"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      {...hoverHandlers}
     >
       <div
         className={`flex flex-col gap-4 transition-opacity duration-200 lg:w-[300px] lg:shrink-0 lg:gap-8 xl:w-[340px] ${overlay ? "opacity-35" : ""}`}
@@ -61,9 +72,8 @@ export const PictureGuide = ({ title, steps, action, children, hint, overlay, st
                   type="button"
                   aria-current={active ? "step" : undefined}
                   onClick={() => {
-                    setPlaying(false);
                     still?.onLeave();
-                    setStep(index);
+                    pickStep(index);
                   }}
                   className={`flex w-full items-center gap-4 rounded-dashMd px-4 py-3 text-start text-base font-semibold transition-colors duration-300 lg:py-5 lg:text-lg ${
                     active ? "bg-dashSurfaceAlt text-dashText" : "text-dashTextDim hover:text-dashText"

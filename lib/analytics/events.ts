@@ -28,6 +28,8 @@ export type UpgradePromptContext =
   | "watch_limit"
   // A locked game picked from inside a room, via the in-room game picker.
   | "games"
+  // The crown button in the room.
+  | "plans"
   // The free-rooms line on Our space's movie-night ticket (no modal either).
   | "movie_night"
   // Locked resolution on the /stream/screen quality picker. Unlike the others this one has

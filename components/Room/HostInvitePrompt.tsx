@@ -79,10 +79,9 @@ export default function HostInvitePrompt() {
 
   return (
     <ModalOnRoomCreate
-      isHost
-      hostUsername={null}
       showModal={open}
       onClose={handleClose}
+      roomId={roomId}
       roomUrl={roomUrl}
     />
   );

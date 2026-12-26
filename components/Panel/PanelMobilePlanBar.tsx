@@ -11,7 +11,7 @@ const URGENT_THRESHOLD_MINUTES = 5;
 
 /**
  * Mobile-only watch-limit strip. Replaces WatchLimitIndicator's full card on small screens
- * (that card is `hidden md:block`) with a single ~30px pill so the chat keeps the panel
+ * (that card is `hidden room:block`) with a single ~30px pill so the chat keeps the panel
  * height. The low-minutes toast + zero-minutes blocking modal still come from
  * WatchLimitIndicator, which stays mounted on every breakpoint.
  *
@@ -36,24 +36,24 @@ export default function PanelMobilePlanBar() {
 
   const body = (
     <div
-      className={`flex w-full items-center gap-2 rounded-full px-3 py-1.5 ring-1 transition-colors ${
+      className={`flex w-full items-center gap-2 rounded-full py-1 pe-1 ps-3 ring-1 ring-inset transition-colors min-h-[36px] ${
         isUrgent
           ? "bg-rose-500/10 ring-rose-400/20"
           : "bg-white/[0.04] ring-white/[0.06]"
       }`}
     >
       <span
-        className={`flex min-w-0 flex-1 items-center gap-1.5 text-[11px] font-medium ${
+        className={`flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-medium ${
           isUrgent ? "text-rose-200" : "text-white/75"
         }`}
       >
-        <LuClock size={12} className="shrink-0" />
+        <LuClock size={14} className="shrink-0" />
         <span className="truncate">{limitLabel}</span>
       </span>
 
       {isHost && (
-        <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200 ring-1 ring-amber-400/20">
-          <LuSparkles size={10} />
+        <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-200 ring-1 ring-amber-400/20">
+          <LuSparkles size={12} />
           {tPanel("watchLimit.upgrade")}
         </span>
       )}
@@ -62,12 +62,12 @@ export default function PanelMobilePlanBar() {
 
   return (
     <>
-      <section className="shrink-0 px-2 pb-2 md:hidden">
+      <section className="shrink-0 px-1 pb-2 room:hidden">
         {isHost ? (
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="w-full text-left"
+            className="w-full text-start"
           >
             {body}
           </button>

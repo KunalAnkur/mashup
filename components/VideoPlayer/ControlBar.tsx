@@ -1,3 +1,4 @@
+import { isMobile } from "react-device-detect";
 import type { ReactNode } from "react";
 import ProgressBar from "@/components/VideoPlayer/ProgressBar";
 import PlayerControls from "@/components/VideoPlayer/PlayerControls";
@@ -28,8 +29,11 @@ interface ControlBarProps {
   /** The in-room content picker — see PlayerControls. */
   showChangeContent?: boolean;
   onChangeContent?: () => void;
-  /** One more control next to volume — see PlayerControls. */
-  extraControl?: (positionSeconds: number | null) => ReactNode;
+  /**
+   * One more control from the page that mounts the player (the room's "Save moment"). Gets where the
+   * film is, in seconds, or null when the player can't know (a live stream), and if it is full screen.
+   */
+  extraControl?: (positionSeconds: number | null, fullscreen: boolean) => ReactNode;
 }
 
 export const ControlBar = ({
@@ -44,10 +48,12 @@ export const ControlBar = ({
   const controlsVisibility = showControls
     ? "translate-y-0 opacity-100"
     : "pointer-events-none translate-y-3 opacity-0";
+  const knowsPosition = Number.isFinite(duration) && duration > 0;
+  const extra = extraControl?.(knowsPosition ? Math.max(0, Math.round((progress / 100) * duration)) : null, fullscreen);
 
   return (
     <div
-      className={`absolute inset-x-0 bottom-0 z-30 px-3 pb-2 transition-all duration-300 ease-out sm:px-4 sm:pb-9 ${controlsVisibility}`}
+      className={`absolute inset-x-0 bottom-0 z-30 px-3 pb-2 transition-all duration-300 ease-out sm:px-4 sm:pb-9 group-data-[mini=true]/film:px-2.5 group-data-[mini=true]/film:pb-2.5 ${controlsVisibility}`}
     >
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/65 via-black/25 to-transparent sm:h-32" />
 
@@ -71,6 +77,7 @@ export const ControlBar = ({
           showChangeContent={showChangeContent}
           onChangeContent={onChangeContent}
           showHidingControlsBtn={!hideControls.includes(ControlComponents.HIDE_CONTROLS)}
+          extra={isMobile && extra}
         />
 
       <PlayerControls
@@ -92,7 +99,7 @@ export const ControlBar = ({
         hideControls={hideControls}
         showHidingControlsBtn={!hideControls.includes(ControlComponents.HIDE_CONTROLS)}
         onHiddingFullControls={onHidingFullControls}
-        extraControl={extraControl}
+        extra={!isMobile && extra}
       />
     </div>
   );
