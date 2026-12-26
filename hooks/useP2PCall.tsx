@@ -344,7 +344,7 @@ export function useP2PCall({
         onLocalStream(null);
         showError(
           tToast("failedToConnect"),
-          error instanceof Error ? error.message : tToast("tryAgain")
+          tToast("tryAgain")
         );
       }
     },

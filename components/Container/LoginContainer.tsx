@@ -125,9 +125,7 @@ const LoginContainer = () => {
       showSuccess(tToast("welcomeGuest"));
     } catch (error) {
       console.error("Guest signup failed:", error);
-      const errorMessage =
-        error?.data?.message || error?.message || tToast("unableToContinueAsGuest");
-      showError(tToast("guestSignupFailed"), errorMessage);
+      showError(tToast("guestSignupFailed"), tToast("unableToContinueAsGuest"));
     } finally {
       setIsGuestProcessing(false);
     }

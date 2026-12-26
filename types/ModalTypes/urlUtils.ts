@@ -81,5 +81,9 @@ export const getUrlDisplayName = (url: string): string => {
 export const getPlatformById = (id: string): Platform | undefined =>
   platforms.find((p) => p.id === id);
 
+/** The platform's name; a link from anywhere else is named in the reader's language (`sync` messages). */
+export const getPlatformName = (platform: Platform, tSync: (key: string) => string): string =>
+  platform.id === "custom" ? tSync("otherLink") : platform.name;
+
 export const getPlatformByLink = (link: string): Platform | null =>
   platforms.find((p) => p.urlPatterns.some((pattern) => pattern.test(link))) || null;

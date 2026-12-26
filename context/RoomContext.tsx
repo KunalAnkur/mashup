@@ -254,8 +254,7 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
             setIsJoined(false);
             joinAttemptedRef.current = false;
             dispatch(setHostPlaybackPlaying(false));
-            const errorMessage = error?.message || tToast("checkConnection");
-            showError(tToast("failedToJoinRoom"), errorMessage);
+            showError(tToast("failedToJoinRoom"), tToast("checkConnection"));
         } finally {
             setIsLoading(false);
         }
@@ -507,14 +506,12 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
                     case "NOT_ALLOWED":
                         dispatch(setUpgradeSubscriptionModal({
                             open: true,
-                            message: data?.message,
                             context: "room_full"
                         }));
                         return
                     case "WATCH_TIME_LIMIT_EXCEEDED":
                         dispatch(setUpgradeSubscriptionModal({
                             open: true,
-                            message: data?.message,
                             context: "watch_time_session"
                         }));
                         return;

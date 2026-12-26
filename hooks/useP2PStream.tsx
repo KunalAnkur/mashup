@@ -292,7 +292,7 @@ export const useP2PStream = ({
             }
         } catch (error) {
             console.error(`[P2P] Error creating offer for ${peerId}:`, error);
-            showError(tToast("connectionFailed"), tToast("unableToConnect"));
+            showError(tToast("failedToConnect"), tToast("checkInternetConnection"));
         }
     }, [socket, roomId, tToast]);
 

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { getCatalog } from "@movmash/arcade-client";
 
-import { useI18n } from "@/i18n/I18nProvider";
+import { useI18n, useTranslations } from "@/i18n/I18nProvider";
 // AFFILIATE GIFT (disabled)
 // import { useGetProductsQuery } from "@/lib/store/api/productApi";
 import { coverOf } from "@/components/Games/cover";
@@ -23,6 +23,7 @@ import type { DiscoverSlide } from "@/lib/discover";
  */
 export function useResolvedSlides(slides: DiscoverSlide[]): DiscoverSlide[] {
   const { locale } = useI18n();
+  const t = useTranslations("games");
   // AFFILIATE GIFT (disabled)
   // const { data: products } = useGetProductsQuery();
 
@@ -40,11 +41,13 @@ export function useResolvedSlides(slides: DiscoverSlide[]): DiscoverSlide[] {
           if (!entry) return null;
 
           const cover = coverOf(entry.presentation);
+          const { min, max } = entry.players;
+          const players = min === max ? t("playersExact", { min }) : t("players", { min, max });
           return {
             ...slide,
             title: hasText(slide.title) ? slide.title : { en: entry.title },
             description: slide.description ?? { en: entry.tagline },
-            meta: slide.meta ?? { en: playersOf(entry.players) },
+            meta: slide.meta ?? { en: players },
             accent: slide.accent ?? entry.presentation?.accent,
             media: {
               ...slide.media,
@@ -75,7 +78,7 @@ export function useResolvedSlides(slides: DiscoverSlide[]): DiscoverSlide[] {
         return slide;
       })
       .filter((slide): slide is DiscoverSlide => slide !== null);
-  }, [slides, locale]);
+  }, [slides, locale, t]);
 }
 
 // AFFILIATE GIFT (disabled)
@@ -88,6 +91,3 @@ export function useResolvedSlides(slides: DiscoverSlide[]): DiscoverSlide[] {
 
 const hasText = (value: DiscoverSlide["title"]) =>
   Object.values(value).some((text) => text?.trim());
-
-const playersOf = ({ min, max }: { min: number; max: number }) =>
-  min === max ? `${min} players` : `${min}–${max} players`;

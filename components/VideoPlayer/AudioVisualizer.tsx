@@ -582,7 +582,7 @@ const AudioVisualizer = ({ playing, muted, playerRef }: AudioVisualizerProps) =>
                 >
                     <Image
                         src={constants.visualizerLogo}
-                        alt="Movmash Logo"
+                        alt="Movmash"
                         fill
                         className="object-contain"
                         style={{

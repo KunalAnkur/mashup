@@ -93,6 +93,7 @@ const EntryPageHeader = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const loginDropdownMenuId = useId();
   const t = useTranslations("home");
+  const tCommon = useTranslations("common");
   const shellClass = fixed
     ? appEntryPageHeaderFixedShellClass
     : appEntryPageHeaderFlowShellClass;
@@ -138,7 +139,7 @@ const EntryPageHeader = ({
             type="button"
             onClick={onBack}
             className={appPageHeaderBackButtonClass}
-            aria-label="Go back"
+            aria-label={tCommon("back")}
           >
             <LuArrowLeft
               size={19}

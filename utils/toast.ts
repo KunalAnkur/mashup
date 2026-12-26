@@ -7,6 +7,21 @@
 
 import React from 'react';
 import toast from 'react-hot-toast';
+import { useTranslations } from '@/i18n/I18nProvider';
+
+/** The ✕ every toast ends with. A component, so it can read the current language. */
+const CloseButton = ({ id, size }: { id: string; size: 'text-sm' | 'text-lg' }) => {
+  const tCommon = useTranslations('common');
+  return React.createElement(
+    'button',
+    {
+      onClick: () => toast.dismiss(id),
+      className: 'flex-shrink-0 text-white/50 hover:text-white/80 transition-colors cursor-pointer',
+      'aria-label': tCommon('close'),
+    },
+    React.createElement('span', { className: `${size} font-bold` }, '✕')
+  );
+};
 
 // Inject custom error toast styles once
 if (typeof window !== 'undefined' && !document.getElementById('custom-error-toast-styles')) {
@@ -48,15 +63,7 @@ export const showError = (title: string, description?: string) => {
             { className: 'flex-1 min-w-0 flex flex-col justify-center' },
             React.createElement('p', { className: 'font-semibold text-white/70 text-sm' }, title)
           ),
-          React.createElement(
-            'button',
-            {
-              onClick: () => toast.dismiss(t.id),
-              className: 'flex-shrink-0 text-white/50 hover:text-white/80 transition-colors cursor-pointer',
-              'aria-label': 'Close',
-            },
-            React.createElement('span', { className: 'text-lg font-bold' }, '✕')
-          )
+          React.createElement(CloseButton, { id: t.id, size: 'text-lg' })
         ),
       {
         duration: 5000,
@@ -89,15 +96,7 @@ export const showError = (title: string, description?: string) => {
           React.createElement('p', { className: 'font-semibold text-white/70 text-sm ' }, title),
           React.createElement('p', { className: 'text-white/50 text-xs leading-relaxed' }, description)
         ),
-        React.createElement(
-          'button',
-          {
-            onClick: () => toast.dismiss(t.id),
-            className: 'flex-shrink-0 text-white/50 hover:text-white/80 transition-colors cursor-pointer',
-            'aria-label': 'Close',
-          },
-          React.createElement('span', { className: 'text-sm font-bold' }, '✕')
-        )
+        React.createElement(CloseButton, { id: t.id, size: 'text-sm' })
       ),
     {
       duration: 5000,
@@ -132,15 +131,7 @@ export const showSuccess = (message: string) => {
           { className: 'flex-1 min-w-0 flex flex-col justify-center' },
           React.createElement('p', { className: 'font-semibold text-white/70 text-sm' }, message)
         ),
-        React.createElement(
-          'button',
-          {
-            onClick: () => toast.dismiss(t.id),
-            className: 'flex-shrink-0 text-white/50 hover:text-white/80 transition-colors cursor-pointer',
-            'aria-label': 'Close',
-          },
-          React.createElement('span', { className: 'text-lg font-bold' }, '✕')
-        )
+        React.createElement(CloseButton, { id: t.id, size: 'text-lg' })
       ),
     {
       duration: 3000,
@@ -212,15 +203,7 @@ export const showActionToast = (
           },
           actionLabel
         ),
-        React.createElement(
-          'button',
-          {
-            onClick: () => toast.dismiss(t.id),
-            className: 'flex-shrink-0 text-white/50 hover:text-white/80 transition-colors cursor-pointer',
-            'aria-label': 'Close',
-          },
-          React.createElement('span', { className: 'text-sm font-bold' }, '✕')
-        )
+        React.createElement(CloseButton, { id: t.id, size: 'text-sm' })
       ),
     {
       duration,

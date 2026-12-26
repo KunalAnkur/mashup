@@ -1,21 +1,17 @@
 /**
  * Time formatting utilities
- * 
- * Centralized time formatting functions using date-fns for modern,
- * tree-shakeable date formatting across the application.
  */
 
-import { format } from 'date-fns';
-
 /**
- * Format timestamp to readable time (HH:MM AM/PM)
+ * Format a timestamp as the time of day, the way the reader's language writes it
  * Used in: ChatTab, OverlayMessageBubble
  * 
  * @param timestamp - Unix timestamp in milliseconds
- * @returns Formatted time string (e.g., "3:45 PM")
+ * @param locale - The app's language
+ * @returns Formatted time string (e.g., "3:45 PM" in English, "15:45" in Turkish)
  */
-export const formatChatTime = (timestamp: number): string => {
-  return format(new Date(timestamp), 'h:mm a');
+export const formatChatTime = (timestamp: number, locale: string): string => {
+  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(timestamp);
 };
 
 /**

@@ -36,7 +36,6 @@ import {
   type RetentionOfferKind,
 } from "@/lib/analytics";
 import type { UserSubscription } from "@/types/subscriptionTypes";
-import { getApiErrorMessage } from "@/utils/apiError";
 import { showError, showSuccess } from "@/utils/toast";
 
 type Step = "reason" | "offer" | "confirm";
@@ -165,10 +164,10 @@ export default function CancelPlanFlow({
         }),
       );
       onClose();
-    } catch (error: unknown) {
+    } catch {
       showError(
         t("cancelFlow.toast.offerFailedTitle"),
-        getApiErrorMessage(error, t("cancelFlow.toast.offerFailedDefault")),
+        t("cancelFlow.toast.offerFailedDefault"),
       );
     }
   };
@@ -185,10 +184,10 @@ export default function CancelPlanFlow({
       // it gets its own confirmation rather than "stops renewing at the end of the period".
       showSuccess(t(isOnHold ? "toast.cancelOnHoldSuccess" : "toast.cancelSuccess"));
       onClose();
-    } catch (cancelError: unknown) {
+    } catch {
       showError(
         t("toast.cancelFailedTitle"),
-        getApiErrorMessage(cancelError, t("toast.cancelFailedDefault")),
+        t("toast.cancelFailedDefault"),
       );
     }
   };

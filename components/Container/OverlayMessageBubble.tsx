@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
+import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { ChatMessage } from "@/types/chatTypes";
 import { roomFilmMessageClass } from "@/components/UI/classTokens";
 import { formatChatTime } from "@/utils/timeFormatter";
@@ -24,6 +25,8 @@ interface OverlayMessageBubbleProps {
 
 const OverlayMessageBubble = ({ message, onDismiss, onHover }: OverlayMessageBubbleProps) => {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   const user = useSelector((state: RootState) => state.auth.user);
 
   // Check if this is the current user's message
@@ -98,7 +101,7 @@ const OverlayMessageBubble = ({ message, onDismiss, onHover }: OverlayMessageBub
       }
     }
     
-    return displayUsername;
+    return displayUsername === "Unknown User" ? tCommon("user") : displayUsername;
   };
 
   const displayUsername = getDisplayUsername();
@@ -128,7 +131,7 @@ const OverlayMessageBubble = ({ message, onDismiss, onHover }: OverlayMessageBub
         </div>
         <div className={overlayMessageBubbleContentRowClass}>
           <span className={overlayMessageBubbleTimestampClass}>
-            {formatChatTime(message.timestamp || Date.now())}
+            {formatChatTime(message.timestamp || Date.now(), locale)}
           </span>
         </div>
       </div>

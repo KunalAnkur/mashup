@@ -10,6 +10,8 @@ import {
   appEntrySecondaryButtonClass,
   pricingFailureReasonClass,
 } from "@/components/UI/classTokens";
+import { usePaymentFailureText } from "@/hooks/usePaymentFailureText";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { trackCheckoutFailed } from "@/lib/analytics";
 import type { RootState } from "@/lib/store";
 import { useGetMyTransactionsQuery } from "@/lib/store/api/billingApi";
@@ -31,6 +33,9 @@ const LOOKUP_INTERVAL_MS = 3_000;
 const RECENT_FAILURE_MS = 15 * 60 * 1000;
 
 export default function FailurePage() {
+  const t = useTranslations("checkout");
+  const tError = useTranslations("errorPage");
+  const failureText = usePaymentFailureText();
   const searchParams = useSearchParams();
   const status = (searchParams.get("status") || "").toLowerCase();
   const paymentId = searchParams.get("payment_id");
@@ -82,32 +87,29 @@ export default function FailurePage() {
   return (
     <div className="min-h-[70vh] flex items-center justify-center p-6">
       <div className="max-w-xl w-full rounded-2xl border border-white/10 bg-black/30 p-8 text-center">
-        <h1 className="text-3xl font-semibold text-white">Payment failed</h1>
+        <h1 className="text-3xl font-semibold text-white">{t("failure.title")}</h1>
         {failed?.failureMessage ? (
           <>
-            <p className={pricingFailureReasonClass}>{failed.failureMessage}</p>
+            <p className={pricingFailureReasonClass}>{failureText(failed)}</p>
             <p className="mt-3 text-[12px] text-white/45">
-              Reference: <span className="font-mono">{failed.transactionId}</span>
+              {tError("reference")} <span className="font-mono">{failed.transactionId}</span>
             </p>
           </>
         ) : (
-          <p className="mt-3 text-white/70">
-            Your payment couldn&apos;t be completed. No charges were made. You can try again
-            anytime.
-          </p>
+          <p className="mt-3 text-white/70">{t("failure.message")}</p>
         )}
         <div className="mt-6 flex gap-3 justify-center">
           <Link
             href="/pricing"
             className={`${appEntryActionButtonBaseClass} ${appEntryPrimaryButtonClass}`}
           >
-            Try again
+            {tError("tryAgain")}
           </Link>
           <Link
             href="/"
             className={`${appEntryActionButtonBaseClass} ${appEntrySecondaryButtonClass}`}
           >
-            Back to Home
+            {t("backHome")}
           </Link>
         </div>
       </div>

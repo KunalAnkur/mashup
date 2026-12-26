@@ -192,7 +192,7 @@ const DashboardSidebar = () => {
           >
             <LuGamepad2 size={18} className={isGames ? "text-pink-600" : undefined} />
             {t("game")}
-            <span className={dashNavItemBadgeClass}>NEW</span>
+            <span className={dashNavItemBadgeClass}>{tHome("discover.new")}</span>
           </button>
 
           <a
@@ -242,8 +242,8 @@ const DashboardSidebar = () => {
               <SidebarProfileTriggerSummary />
               <LuChevronRight
                 size={15}
-                className={`ml-auto shrink-0 text-dashTextMute transition-transform ${
-                  profileOpen ? "rotate-90" : ""
+                className={`ms-auto shrink-0 text-dashTextMute transition-transform ${
+                  profileOpen ? "rotate-90" : "rtl:rotate-180"
                 }`}
               />
             </button>

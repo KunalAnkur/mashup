@@ -93,7 +93,7 @@ const AvatarDropdown = ({ size = 40, className = "", onOpenPlans }: AvatarDropdo
   const getUserDisplayName = () => {
     if (isAuthenticated && user?.name) return user.name;
     if (isAuthenticated && user?.username) return user.username;
-    return "Guest";
+    return tCommon("guest");
   };
 
   const handleLogoutClick = () => {

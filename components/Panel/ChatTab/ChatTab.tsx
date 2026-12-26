@@ -406,12 +406,12 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
           return participantEmailPrefix;
         }
 
-        return "User";
+        return tCommon("user");
       })
       .filter((name) => name.trim().length > 0);
 
     return Array.from(new Set(resolvedNames));
-  }, [typingUsers, participants, latestMessageNameByUserId]);
+  }, [typingUsers, participants, latestMessageNameByUserId, tCommon]);
 
   // Handlers
   const handleEmojiClick = (emojiData: EmojiClickData) => {
@@ -432,7 +432,7 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
     if (!result.success) {
       setMessageInput(trimmedMessage);
       console.error("Failed to send message:", result.error);
-      showError(tToast("failedToSendMessage"), result.error || tToast("checkConnection"));
+      showError(tToast("failedToSendMessage"), tToast("checkConnection"));
     }
   };
 
@@ -488,7 +488,7 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
     setPinActionLoadingId(null);
 
     if (!response.success) {
-      showError(t("pinMessageErrorTitle"), response.error || t("pinMessageErrorFallback"));
+      showError(t("pinMessageErrorTitle"), t("pinMessageErrorFallback"));
     }
   };
 
@@ -500,7 +500,7 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
     setPinActionLoadingId(null);
 
     if (!response.success) {
-      showError(t("pinMessageErrorTitle"), response.error || t("pinMessageErrorFallback"));
+      showError(t("pinMessageErrorTitle"), t("pinMessageErrorFallback"));
     }
   };
 
@@ -593,7 +593,7 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
       if (emailUsername) displayUserName = emailUsername;
     }
 
-    return displayUserName;
+    return displayUserName === "Unknown User" ? tCommon("user") : displayUserName;
   };
 
   return (

@@ -56,6 +56,21 @@ export function getTierDisplayName(tier?: SubscriptionTier | null): string {
   return (tier && TIER_DISPLAY_NAME[tier]) || "Premium";
 }
 
+/** A billing date in the reader's language, e.g. "Dec 25, 2026"; null when there is none. */
+export function formatPlanDate(
+  value: string | Date | null | undefined,
+  locale: string,
+): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
 export function formatPlanPrice(price?: number | null, currency?: string | null): string {
   if (typeof price !== "number" || Number.isNaN(price)) {
     return "";

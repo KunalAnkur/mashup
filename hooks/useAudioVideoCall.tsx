@@ -14,6 +14,7 @@ import type {
 import { SocketEvent } from "@/types/socketEvents";
 import { showError } from "@/utils/toast";
 import { getUserMediaStream } from "@/utils/helper";
+import { useTranslations } from "@/i18n/I18nProvider";
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -96,6 +97,7 @@ export function useAudioVideoCall({
   onLeft,
 }: UseAudioVideoCallParams): CallActions {
   const { socket } = useSocket();
+  const tToast = useTranslations("toast");
 
   const deviceRef = useRef<mediasoupClient.Device | null>(null);
   const sendTransportRef = useRef<Transport | null>(null);
@@ -365,7 +367,7 @@ export function useAudioVideoCall({
 
         const stream = await getUserMediaStream({ video: true, audio: true });
         if (!stream) {
-          showError("Call failed", "Could not access camera or microphone");
+          showError(tToast("callFailed"), tToast("callNoDevices"));
           return;
         }
         stream.getAudioTracks().forEach((track) => { track.enabled = wantMic; });
@@ -382,7 +384,7 @@ export function useAudioVideoCall({
 
         if (!res?.success) {
           clearLocalStream();
-          showError("Call failed", res?.error ?? "Could not join call");
+          showError(tToast("callFailed"), tToast("tryAgain"));
           return;
         }
 
@@ -450,7 +452,7 @@ export function useAudioVideoCall({
         onJoined();
       } catch (e: unknown) {
         console.error("[CALL] joinCall error:", e);
-        showError("Call failed", e instanceof Error ? e.message : "Camera/microphone error");
+        showError(tToast("callFailed"), tToast("tryAgain"));
         if (publishRegistered) {
           socket.emit(SocketEvent.CALL_LEAVE, { roomId, keepReceiving: true });
         }
@@ -476,6 +478,7 @@ export function useAudioVideoCall({
       onJoined,
       onLeft,
       onLocalStream,
+      tToast,
       wireConnect,
     ]
   );

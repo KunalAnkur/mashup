@@ -56,7 +56,8 @@
     "clearQueue": "Temizle",
     "createRoom": "Oda oluştur",
     "creatingRoom": "Oluşturuluyor…",
-    "removeFromQueue": "{title} kaldır"
+    "removeFromQueue": "{title} kaldır",
+    "live": "CANLI"
   },
   "sidebar": {
     "home": "Ana Sayfa",
@@ -113,7 +114,10 @@
     "or": "veya",
     "linkCopied": "Bağlantı kopyalandı!",
     "copyLink": "Bağlantıyı Kopyala",
-    "upgradePlan": "Planı yükselt"
+    "upgradePlan": "Planı yükselt",
+    "user": "Kullanıcı",
+    "guest": "Misafir",
+    "back": "Geri dön"
   },
   "panel": {
     "playlist": {
@@ -147,6 +151,7 @@
       "sendMessage": "Mesaj gönder...",
       "reply": "Yanıt yaz...",
       "clearAll": "Tümünü temizle",
+      "clearAllMessages": "Tüm mesajları temizle",
       "connecting": "Bağlanıyor...",
       "connectingToChat": "Sohbete bağlanılıyor...",
       "joiningChatRoom": "Sohbet odasına katılıyor...",
@@ -213,6 +218,9 @@
       "saveChanges": "Değişiklikleri Kaydet",
       "marketingEmails": "İndirimler ve haberler",
       "marketingEmailsDesc": "Özel gün indirimleri, yeni oyunlar, blog yazıları",
+      "usernameTooShort": "Kullanıcı adı en az 3 karakter olmalı",
+      "usernameTooLong": "Kullanıcı adı en fazla 30 karakter olabilir",
+      "usernameNoSpaces": "Kullanıcı adında boşluk olamaz",
       "tab": "Ayarlar"
     },
     "leaveParty": "Partiden Ayrıl?",
@@ -227,6 +235,16 @@
       "upgrade": "Yükselt",
       "nudgeTitle": "Bugün {minutes} dakika kaldı",
       "nudgeMessage": "Kesintisiz izlemeye devam etmek için şimdi yükseltin."
+    },
+    "reactions": {
+      "add": "Başka tepkiler ekle",
+      "title": "Tepkileri sabitle ({count}/{max})",
+      "hint": "Sabitlemek ya da kaldırmak için tıkla • En fazla {max} tepki",
+      "all": "Tümü",
+      "smilies": "Yüzler",
+      "gestures": "El işaretleri",
+      "objects": "Nesneler",
+      "send": "{emoji} tepkisi gönder"
     },
     "leaveRoom": "Odadan ayrılıyor musun?",
     "leaveRoomMessage": "Aynı bağlantıyla geri dönebilirsin."
@@ -333,6 +351,22 @@
       "viewerTitle": "Oyun duraklatıldı",
       "viewerMessage": "Oda sahibi bugünkü {limit} ücretsiz dakikasını kullandı. O yükseltir yükseltmez ya da dakikalar yenilendiğinde yeniden oynayabilirsin."
     },
+    "preparing": {
+      "title": "Odan hazırlanıyor",
+      "subtitle": "İzleme partin için her şeyi hazırlıyoruz",
+      "initializing": "Başlatılıyor"
+    },
+    "player": {
+      "play": "Oynat",
+      "pause": "Duraklat",
+      "volume": "Ses düzeyi",
+      "mute": "Sesi kapat",
+      "unmute": "Sesi aç",
+      "hideControls": "Kontrolleri gizle",
+      "fullscreen": "Tam ekran",
+      "exitFullscreen": "Tam ekrandan çık",
+      "live": "Canlı"
+    },
     "bar": {
       "plans": "Planlar",
       "chat": "Sohbet",
@@ -420,6 +454,7 @@
     "loading": "Ekleniyor...",
     "addVideoUrl": "Video URL Ekle",
     "adding": "Ekleniyor...",
+    "otherLink": "Diğer bağlantı",
     "linkGuideTitle": "Bir bağlantıyı birlikte izleyin",
     "linkStepCopy": "Bağlantıyı kopyala",
     "linkStepPaste": "Buraya yapıştır",
@@ -603,8 +638,6 @@
     "alreadySubscribed": "Zaten {plan} planındasın.",
     "alreadySubscribedCancelled": "{plan} planın hâlâ aktif ve mevcut fatura döneminin sonunda sona erecek.",
     "checkoutStartFailed": "Ödeme başlatılamadı",
-    "checkoutSessionFailed": "Ödeme oturumu oluşturulamadı",
-    "checkoutUrlMissing": "Ödeme adresi eksik",
     "failedToAddUrl": "URL eklenemedi. Lütfen tekrar deneyin.",
     "pleaseEnterUrl": "Lütfen bir URL girin",
     "invalidUrl": "Geçersiz URL. Lütfen desteklenen bir video URL'si girin.",
@@ -612,7 +645,9 @@
     "authenticationFailed": "Kimlik doğrulama başarısız",
     "failedToSelectFiles": "Dosya seçilemedi",
     "reconnected": "Yeniden bağlanıldı",
-    "reconnecting": "Yeniden bağlanılıyor..."
+    "reconnecting": "Yeniden bağlanılıyor...",
+    "callFailed": "Arama başarısız",
+    "callNoDevices": "Kameraya veya mikrofona erişilemedi."
   },
   "auth": {
     "guestSignIn": {
@@ -683,6 +718,7 @@
       "feature": "Fikir",
       "other": "Diğer"
     },
+    "give": "Geri bildirim ver",
     "windowTitle": "Ne düşündüğünü söyle"
   },
   "marketing": {
@@ -1609,5 +1645,38 @@
     "close": "Kapat",
     "saved": "Resmin güncellendi",
     "failed": "Resmin kaydedilemedi. Lütfen tekrar dene."
+  },
+  "checkout": {
+    "backHome": "Ana sayfaya dön",
+    "success": {
+      "title": "Ödeme başarılı",
+      "message": "Aboneliğin etkinleştiriliyor. Hemen görünmezse sayfayı yenile ya da birazdan tekrar bak.",
+      "processingTitle": "Ödeme işleniyor",
+      "processingMessage": "Aboneliğini tamamlıyoruz. Bu bir dakika kadar sürebilir; bitince yeni planın kendiliğinden açılacak.",
+      "goToStreaming": "Yayına geç"
+    },
+    "cancel": {
+      "title": "Ödeme iptal edildi",
+      "message": "Ödemen tamamlanmadı. İstediğin zaman dönüp planını yeniden yükseltebilirsin.",
+      "backToPricing": "Fiyatlara dön"
+    },
+    "failure": {
+      "title": "Ödeme başarısız",
+      "message": "Ödemen tamamlanamadı ve senden ücret alınmadı. İstediğin zaman tekrar deneyebilirsin.",
+      "reasons": {
+        "generic": "Ödemeni tamamlayamadık, bu plan için senden ücret alınmadı. Bankanda çekilmiş bir tutar görünüyorsa bu geçici bir bloke; 3-5 iş günü içinde kendiliğinden iade edilir. Güvenle tekrar deneyebilirsin.",
+        "securityBlock": "Bankan bu ödemeyi güvenlik nedeniyle engelledi.",
+        "declined": "Bankan ödemeyi reddetti.",
+        "insufficientFunds": "Kartında bu ödeme için yeterli bakiye yoktu.",
+        "expiredCard": "Kartının süresi dolmuş.",
+        "incorrectCvc": "Kartın güvenlik kodu (CVC) eşleşmedi.",
+        "incorrectNumber": "Kart numarası tanınmadı.",
+        "cardNotSupported": "Bankan bu ödeme türünü desteklemiyor.",
+        "currencyNotSupported": "Bankan bu para biriminde ödemeyi desteklemiyor.",
+        "onlinePaymentNotAllowed": "Bankan bu tür internet ödemelerine izin vermiyor.",
+        "needsVerification": "Ödemenin geçmesi için bankanın onu doğrulaması gerekiyor.",
+        "networkError": "Ödeme ağında bir sorun oluştu."
+      }
+    }
   }
 }

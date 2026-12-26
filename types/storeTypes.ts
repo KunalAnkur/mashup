@@ -111,7 +111,6 @@ export type RoomContentSection = "youtube" | "link" | "file" | "screen" | "game"
 
 export type RoomSetting = {
   upgradeSubscriptionModal: boolean;
-  upgradeSubscriptionMessage?: string;
   upgradeSubscriptionContext?: "room_full" | "watch_time_session" | "games";
   panelCollapsed: boolean;
   /**

@@ -56,7 +56,8 @@
     "clearQueue": "مسح",
     "createRoom": "أنشئ غرفة",
     "creatingRoom": "جارٍ الإنشاء…",
-    "removeFromQueue": "إزالة {title}"
+    "removeFromQueue": "إزالة {title}",
+    "live": "مباشر"
   },
   "sidebar": {
     "home": "الرئيسية",
@@ -113,7 +114,10 @@
     "or": "أو",
     "linkCopied": "تم نسخ الرابط!",
     "copyLink": "انسخ الرابط",
-    "upgradePlan": "ترقية الخطة"
+    "upgradePlan": "ترقية الخطة",
+    "user": "مستخدم",
+    "guest": "ضيف",
+    "back": "رجوع"
   },
   "panel": {
     "playlist": {
@@ -147,6 +151,7 @@
       "sendMessage": "أرسل رسالة...",
       "reply": "اكتب ردًا...",
       "clearAll": "مسح الكل",
+      "clearAllMessages": "مسح كل الرسائل",
       "connecting": "جاري الاتصال...",
       "connectingToChat": "جاري الاتصال بالدردشة...",
       "joiningChatRoom": "جاري الانضمام إلى غرفة الدردشة...",
@@ -213,6 +218,9 @@
       "saveChanges": "حفظ التغييرات",
       "marketingEmails": "الخصومات والأخبار",
       "marketingEmailsDesc": "خصومات المناسبات، ألعاب جديدة، مقالات المدونة",
+      "usernameTooShort": "يجب أن يتكون اسم المستخدم من 3 أحرف على الأقل",
+      "usernameTooLong": "يجب ألا يتجاوز اسم المستخدم 30 حرفًا",
+      "usernameNoSpaces": "لا يمكن أن يحتوي اسم المستخدم على مسافات",
       "tab": "الإعدادات"
     },
     "leaveParty": "مغادرة الحفلة؟",
@@ -227,6 +235,16 @@
       "upgrade": "الترقية",
       "nudgeTitle": "تبقى {minutes} دقيقة اليوم",
       "nudgeMessage": "قم بالترقية الآن لمواصلة المشاهدة دون انقطاع."
+    },
+    "reactions": {
+      "add": "إضافة المزيد من التفاعلات",
+      "title": "تثبيت التفاعلات ({count}/{max})",
+      "hint": "انقر للتثبيت أو الإلغاء • {max} تفاعلات كحد أقصى",
+      "all": "الكل",
+      "smilies": "وجوه",
+      "gestures": "إيماءات اليد",
+      "objects": "أشياء",
+      "send": "إرسال تفاعل {emoji}"
     },
     "leaveRoom": "مغادرة الغرفة؟",
     "leaveRoomMessage": "يمكنك العودة بالرابط نفسه."
@@ -278,7 +296,7 @@
       "startAudioCall": "بدء مكالمة صوتية",
       "startVideoCall": "بدء مكالمة فيديو",
       "liveNow": "مباشر الآن",
-      "peopleInRoom": "{count} أشخاص في هذه الغرفة",
+      "peopleInRoom": "الأشخاص في هذه الغرفة: {count}",
       "sharingInRoom": "{count} يشاركون في هذه الغرفة",
       "startingFeed": "جارٍ بدء بثّك",
       "startingFeedHint": "سيراك الآخرون بمجرد أن تصبح الكاميرا والميكروفون جاهزين",
@@ -332,6 +350,22 @@
       "message": "لقد استخدمت جميع دقائقك المجانية اليوم ({limit} دقيقة). لا يوجد حد يومي في خطة Couple، لذا يمكنك مواصلة اللعب الآن.",
       "viewerTitle": "اللعبة متوقفة مؤقتًا",
       "viewerMessage": "استخدم المضيف دقائقه المجانية اليوم ({limit} دقيقة). يمكنكما اللعب مجددًا فور ترقيته للخطة، أو عند تجدد الدقائق."
+    },
+    "preparing": {
+      "title": "جارٍ تجهيز غرفتك",
+      "subtitle": "نُجهّز كل شيء لحفلة المشاهدة",
+      "initializing": "جارٍ البدء"
+    },
+    "player": {
+      "play": "تشغيل",
+      "pause": "إيقاف مؤقت",
+      "volume": "مستوى الصوت",
+      "mute": "كتم الصوت",
+      "unmute": "إلغاء كتم الصوت",
+      "hideControls": "إخفاء عناصر التحكم",
+      "fullscreen": "ملء الشاشة",
+      "exitFullscreen": "الخروج من ملء الشاشة",
+      "live": "مباشر"
     },
     "bar": {
       "plans": "الخطط",
@@ -420,6 +454,7 @@
     "loading": "جاري الإضافة...",
     "addVideoUrl": "إضافة رابط فيديو",
     "adding": "جاري الإضافة...",
+    "otherLink": "رابط آخر",
     "linkGuideTitle": "شاهدا رابطًا معًا",
     "linkStepCopy": "انسخ الرابط",
     "linkStepPaste": "الصقه هنا",
@@ -607,8 +642,6 @@
     "alreadySubscribed": "أنت مشترك بالفعل في خطة {plan}.",
     "alreadySubscribedCancelled": "خطتك {plan} لا تزال نشطة وستنتهي في نهاية فترة الفوترة الحالية.",
     "checkoutStartFailed": "تعذّر بدء الدفع",
-    "checkoutSessionFailed": "تعذّر إنشاء جلسة الدفع",
-    "checkoutUrlMissing": "رابط الدفع غير متوفر",
     "failedToAddUrl": "فشل إضافة الرابط. يرجى المحاولة مرة أخرى.",
     "pleaseEnterUrl": "يرجى إدخال رابط",
     "invalidUrl": "رابط غير صالح. يرجى إدخال رابط فيديو مدعوم.",
@@ -616,7 +649,9 @@
     "authenticationFailed": "فشل المصادقة",
     "failedToSelectFiles": "فشل اختيار الملفات",
     "reconnected": "تم إعادة الاتصال",
-    "reconnecting": "جارٍ إعادة الاتصال..."
+    "reconnecting": "جارٍ إعادة الاتصال...",
+    "callFailed": "فشلت المكالمة",
+    "callNoDevices": "تعذّر الوصول إلى الكاميرا أو الميكروفون."
   },
   "auth": {
     "guestSignIn": {
@@ -687,6 +722,7 @@
       "feature": "فكرة",
       "other": "أخرى"
     },
+    "give": "أرسل ملاحظاتك",
     "windowTitle": "أخبرنا برأيك"
   },
   "marketing": {
@@ -723,7 +759,7 @@
       "meta": "مجاني للأبد",
       "description": "الأفضل لمشاهدة سريعة أو لتجربة Movmash.",
       "features": {
-        "participants": "{count} أشخاص لكل غرفة",
+        "participants": "الأشخاص لكل غرفة: {count}",
         "dailyLimit": "{minutes} دقيقة مشاهدة يومياً",
         "screenShare": "مشاركة شاشة بجودة {quality}"
       },
@@ -734,7 +770,7 @@
       "description": "الأفضل للأزواج والأصدقاء المقربين الذين يشاهدون معاً كثيراً.",
       "features": {
         "videoCall": "مكالمة فيديو وصوت أثناء المشاهدة",
-        "participants": "{count} أشخاص لكل غرفة",
+        "participants": "الأشخاص لكل غرفة: {count}",
         "screenShare": "مشاركة شاشة بجودة {quality}"
       },
       "cta": "الترقية إلى Couple"
@@ -744,7 +780,7 @@
       "description": "الأفضل لمجموعات الأصدقاء والمعجبين وحفلات المشاهدة الأكبر.",
       "features": {
         "videoCall": "مكالمة فيديو وصوت أثناء المشاهدة",
-        "participants": "حتى {count} أشخاص لكل غرفة",
+        "participants": "حتى {count} شخصًا لكل غرفة",
         "screenShare": "مشاركة شاشة بجودة {quality}"
       },
       "cta": "الترقية إلى Crowd"
@@ -774,7 +810,7 @@
     "openingPaymentUpdate": "جارٍ الفتح…",
     "onHoldNotice": "لم نتمكن من تجديد خطة {plan}، لذلك حسابك على الخطة المجانية حاليًا. حدّث طريقة الدفع لاستعادتها.",
     "features": {
-      "participants": "{count} أشخاص لكل غرفة",
+      "participants": "الأشخاص لكل غرفة: {count}",
       "watchLimitDaily": "{minutes} دقيقة مشاهدة يومياً",
       "watchUnlimited": "وقت مشاهدة غير محدود",
       "screenShare": "مشاركة شاشة بجودة {quality}"
@@ -893,7 +929,7 @@
   "games": {
     "title": "الألعاب",
     "players": "{min}–{max} لاعبين",
-    "playersExact": "{min} لاعبين",
+    "playersExact": "عدد اللاعبين: {min}",
     "start": "ابدأ اللعبة",
     "starting": "جارٍ فتح الغرفة...",
     "premium": "بريميوم",
@@ -1661,5 +1697,38 @@
     "close": "إغلاق",
     "saved": "تم تحديث صورتك",
     "failed": "تعذّر حفظ صورتك. حاول مرة أخرى."
+  },
+  "checkout": {
+    "backHome": "العودة إلى الصفحة الرئيسية",
+    "success": {
+      "title": "تم الدفع بنجاح",
+      "message": "جارٍ تفعيل اشتراكك. إذا لم يظهر فورًا، فحدّث الصفحة أو عُد بعد قليل.",
+      "processingTitle": "جارٍ معالجة الدفع",
+      "processingMessage": "نُنهي الآن إعداد اشتراكك. قد يستغرق ذلك دقيقة، وستُفعَّل خطتك الجديدة تلقائيًا عند الانتهاء.",
+      "goToStreaming": "الانتقال إلى البث"
+    },
+    "cancel": {
+      "title": "تم إلغاء الدفع",
+      "message": "لم تكتمل عملية الدفع. يمكنك العودة ومحاولة الترقية مجددًا في أي وقت.",
+      "backToPricing": "العودة إلى الأسعار"
+    },
+    "failure": {
+      "title": "فشل الدفع",
+      "message": "تعذّر إتمام عملية الدفع ولم يُخصم منك أي مبلغ. يمكنك المحاولة مجددًا في أي وقت.",
+      "reasons": {
+        "generic": "لم نتمكن من إتمام الدفع، لذلك لم يُخصم منك مقابل هذه الخطة. إذا أظهر مصرفك مبلغًا مخصومًا فهو حجز مؤقت يُعاد تلقائيًا خلال 3-5 أيام عمل. يمكنك المحاولة مجددًا بأمان.",
+        "securityBlock": "حظر مصرفك هذه العملية لأسباب أمنية.",
+        "declined": "رفض مصرفك عملية الدفع.",
+        "insufficientFunds": "لم يكن في بطاقتك رصيد كافٍ لهذه العملية.",
+        "expiredCard": "انتهت صلاحية بطاقتك.",
+        "incorrectCvc": "رمز أمان البطاقة (CVC) غير مطابق.",
+        "incorrectNumber": "لم يتم التعرف على رقم البطاقة.",
+        "cardNotSupported": "لا يدعم مصرفك هذا النوع من الدفع.",
+        "currencyNotSupported": "لا يدعم مصرفك الدفع بهذه العملة.",
+        "onlinePaymentNotAllowed": "لا يسمح مصرفك بهذا النوع من الدفع عبر الإنترنت.",
+        "needsVerification": "يحتاج مصرفك إلى التحقق من هذه العملية قبل إتمامها.",
+        "networkError": "حدث خطأ في شبكة الدفع."
+      }
+    }
   }
 }

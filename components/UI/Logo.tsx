@@ -59,7 +59,7 @@ const Logo: React.FC<LogoProps> = ({
       >
         <Image
           src={constants.assets.logo}
-          alt="Logo"
+          alt="Movmash"
           fill
           className="object-contain"
         />
@@ -79,7 +79,7 @@ const Logo: React.FC<LogoProps> = ({
     </Link> : 
     <Image
       src={constants.assets.logo}
-      alt="Logo"
+      alt="Movmash"
       height={height}
       width={width}
       className="object-contain"

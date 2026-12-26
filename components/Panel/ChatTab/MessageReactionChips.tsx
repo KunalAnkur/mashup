@@ -41,7 +41,7 @@ export const MessageReactionChips = ({
 
   return (
     <div
-      className={`pointer-events-none absolute bottom-0 right-0 max-w-[min(calc(100%-0.5rem),calc(100vw-3rem))] translate-y-1/2 flex-col items-end ${
+      className={`pointer-events-none absolute bottom-0 end-0 max-w-[min(calc(100%-0.5rem),calc(100vw-3rem))] translate-y-1/2 flex-col items-end ${
         isDetailsOpen ? "z-40" : "z-10"
       }`}
     >

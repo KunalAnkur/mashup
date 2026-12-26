@@ -13,6 +13,7 @@ import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { locales, languageNames, isRtlLocale, type Locale } from "@/i18n/config";
 import { Input } from "@/components/UI";
 import AvatarPicker from "@/components/UI/AvatarPicker";
+import { isUsernameTaken } from "@/utils/apiError";
 import SidebarAvatarChip from "@/components/Sidebar/SidebarAvatarChip";
 import {
   appSectionTitleTextClass,
@@ -44,7 +45,7 @@ const ProfilePage = () => {
 
   const isGuest = !!authState.user?.isGuestUser;
   const showEmailField = !isGuest;
-  const displayName = authState.user?.name || authState.user?.username || "Guest";
+  const displayName = authState.user?.name || authState.user?.username || tCommon("guest");
 
   const handleSave = async () => {
     if (!authState.user?.id) {
@@ -56,10 +57,10 @@ const ProfilePage = () => {
       return;
     }
 
-    const validation = validateUsername(username);
-    if (!validation.valid) {
-      setUsernameError(validation.error || "");
-      showError(t("invalidUsername"), validation.error || t("enterValidUsername"));
+    const problem = validateUsername(username);
+    if (problem) {
+      setUsernameError(t(problem));
+      showError(t("invalidUsername"), t(problem));
       return;
     }
     setUsernameError("");
@@ -81,23 +82,9 @@ const ProfilePage = () => {
       }
       showSuccess(t("profileUpdated"));
     } catch (error: unknown) {
-      const errorMessage =
-        typeof error === "object" &&
-        error !== null &&
-        "data" in error &&
-        typeof (error as { data?: { message?: string } }).data?.message === "string"
-          ? (error as { data?: { message?: string } }).data?.message || t("updateFailedDescription")
-          : typeof error === "object" &&
-              error !== null &&
-              "message" in error &&
-              typeof (error as { message?: string }).message === "string"
-            ? (error as { message?: string }).message || t("updateFailedDescription")
-            : t("updateFailedDescription");
-
-      if (errorMessage.toLowerCase().includes("already exists")) {
-        setUsernameError(t("usernameTaken"));
-      }
-      showError(t("updateFailed"), errorMessage);
+      const taken = isUsernameTaken(error);
+      if (taken) setUsernameError(t("usernameTaken"));
+      showError(t("updateFailed"), t(taken ? "usernameTaken" : "updateFailedDescription"));
     }
   };
 
@@ -201,8 +188,8 @@ const ProfilePage = () => {
                     setUsernameError("");
                     return;
                   }
-                  const validation = validateUsername(next);
-                  setUsernameError(validation.valid ? "" : validation.error || "");
+                  const problem = validateUsername(next);
+                  setUsernameError(problem ? t(problem) : "");
                 }}
                 placeholder={t("enterUsername")}
                 className={dashSettingsFieldInputClass}

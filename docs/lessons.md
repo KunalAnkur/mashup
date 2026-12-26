@@ -14,7 +14,7 @@ were replaced, but the general rules in them (shared tokens, no layout shifts, c
 - Error: Locale JSON files matched each other structurally, but the app still had missing translation keys in code, wrong namespaces, and hardcoded English fallbacks in active flows.
 - Root cause: Locale-file parity was treated as enough validation, while code-used translation keys and namespace alignment were not audited after copy changes.
 - Prevention checklist:
-  - Keep locale dictionaries synchronized across all four languages whenever user-facing copy changes.
+  - Keep locale dictionaries synchronized across every language whenever user-facing copy changes.
   - Audit code-used translation keys after localization work; do not rely on JSON parity alone.
   - Fix wrong `useTranslations(...)` namespaces at the call site instead of duplicating strings under the wrong namespace.
   - Replace hardcoded toast strings and touched visible UI copy in the areas being edited.
@@ -923,9 +923,9 @@ were replaced, but the general rules in them (shared tokens, no layout shifts, c
 - Error: `components/Container/RoomPreparingSplash.tsx` is defined and exported but imported nowhere — it is not part of any render path.
 - Root cause: Left behind after an earlier room-loading rework.
 - Prevention checklist:
-  - Do not target `RoomPreparingSplash` when changing room loading/reconnect UI; it will have no effect.
+  - (No longer true, 2026-12-25: `context/AuthGuard.tsx` shows `RoomPreparingSplash` while a room link is checked. Keep it.)
   - Verify real imports before assuming a `Container/` component is on screen.
-- Follow-up action: Confirm it is genuinely unwanted, then delete it along with any stale support types.
+- Follow-up action: none, it is in use.
 
 ## 2026-08-07 (P2P Host Reconnect Never Re-Offered The Stream)
 
@@ -1069,3 +1069,14 @@ were replaced, but the general rules in them (shared tokens, no layout shifts, c
 - **2026-12-26, the room's side column (`--room-panel`).** 280px in windows up to 1728px (a 15 or 16-inch laptop), 420px from about 2008px, in between it grows. The user wants the film as big as possible on laptops, and likes the wide panel on the 32-inch monitor. 260px was tried: the emoji row and the message box are cut off.
 - **2026-12-26, phone or computer layout in the room.** Use `room:` / `max-room:` (tailwind.config.ts, queries in `constants/roomLayout.ts`) for the room's layout, not `md:` / `max-md:`, and `useIsDesktopRoom()` in JS: they share one query. A touch tablet held upright gets the phone layout, because the film was tiny beside the panel. `md:` stays for text sizes and for the windows. `room:` sorts before `sm:`, so the two do not mix on one property.
 - **2026-12-26, no `h-screen` in the room.** On an iPad it is taller than what is visible under the browser's bars, and the message box was off the screen. The room is `h-[100dvh]`.
+
+## 2026-12-25 (English left in translated screens)
+
+- Date: 2026-12-25
+- Context: Moving the last English text into the message files.
+- Errors and rules:
+  - `validateUsername()` and `validateUrl()` returned English sentences. A helper outside React returns a message key; the component translates it.
+  - Dates and times pass the app's language to `Intl.DateTimeFormat`, never `"en-US"` or a fixed AM/PM pattern.
+  - A popover placed from `getBoundingClientRect()` ignored direction and opened off screen in Arabic (`ReactionPicker`). Use `insetInlineEnd` and measure from the end side.
+  - `error.data.message || t("...")` puts guardian's English on a translated screen. Show our own text and log the server's.
+    When the reader needs the reason (a declined card), guardian sends a code and costume translates it.

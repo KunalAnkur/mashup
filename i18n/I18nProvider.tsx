@@ -1,25 +1,48 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from "react";
-import { locales, defaultLocale, type Locale } from "./config";
-
-// Import all messages statically
+import { locales, defaultLocale, isRtlLocale, type Locale } from "./config";
 import enMessages from "./messages/en.json";
-import trMessages from "./messages/tr.json";
-import esMessages from "./messages/es.json";
-import arMessages from "./messages/ar.json";
 
-const messagesByLocale: Record<Locale, typeof enMessages> = {
-  en: enMessages,
-  tr: trMessages,
-  es: esMessages,
-  ar: arMessages,
+/** English's keys, each optional: Indonesian has no singular form. scripts/messages.test.mjs guards the rest. */
+type Messages<T = typeof enMessages> = { [K in keyof T]?: T[K] extends string ? string : Messages<T[K]> };
+
+/** English ships with the app because it is the fallback; every other language is its own download. */
+const messageLoaders: Record<Exclude<Locale, "en">, () => Promise<{ default: Messages }>> = {
+  tr: () => import("./messages/tr.json"),
+  es: () => import("./messages/es.json"),
+  pt: () => import("./messages/pt.json"),
+  fr: () => import("./messages/fr.json"),
+  de: () => import("./messages/de.json"),
+  id: () => import("./messages/id.json"),
+  ar: () => import("./messages/ar.json"),
 };
 
-type Messages = typeof enMessages;
-type NestedKeyOf<T> = T extends object
-  ? { [K in keyof T]: K extends string ? (T[K] extends object ? `${K}.${NestedKeyOf<T[K]>}` : K) : never }[keyof T]
-  : never;
+interface ActiveLanguage {
+  locale: Locale;
+  messages: Messages;
+}
+
+const english: ActiveLanguage = { locale: "en", messages: enMessages };
+
+/** A language with its words, or English when the download fails: a readable app beats a blank one. */
+async function loadLanguage(locale: Locale): Promise<ActiveLanguage> {
+  if (locale === "en") return english;
+  try {
+    return { locale, messages: (await messageLoaders[locale]()).default };
+  } catch {
+    return english;
+  }
+}
+
+function localeFromCookie(): Locale {
+  const value = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]*)/)?.[1];
+  return locales.find((locale) => locale === value) ?? defaultLocale;
+}
+
+// Start the download with the app's own code instead of after React has started. The provider
+// asks again on mount and gets the same download.
+if (typeof document !== "undefined") void loadLanguage(localeFromCookie());
 
 interface I18nContextType {
   locale: Locale;
@@ -30,19 +53,15 @@ interface I18nContextType {
 
 const I18nContext = createContext<I18nContextType | null>(null);
 
-function getNestedValue(obj: Record<string, unknown>, path: string): string {
-  const keys = path.split(".");
-  let result: unknown = obj;
-  
-  for (const key of keys) {
-    if (result && typeof result === "object" && key in result) {
-      result = (result as Record<string, unknown>)[key];
-    } else {
-      return path; // Return key if not found
-    }
+function lookup(messages: Messages, path: string): string | undefined {
+  let result: unknown = messages;
+
+  for (const key of path.split(".")) {
+    if (!result || typeof result !== "object" || !(key in result)) return undefined;
+    result = (result as Record<string, unknown>)[key];
   }
-  
-  return typeof result === "string" ? result : path;
+
+  return typeof result === "string" ? result : undefined;
 }
 
 function interpolate(template: string, params?: Record<string, string | number>): string {
@@ -53,35 +72,27 @@ function interpolate(template: string, params?: Record<string, string | number>)
   });
 }
 
-interface I18nProviderProps {
-  children: ReactNode;
-  initialLocale?: Locale;
-}
-
-export function I18nProvider({ children, initialLocale }: I18nProviderProps) {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale || defaultLocale);
-  const [messages, setMessages] = useState<Messages>(messagesByLocale[initialLocale || defaultLocale]);
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguage] = useState<ActiveLanguage | null>(null);
 
   /**
-   * The server renders this in the default language, because every page here is prerendered at
-   * build time and one build cannot know a visitor's language. The real one is in the
-   * NEXT_LOCALE cookie, which the script at the top of <body> has already read (and, for a
-   * first visit, written from the browser's own languages) by the time this runs — so the
-   * translated text lands on the first mount rather than after a reload.
+   * Every page is prerendered at build time, and one build cannot know a visitor's language. It
+   * is in the NEXT_LOCALE cookie, which the script at the top of <body> has already read (and,
+   * for a first visit, written from the browser's own languages) by the time this runs.
    */
   useEffect(() => {
-    const localeCookie = document.cookie
-      .split(";")
-      .find((c) => c.trim().startsWith("NEXT_LOCALE="));
-    if (!localeCookie) return;
-
-    const value = decodeURIComponent(localeCookie.split("=")[1] ?? "").trim() as Locale;
-    if (locales.includes(value) && value !== locale) {
-      setLocaleState(value);
-      setMessages(messagesByLocale[value]);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Only run on mount
+    let cancelled = false;
+    void loadLanguage(localeFromCookie()).then((loaded) => {
+      if (cancelled) return;
+      // Already right, unless the download failed: English must not stay right-to-left.
+      document.documentElement.lang = loaded.locale;
+      document.documentElement.dir = isRtlLocale(loaded.locale) ? "rtl" : "ltr";
+      setLanguage(loaded);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const setLocale = useCallback((newLocale: Locale) => {
     if (locales.includes(newLocale)) {
@@ -92,25 +103,22 @@ export function I18nProvider({ children, initialLocale }: I18nProviderProps) {
     }
   }, []);
 
-  const t = useCallback(
-    (key: string, params?: Record<string, string | number>): string => {
-      const value = getNestedValue(messages as unknown as Record<string, unknown>, key);
-      return interpolate(value, params);
-    },
-    [messages]
+  const contextValue = useMemo<I18nContextType | null>(
+    () =>
+      language && {
+        ...language,
+        t: (key, params) =>
+          interpolate(lookup(language.messages, key) ?? lookup(enMessages, key) ?? key, params),
+        setLocale,
+      },
+    [language, setLocale]
   );
 
-  // Memoize context value to prevent unnecessary re-renders
-  const contextValue = useMemo(
-    () => ({ locale, messages, t, setLocale }),
-    [locale, messages, t, setLocale]
-  );
+  // Nothing is drawn until the words are here, so nobody sees English first and nothing acts on
+  // the wrong language. The prerendered page is empty anyway: PersistGate waits for the store.
+  if (!contextValue) return null;
 
-  return (
-    <I18nContext.Provider value={contextValue}>
-      {children}
-    </I18nContext.Provider>
-  );
+  return <I18nContext.Provider value={contextValue}>{children}</I18nContext.Provider>;
 }
 
 export function useTranslations(namespace?: string) {

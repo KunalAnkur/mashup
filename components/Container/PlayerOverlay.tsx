@@ -317,7 +317,7 @@ const PlayerOverlay = () => {
               <button
                 onClick={handleClearAllMessages}
                 className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-white/80 transition-colors duration-200 hover:text-white ${roomFilmMessageClass}`}
-                title={t("clearAll")}
+                title={t("clearAllMessages")}
               >
                 <FiX size={14} />
                 <span>{t("clearAll")}</span>
@@ -408,13 +408,13 @@ const PlayerOverlay = () => {
                       onChange={(e) => setReplyText(e.target.value)}
                       onKeyDown={handleKeyDown}
                       placeholder={t("reply")}
-                      className="w-full bg-transparent rounded-xl pl-4 pr-12 py-1.5 text-white text-base placeholder:text-white/55 transition-all outline-none"
+                      className="w-full bg-transparent rounded-xl ps-4 pe-12 py-1.5 text-white text-base placeholder:text-white/55 transition-all outline-none"
                       disabled={isSending}
                     />
                     <button
                       type="submit"
                       disabled={!replyText.trim() || isSending}
-                      className="absolute right-2 bg-gradient-to-r from-purple-600 via-pink-600 to-fuchsia-600 hover:from-purple-500 hover:via-pink-500 hover:to-fuchsia-500 rounded-lg p-2 text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed border border-purple-500/30 shadow-lg shadow-purple-500/20"
+                      className="absolute end-2 bg-gradient-to-r from-purple-600 via-pink-600 to-fuchsia-600 hover:from-purple-500 hover:via-pink-500 hover:to-fuchsia-500 rounded-lg p-2 text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed border border-purple-500/30 shadow-lg shadow-purple-500/20"
                     >
                       <FaPaperPlane size={12} />
                     </button>

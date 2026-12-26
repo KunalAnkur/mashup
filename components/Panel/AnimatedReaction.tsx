@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ReactionType } from "@/types/chatTypes";
 import { useState, useEffect } from "react";
+import { useTranslations } from "@/i18n/I18nProvider";
 
 interface AnimatedReactionProps {
   emoji: ReactionType;
@@ -23,6 +24,7 @@ const AnimatedReaction = ({
   disabled,
   className = "",
 }: AnimatedReactionProps) => {
+  const t = useTranslations("panel.reactions");
   const [isHovered, setIsHovered] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
 
@@ -145,7 +147,7 @@ const AnimatedReaction = ({
       initial="idle"
       animate={isAnimating ? "flying" : "idle"}
       whileHover={!disabled && !isAnimating ? "hover" : undefined}
-      title={`Send ${emoji} reaction`}
+      title={t("send", { emoji })}
       style={{ width: "32px", height: "32px" }} // Fixed size to prevent jumping
     >
       {/* Show animated image only when it's loaded, otherwise show static emoji */}
