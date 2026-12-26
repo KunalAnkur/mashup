@@ -453,6 +453,7 @@ const StreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
                     paused: isPaused
                 }).muted}
                 hasUserInteracted={roomState.focused}
+                askToUnmute={!isHost}
                 onPlay={onPlay}
                 onPause={onPause}
                 hasVideoTrack={!activeItem?.onlyAudio}

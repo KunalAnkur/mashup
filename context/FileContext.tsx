@@ -7,7 +7,11 @@ import {
     removeFileHandle,
     showFilePicker,
     clearFileHandles,
+    unlockFileHandle,
     ExtendedFile,
+    FileSystemFileHandle,
+    LockedFile,
+    UnlockStatus,
 } from "@/utils/filePersistence";
 import { showInfo } from "@/utils/toast";
 import { useSelector } from "react-redux";
@@ -25,6 +29,14 @@ type FileContextType = {
     getThumbnail: (file: File) => string | null;
     isPersistenceSupported: boolean;
     requestFilePicker: (append?: boolean) => Promise<ExtendedFile[]>;
+    /** Remembers picked or dropped films, so they survive a refresh. */
+    rememberHandles: (handles: FileSystemFileHandle[]) => Promise<ExtendedFile[]>;
+    /** Films we remember but need a click to open again, after a refresh. */
+    lockedFiles: LockedFile[];
+    /** Call it from a click: the browser may ask the person first. */
+    unlockFile: (id: string) => Promise<UnlockStatus>;
+    /** Lets go of every film that is still locked. */
+    forgetLockedFiles: () => Promise<void>;
     showPermissionPrompt: () => void;
     isInitialFilesLoaded: boolean;
 };
@@ -37,12 +49,17 @@ const FileContext = createContext<FileContextType>({
     getThumbnail: () => null,
     isPersistenceSupported: false,
     requestFilePicker: async () => [],
+    rememberHandles: async () => [],
+    lockedFiles: [],
+    unlockFile: async () => "missing",
+    forgetLockedFiles: async () => { },
     showPermissionPrompt: () => { },
     isInitialFilesLoaded: false,
 });
 
 export const FileProvider = ({ children }: { children: ReactNode }) => {
     const [files, setFiles] = useState<ExtendedFile[]>([]);
+    const [lockedFiles, setLockedFiles] = useState<LockedFile[]>([]);
     const [thumbnails, setThumbnails] = useState<Record<string, string>>({}); // Store blob URLs
     const thumbnailBlobsRef = useRef<Record<string, Blob>>({}); // Track Blobs for cleanup
     const processingRef = useRef<Set<string>>(new Set());
@@ -76,23 +93,12 @@ export const FileProvider = ({ children }: { children: ReactNode }) => {
                 return;
             }
 
-            // Always try to load persisted files on mount
-            // This ensures files are loaded on page refresh
             try {
-                console.log('FileContext: Attempting to load persisted files...');
-                const persistedFiles = await loadFileHandles();
-                console.log(`FileContext: Found ${persistedFiles.length} persisted file(s) in IndexedDB`);
-                
+                const { files: persistedFiles, locked } = await loadFileHandles();
+                setLockedFiles(locked);
                 if (persistedFiles.length > 0) {
-                    // Always set persisted files on mount (they're the source of truth)
                     persistedFiles[0].selected = true;
-                    console.log('FileContext: Selected file:', persistedFiles);
                     setFiles(persistedFiles);
-                    // * maybe in rudux also need to updated here
-                    console.log(`FileContext: ✓ Loaded ${persistedFiles.length} persisted file(s)`);
-                    // Thumbnails will be generated automatically in the useEffect below
-                } else {
-                    console.log('FileContext: No persisted files found in IndexedDB');
                 }
             } catch (error) {
                 console.error('FileContext: Error loading persisted files:', error);
@@ -106,56 +112,61 @@ export const FileProvider = ({ children }: { children: ReactNode }) => {
         loadPersistedFiles();
     }, []); // Only run on mount
 
-    // Reload persisted files when page becomes visible (handles refresh scenarios)
+    // Coming back to a tab with no open film: another tab may have picked or unlocked one.
+    // With a film open there is nothing to do, and replacing it would lose the person's choice.
+    const hasFiles = files.length > 0;
     useEffect(() => {
+        if (hasFiles || !isPersistenceSupported) return;
         const handleVisibilityChange = async () => {
-            if (document.visibilityState === 'visible' && isFileSystemAccessSupported()) {
-                // Always check for persisted files when page becomes visible
-                // This handles the case where files might have been cleared or page was refreshed
-                try {
-                    const persistedFiles = await loadFileHandles();
-                    if (persistedFiles.length > 0) {
-                        // Update files if they're different or if we have none
-                        setFiles((currentFiles) => {
-                            if (currentFiles.length === 0) {
-                                return persistedFiles;
-                            }
-                            
-                            // Check if files are different
-                            const currentKeys = new Set(
-                                currentFiles.map(f => `${f.name}-${f.size}-${f.lastModified}`)
-                            );
-                            const persistedKeys = new Set(
-                                persistedFiles.map(f => `${f.name}-${f.size}-${f.lastModified}`)
-                            );
-                            
-                            if (currentKeys.size !== persistedKeys.size ||
-                                ![...persistedKeys].every(key => currentKeys.has(key))) {
-                                return persistedFiles;
-                            }
-                            
-                            return currentFiles;
-                        });
-                        
-                        // Update selected file if needed
-                        persistedFiles[0].selected = true;
-                        setFiles(persistedFiles);
-                        
-                        console.log(`Reloaded ${persistedFiles.length} persisted file(s) on visibility change`);
-                        // Thumbnails will be generated automatically in the useEffect below
-                    }
-                } catch (error) {
-                    console.error('Error reloading persisted files on visibility change:', error);
-                }
+            if (document.visibilityState !== 'visible') return;
+            const { files: persistedFiles, locked } = await loadFileHandles();
+            setLockedFiles(locked);
+            if (persistedFiles.length > 0) {
+                persistedFiles[0].selected = true;
+                setFiles((current) => (current.length > 0 ? current : persistedFiles));
             }
         };
-
         document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+    }, [hasFiles, isPersistenceSupported]);
 
-        return () => {
-            document.removeEventListener('visibilitychange', handleVisibilityChange);
-        };
-    }, [isPersistenceSupported]);
+    const rememberHandles = async (handles: FileSystemFileHandle[]): Promise<ExtendedFile[]> => {
+        const newFiles: ExtendedFile[] = [];
+        for (const handle of handles) {
+            try {
+                const file = await handle.getFile();
+                const id = crypto.randomUUID();
+                newFiles.push({ id, selected: false, onlyAudio: file.type.startsWith('audio/'), file } as ExtendedFile);
+                await saveFileHandle(handle, id);
+            } catch (error) {
+                console.error('Error getting or saving a picked file:', error);
+            }
+        }
+        return newFiles;
+    };
+
+    const unlockFile = async (id: string): Promise<UnlockStatus> => {
+        const status = await unlockFileHandle(id);
+        if (status === 'refused') return status;
+        // One yes can cover every film we remember: bring back all that open now.
+        const { files: openFiles, locked } = await loadFileHandles();
+        setLockedFiles(locked);
+        if (status === 'open') {
+            setFiles((current) => {
+                const known = new Set(current.map((f) => f.id));
+                return [...current, ...openFiles.filter((f) => !known.has(f.id))].map((f) => ({
+                    ...f,
+                    selected: f.id === id,
+                }));
+            });
+        }
+        return status;
+    };
+
+    const forgetLockedFiles = async () => {
+        await Promise.all(lockedFiles.map((f) => removeFileHandle(f.id)));
+        setLockedFiles([]);
+    };
 
     // Request file picker using File System Access API
     const requestFilePicker = async (append: boolean = false): Promise<ExtendedFile[]> => {
@@ -183,38 +194,7 @@ export const FileProvider = ({ children }: { children: ReactNode }) => {
                 }
             }
 
-            const newFiles: ExtendedFile[] = [];
-            for (let i = 0; i < handles.length; i++) {
-                const handle = handles[i];
-                try {
-                    const file = await handle.getFile();
-                    const idx = crypto.randomUUID();
-                    newFiles.push({
-                        id: idx,
-                        selected: false,
-                        onlyAudio: file.type.startsWith('audio/'),
-                        file: file,
-                    } as ExtendedFile);
-                    // Save handle for persistence
-                    if (append) {
-                        // Append mode: just save the new handle
-                        await saveFileHandle(handle, idx);
-                    } else {
-                        // Replace mode: save handle (already cleared above)
-                        await saveFileHandle(handle, idx);
-                    }
-                    console.log(`requestFilePicker: ✓ Saved file ${i + 1}/${handles.length}: ${file.name}`);
-                } catch (error) {
-                    console.error(`requestFilePicker: Error getting/saving file from handle ${i + 1}:`, error);
-                }
-            }
-            
-            console.log(`requestFilePicker: ✓ Successfully processed ${newFiles.length} file(s)${append ? ' (appended)' : ''}`);
-
-            // Mark that files came from API to avoid double-clearing in setFilesWithPersistence
-            filesFromAPIRef.current = true;
-
-            return newFiles;
+            return await rememberHandles(handles);
         } catch (error: unknown) {
             if (
                 typeof error === "object" &&
@@ -252,6 +232,8 @@ export const FileProvider = ({ children }: { children: ReactNode }) => {
         // Find the file to remove by id
         const removedFile = files.find((file) => file.id === id);
         if (!removedFile) {
+            await removeFileHandle(id);
+            setLockedFiles((current) => current.filter((f) => f.id !== id));
             return;
         }
 
@@ -282,8 +264,6 @@ export const FileProvider = ({ children }: { children: ReactNode }) => {
         processingRef.current.delete(fileName);
 
         // Update local files state (remove the file) - do this LAST
-        // Mark that this is an update operation, not a replacement
-        skipClearOnNextSetRef.current = true;
         const updatedFiles = files.filter((file) => file.id !== id);
         setFiles(updatedFiles);
     };
@@ -318,7 +298,7 @@ export const FileProvider = ({ children }: { children: ReactNode }) => {
                     try {
                         // Always generate thumbnail (no IndexedDB lookup)
                         console.log(`Generating thumbnail for ${file.name} (type: ${file.type})`);
-                        const thumbnailBlob = await generateVideoThumbnail(file);
+                        const thumbnailBlob = await generateVideoThumbnail(file, 1, 336, 188);
                         
                         if (thumbnailBlob) {
                             // Create blob URL from the Blob
@@ -351,52 +331,19 @@ export const FileProvider = ({ children }: { children: ReactNode }) => {
         return thumbnails[file.name] || null;
     };
 
-    // Track if files were set via File System Access API (to avoid double-clearing)
-    const filesFromAPIRef = useRef(false);
-    // Track if we should skip clearing on next setFiles call (for updates like deletion)
-    const skipClearOnNextSetRef = useRef(false);
-
-    // Enhanced setFiles that handles both persisted and non-persisted files
-    const setFilesWithPersistence = async (newFiles: ExtendedFile[]) => {
-        // Check if we should skip clearing (e.g., during file removal)
-        const shouldSkipClear = skipClearOnNextSetRef.current;
-        skipClearOnNextSetRef.current = false; // Reset flag
-        
-        // Clear all previously stored files when new files are selected
-        // This ensures we only keep the latest selection
-        // Note: If files come from File System Access API, they're already cleared in requestFilePicker
-        // So we only need to clear here for traditional input files
-        // SKIP clearing if this is just an update operation (like file removal)
-        if (isFileSystemAccessSupported() && newFiles.length > 0 && !filesFromAPIRef.current && !shouldSkipClear) {
-            try {
-                // Clear all persisted files from IndexedDB
-                await clearFileHandles();
-                console.log('Cleared all previously stored files before setting new ones (traditional input)');
-            } catch (error) {
-                console.error('Error clearing previous files:', error);
-            }
+    // Remembered films are deleted only when someone removes them (removeFile, forgetLockedFiles).
+    // This also runs when another film is selected, so it must not touch what is stored.
+    const updateFiles = async (newFiles: ExtendedFile[]) => {
+        const names = new Set(newFiles.map((f) => f.file.name));
+        const gone = Object.keys(thumbnails).filter((name) => !names.has(name));
+        if (gone.length > 0) {
+            gone.forEach((name) => {
+                URL.revokeObjectURL(thumbnails[name]);
+                delete thumbnailBlobsRef.current[name];
+            });
+            setThumbnails((prev) => Object.fromEntries(Object.entries(prev).filter(([name]) => names.has(name))));
         }
-
-        // Reset the flag
-        filesFromAPIRef.current = false;
-
-        // Revoke all existing blob URLs before clearing thumbnails
-        Object.values(thumbnails).forEach(url => {
-            if (url && url.startsWith('blob:')) {
-                URL.revokeObjectURL(url);
-            }
-        });
-        
-        // Clear thumbnails state for old files (will be regenerated for new files)
-        setThumbnails({});
-        thumbnailBlobsRef.current = {};
-        
-        // Replace all files with new selection
-        // Note: For files added via traditional input or drag-and-drop, we can't persist them
-        // They need to be added via showOpenFilePicker to get handles
-        // This is handled in the stream page component
-        setFiles(newFiles as ExtendedFile[]);
-        
+        setFiles(newFiles);
     };
 
     return (
@@ -404,11 +351,15 @@ export const FileProvider = ({ children }: { children: ReactNode }) => {
             value={{
                 files,
                 thumbnails,
-                setFiles: setFilesWithPersistence,
+                setFiles: updateFiles,
                 removeFile,
                 getThumbnail,
                 isPersistenceSupported,
                 requestFilePicker,
+                rememberHandles,
+                lockedFiles,
+                unlockFile,
+                forgetLockedFiles,
                 showPermissionPrompt,
                 isInitialFilesLoaded,
             }}

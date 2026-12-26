@@ -5,12 +5,12 @@ import BreadcrumbSchema from "@/components/SEO/BreadcrumbSchema";
 const baseUrl = constants.seo.SITE_URL;
 
 export const metadata: Metadata = {
-  title: "Enter Source URL",
-  description: "Watch videos together from YouTube, Vimeo, Twitch, Dailymotion, and more. Enter a URL and sync playback with friends in real-time.",
+  title: "Watch a Link Together",
+  description: "Watch videos together from YouTube, Vimeo, Twitch, Dailymotion, and more. Paste a link and sync playback with friends in real-time.",
   keywords: constants.seo.syncKeywords.join(", "),
   openGraph: {
-    title: "Enter Source URL - Movmash",
-    description: "Watch videos together from YouTube, Vimeo, Twitch, Dailymotion, and more. Enter a URL and sync playback with friends.",
+    title: "Watch a Link Together - Movmash",
+    description: "Watch videos together from YouTube, Vimeo, Twitch, Dailymotion, and more. Paste a link and sync playback with friends.",
     url: `${baseUrl}/sync`,
     type: "website",
     images: [
@@ -18,13 +18,13 @@ export const metadata: Metadata = {
         url: `${baseUrl}/assets/logo-square.png`,
         width: 1200,
         height: 630,
-        alt: "Enter Source URL - Movmash",
+        alt: "Watch a Link Together - Movmash",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Enter Source URL - Movmash",
+    title: "Watch a Link Together - Movmash",
     description: "Watch videos together from YouTube, Vimeo, Twitch, and more.",
     images: [`${baseUrl}/assets/logo-square.png`],
   },
@@ -43,7 +43,7 @@ export default function SyncLayout({
       <BreadcrumbSchema
         items={[
           { name: "Home", url: baseUrl },
-          { name: "Enter Source URL", url: `${baseUrl}/sync` },
+          { name: "Watch a Link Together", url: `${baseUrl}/sync` },
         ]}
       />
       {children}

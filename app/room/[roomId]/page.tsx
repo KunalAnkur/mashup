@@ -88,7 +88,7 @@ const Page = () => {
    * * so in that case when user reload on room page. The empty orphaned playlist appears which need to be cleaned
    */
   
-  const { files, isInitialFilesLoaded } = useFileContext()
+  const { files, lockedFiles, isInitialFilesLoaded } = useFileContext()
   useEffect(() => {
     if (!isHost || !isInitialFilesLoaded) return;
     console.log("------- This is file stream checker -----");
@@ -97,7 +97,8 @@ const Page = () => {
     if (!fileContents.length) return;
     // * This is basically a subset this prove whether all the file content are accessible in local storage or not.
     // const isAllPlaylistFileSaved = fileContents.every(content => files.some(file => file.id === content.id));
-    const savedFileIds = new Set(files.map((file) => file.id));
+    // Locked films stay in the playlist: the player offers to open them again (FileReopenCard).
+    const savedFileIds = new Set([...files, ...lockedFiles].map((file) => file.id));
     const isAllPlaylistFileSaved = fileContents.every((content) => savedFileIds.has(content.id));
     console.log('FileContext ===== Files & FilesContents ======', { files, fileContents, isAllPlaylistFileSaved })
     if (!isAllPlaylistFileSaved) {
@@ -110,7 +111,7 @@ const Page = () => {
       dispatch(updateRoomInfo({ playlist: newPlaylist }));
     }
 
-  }, [files, isHost, isInitialFilesLoaded, roomState.playlist, dispatch])
+  }, [files, lockedFiles, isHost, isInitialFilesLoaded, roomState.playlist, dispatch])
 
   /**
    * Activity rooms put a game where the player goes. Everything else about the room —

@@ -3,7 +3,7 @@ import { PartyCard, HostDetails, Footer } from "./Card";
 import { HomeContent, PlayerWrapper } from "./Container";
 import { AvatarContainer, LoginContainer } from "./Container";
 import { Notification, AuthHeader } from "./UI";
-import { SourceSelection, UrlSelection, FileSelection } from "./Onboard";
+import { SourceSelection } from "./Onboard";
 import ProfileHeader from "./Header/ProfileHeader";
 import LogoHeader from "./Header/LogoHeader";
 import AvatarDropdown from "./UI/AvatarDropdown";
@@ -24,8 +24,6 @@ export {
   LoginContainer,
   AuthHeader,
   SourceSelection,
-  UrlSelection,
-  FileSelection,
   PlayerWrapper,
   ProfileHeader,
   LogoHeader,

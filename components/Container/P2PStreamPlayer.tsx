@@ -62,6 +62,7 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
     } = useStreamSource({
         playerRef,
         isHost,
+        shareCapture: true,
     });
     
     const captureFrame = useCallback(() => {
@@ -394,6 +395,7 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
                     paused: isPaused || isPlaybackBlocked
                 }).muted}
                 hasUserInteracted={roomState.focused}
+                askToUnmute={!isHost}
                 onPlay={onPlay}
                 onPause={onPause}
                 hasVideoTrack={!activeItem?.onlyAudio}

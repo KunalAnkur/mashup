@@ -39,15 +39,30 @@ export const detectPlatform = (url: string): string => {
   return "custom";
 };
 
-export const validateUrl = (
-  url: string
-): { valid: boolean; tooltip: string } => {
-  const normalized = normalizeUrlForPlayer(url);
+/** Whether the room's player knows how to play this link. */
+export const canPlayUrl = (url: string): boolean => ReactPlayer.canPlay(normalizeUrlForPlayer(url));
 
-  if (!normalized.trim()) return { valid: false, tooltip: "Enter a URL" };
-  if (!ReactPlayer.canPlay(normalized))
-    return { valid: false, tooltip: "URL is not supported" };
-  return { valid: true, tooltip: "" };
+/**
+ * The first link in whatever was pasted: phones often share "Look at this https://…", and
+ * people type "youtube.com/…" without the https. Null when there is none.
+ */
+export const findUrl = (text: string): string | null => {
+  const found = text.match(/https?:\/\/[^\s<>"]+/i)?.[0] ?? text.match(/[^\s<>"/]+\.[a-z]{2,}(?:[/?][^\s<>"]*)?/i)?.[0];
+  if (!found) return null;
+  const trimmed = found.replace(/[.,;:!?)\]'"]+$/, "");
+  const url = /^https?:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  return URL.canParse(url) ? normalizeUrlForPlayer(url) : null;
+};
+
+/** What to call a link that came without a title: the file's name, or the address itself. */
+export const urlName = (url: string): string => {
+  try {
+    const { hostname, pathname } = new URL(url);
+    const file = decodeURIComponent(pathname.split("/").pop() ?? "").match(/^(.+)\.[a-z0-9]{2,5}$/i);
+    return file ? file[1] : hostname.replace(/^www\./, "") + pathname.replace(/\/$/, "");
+  } catch {
+    return url;
+  }
 };
 
 export const getUrlDisplayName = (url: string): string => {

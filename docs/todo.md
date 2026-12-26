@@ -7,7 +7,9 @@ Bigger jobs get a plan in `docs/plans/`.
 - Delete dead `components/Container/RoomPreparingSplash.tsx` (imported nowhere, found 2026-08-07).
 - Simulcast: `useStream` produces one encoding and communication's `simulcastEncodings` is unused, so
   `setConsumerPreferredLayers` does nothing. Needed before any quality above 1080p (found 2026-08-20).
-- Rename `components/Modals/DeviceModalComponents`, `UrlModalComponents` and `hooks/ModalHooks` to match what they do (deferred 2026-03).
+- Move `hooks/ModalHooks/useDragAndDrop.ts` next to the other hooks: nothing modal uses it any more (deferred 2026-03).
+- Delete dead `components/UI/SupportedURLs.tsx` (imported nowhere, found 2026-12-25).
+- guardian `src/services/url.service.ts`: a YouTube playlist link and its first video share one cache key, so after one of them the other returns the wrong list (1 video for the playlist). `youtube.com/playlist?list=…` links are not expanded at all (found 2026-12-25).
 - Spacing clean-up toward shared layout patterns, and clearer ownership between the stream and sync pages (deferred 2026-03).
 - Watch-limit nudge: the 10-minutes-left threshold is a guess; tune it from PostHog `watch_limit_nudge_shown` vs
   `upgrade_clicked` / `daily_limit_reached`.
@@ -15,6 +17,7 @@ Bigger jobs get a plan in `docs/plans/`.
 - Room, seen while testing Our space (2026-12-22): the same user in two tabs, closing the older tab posts "<name> left" in the chat although they are still in the room.
 - Room (2026-12-22): after the host leaves, a guest stays in the room with no "Session ended" message.
 - Room (2026-12-22): "You started the video" is posted again on every play after a pause or a content change, so the chat fills with copies.
+- Room: after a film ends the player still thinks it is playing, so the host has to click Play twice to watch it again (`onEnded` in `P2PStreamPlayer.tsx` does nothing, found 2026-12-25).
 - Our space partner changes reach the other side by polling (15–30 s), not live. A socket event would make them instant (2026-12-22).
 
 ## Product backlog (moved from Zümra's MOVMASH.md §7 on 2026-12-22, written 2026-07, not all re-checked)

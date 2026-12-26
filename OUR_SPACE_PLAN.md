@@ -276,6 +276,8 @@ room's own game picker already did (not committed).
 
 ### Before launch (Ankur, on the live site; one list, at the end)
 
+✅ **Live since 2026-12-25, 00:15.** guardian, communication and costume are deployed and both switches are on. The server's settings file was older than `.env.staging`: `RESEND_API_KEY`, `BILLING_EMAIL_FROM`, `CONTACT_EMAIL_TO`, `APP_URL` and `EMAIL_LOGO_URL` were missing, so invite emails failed and invite links pointed to movmash.com. Added 00:23 (billing and contact emails go out since then too). A new guardian setting must always be added on the server as well. Still to do: the test with two real accounts and a real phone. To hide it: `OUR_SPACE_ENABLED=false` in the server's `env/guardian.env` + `docker compose up -d --no-deps guardian`, then `NEXT_PUBLIC_OUR_SPACE_ENABLED` off in Vercel + redeploy.
+
 **How it goes live:** a push to `dev` deploys guardian and communication by itself, so the database updates must be done **before** the guardian PR is merged. The server reads its own settings file (`env/guardian.env` in the compose folder), not the one in git: changing `.env.staging` alone does nothing there. costume is on Vercel.
 
 ✅ **All 10 are on the live database (2026-12-24).** Compared read-only with the test database: 14 tables, 161 columns, 38 indexes, 48 constraints and 12 enums are the same, and the new tables are empty. If a model changes before launch, its new migration still has to run there.

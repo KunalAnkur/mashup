@@ -12,6 +12,9 @@ import { usePlaylistActions } from "@/hooks/usePlaylistActions";
 // import ProductCarousel from "@/components/Product/ProductCarousel";
 import * as constants from "@/constants";
 const logo = constants.assets.logo192;
+import { FileReopenCard } from "@/components/FileShare/FileReopenCard";
+import { useFileContext } from "@/context/FileContext";
+import { filePlaylistItem } from "@/utils/filePlaylist";
 import { useDispatch } from "react-redux";
 import { setPlayerActive } from "@/lib/store/slices/roomSlice";
 
@@ -29,6 +32,7 @@ type StreamPlayerEmptyStateProps = {
 /**
  *? ─── Main Component ───────────────────────────────────────────────────────────
  ** Render decision tree:
+ ** 0. host's film needs a click    → <FileReopenCard /> (after a refresh)
  ** 1. isLoading === true           → <LoadingScreen />
  ** 2. hostLeft && !isHost          → <HostLeftScreen />
  ** 3. isHost && playlist.length=0  → <HostEmptyPlaylistScreen />
@@ -48,7 +52,10 @@ const StreamPlayerEmptyState = ({
     const [contentVisible, setContentVisible] = useState(false);
 
     const isHostWithoutPlaylist = isHost && playlist.length === 0;
-    const { addPlaylistContent, handleScreenShareStopped } = usePlaylistActions();
+    const { addPlaylistContent, handleScreenShareStopped, replaceContent } = usePlaylistActions();
+    const { lockedFiles, requestFilePicker, files, setFiles, removeFile } = useFileContext();
+    const selectedItem = playlist.find((item) => item.selected);
+    const lockedFilm = isHost && selectedItem?.source === "file" ? lockedFiles.find((f) => f.id === selectedItem.id) : undefined;
     const dispatch = useDispatch();
     useEffect(() => {
         dispatch(setPlayerActive(false));
@@ -69,6 +76,23 @@ const StreamPlayerEmptyState = ({
             clearTimeout(contentTimer);
         };
     }, [hostLeft, isHost, isHostWithoutPlaylist]);
+
+    if (lockedFilm) {
+        const chooseAnother = async () => {
+            const [picked] = await requestFilePicker(true).catch(() => []);
+            if (!picked) return;
+            await removeFile(lockedFilm.id);
+            await setFiles([...files.map((f) => ({ ...f, selected: false })), { ...picked, selected: true }]);
+            replaceContent(
+                lockedFilm.id,
+                filePlaylistItem(
+                    { id: picked.id, name: picked.file.name, onlyAudio: picked.onlyAudio },
+                    { selected: true }
+                )
+            );
+        };
+        return <FileReopenCard key={lockedFilm.id} film={lockedFilm} onChooseAnother={chooseAnother} />;
+    }
 
     if (isLoading) return <LoadingScreen />;
 

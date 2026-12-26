@@ -10,6 +10,7 @@ import { SourceProps } from "react-player/base";
 import { FileConfig } from "react-player/file";
 import { formatVideoTime } from "@/utils/timeFormatter";
 import { FaVolumeMute } from "react-icons/fa"
+import { useTranslations } from "@/i18n/I18nProvider";
 type IOSVideoElement = HTMLVideoElement & {
     webkitEnterFullscreen?: () => void;
     webkitDisplayingFullscreen?: boolean;
@@ -55,6 +56,8 @@ type VideoPlayerProps = {
     controls?: boolean;
     loop?: boolean;
     hasUserInteracted?: boolean;
+    /** Offer the unmute screen every time playback starts muted, not only the first time (guests). */
+    askToUnmute?: boolean;
     fullscreenTargetRef?: React.RefObject<HTMLElement>;
     children?: ReactNode;
     className?: string;
@@ -94,6 +97,7 @@ const VideoPlayer = ({
     controls = true,
     loop = false,
     hasUserInteracted = true,
+    askToUnmute = false,
     playerRef: externalPlayerRef,
     fullscreenTargetRef,
     className,
@@ -110,6 +114,9 @@ const VideoPlayer = ({
     // State management
     const [playing, setPlaying] = useState(externalPlaying);
     const [muted, setMuted] = useState(externalMuted);
+    /** The person set the sound themselves since playback last started muted. */
+    const [soundChosen, setSoundChosen] = useState(false);
+    const tRoom = useTranslations("room");
     const [volume, setVolume] = useState(externalVolume);
     const [progress, setProgress] = useState(externalProgress);
     const [duration, setDuration] = useState(externalDuration);
@@ -186,7 +193,10 @@ const VideoPlayer = ({
     useEffect(() => setVolume(externalVolume), [externalVolume]);
     useEffect(() => setProgress(externalProgress), [externalProgress]);
     useEffect(() => setDuration(externalDuration), [externalDuration]);
-    useEffect(() => setMuted(externalMuted), [externalMuted])
+    useEffect(() => {
+        setMuted(externalMuted);
+        setSoundChosen(false);
+    }, [externalMuted])
 
     /**
      * Re-attach a replaced MediaStream to the media element.
@@ -307,11 +317,16 @@ const VideoPlayer = ({
         startInactivityTimer();
     };
 
-    const shouldShowUnmuteOverlay = !showNativeControls && muted && (!hasUserInteracted || isMobile);
+    // A new film starts muted again. Somebody who turned the sound on for the last one has already
+    // interacted, so without `askToUnmute` they would sit in silence and not know why. Somebody who
+    // muted this film themselves is left alone.
+    const shouldShowUnmuteOverlay = !showNativeControls && muted
+        && (!hasUserInteracted || isMobile || (askToUnmute && !soundChosen));
     const showPlayerControls = controls && !shouldShowUnmuteOverlay && !showNativeControls;
 
     const handleUnmuteOverlayClick = useCallback(() => {
         setMuted(false);
+        setSoundChosen(true);
         onMute?.(false);
         setVolume(1);
         onVolumeChange?.(1);
@@ -380,6 +395,7 @@ const VideoPlayer = ({
         if(disableControls.includes(ControlComponents.VOLUME)) return;
         const newMuted = !muted;
         setMuted(newMuted);
+        setSoundChosen(true);
         onMute?.(newMuted);
         if (controls) handleUserActivity();
     };
@@ -504,6 +520,7 @@ const VideoPlayer = ({
     const handleVolumeChange = (newVolume: number) => {
         setVolume(newVolume);
         setMuted(newVolume === 0);
+        setSoundChosen(true);
         onVolumeChange?.(newVolume);
         if (controls) handleUserActivity();
     };
@@ -699,11 +716,11 @@ const VideoPlayer = ({
                             type="button"
                             onClick={handleUnmuteOverlayClick}
                             className="flex flex-col items-center gap-2 text-center text-white/90"
-                            aria-label={isMobile ? "Tap to unmute" : "Click to unmute"}
+                            aria-label={tRoom(isMobile ? "tapToUnmute" : "clickToUnmute")}
                         >
                             <FaVolumeMute size={25}/>
                             <span className="text-sm font-semibold">
-                                {isMobile ? "Tap to unmute" : "Click to unmute"}
+                                {tRoom(isMobile ? "tapToUnmute" : "clickToUnmute")}
                             </span>
                         </button>
                     </div>

@@ -81,6 +81,12 @@ export const usePlaylistActions = () => {
     [isHost, roomId, playlist, syncPlaylist]
   );
 
+  /** Swaps one entry for another, in place. */
+  const replaceContent = useCallback(
+    (id: string, content: Playlist) => syncPlaylist(playlist.map((item) => (item.id === id ? content : item))),
+    [playlist, syncPlaylist]
+  );
+
   /**
    * Leaves the game and gives the room back to whatever was queued.
    *
@@ -139,6 +145,7 @@ export const usePlaylistActions = () => {
 
   return {
     addPlaylistContent,
+    replaceContent,
     handleScreenShareStopped,
     removeActivity,
   };
