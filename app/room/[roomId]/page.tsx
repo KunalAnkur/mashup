@@ -26,7 +26,7 @@ import RoomBackdrop from "@/components/Room/RoomBackdrop";
 import RoomMotion from "@/components/Room/RoomMotion";
 import RoomStopScreen from "@/components/Room/RoomStopScreen";
 import RoomTopBar from "@/components/Room/RoomTopBar";
-import { useIsDesktopRoom } from "@/components/Room/useIsDesktopRoom";
+import { isDesktopRoom, useIsDesktopRoom } from "@/components/Room/useIsDesktopRoom";
 import { useSidewaysPhone, useSpaceOverKeyboard } from "@/components/Room/usePhoneScreen";
 import RoomCameras from "@/components/VideoCall/RoomCameras";
 import { useCallTiles } from "@/components/VideoCall/useCallTiles";
@@ -173,8 +173,8 @@ const Page = () => {
    * elsewhere lives in the player's overlay, which the empty state does not mount.
    *
    * Runs once per entry rather than on every render of one, so reopening the panel mid-game
-   * and then rotating the phone does not shut it again. `isMobile` is a device check, which
-   * is what this wants: the sheet only exists below md.
+   * and then rotating the phone does not shut it again. A narrow window on a computer gets
+   * the same sheet as a phone, so it counts too, until it is made wide again.
    */
   const panelBeforeGameRef = useRef<boolean | null>(null);
   // Read through a ref so capturing the pre-game value does not make this effect depend on
@@ -183,22 +183,22 @@ const Page = () => {
   panelCollapsedRef.current = panelCollapsed;
 
   useEffect(() => {
-    if (isActivityRoom) {
-      if (!isMobile || panelBeforeGameRef.current !== null) return;
+    if (isActivityRoom && (isMobile || !isDesktopRoom())) {
+      if (panelBeforeGameRef.current !== null) return;
 
       panelBeforeGameRef.current = panelCollapsedRef.current;
       dispatch(setPanelCollapsed({ panelCollapsed: true }));
       return;
     }
 
-    // Out of the game — only our own collapse is undone. A null ref means we never
-    // touched it (desktop, or the room was never a game), so nothing is restored.
+    // Out of the game, or wide now — only our own collapse is undone. A null ref means we
+    // never touched it (desktop, or the room was never a game), so nothing is restored.
     const before = panelBeforeGameRef.current;
     if (before === null) return;
 
     panelBeforeGameRef.current = null;
     dispatch(setPanelCollapsed({ panelCollapsed: before }));
-  }, [isActivityRoom, dispatch]);
+  }, [isActivityRoom, desktop, dispatch]);
 
   // Sideways a phone has no height for a chat next to a film: it goes away, and comes back upright.
   const sideways = useSidewaysPhone();
@@ -212,6 +212,17 @@ const Page = () => {
       panelBeforeSidewaysRef.current = null;
     }
   }, [sideways, dispatch]);
+
+  // The panel's state outlives the room: without this, the next film opened with its chat hidden.
+  useEffect(
+    () => () => {
+      const borrowed = [panelBeforeGameRef.current, panelBeforeSidewaysRef.current];
+      panelBeforeGameRef.current = null;
+      panelBeforeSidewaysRef.current = null;
+      if (borrowed.includes(false)) dispatch(setPanelCollapsed({ panelCollapsed: false }));
+    },
+    [dispatch]
+  );
 
   const mobilePanelHeightClass = roomState.settings.bottomSheet
     ? "h-[40vh]"
@@ -304,7 +315,7 @@ const Page = () => {
         onAddContent={addPlaylistContent}
       />
 
-      <div ref={containerRef} className={`${appFixedViewportPageClass} relative h-[100dvh] overflow-hidden flex flex-col max-md:landscape:flex-row md:flex-row ${roomFrameClass}`}
+      <div ref={containerRef} className={`${appFixedViewportPageClass} relative h-[100dvh] overflow-hidden flex flex-col max-room:landscape:flex-row room:flex-row ${roomFrameClass}`}
         // While someone types on a phone: exactly the space over the keyboard.
         style={space ? { position: "fixed", insetInline: 0, top: space.top, height: space.height, minHeight: 0 } : undefined}
       >
@@ -318,17 +329,17 @@ const Page = () => {
         />
         <div
           className={`
-            relative z-10 w-full bg-transparent max-md:transition-all max-md:duration-300 ${roomColumnClass}
+            relative z-10 w-full bg-transparent max-room:transition-all max-room:duration-300 ${roomColumnClass}
             ${panelCollapsed
               ? "min-h-0 min-w-0 flex-1 h-full"
               : isActivityRoom
                 // The panel is a sheet over this on a phone, so the game keeps the whole
                 // viewport whether it is up or down. Above md it is a side column and the
                 // surface shares the row as usual.
-                ? "min-h-0 min-w-0 flex-1 h-full md:h-full"
+                ? "min-h-0 min-w-0 flex-1 h-full room:h-full"
                 : filmIsOn
-                  ? "max-md:aspect-video max-md:shrink-0 max-md:landscape:aspect-auto max-md:landscape:h-full max-md:landscape:w-auto max-md:landscape:min-w-0 max-md:landscape:flex-1 md:h-full md:flex-1"
-                  : "min-h-0 flex-1 h-[40vh] max-md:landscape:h-full max-md:landscape:min-w-0 md:h-full"
+                  ? "max-room:aspect-video max-room:shrink-0 max-room:landscape:aspect-auto max-room:landscape:h-full max-room:landscape:w-auto max-room:landscape:min-w-0 max-room:landscape:flex-1 room:h-full room:flex-1"
+                  : "min-h-0 flex-1 h-[40vh] max-room:landscape:h-full max-room:landscape:min-w-0 room:h-full"
             }
           `}
         >
@@ -366,7 +377,7 @@ const Page = () => {
           data-motion="panel"
           inert={panelLeaving}
           className={`
-            z-10 overflow-hidden bg-transparent max-md:transition-all max-md:duration-300 max-md:ease-in-out
+            z-10 overflow-hidden bg-transparent max-room:transition-all max-room:duration-300 max-room:ease-in-out
             ${phoneAlone || (panelCollapsed && !panelLeaving && !phoneBar)
               ? "hidden"
               : phonePlace !== "panel"
@@ -375,9 +386,9 @@ const Page = () => {
                   isActivityRoom
                     ? roomPanelSheetClass
                     : filmIsOn
-                      ? `max-md:min-h-0 max-md:flex-1 ${phoneSidePanelClass}`
+                      ? `max-room:min-h-0 max-room:flex-1 ${phoneSidePanelClass}`
                       : `${mobilePanelHeightClass} ${phoneSidePanelClass}`
-                } ${cameraLayout === "stack" ? roomPanelUnderFacesClass[facesOverPanel] : roomPanelHeightClass} md:w-[var(--room-panel)] md:shrink-0 w-full z-40 md:z-auto shadow-2xl md:shadow-none md:relative`
+                } ${cameraLayout === "stack" ? roomPanelUnderFacesClass[facesOverPanel] : roomPanelHeightClass} room:w-[var(--room-panel)] room:shrink-0 w-full z-40 room:z-auto shadow-2xl room:shadow-none room:relative`
             }
           `}
         >

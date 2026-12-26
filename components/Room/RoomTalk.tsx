@@ -93,11 +93,11 @@ export default function RoomTalk({ inBar = false }: { inBar?: boolean }) {
 
   return (
     <section className="shrink-0 px-2 pb-2.5">
-      <div className={`rounded-[20px] px-3 py-2 bg-white/[0.06] ${isLive ? "pt-2.5" : ""}`}>
+      <div className={`rounded-[20px] px-3 py-2 bg-white/[0.06] md:rounded-[12px] ${isLive ? "pt-2.5" : ""}`}>
         <div className="flex items-center gap-2.5">
           {faces}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold leading-tight text-white">{title}</p>
+            <p className="line-clamp-2 text-sm font-bold leading-tight text-white">{title}</p>
             {hint && (
               <p className="mt-0.5 flex items-start gap-1 text-[11.5px] leading-tight text-white/70">
                 {locked && <LuLock size={11} className="mt-px shrink-0 text-amber-200" aria-hidden="true" />}

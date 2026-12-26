@@ -129,7 +129,7 @@ export const appHomeInputSurfaceClass = `${zincGlassMutedBlurredSurfaceClass} tr
 export const appLayoutContentLayerClass = "relative z-10 min-h-screen";
 
 export const appFixedViewportPageClass =
-  "relative min-h-[100dvh] text-white md:h-screen md:overflow-hidden";
+  "relative min-h-[100dvh] text-white md:overflow-hidden";
 
 export const appFlexibleViewportPageClass =
   "relative min-h-[100dvh] text-white md:overflow-hidden";
@@ -1267,43 +1267,43 @@ export const panelRoomActionsAddIconClass =
 
 /** Mic and camera on a phone while nobody shows their face: one row, no card, so the chat keeps the space. */
 export const panelRoomActionsMobileRowClass =
-  "flex items-center gap-1.5 rounded-full bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.07] max-md:landscape:justify-center";
+  "flex items-center gap-1.5 rounded-full bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.07] max-room:landscape:justify-center";
 
 /** "Change content" in the Playlist tab on a phone (on a computer it is in the top bar). */
 export const panelPlaylistChangeClass =
   "group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.1] px-3.5 text-[13px] font-bold text-white/95 " +
-  "transition-colors duration-200 hover:bg-white/[0.16] md:hidden";
+  "transition-colors duration-200 hover:bg-white/[0.16] room:hidden";
 
 // ---- Mic, camera and faces on a phone (PanelCallSection) ----
 // Faces first, buttons under them, everywhere. Held sideways the
 // bars stand at the side, because a sideways phone has width to spare and no height.
 export const phoneTalkClass: Record<"panel" | "film" | "game", string> = {
   panel: "relative flex shrink-0 flex-col gap-2 px-1 pb-2",
-  film: "relative flex shrink-0 flex-col gap-2 max-md:landscape:h-full max-md:landscape:justify-center",
-  game: "relative flex shrink-0 flex-col gap-2 max-md:landscape:h-full max-md:landscape:items-center",
+  film: "relative flex shrink-0 flex-col gap-2 max-room:landscape:h-full max-room:landscape:justify-center",
+  game: "relative flex shrink-0 flex-col gap-2 max-room:landscape:h-full max-room:landscape:items-center",
 };
 /** Two share the whole width. A group shares one lower line, and scrolls from five on. */
 export const phoneFacesClass = (count: number, inPanel: boolean) =>
   `flex min-w-0 shrink-0 justify-center gap-1 ${count > 4 ? "!justify-start overflow-x-auto scrollbar-hide" : ""} ` +
-  (inPanel ? "" : "max-md:landscape:w-[144px] max-md:landscape:min-h-0 max-md:landscape:flex-col max-md:landscape:!justify-start max-md:landscape:overflow-y-auto max-md:landscape:overflow-x-hidden");
+  (inPanel ? "" : "max-room:landscape:w-[144px] max-room:landscape:min-h-0 max-room:landscape:flex-col max-room:landscape:!justify-start max-room:landscape:overflow-y-auto max-room:landscape:overflow-x-hidden");
 export const phoneFaceClass = (count: number, inPanel: boolean) =>
-  `${count === 1 ? "aspect-video h-[116px] max-md:landscape:h-[80px]" : count === 2 ? "h-[108px] min-w-0 flex-1" : count <= 4 ? "h-[84px] min-w-0 flex-1" : "h-[84px] w-[84px] shrink-0"} ` +
-  (inPanel ? "" : "max-md:landscape:aspect-video max-md:landscape:!h-auto max-md:landscape:w-full max-md:landscape:flex-none");
+  `${count === 1 ? "aspect-video h-[116px] max-room:landscape:h-[80px] md:h-[17dvh]" : count === 2 ? "h-[108px] min-w-0 flex-1 md:aspect-video md:h-[17dvh] md:flex-none" : count <= 4 ? "h-[84px] min-w-0 flex-1 md:h-[14dvh]" : "h-[84px] w-[84px] shrink-0 md:h-[14dvh] md:w-[14dvh]"} ` +
+  (inPanel ? "" : "max-room:landscape:aspect-video max-room:landscape:!h-auto max-room:landscape:w-full max-room:landscape:flex-none");
 /** Mic and camera under the faces: small, with a finger-sized reach around them. */
 export const phoneFacesButtonsClass = "flex items-center justify-center gap-2.5";
 export const phoneTalkButtonClass = "relative h-8 w-8 before:absolute before:-inset-[5px] before:content-['']";
 export const phoneGameFieldClass =
   "flex h-12 min-w-0 flex-1 items-center rounded-full bg-white/[0.12] pe-2 ps-4 " +
-  "max-md:landscape:w-12 max-md:landscape:flex-none max-md:landscape:p-0";
+  "max-room:landscape:w-12 max-room:landscape:flex-none max-room:landscape:p-0";
 
 /** Everything of the panel that a hidden panel or the keyboard leaves away, still mounted. */
 export const phonePanelBarClass: Record<"film" | "game", string> = {
-  film: "w-full shrink-0 max-md:landscape:h-full max-md:landscape:w-[168px]",
-  game: "w-full shrink-0 max-md:landscape:h-full max-md:landscape:w-auto max-md:landscape:max-w-[168px]",
+  film: "w-full shrink-0 max-room:landscape:h-full max-room:landscape:w-[168px]",
+  game: "w-full shrink-0 max-room:landscape:h-full max-room:landscape:w-auto max-room:landscape:max-w-[168px]",
 };
 
 /** Sideways, an open chat stands next to the film. */
-export const phoneSidePanelClass = "max-md:landscape:!h-full max-md:landscape:!w-[310px] max-md:landscape:!flex-none";
+export const phoneSidePanelClass = "max-room:landscape:!h-full max-room:landscape:!w-[310px] max-room:landscape:!flex-none";
 
 // ---- The bar over a game on a phone (PhoneGameBar) ----
 export const phoneGameBarClass = "relative z-10 flex h-[52px] shrink-0 items-center gap-2 px-2.5";
@@ -1324,15 +1324,15 @@ export const phoneGameBarButtonClass =
  * applies — hence every class here being max-md:.
  */
 export const roomPanelSheetClass =
-  "max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-50 max-md:h-[72vh] max-md:max-h-full " +
-  "max-md:landscape:start-auto max-md:landscape:h-full max-md:landscape:w-[340px] max-md:landscape:rounded-none " +
-  "max-md:rounded-t-2xl max-md:border-t max-md:border-white/10 " +
-  "max-md:bg-[rgba(12,10,14,0.97)] max-md:backdrop-blur-xl max-md:shadow-[0_-18px_40px_rgba(0,0,0,0.5)]";
+  "max-room:absolute max-room:inset-x-0 max-room:bottom-0 max-room:z-50 max-room:h-[72vh] max-room:max-h-full " +
+  "max-room:landscape:start-auto max-room:landscape:h-full max-room:landscape:w-[340px] max-room:landscape:rounded-none " +
+  "max-room:rounded-t-2xl max-room:border-t max-room:border-white/10 " +
+  "max-room:bg-[rgba(12,10,14,0.97)] max-room:backdrop-blur-xl max-room:shadow-[0_-18px_40px_rgba(0,0,0,0.5)]";
 
 // The grab bar at the top of the sheet. A visible affordance rather than a bare edge,
 // because the sheet covers the board and needs an obvious way back to it.
 export const roomPanelSheetHandleClass =
-  "flex w-full shrink-0 items-center justify-center pb-1 pt-3 md:hidden";
+  "flex w-full shrink-0 items-center justify-center pb-1 pt-3 room:hidden";
 
 export const roomPanelSheetGripClass = "h-1 w-10 rounded-full bg-white/25";
 
@@ -1604,40 +1604,42 @@ export const promoPillCtaClass =
   "shrink-0 rounded-full bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 px-2 py-0.5 text-[10px] font-semibold text-white";
 
 // ---------------------------------------------------------------------------
-// The room on a computer (md and up): the film's colours behind the page, a top bar over a
+// The room on a computer (the `room:` variant, tailwind.config.ts; an upright tablet is a phone here): the film's colours behind the page, a top bar over a
 // rounded film, and one rounded panel. Phones keep the plain column, so every class here is
-// md-only. In full screen (the room container is the full-screen element) the film gets the
+// room-only. In full screen (the room container is the full-screen element) the film gets the
 // whole screen back.
 // ---------------------------------------------------------------------------
 // --room-* are the sizes of the side column: one or two faces stacked over a shorter panel. The faces are
 // drawn from inside the film's column (a face may not move in the page tree: its <video> plays the voice), so
 // both sides need the same numbers. --room-bar = the top bar and its gap. A face is as wide as the panel,
 // but the panel keeps at least 340px of height; in a low window the two sit side by side instead.
+// The panel is thin on laptops, where the film needs the width (280px up to a 1728px window), and
+// grows to 420px on big monitors (from about 2008px). 280px is the thinnest: below it the emoji row and the message box are cut off.
 export const roomFrameClass =
-  "md:gap-6 md:p-5 md:[@media(max-height:520px)]:gap-3 md:[@media(max-height:520px)]:p-3 " +
+  "room:gap-4 room:p-4 room:[@media(max-height:520px)]:gap-3 room:[@media(max-height:520px)]:p-3 " +
   "[&:fullscreen]:gap-0 [&:fullscreen]:bg-black [&:fullscreen]:p-0 " +
-  "[--room-pad:20px] [--room-gap:24px] [--room-bar:58px] [--room-inset:0px] " +
+  "[--room-pad:16px] [--room-gap:16px] [--room-bar:58px] [--room-inset:0px] " +
   "[@media(max-height:520px)]:[--room-pad:12px] [@media(max-height:520px)]:[--room-gap:12px] " +
   "[&:fullscreen]:![--room-pad:0px] [&:fullscreen]:![--room-gap:0px] [&:fullscreen]:![--room-bar:0px] [&:fullscreen]:![--room-inset:12px] " +
-  "[--room-panel:clamp(320px,(100vw_-_2_*_var(--room-pad))_*_0.25,420px)] [--room-face-w:calc(var(--room-panel)_-_2_*_var(--room-inset))] " +
+  "[--room-panel:clamp(280px,50vw_-_584px,420px)] [--room-face-w:calc(var(--room-panel)_-_2_*_var(--room-inset))] " +
   "[--room-face-h:min(var(--room-face-w)_*_9_/_16,(100dvh_-_2_*_var(--room-pad)_-_372px)_/_2)] " +
   "[@media(max-height:640px)]:[--room-face-h:calc((var(--room-face-w)_-_10px)_/_2_*_9_/_16)]";
 
-export const roomColumnClass = "md:flex md:min-w-0 md:flex-col md:gap-3.5 [:fullscreen_&]:gap-0";
+export const roomColumnClass = "room:flex room:min-w-0 room:flex-col room:gap-3.5 [:fullscreen_&]:gap-0";
 
 /** The slot the film (or the game, or the empty state) lives in. It measures itself for roomFilmCardClass. */
 export const roomStageClass =
-  "relative h-full w-full md:flex md:min-h-0 md:min-w-0 md:items-center md:justify-center md:[container-type:size] md:[grid-area:film]";
+  "relative h-full w-full room:flex room:min-h-0 room:min-w-0 room:items-center room:justify-center room:[container-type:size] room:[grid-area:film]";
 
 /** The biggest 16:9 card that fits the slot. */
 export const roomFilmCardClass =
-  "md:aspect-video md:h-auto md:w-[min(100%,calc(100cqh_*_16_/_9))] md:overflow-hidden md:rounded-[24px] md:bg-black md:shadow-[0_26px_70px_rgba(0,0,0,0.5)] " +
+  "room:aspect-video room:h-auto room:w-[min(100%,calc(100cqh_*_16_/_9))] room:overflow-hidden room:rounded-[14px] room:bg-black room:shadow-[0_26px_70px_rgba(0,0,0,0.5)] " +
   "[:fullscreen_&]:aspect-auto [:fullscreen_&]:h-full [:fullscreen_&]:w-full [:fullscreen_&]:rounded-none [:fullscreen_&]:shadow-none";
 
 export const roomPanelCardClass =
   // Dark glass over the film's colours. The page behind is blurred already (RoomBackdrop), so this
   // needs no backdrop-filter. The light falls in from the top; no edge line. Solid version: 0.96.
-  "md:rounded-[26px] md:bg-[linear-gradient(165deg,rgba(255,255,255,0.07),rgba(255,255,255,0.02)_38%,rgba(255,255,255,0.01)),linear-gradient(rgba(10,9,13,0.78),rgba(10,9,13,0.78))] " +
+  "room:rounded-[14px] room:bg-[linear-gradient(165deg,rgba(255,255,255,0.07),rgba(255,255,255,0.02)_38%,rgba(255,255,255,0.01)),linear-gradient(rgba(10,9,13,0.78),rgba(10,9,13,0.78))] " +
   "[:fullscreen_&]:rounded-none";
 
 export const roomBarPillClass =
@@ -1660,24 +1662,24 @@ export type RoomCameraLayout = "off" | "stack" | "row" | "side" | "sideFilm" | "
 // One grid for all of them, so film and faces only change place and never remount (a remount would
 // restart the film, and a face's <video> is also what plays that person's voice).
 // The frame around it is only there to be measured (cqw, cqh), so a film can say how wide it is at this height.
-export const roomBodyFrameClass = "relative h-full w-full md:min-h-0 md:flex-1 md:[container-type:size]";
+export const roomBodyFrameClass = "relative h-full w-full room:min-h-0 room:flex-1 room:[container-type:size]";
 export const roomBodyFramePadClass = "[:fullscreen_&]:p-3";
-export const roomBodyClass = "relative h-full w-full md:grid";
+export const roomBodyClass = "relative h-full w-full room:grid";
 export const roomBodyLayoutClass: Record<RoomCameraLayout, string> = {
-  off: "md:[grid-template-areas:'film']",
-  stack: "md:[grid-template-areas:'film']",
+  off: "room:[grid-template-areas:'film']",
+  stack: "room:[grid-template-areas:'film']",
   row:
-    "md:grid-cols-[minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)_120px] md:gap-4 md:[grid-template-areas:'film'_'faces'] " +
-    "md:[@media(max-height:520px)]:grid-rows-[minmax(0,1fr)_84px] md:[@media(max-height:520px)]:gap-2",
-  side: "md:grid-cols-[minmax(0,1fr)_clamp(180px,16cqw,280px)] md:gap-6 md:[grid-template-areas:'film_faces'] [:fullscreen_&]:gap-3",
+    "room:grid-cols-[minmax(0,1fr)] room:grid-rows-[minmax(0,1fr)_120px] room:gap-4 room:[grid-template-areas:'film'_'faces'] " +
+    "room:[@media(max-height:520px)]:grid-rows-[minmax(0,1fr)_84px] room:[@media(max-height:520px)]:gap-2",
+  side: "room:grid-cols-[minmax(0,1fr)_clamp(180px,16cqw,280px)] room:gap-6 room:[grid-template-areas:'film_faces'] [:fullscreen_&]:gap-3",
   // The film is as big as it can be at the start edge, and the faces take all the width it leaves, at its height.
   sideFilm:
-    "md:[--faces:clamp(180px,16cqw,280px)] md:[--film:min(100cqw_-_24px_-_var(--faces),100cqh_*_16_/_9)] md:gap-x-6 md:content-center " +
-    "md:grid-cols-[var(--film)_minmax(0,1fr)] md:grid-rows-[calc(var(--film)_*_9_/_16)] md:[grid-template-areas:'film_faces']",
+    "room:[--faces:clamp(180px,16cqw,280px)] room:[--film:min(100cqw_-_24px_-_var(--faces),100cqh_*_16_/_9)] room:gap-x-6 room:content-center " +
+    "room:grid-cols-[var(--film)_minmax(0,1fr)] room:grid-rows-[calc(var(--film)_*_9_/_16)] room:[grid-template-areas:'film_faces']",
   swap:
-    "md:grid-cols-[1fr_356px_auto_1fr] md:grid-rows-[minmax(0,1fr)_200px] md:gap-4 md:[grid-template-areas:'faces_faces_faces_faces'_'._film_ctrl_.']",
+    "room:grid-cols-[1fr_356px_auto_1fr] room:grid-rows-[minmax(0,1fr)_200px] room:gap-4 room:[grid-template-areas:'faces_faces_faces_faces'_'._film_ctrl_.']",
   swapSide:
-    "md:grid-cols-[minmax(0,1fr)_356px] md:grid-rows-[200px_auto_minmax(0,1fr)] md:gap-x-6 md:gap-y-4 md:[grid-template-areas:'faces_film'_'faces_ctrl'_'faces_.']",
+    "room:grid-cols-[minmax(0,1fr)_356px] room:grid-rows-[200px_auto_minmax(0,1fr)] room:gap-x-6 room:gap-y-4 room:[grid-template-areas:'faces_film'_'faces_ctrl'_'faces_.']",
 };
 
 /** One or two faces over the panel, the other person first. */
@@ -1687,17 +1689,17 @@ export const roomStackFacesClass =
 export const roomStackFaceClass =
   "h-[var(--room-face-h)] w-full shrink-0 [@media(max-height:640px)]:w-[calc((100%_-_10px)_/_2)]";
 /** The panel stands on the bottom of the page and leaves the faces their height. */
-export const roomPanelHeightClass = "md:h-full";
+export const roomPanelHeightClass = "room:h-full";
 export const roomPanelUnderFacesClass: Record<1 | 2, string> = {
-  1: "md:h-[calc(100%_-_var(--room-inset)_-_var(--room-face-h)_-_16px)] md:self-end",
+  1: "room:h-[calc(100%_-_var(--room-inset)_-_var(--room-face-h)_-_16px)] room:self-end",
   2:
-    "md:h-[calc(100%_-_var(--room-inset)_-_2_*_(var(--room-face-h)_+_16px))] md:self-end " +
-    "md:[@media(max-height:640px)]:!h-[calc(100%_-_var(--room-inset)_-_var(--room-face-h)_-_16px)]",
+    "room:h-[calc(100%_-_var(--room-inset)_-_2_*_(var(--room-face-h)_+_16px))] room:self-end " +
+    "room:[@media(max-height:640px)]:!h-[calc(100%_-_var(--room-inset)_-_var(--room-face-h)_-_16px)]",
 };
 
 /** "+3 See all" next to the faces of a group. */
 export const roomMoreFacesClass =
-  "rounded-[22px] bg-[rgba(16,14,19,0.72)] ring-1 ring-inset ring-white/[0.08] shadow-[0_14px_40px_rgba(0,0,0,0.2)] hover:bg-[rgba(26,23,29,0.95)]";
+  "rounded-[12px] bg-[rgba(16,14,19,0.72)] ring-1 ring-inset ring-white/[0.08] shadow-[0_14px_40px_rgba(0,0,0,0.2)] hover:bg-[rgba(26,23,29,0.95)]";
 export const roomRoundButtonClass =
   "inline-flex shrink-0 items-center justify-center rounded-full transition-colors duration-150 disabled:cursor-wait disabled:opacity-60 " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70";
@@ -1740,7 +1742,7 @@ export const roomEmptyOverFilmClass = "absolute inset-0 bg-[rgba(9,9,12,0.84)] b
 // ---- Short notes at the top of the film: "Theo is back", "Now: … Back to …" ----
 /** On a phone: over the film's name, and clear of the button that hides the chat. */
 export const filmNoteWrapClass =
-  "pointer-events-none absolute inset-x-4 top-4 z-30 flex animate-fade-in justify-center max-md:inset-x-auto max-md:end-14 max-md:start-2 max-md:top-2 max-md:justify-start";
+  "pointer-events-none absolute inset-x-4 top-4 z-30 flex animate-fade-in justify-center max-room:inset-x-auto max-room:end-14 max-room:start-2 max-room:top-2 max-room:justify-start";
 export const filmNoteClass =
   "pointer-events-auto flex min-h-[52px] min-w-0 max-w-[560px] items-center gap-3 rounded-full bg-[rgba(16,14,19,0.92)] p-1.5 text-[14.5px] leading-tight text-white shadow-[0_10px_30px_rgba(0,0,0,0.4)] max-md:min-h-[48px] max-md:text-[13.5px]";
 export const filmNoteAvatarClass =

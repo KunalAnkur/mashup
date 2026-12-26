@@ -20,7 +20,7 @@ export function PhoneGameBar({ name, cover, onExit }: { name?: string; cover?: s
   const tPanel = useTranslations("panel");
   const tCommon = useTranslations("common");
   const dispatch = useDispatch();
-  const { copied, copyLink, askToLeave, leaveDialog } = useRoomHeaderActions();
+  const { copied, copyLink, askToLeave, leaveDialog, openPlans, plansDialog } = useRoomHeaderActions();
 
   return (
     <header className={phoneGameBarClass}>
@@ -45,8 +45,9 @@ export function PhoneGameBar({ name, cover, onExit }: { name?: string; cover?: s
       <button type="button" onClick={askToLeave} aria-label={tPanel("leave")} className={`${phoneGameBarButtonClass} text-rose-300`}>
         <LuLogOut size={18} />
       </button>
-      <AvatarDropdown size={30} />
+      <AvatarDropdown size={30} onOpenPlans={openPlans} />
       {leaveDialog}
+      {plansDialog}
     </header>
   );
 }

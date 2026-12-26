@@ -11,7 +11,7 @@ const URGENT_THRESHOLD_MINUTES = 5;
 
 /**
  * Mobile-only watch-limit strip. Replaces WatchLimitIndicator's full card on small screens
- * (that card is `hidden md:block`) with a single ~30px pill so the chat keeps the panel
+ * (that card is `hidden room:block`) with a single ~30px pill so the chat keeps the panel
  * height. The low-minutes toast + zero-minutes blocking modal still come from
  * WatchLimitIndicator, which stays mounted on every breakpoint.
  *
@@ -62,7 +62,7 @@ export default function PanelMobilePlanBar() {
 
   return (
     <>
-      <section className="shrink-0 px-1 pb-2 md:hidden">
+      <section className="shrink-0 px-1 pb-2 room:hidden">
         {isHost ? (
           <button
             type="button"

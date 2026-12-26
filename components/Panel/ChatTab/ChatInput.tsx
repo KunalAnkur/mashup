@@ -49,7 +49,7 @@ export const ChatInput = ({
           onKeyDown={onKeyDown}
           disabled={!isJoined || isLoading}
           enterKeyHint="send"
-          className={chatInputFieldBaseClass}
+          className={`${chatInputFieldBaseClass} min-w-0`}
         />
       ) : (
         <textarea

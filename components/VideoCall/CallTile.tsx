@@ -132,7 +132,7 @@ export default function CallTile({
       data-motion={motionKey ? `face:${motionKey}` : undefined}
       className={`group/tile relative flex ${shapeClass} ${roomName ? "" : "w-full"} items-center justify-center overflow-hidden ${
         roomName
-          ? "rounded-[20px] bg-dashSurfaceAlt shadow-[0_14px_40px_rgba(0,0,0,0.3)]"
+          ? "rounded-[20px] bg-dashSurfaceAlt md:rounded-[12px] shadow-[0_14px_40px_rgba(0,0,0,0.3)]"
           : `rounded-xl bg-zinc-900 shadow-[0_2px_10px_rgba(0,0,0,0.28)] transition-all duration-300 ${
               isLocal ? "ring-1 ring-emerald-400/30" : "ring-1 ring-white/[0.07]"
             } ${!showVideo && !isInCall ? "opacity-45" : ""}`

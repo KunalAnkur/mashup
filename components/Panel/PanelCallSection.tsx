@@ -122,7 +122,7 @@ export default function PanelCallSection({
 
   const row =
     place === "game" ? (
-      <div className="flex w-full items-center gap-2 max-md:landscape:mt-auto max-md:landscape:flex-col">
+      <div className="flex w-full items-center gap-2 max-room:landscape:mt-auto max-room:landscape:flex-col">
         {locked ? (
           <button
             type="button"
@@ -137,16 +137,16 @@ export default function PanelCallSection({
         )}
         {voices}
         <div className={phoneGameFieldClass}>
-          <button type="button" onClick={() => onOpenChat("text")} aria-label={tChat("sendMessage")} className="flex h-full min-w-0 flex-1 items-center text-start text-base text-white/65 max-md:landscape:justify-center">
-            <LuMessageCircle size={19} className="hidden max-md:landscape:block" aria-hidden="true" />
-            <span className="truncate max-md:landscape:hidden">{tChat("sendMessage")}</span>
+          <button type="button" onClick={() => onOpenChat("text")} aria-label={tChat("sendMessage")} className="flex h-full min-w-0 flex-1 items-center text-start text-base text-white/65 max-room:landscape:justify-center">
+            <LuMessageCircle size={19} className="hidden max-room:landscape:block" aria-hidden="true" />
+            <span className="truncate max-room:landscape:hidden">{tChat("sendMessage")}</span>
           </button>
           <button
             type="button"
             onClick={() => setReactionsOpen(!reactionsOpen)}
             aria-expanded={reactionsOpen}
             aria-label={tChat(reactionsOpen ? "hideReactions" : "showReactions")}
-            className={`flex h-11 w-9 shrink-0 items-center justify-center max-md:landscape:hidden ${reactionsOpen ? "text-rose-300" : "text-white/65"}`}
+            className={`flex h-11 w-9 shrink-0 items-center justify-center max-room:landscape:hidden ${reactionsOpen ? "text-rose-300" : "text-white/65"}`}
           >
             <MdCelebration size={19} />
           </button>
@@ -154,7 +154,7 @@ export default function PanelCallSection({
             type="button"
             onClick={() => onOpenChat("emoji")}
             aria-label={tChat("emoji")}
-            className="flex h-11 w-9 shrink-0 items-center justify-center text-white/65 max-md:landscape:hidden"
+            className="flex h-11 w-9 shrink-0 items-center justify-center text-white/65 max-room:landscape:hidden"
           >
             <LuSmile size={20} />
           </button>
@@ -167,7 +167,7 @@ export default function PanelCallSection({
       </div>
     ) : (
       <div className={panelRoomActionsMobileRowClass}>
-        <p className={`flex min-w-0 flex-1 items-center gap-1.5 ps-2.5 text-[13px] font-semibold text-white/90 ${place === "film" ? "max-md:landscape:hidden" : ""}`} aria-live="polite">
+        <p className={`flex min-w-0 flex-1 items-center gap-1.5 ps-2.5 text-[13px] font-semibold text-white/90 ${place === "film" ? "max-room:landscape:hidden" : ""}`} aria-live="polite">
           {locked && <LuLock size={13} className="shrink-0 text-amber-200" aria-hidden="true" />}
           <span className="truncate">{locked ? t("callUpsell.title") : title}</span>
         </p>
@@ -199,7 +199,7 @@ export default function PanelCallSection({
         </div>
       )}
       {place === "game" && reactionsOpen && !quiet && (
-        <div className="flex items-center justify-between rounded-full bg-[rgba(16,14,19,0.82)] px-3 py-1 max-md:landscape:hidden">
+        <div className="flex items-center justify-between rounded-full bg-[rgba(16,14,19,0.82)] px-3 py-1 max-room:landscape:hidden">
           {pinnedReactions().map((emoji) => (
             <button key={emoji} type="button" onClick={() => sendReaction(emoji)} className="flex h-11 w-11 items-center justify-center text-2xl transition-transform active:scale-125">
               {emoji}

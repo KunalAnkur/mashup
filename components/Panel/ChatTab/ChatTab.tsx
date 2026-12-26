@@ -861,9 +861,6 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
         }
 
         @media (min-width: 768px) and (max-width: 1023px) {
-          .emoji-picker-container {
-            min-width: 300px !important;
-          }
           .emoji-picker-container .EmojiPickerReact {
             --epr-emoji-size: 23px !important;
             --epr-category-navigation-button-size: 27px !important;
@@ -878,9 +875,6 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
         }
 
         @media (min-width: 1024px) and (max-width: 1535px) {
-          .emoji-picker-container {
-            min-width: 320px !important;
-          }
           .emoji-picker-container .EmojiPickerReact {
             --epr-emoji-size: 23px !important;
             --epr-category-navigation-button-size: 27px !important;

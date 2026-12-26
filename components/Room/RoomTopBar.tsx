@@ -242,14 +242,14 @@ export default function RoomTopBar({ exitSlotRef }: { exitSlotRef: (element: HTM
   const host = useSelector((state: RootState) => state.room.host);
   const hasContent = useSelector((state: RootState) => state.room.playlist.length > 0);
   const panelCollapsed = useSelector((state: RootState) => state.room.settings.panelCollapsed);
-  const { copied, copyLink, openPlans, askToLeave, leaveDialog } = useRoomHeaderActions();
+  const { copied, copyLink, openPlans, plansDialog, askToLeave, leaveDialog } = useRoomHeaderActions();
   const unread = useUnread(panelCollapsed);
   const desktop = useIsDesktopRoom();
   const { iAmOn, others, anyCamera } = useCallTiles();
   const onlyMics = !anyCamera && (iAmOn || others.some((tile) => !tile.isMuted));
 
   return (
-    <header className="relative z-40 hidden w-full shrink-0 [container-type:inline-size] md:block [:fullscreen_&]:hidden">
+    <header className="relative z-40 hidden w-full shrink-0 [container-type:inline-size] room:block [:fullscreen_&]:hidden">
       <div className="flex h-11 items-center gap-2">
         <Image src={constants.assets.logo} alt="Movmash" width={34} height={34} className="shrink-0 rounded-[10px]" />
         <span data-motion="fade:brand" className="me-1.5 hidden font-parkinsans text-[17px] font-bold [@container(min-width:1100px)]:inline">Movmash</span>
@@ -289,7 +289,7 @@ export default function RoomTopBar({ exitSlotRef }: { exitSlotRef: (element: HTM
         <button type="button" onClick={openPlans} aria-label={tBar("plans")} title={tBar("plans")} className={`${roomBarIconButtonClass} !text-amber-200`}>
           <LuCrown size={17} />
         </button>
-        <AvatarDropdown size={36} />
+        <AvatarDropdown size={36} onOpenPlans={openPlans} />
         <button type="button" onClick={askToLeave} aria-label={tPanel("leaveParty")} title={tPanel("leaveParty")} className={`${roomBarIconButtonClass} hover:!bg-rose-600/40 !text-rose-200`}>
           <LuLogOut size={17} className="rtl:rotate-180" />
         </button>
@@ -323,6 +323,7 @@ export default function RoomTopBar({ exitSlotRef }: { exitSlotRef: (element: HTM
         </div>
       </div>
       {leaveDialog}
+      {plansDialog}
     </header>
   );
 }

@@ -299,6 +299,8 @@
       "seeAll": "Hepsini gör"
     },
     "upgrade": {
+      "yourPlan": "{plan} planındasın",
+      "forYourRooms": "Senin kurduğun odalar için.",
       "callsTitle": "İzlerken birbirinizi görün",
       "callsMessage": "Görüntülü ve sesli aramalar Couple ve Crowd planlarıyla gelir. Bu odada açmak için yükselt.",
       "watchLimitTitle": "Sınırsız izle",

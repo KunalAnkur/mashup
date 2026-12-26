@@ -299,6 +299,8 @@
       "seeAll": "See all"
     },
     "upgrade": {
+      "yourPlan": "You’re on {plan}",
+      "forYourRooms": "For the rooms you host.",
       "callsTitle": "See each other while you watch",
       "callsMessage": "Video and voice calls come with the Couple and Crowd plans. Upgrade to turn them on for this room.",
       "watchLimitTitle": "Watch without a limit",

@@ -299,6 +299,8 @@
       "seeAll": "عرض الكل"
     },
     "upgrade": {
+      "yourPlan": "أنت على خطة {plan}",
+      "forYourRooms": "للغرف التي تستضيفها.",
       "callsTitle": "شاهدا بعضكما أثناء المشاهدة",
       "callsMessage": "مكالمات الفيديو والصوت متوفرة مع خطتَي Couple وCrowd. قم بالترقية لتفعيلها في هذه الغرفة.",
       "watchLimitTitle": "شاهد بلا حدود",

@@ -274,10 +274,10 @@ const PlayerOverlay = () => {
   return (
     <>
       {/* Top controls: phones and full screen. On a computer they are in RoomTopBar. */}
-      <div className="z-20 flex md:hidden [:fullscreen_&]:flex justify-between gap-2 absolute top-0 left-0 w-full h-16 md:h-20 p-3 md:p-4">
+      <div className="z-20 flex room:hidden [:fullscreen_&]:flex justify-between gap-2 absolute top-0 left-0 w-full h-16 room:h-20 p-3 room:p-4">
         {/* Our space: tonight's name on a file or screen share (linked couples only). */}
         <RoomNightChip />
-        <div className="ms-auto flex gap-2 md:gap-3">
+        <div className="ms-auto flex gap-2 room:gap-3">
 
           <button
             className="rounded-2xl flex justify-center items-center bg-black/45 h-8 w-8 sm:h-fit sm:w-fit sm:p-4 backdrop-blur-sm sm:backdrop-blur-lg shadow-[0_8px_22px_rgba(0,0,0,0.35)]"
@@ -287,9 +287,9 @@ const PlayerOverlay = () => {
             {isMobile ? (
               // The panel is under the film, and beside it when a small phone is held sideways.
               panelCollapsed ? (
-                <FiChevronDown size={17} className="md:w-5 md:h-5 transition rotate-180 max-md:landscape:rotate-90 rtl:max-md:landscape:-rotate-90" />
+                <FiChevronDown size={17} className="room:w-5 room:h-5 transition rotate-180 max-room:landscape:rotate-90 rtl:max-room:landscape:-rotate-90" />
               ) : (
-                <FiChevronDown size={17} className="md:w-5 md:h-5 transition max-md:landscape:-rotate-90 rtl:max-md:landscape:rotate-90" />
+                <FiChevronDown size={17} className="room:w-5 room:h-5 transition max-room:landscape:-rotate-90 rtl:max-room:landscape:rotate-90" />
               )
             ) : (
               // On desktop: show left/right arrows
@@ -310,7 +310,7 @@ const PlayerOverlay = () => {
           are any (phones, full screen). They end above the time bar (bottom-28), so the two never meet;
           in a low film the older messages scroll away. Not on the small film of Swap: they don't fit. */}
       {panelCollapsed && (
-        <div className="absolute bottom-28 end-3 top-14 z-[35] flex flex-col items-end pointer-events-none md:end-4 md:top-4 [:fullscreen_&]:md:top-20 group-data-[mini=true]/film:hidden">
+        <div className="absolute bottom-28 end-3 top-14 z-[35] flex flex-col items-end pointer-events-none room:end-4 room:top-4 [:fullscreen_&]:room:top-20 group-data-[mini=true]/film:hidden">
           {/* Clear All Button - Only show when there are messages */}
           {overlayMessages.filter((msg) => !ignoredMessageIds.has(msg.id)).length > 0 && (
             <div className="pointer-events-auto mb-2 flex shrink-0 justify-end">

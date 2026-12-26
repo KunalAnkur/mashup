@@ -76,7 +76,7 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
 
   const { isJoined } = useRoomContext();
   const desktop = useIsDesktopRoom();
-  const { copied, copyLink, openPlans, askToLeave, leaveDialog } = useRoomHeaderActions();
+  const { copied, copyLink, openPlans, plansDialog, askToLeave, leaveDialog } = useRoomHeaderActions();
   const roomState = useSelector((state: RootState) => state.room);
   const host = roomState.host;
 
@@ -244,19 +244,20 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
 
 
   return (
-    <div className={`relative flex w-full flex-col overflow-hidden bg-transparent ${bar ? "h-full px-3 py-2.5" : "h-full px-3 py-3 md:px-2 md:py-3.5"}`}>
-      <div className={`pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent md:hidden ${bar ? "hidden" : ""}`} />
+    <div className={`relative flex w-full flex-col overflow-hidden bg-transparent ${bar ? "h-full px-3 py-2.5" : "h-full px-3 py-3 room:px-2 room:py-3.5"}`}>
+      <div className={`pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent room:hidden ${bar ? "hidden" : ""}`} />
 
 
       <div className="relative z-30 flex flex-col h-full w-full">
         {leaveDialog}
+        {plansDialog}
 
         {/* ============================================== */}
         {/* MOBILE VIEW - Unified Compact Header (shown on mobile devices, even in landscape) */}
         {/* ============================================== */}
-        <div className={`flex items-center justify-between gap-2 mb-3 w-full md:hidden ${bar || typing ? "hidden" : ""}`}>
+        <div className={`flex items-center justify-between gap-2 mb-3 w-full room:hidden ${bar || typing ? "hidden" : ""}`}>
           {/* Left: Logo */}
-          <div className="relative flex-shrink-0 max-md:landscape:hidden">
+          <div className="relative flex-shrink-0 max-room:landscape:hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-rose-500/20 via-pink-500/20 to-fuchsia-500/20 rounded-full blur-md opacity-50"></div>
             <Image
               src={constants.assets.logo}
@@ -271,7 +272,7 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
 
 
           {/* Right: Actions (Link, Leave, Avatar) */}
-          <div className="flex items-center gap-1.5 max-md:landscape:w-full max-md:landscape:justify-between max-md:landscape:gap-1">
+          <div className="flex items-center gap-1.5 max-room:landscape:w-full max-room:landscape:justify-between max-room:landscape:gap-1">
             {/* Copy Link */}
             <div className={mobileTabRailClass}>
               {visibleTabs.map((tab) => {
@@ -326,7 +327,7 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
             </PanelHeaderActionButton>
 
             <div className="pl-0.5">
-              <AvatarDropdown size={28} />
+              <AvatarDropdown size={28} onOpenPlans={openPlans} />
             </div>
           </div>
         </div>
@@ -336,7 +337,7 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
         {/* DESKTOP VIEW - The tabs, under the talk row and the minutes card (their `order`). The rest of the
             header is in RoomTopBar. */}
         {/* ============================================== */}
-        <div className={`order-1 mb-3 hidden px-2 ${typing ? "" : "md:block"}`}>
+        <div className={`order-1 mb-3 hidden px-2 ${typing ? "" : "room:block"}`}>
           <div>
             <div
               className={desktopTabRailClass}
@@ -370,7 +371,7 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
         </div>
 
         {/* ── Call section — below tabs, above chat ────────────────────── */}
-        {isJoined && !bar && !typing && <div className="max-md:landscape:hidden"><PromoBanner variant="pill" /></div>}
+        {isJoined && !bar && !typing && <div className="max-room:landscape:hidden"><PromoBanner variant="pill" /></div>}
         {isJoined && !bar && !typing && <PanelMobilePlanBar />}
         {isJoined && (
           // One or the other, never both hidden by CSS: a face tile plays that person's voice.
@@ -384,7 +385,7 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
 
 
         {/* Content Area (Shared) */}
-        <div className={`order-2 flex-1 overflow-hidden md:px-2 ${bar ? "hidden" : ""}`}>
+        <div className={`order-2 flex-1 overflow-hidden room:px-2 ${bar ? "hidden" : ""}`}>
           <div className="h-full overflow-hidden" ref={tabEmblaRef}>
             <div className="flex h-full touch-pan-y select-none">
               {visibleTabs.map((tab) => (

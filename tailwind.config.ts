@@ -1,4 +1,7 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
+
+import { ROOM_PHONE_QUERY, ROOM_WIDE_QUERY } from "./constants/roomLayout";
 
 export default {
   content: [
@@ -45,5 +48,12 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // `room:` and `max-room:` are `md:` and `max-md:` for the room's layout, except that an upright
+    // tablet counts as a phone. They sort before `sm:`, so do not mix the two on one property.
+    plugin(({ addVariant }) => {
+      addVariant("max-room", `@media ${ROOM_PHONE_QUERY}`);
+      addVariant("room", `@media ${ROOM_WIDE_QUERY}`);
+    }),
+  ],
 } satisfies Config;

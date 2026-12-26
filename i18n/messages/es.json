@@ -299,6 +299,8 @@
       "seeAll": "Ver todos"
     },
     "upgrade": {
+      "yourPlan": "Tienes el plan {plan}",
+      "forYourRooms": "Para las salas que tú crees.",
       "callsTitle": "Véanse mientras miran",
       "callsMessage": "Las llamadas de video y voz vienen con los planes Couple y Crowd. Mejora tu plan para activarlas en esta sala.",
       "watchLimitTitle": "Mira sin límite",

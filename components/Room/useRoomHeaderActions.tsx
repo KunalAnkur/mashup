@@ -14,12 +14,13 @@ import { trackOurSpace } from "@/lib/analytics";
 import { useCopyRoomLink } from "./useCopyRoomLink";
 import { showError } from "@/utils/toast";
 import { PictureModal } from "@/components/UI/PictureModal";
+import UpgradeSubscriptionModal from "@/components/Modals/UpgradeSubscriptionModal";
 import { pictureModalPrimaryButtonClass, pictureModalSecondaryButtonClass } from "@/components/UI/classTokens";
 import { CoupleLeaveWindow, nightForLeaveWindow, useRoomCouple } from "@/components/OurSpace/RoomNight";
 
 /**
  * Copy link, plans and leave: the same three actions in the phone header (inside the panel) and in
- * the top bar on a computer. Whoever uses it renders `leaveDialog` once.
+ * the top bar on a computer. Whoever uses it renders `leaveDialog` and `plansDialog` once.
  */
 export function useRoomHeaderActions() {
   const { leaveRoom } = useRoomContext();
@@ -43,7 +44,10 @@ export function useRoomHeaderActions() {
   const [closingNight, setClosingNight] = useState<RoomNight | null>(null);
   const leaveNight = closingNight ? (couple.night?.id === closingNight.id ? couple.night : closingNight) : null;
 
-  const openPlans = () => router.push("/subscription");
+  // In a window: the Subscription page would take them out of the room.
+  const [plansOpen, setPlansOpen] = useState(false);
+  const openPlans = () => setPlansOpen(true);
+  const plansDialog = <UpgradeSubscriptionModal isOpen={plansOpen} onClose={() => setPlansOpen(false)} context="plans" />;
 
   const askToLeave = () => {
     setClosingNight(nightForLeaveWindow(couple.night));
@@ -103,5 +107,5 @@ export function useRoomHeaderActions() {
     />
   );
 
-  return { copied, copyLink, openPlans, askToLeave, leaveDialog };
+  return { copied, copyLink, openPlans, plansDialog, askToLeave, leaveDialog };
 }

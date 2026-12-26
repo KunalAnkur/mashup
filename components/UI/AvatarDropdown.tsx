@@ -35,9 +35,11 @@ import { getTierDisplayName, hasActivePaidSubscription } from "@/utils/subscript
 interface AvatarDropdownProps {
   size?: number;
   className?: string;
+  /** What Upgrade (or your plan's name) opens. Without it: the Subscription page, which would leave a room. */
+  onOpenPlans?: () => void;
 }
 
-const AvatarDropdown = ({ size = 40, className = "" }: AvatarDropdownProps) => {
+const AvatarDropdown = ({ size = 40, className = "", onOpenPlans }: AvatarDropdownProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -101,7 +103,8 @@ const AvatarDropdown = ({ size = 40, className = "" }: AvatarDropdownProps) => {
 
   const handleSubscriptionClick = () => {
     setIsOpen(false);
-    router.push("/subscription");
+    if (onOpenPlans) onOpenPlans();
+    else router.push("/subscription");
   };
 
   const handleLogoutConfirm = async () => {

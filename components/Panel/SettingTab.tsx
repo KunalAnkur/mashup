@@ -229,7 +229,7 @@ const SettingTab = () => {
                       <LuLink size={14} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium leading-4 text-white">
+                      <p className="line-clamp-2 text-[13px] font-medium leading-4 text-white">
                         {t("inviteFriends")}
                       </p>
                       {roomId ? (
@@ -456,7 +456,7 @@ const SettingTab = () => {
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-400/12 text-rose-200">
                     <LuMessageSquare size={14} />
                   </div>
-                  <p className="min-w-0 flex-1 truncate text-[13px] font-medium leading-4 text-white">
+                  <p className="line-clamp-2 min-w-0 flex-1 text-[13px] font-medium leading-4 text-white">
                     {tFeedback("helpUsImprove")}
                   </p>
                   <span className={actionPillClass}>

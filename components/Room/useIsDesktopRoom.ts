@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
-const QUERY = "(min-width: 768px)";
+import { ROOM_WIDE_QUERY as QUERY } from "@/constants/roomLayout";
+
 const subscribe = (onChange: () => void) => {
   const query = window.matchMedia(QUERY);
   query.addEventListener("change", onChange);
@@ -13,7 +14,7 @@ const subscribe = (onChange: () => void) => {
 export const isDesktopRoom = () => window.matchMedia(QUERY).matches;
 
 /**
- * True from Tailwind's `md` up, where the room is the wide layout (false on the server).
+ * True where the room is the wide layout, the same as Tailwind's `room:` (false on the server).
  *
  * For what CSS cannot do: a call tile's <video> plays the other person's sound, so it may be
  * mounted in one place only. Two hidden-by-CSS copies would play it twice.
