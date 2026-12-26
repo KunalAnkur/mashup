@@ -41,7 +41,7 @@ export const MessageReactionChips = ({
 
   return (
     <div
-      className={`pointer-events-none absolute bottom-0 end-0 max-w-[min(calc(100%-0.5rem),calc(100vw-3rem))] translate-y-1/2 flex-col items-end ${
+      className={`relative mt-1.5 flex max-w-full self-start ${
         isDetailsOpen ? "z-40" : "z-10"
       }`}
     >
@@ -62,7 +62,7 @@ export const MessageReactionChips = ({
                   )
                 )
               }
-              className={`pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-full px-1 py-0.5 text-[10px] md:text-[11px] transition-colors duration-150 ${
+              className={`pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-full px-1 py-0.5 text-xs transition-colors duration-150 ${
                 group.reactedByCurrentUser
                   ? "font-semibold text-white"
                   : "font-medium text-white/80 hover:text-white"
@@ -70,7 +70,7 @@ export const MessageReactionChips = ({
               title={t("viewMessageReactions")}
             >
               <span className="leading-none">{group.emoji}</span>
-              {group.count > 1 && <span>{group.count}</span>}
+              <span>{group.count}</span>
             </button>
             {isDetailsOpen && activeReactionDetails?.emoji === group.emoji && (
               <MessageReactionDetails

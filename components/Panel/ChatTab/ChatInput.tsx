@@ -2,11 +2,15 @@ import { LuArrowUp, LuSmile } from "react-icons/lu";
 import { MdCelebration, MdOutlineCelebration } from "react-icons/md";
 import { isMobile } from "react-device-detect";
 import { Input } from "@/components/UI";
-import { chatComposerIconButtonClass, chatInputFieldBaseClass } from "./styles";
+import { movmashThemeGradientClass } from "@/components/UI/classTokens";
+import { chatComposerClass, chatComposerIconButtonClass, chatInputFieldBaseClass } from "./styles";
 
 interface ChatInputProps {
   messageInput: string;
   showEmojis: boolean;
+  /** Without it there is no GIF button. */
+  onToggleGifs?: () => void;
+  showGifs: boolean;
   showReactions: boolean;
   isJoined: boolean;
   isLoading: boolean;
@@ -23,6 +27,8 @@ interface ChatInputProps {
 export const ChatInput = ({
   messageInput,
   showEmojis,
+  showGifs,
+  onToggleGifs,
   showReactions,
   isJoined,
   isLoading,
@@ -36,32 +42,34 @@ export const ChatInput = ({
   t,
 }: ChatInputProps) => {
   return (
-    <div className="relative flex min-h-11 items-center gap-1 overflow-visible rounded-xl px-2.5 py-1 md:min-h-12 md:rounded-[24px] md:border-transparent md:bg-white/[0.075] md:py-1 md:pe-1 md:ps-4 bg-white/[0.05] border border-white/[0.07] transition-colors duration-200 focus-within:border-white/15 focus-within:bg-white/[0.07]">
+    <div className={chatComposerClass}>
       {isMobile ? (
         <Input
           variant="raw"
           ref={inputRef as React.RefObject<HTMLInputElement>}
           type="text"
           data-chat-input
-          placeholder={isJoined ? t("sendMessage") : t("connecting")}
+          placeholder={isJoined ? t("placeholder") : t("connecting")}
+          aria-label={t("sendMessage")}
           value={messageInput}
           onChange={onInputChange}
           onKeyDown={onKeyDown}
           disabled={!isJoined || isLoading}
           enterKeyHint="send"
-          className={`${chatInputFieldBaseClass} min-w-0`}
+          className={chatInputFieldBaseClass}
         />
       ) : (
         <textarea
           data-chat-input
           ref={inputRef as React.RefObject<HTMLTextAreaElement>}
-          placeholder={isJoined ? t("sendMessage") : t("connecting")}
+          placeholder={isJoined ? t("placeholder") : t("connecting")}
+          aria-label={t("sendMessage")}
           value={messageInput}
           onChange={onInputChange}
           onKeyDown={onKeyDown}
           disabled={!isJoined || isLoading}
           rows={1}
-          className={`${chatInputFieldBaseClass} resize-none overflow-y-auto max-h-[240px] break-all`}
+          className={`${chatInputFieldBaseClass} resize-none overflow-y-auto max-h-[240px] break-words`}
           style={{
             minHeight: "20px",
             maxHeight: "240px",
@@ -75,22 +83,38 @@ export const ChatInput = ({
         <button
           onClick={onToggleReactions}
           className={`${chatComposerIconButtonClass} ${showReactions
-            ? "text-rose-300/90 hover:text-rose-300"
-            : "text-white/40 hover:text-white/70"
+            ? "text-pink-300 hover:text-pink-200"
+            : "text-white/60 hover:text-white/90"
             }`}
           title={showReactions ? t("hideReactions") : t("showReactions")}
+          aria-label={showReactions ? t("hideReactions") : t("showReactions")}
+          aria-pressed={showReactions}
         >
           {showReactions ? (
-            <MdOutlineCelebration
-              size={18}
-              className={`relative md:w-[18px] md:h-[18px]`}
-            />
+            <MdOutlineCelebration size={20} />
           ) : (
-            <MdCelebration
-              size={18}
-              className={`relative md:w-[18px] md:h-[18px]`}
-            />
+            <MdCelebration size={20} />
           )}
+        </button>
+      )}
+
+      {onToggleGifs && !messageInput.trim() && (
+        <button
+          type="button"
+          data-gif-button
+          onClick={onToggleGifs}
+          disabled={!isJoined}
+          aria-label="GIF"
+          aria-expanded={showGifs}
+          className="group/gif flex h-[38px] w-9 shrink-0 items-center justify-center focus-visible:outline-none disabled:opacity-50"
+        >
+          <span
+            className={`rounded-md px-[5px] text-[10.5px] font-bold leading-[18px] ring-[1.5px] ring-inset transition-colors group-focus-visible/gif:ring-pink-300 ${
+              showGifs ? "bg-white text-zinc-950 ring-white" : "text-white/70 ring-white/50 group-hover/gif:text-white group-hover/gif:ring-white/80"
+            }`}
+          >
+            GIF
+          </span>
         </button>
       )}
 
@@ -99,11 +123,11 @@ export const ChatInput = ({
         onClick={onToggleEmojis}
         aria-label={t("emoji")}
         className={`${chatComposerIconButtonClass} ${showEmojis
-          ? "text-white/90"
-          : "text-white/45 hover:text-white/75"
+          ? "text-white"
+          : "text-white/60 hover:text-white/90"
           }`}
       >
-        <LuSmile size={20} className="relative" />
+        <LuSmile size={21} />
       </button>
 
       {/* Send Button - Show only when input has text */}
@@ -112,9 +136,9 @@ export const ChatInput = ({
           onClick={onSendMessage}
           disabled={!isJoined || isLoading}
           aria-label={t("send")}
-          className={`${chatComposerIconButtonClass} bg-white/10 text-white hover:bg-white/15 md:h-10 md:w-10 md:shrink-0 md:!rounded-full md:bg-secondary md:hover:bg-secondary md:hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed`}
+          className={`ms-1 flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70 disabled:cursor-not-allowed disabled:opacity-50 ${movmashThemeGradientClass}`}
         >
-          <LuArrowUp size={18} className="relative md:w-5 md:h-5" />
+          <LuArrowUp size={19} />
         </button>
       )}
     </div>

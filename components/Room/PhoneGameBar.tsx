@@ -6,6 +6,7 @@ import { LuCheck, LuLayoutGrid, LuLink, LuLogOut, LuX } from "react-icons/lu";
 import type { RootState } from "@/lib/store";
 import { setContentModal } from "@/lib/store/slices/roomSlice";
 import { useChatContext } from "@/context/ChatContext";
+import { GifImage } from "@/components/Panel/ChatTab/GifImage";
 import { useTranslations } from "@/i18n/I18nProvider";
 import type { ChatMessage } from "@/types/chatTypes";
 import { AvatarDropdown } from "@/components/UI";
@@ -81,9 +82,15 @@ export function PhoneGameMessages() {
       {shown.map((message) => (
         <div key={message.id} className="flex max-w-[85%] animate-fade-in items-end gap-2">
           <OurSpaceAvatar name={message.userName} photoUrl={message.userProfile} size={26} />
-          <p dir="auto" className="line-clamp-2 rounded-2xl rounded-es-md bg-[rgba(38,30,42,0.94)] px-3.5 py-2 text-sm text-white [overflow-wrap:anywhere]">
-            {message.message}
-          </p>
+          {message.gif ? (
+            <div className="rounded-[18px] rounded-es-md bg-[rgba(38,30,42,0.94)] p-1.5">
+              <GifImage gif={message.gif} max={110} />
+            </div>
+          ) : (
+            <p dir="auto" className="line-clamp-2 rounded-2xl rounded-es-md bg-[rgba(38,30,42,0.94)] px-3.5 py-2 text-sm text-white [overflow-wrap:anywhere]">
+              {message.message}
+            </p>
+          )}
         </div>
       ))}
     </div>

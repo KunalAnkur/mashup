@@ -149,6 +149,7 @@
     "chat": {
       "title": "Sohbet",
       "sendMessage": "Mesaj gönder...",
+      "placeholder": "Mesaj",
       "reply": "Yanıt yaz...",
       "clearAll": "Tümünü temizle",
       "clearAllMessages": "Tüm mesajları temizle",
@@ -182,7 +183,23 @@
       "failedToSend": "Mesaj gönderilemedi",
       "checkConnection": "Lütfen bağlantınızı kontrol edin ve tekrar deneyin.",
       "send": "Gönder",
-      "emoji": "Emoji"
+      "emoji": "Emoji",
+      "gifs": {
+        "search": "KLIPY’de ara",
+        "popular": "Popüler",
+        "love": "Aşk",
+        "haha": "Haha",
+        "wow": "Vay",
+        "hug": "Sarıl",
+        "sad": "Üzgün",
+        "nothing": "“{query}” için sonuç yok",
+        "failed": "GIF’ler yüklenmedi.",
+        "tryAgain": "Tekrar dene",
+        "clear": "Aramayı temizle",
+        "close": "GIF’leri kapat",
+        "report": "Bu GIF’i bildir",
+        "reported": "Bu GIF’i bildirdin. Teşekkürler."
+      }
     },
     "settings": {
       "title": "Ayarlar",

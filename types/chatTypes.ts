@@ -1,5 +1,16 @@
 // Types for chat functionality
 
+/** A GIF in the chat. The pictures stay at KLIPY (lib/klipy.ts). */
+export interface ChatGif {
+  url: string;
+  /** Without movement, for people who switched animations off. */
+  still: string;
+  width: number;
+  height: number;
+  title: string;
+  slug: string;
+}
+
 export interface ChatMessage {
   id: string;
   roomId: string;
@@ -8,6 +19,8 @@ export interface ChatMessage {
   userEmail?: string;
   userProfile?: string; // Profile picture URL
   message: string;
+  /** Shown instead of the text, which is then "GIF". */
+  gif?: ChatGif;
   timestamp: number;
   isHost: boolean;
   type?: "user" | "system"; // System messages for join/leave notifications

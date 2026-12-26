@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useSocket } from "@/context/SocketContext";
 import { SocketEvent } from "@/types/socketEvents";
 import {
+  ChatGif,
   ChatMessage,
   MessageReaction,
   MessageReactionsUpdatedPayload,
@@ -96,7 +97,7 @@ export const useChat = ({ roomId, isHost, enabled = true }: UseChatParams) => {
 
   const userName = (user?.username || user?.name || "User").trim() || "User";
 
-  const sendMessage = useCallback(async (message: string): Promise<SendMessageResponse> => {
+  const sendMessage = useCallback(async (message: string, gif?: ChatGif): Promise<SendMessageResponse> => {
     const trimmedMessage = message.trim();
     if (!socket || !roomId || !user || !trimmedMessage || !enabled) {
       return { success: false, error: "Invalid message or not connected" };
@@ -106,6 +107,7 @@ export const useChat = ({ roomId, isHost, enabled = true }: UseChatParams) => {
       const response = await socket.emitWithAck(SocketEvent.SEND_CHAT_MESSAGE, {
         roomId,
         message: trimmedMessage,
+        ...(gif && { gif }),
         userName,
         userEmail: user.email,
         userProfile: user.profile,

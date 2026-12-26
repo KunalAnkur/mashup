@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { LuClock, LuSparkles } from "react-icons/lu";
+import { LuClock } from "react-icons/lu";
 import { RootState } from "@/lib/store";
 import { markWatchLimitNudgeShown } from "@/lib/store/slices/roomSlice";
 import { useTranslations } from "@/i18n/I18nProvider";
@@ -10,6 +10,7 @@ import { trackWatchLimitNudgeShown } from "@/lib/analytics";
 import { showActionToast } from "@/utils/toast";
 import UpgradeSubscriptionModal from "@/components/Modals/UpgradeSubscriptionModal";
 import {
+  appWatchLimitButtonClass,
   appWatchLimitCardClass,
   appWatchLimitCardUrgentClass,
 } from "@/components/UI/classTokens";
@@ -64,36 +65,19 @@ export default function WatchLimitIndicator() {
           toast + zero-minutes modal above still fire on every breakpoint. */}
       <section className="hidden shrink-0 px-2 pb-3 room:block">
         <div className={isUrgent ? appWatchLimitCardUrgentClass : appWatchLimitCardClass}>
-          <div className="flex items-center gap-2.5">
-            <div
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${isUrgent ? "bg-rose-500/15" : "bg-white/[0.08]"
-                }`}
-            >
-              <LuClock size={14} className={isUrgent ? "text-rose-300" : "text-white/70"} />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p
-                className={`line-clamp-2 text-[11px] font-semibold leading-tight ${isUrgent ? "text-rose-200" : "text-white/85"
-                  }`}
-              >
-                {/* The allowance is the host's. Saying just "43 min left" to a viewer reads as
-                    their own quota, which is untouched — they could host their own room with a
-                    full 45 right now. */}
-                {t(isHost ? "watchLimit.minutesLeft" : "watchLimit.hostMinutesLeft", {
-                  minutes: remainingMinutes,
-                })}
-              </p>
-            </div>
-            {isHost && (
-              <button
-                onClick={() => setModalOpen(true)}
-                className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1.5 text-[10px] font-semibold text-amber-200 transition-colors hover:bg-amber-500/25"
-              >
-                <LuSparkles size={10} />
-                {t("watchLimit.upgrade")}
-              </button>
-            )}
-          </div>
+          <LuClock size={15} className={`shrink-0 ${isUrgent ? "text-rose-300" : "text-amber-200"}`} aria-hidden="true" />
+          {/* The allowance is the host's. Saying just "43 min left" to a viewer reads as their own
+              quota, which is untouched — they could host their own room with a full 45 right now. */}
+          <p className={`line-clamp-2 min-w-0 flex-1 text-[13px] font-medium leading-tight ${isUrgent ? "text-rose-200" : "text-white/90"}`}>
+            {t(isHost ? "watchLimit.minutesLeft" : "watchLimit.hostMinutesLeft", {
+              minutes: remainingMinutes,
+            })}
+          </p>
+          {isHost && (
+            <button type="button" onClick={() => setModalOpen(true)} className={appWatchLimitButtonClass}>
+              {t("watchLimit.upgrade")}
+            </button>
+          )}
         </div>
       </section>
 

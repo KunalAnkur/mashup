@@ -7,6 +7,7 @@ import { RootState } from "@/lib/store";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { ChatMessage } from "@/types/chatTypes";
 import { roomFilmMessageClass } from "@/components/UI/classTokens";
+import { GifImage } from "@/components/Panel/ChatTab/GifImage";
 import { formatChatTime } from "@/utils/timeFormatter";
 
 const overlayMessageBubbleSurfaceClass =
@@ -125,9 +126,15 @@ const OverlayMessageBubble = ({ message, onDismiss, onHover }: OverlayMessageBub
           >
             {displayUsername}:{" "}
           </span>
-          <span className={overlayMessageBubbleTextClass}>
-            {message.message}
-          </span>
+          {message.gif ? (
+            <div className="mt-1.5">
+              <GifImage gif={message.gif} max={140} />
+            </div>
+          ) : (
+            <span className={overlayMessageBubbleTextClass}>
+              {message.message}
+            </span>
+          )}
         </div>
         <div className={overlayMessageBubbleContentRowClass}>
           <span className={overlayMessageBubbleTimestampClass}>

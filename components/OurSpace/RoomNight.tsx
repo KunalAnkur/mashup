@@ -1,6 +1,6 @@
 "use client";
 
-import { chatNoteLineClass } from "@/components/Panel/ChatTab/styles";
+import { chatNoteIconClass, chatNoteLineClass } from "@/components/Panel/ChatTab/styles";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useSelector } from "react-redux";
@@ -607,8 +607,8 @@ export function RoomMomentLine({ moment, mine, partnerName }: { moment: SavedMom
       : t("lineTheirsNoTime", { name: partnerName });
   return (
     <div className={chatNoteLineClass}>
-      <LuStar size={11} className="shrink-0 text-amber-200/80" aria-hidden="true" />
-      <span className="min-w-0 text-white/45">{text}</span>
+      <LuStar size={12} className={`${chatNoteIconClass} text-amber-200`} aria-hidden="true" />
+      <span className="min-w-0 text-amber-200/90">{text}</span>
     </div>
   );
 }

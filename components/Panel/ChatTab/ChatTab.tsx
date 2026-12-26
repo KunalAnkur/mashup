@@ -11,7 +11,10 @@ import { useChatContext } from "@/context/ChatContext";
 import { useRoomContext } from "@/context/RoomContext";
 import { useSocket } from "@/context/SocketContext";
 import { RootState } from "@/lib/store";
-import { ChatMessage, ReactionType } from "@/types/chatTypes";
+import { ChatGif, ChatMessage, ReactionType } from "@/types/chatTypes";
+import { gifShared, gifsAvailable } from "@/lib/klipy";
+import { trackGifSent } from "@/lib/analytics";
+import { GifPicker } from "./GifPicker";
 import { showError } from "@/utils/toast";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { getEmailPrefix, isGenericName } from "@/utils/chatName";
@@ -21,8 +24,9 @@ import { UserMessage } from "./UserMessage";
 import { StatusBanner } from "./StatusBanner";
 import { PinnedMessageBanner } from "./PinnedMessageBanner";
 import { TypingIndicator } from "./TypingIndicator";
-import { EmptyState } from "./EmptyState";
+import { ChatSeats, EmptyState } from "./EmptyState";
 import RoomInviteCard from "@/components/Room/RoomInviteCard";
+import { useCopyRoomLink } from "@/components/Room/useCopyRoomLink";
 import { ChatInput } from "./ChatInput";
 import { ReactionBar } from "./ReactionBar";
 import { RoomLinkCard, useRoomLink } from "@/components/OurSpace/RoomLinkCard";
@@ -62,6 +66,7 @@ const EmojiPicker = dynamic(() => import("emoji-picker-react"), {
 const ChatTab = ({ typing = false }: { typing?: boolean }) => {
   // State
   const [showEmojis, setShowEmojis] = useState(false);
+  const [showGifs, setShowGifs] = useState(false);
   const [showReactions, setShowReactions] = useState(true);
   const [activeReactionMessageId, setActiveReactionMessageId] = useState<string | null>(null);
   const [activeReactionPlacement, setActiveReactionPlacement] =
@@ -86,7 +91,6 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
 
   // Refs
   const messagesContainerRef = useRef<HTMLDivElement>(null);
-  const lastMessageCountRef = useRef(0);
   const shouldAutoScrollRef = useRef(true);
   const messageBubbleRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
@@ -96,9 +100,11 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
   // Context and hooks
   const { socket } = useSocket();
   const user = useSelector((state: RootState) => state.auth.user);
+  const panelCollapsed = useSelector((state: RootState) => state.room.settings.panelCollapsed);
   const { participants, isHost } = useRoomContext();
   const t = useTranslations("panel.chat");
   const desktop = useIsDesktopRoom();
+  const { copied, copyLink } = useCopyRoomLink();
   const tToast = useTranslations("toast");
   const tCommon = useTranslations("common");
 
@@ -184,13 +190,11 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
     const container = messagesContainerRef.current;
     if (!container) return;
 
-    if (messages.length === lastMessageCountRef.current) return;
-    lastMessageCountRef.current = messages.length;
-
     if (!shouldAutoScrollRef.current) return;
 
+    // On every change, not only a new message: a reaction under the last one makes it taller.
     container.scrollTop = container.scrollHeight;
-  }, [messages.length]);
+  }, [messages]);
 
   const listHeightRef = useRef(0);
   // The panel gets shorter when faces come over it: stay at the newest message.
@@ -436,6 +440,31 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
     }
   };
 
+  const [phonePanel, setPhonePanel] = useState<HTMLElement | null>(null);
+  const toggleGifs = () => {
+    if (isMobile && !showGifs) inputRef.current?.blur();
+    setPhonePanel(chatRootRef.current?.closest<HTMLElement>("[data-panel-body]") ?? null);
+    setShowEmojis(false);
+    setShowGifs(!showGifs);
+  };
+  // A panel that is put away and opened again starts with the messages.
+  useEffect(() => {
+    if (panelCollapsed) setShowGifs(false);
+  }, [panelCollapsed]);
+
+  const handleGifPick = async (gif: ChatGif, query: string) => {
+    setShowGifs(false);
+    shouldAutoScrollRef.current = true;
+    const result = await sendMessage("GIF", gif);
+    if (!result.success) {
+      console.error("Failed to send GIF:", result.error);
+      showError(tToast("failedToSendMessage"), tToast("checkConnection"));
+      return;
+    }
+    gifShared(gif, query);
+    trackGifSent(query ? "search" : "popular");
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -456,6 +485,7 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
 
     setMessageInput(value);
     if (value.trim()) {
+      setShowGifs(false);
       handleTyping();
     } else {
       stopTyping();
@@ -596,8 +626,23 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
     return displayUserName === "Unknown User" ? tCommon("user") : displayUserName;
   };
 
+  const others = participants.filter((person) => person.socketId !== socket?.id);
+  // As in RoomInviteCard: only the host has a room worth inviting to.
+  const canInvite = isHost && isJoined && others.length === 0;
+  const seats = (
+    <ChatSeats
+      faces={[
+        { key: "me", name: user?.name || user?.username || "", photo: user?.profile },
+        ...others.slice(0, 2).map((person) => ({ key: person.socketId, name: person.name || person.username || "", photo: person.profile })),
+      ]}
+      onInvite={canInvite ? copyLink : undefined}
+      invited={copied}
+      inviteLabel={tCommon(copied ? "linkCopied" : "copyLink")}
+    />
+  );
+
   return (
-    <div ref={chatRootRef} className="flex flex-col h-full w-full gap-2 md:gap-3 overflow-visible">
+    <div ref={chatRootRef} className="flex flex-col h-full w-full gap-3 overflow-visible">
       {!isConnected && <StatusBanner type="connecting" message={t("connectingToChat")} />}
       {isLoading && <StatusBanner type="loading" message={t("joiningChatRoom")} />}
       {pinnedMessage && (
@@ -610,15 +655,18 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
         />
       )}
 
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      {/* In the messages' place on a computer. On a phone over the whole panel, under the film. */}
+      {showGifs && (desktop || !phonePanel
+        ? <GifPicker phone={false} onPick={handleGifPick} onClose={() => setShowGifs(false)} />
+        : createPortal(<GifPicker phone onPick={handleGifPick} onClose={() => setShowGifs(false)} />, phonePanel))}
       <div
         ref={messagesContainerRef}
         onScroll={handleMessagesScroll}
-        className="flex-1 flex flex-col gap-2 md:gap-3 overflow-y-auto pr-1 md:pr-2 md:pb-3.5 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent"
+        className={`${showGifs ? "invisible" : ""} flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-3 pe-1 pt-6 [mask-image:linear-gradient(transparent,#000_22px)] scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent`}
       >
         {messages.length === 0 && isJoined && !isLoading && ourSpaceItems.length === 0 && (
-          <EmptyState message={t("noMessages")}>
-            {desktop && <RoomInviteCard underText />}
-          </EmptyState>
+          <EmptyState message={t("noMessages")} seats={seats} action={desktop && canInvite && <RoomInviteCard underText />} />
         )}
 
         {ourSpaceAt("top")}
@@ -656,7 +704,7 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
             msg.type === "user" &&
             msg.message.trim().length > 0 &&
             msg.message.trim().length <= PIN_MESSAGE_CHAR_LIMIT;
-          const showPinAction = isHost && msg.type === "user" && msg.message.trim().length > 0;
+          const showPinAction = isHost && msg.type === "user" && !msg.gif && msg.message.trim().length > 0;
           const isPinnedMessage = pinnedMessage?.id === msg.id;
           const hasActiveReactionPicker = activeReactionMessageId === msg.id;
           const hasActiveReactionDetails = activeReactionDetails?.messageId === msg.id;
@@ -671,9 +719,9 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
             <UserMessage
               key={msg.id || i}
               message={msg}
+              isOwn={isCurrentUser}
               displayUserName={displayUserName}
               userColor={userColor}
-              isCurrentUser={isCurrentUser}
               isGroupedMessage={isGroupedMessage}
               showPinAction={showPinAction}
               canPinMessage={canPinMessage}
@@ -708,19 +756,13 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
 
         {/* Only room lines so far ("joined", "started the video"). One written message and it is gone.
             Never on phones: the link button over the chat is enough there. */}
-        {desktop && (messages.length > 0 || ourSpaceItems.length > 0) && messages.every((message) => message.type === "system") && <RoomInviteCard />}
+        {desktop && (messages.length > 0 || ourSpaceItems.length > 0) && messages.every((message) => message.type === "system") && (
+          <RoomInviteCard seats={messages.length + ourSpaceItems.length <= 4 && seats} />
+        )}
 
         <TypingIndicator typingDisplayNames={typingDisplayNames} t={t} />
       </div>
-
-      <ReactionBar
-        showReactions={showReactions && !typing}
-        pinnedReactions={pinnedReactions}
-        animatingReaction={animatingReaction}
-        isJoined={isJoined}
-        onReactionClick={handleReactionClick}
-        onReactionsChange={handleReactionsChange}
-      />
+      </div>
 
       {/*
         Portalled to <body>, and positioned from the chat column's own rect.
@@ -786,25 +828,38 @@ const ChatTab = ({ typing = false }: { typing?: boolean }) => {
         document.body
       )}
 
-      <ChatInput
-        messageInput={messageInput}
-        showEmojis={showEmojis}
-        showReactions={showReactions}
-        isJoined={isJoined}
-        isLoading={isLoading}
-        inputRef={inputRef}
-        onInputChange={handleInputChange}
-        onKeyDown={handleKeyDown}
-        onSendMessage={handleSendMessage}
-        onToggleEmojis={() => {
-          // A phone has no room for both the keyboard and the emojis.
-          if (isMobile && !showEmojis) inputRef.current?.blur();
-          setShowEmojis(!showEmojis);
-        }}
-        onToggleReactions={() => setShowReactions(!showReactions)}
-        onTextareaInput={handleTextareaInput}
-        t={t}
-      />
+      <div className="shrink-0">
+        <ReactionBar
+          showReactions={showReactions && !typing && !showGifs}
+          pinnedReactions={pinnedReactions}
+          animatingReaction={animatingReaction}
+          isJoined={isJoined}
+          onReactionClick={handleReactionClick}
+          onReactionsChange={handleReactionsChange}
+        />
+        <ChatInput
+          messageInput={messageInput}
+          showEmojis={showEmojis}
+          showGifs={showGifs}
+          onToggleGifs={gifsAvailable ? toggleGifs : undefined}
+          showReactions={showReactions}
+          isJoined={isJoined}
+          isLoading={isLoading}
+          inputRef={inputRef}
+          onInputChange={handleInputChange}
+          onKeyDown={handleKeyDown}
+          onSendMessage={handleSendMessage}
+          onToggleEmojis={() => {
+            // A phone has no room for both the keyboard and the emojis.
+            if (isMobile && !showEmojis) inputRef.current?.blur();
+            setShowGifs(false);
+            setShowEmojis(!showEmojis);
+          }}
+          onToggleReactions={() => setShowReactions(!showReactions)}
+          onTextareaInput={handleTextareaInput}
+          t={t}
+        />
+      </div>
 
       <style jsx global>{`
         .scrollbar-hide {
