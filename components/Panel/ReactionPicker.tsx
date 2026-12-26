@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { useDropdownDismiss } from "@/components/UI/useDropdownDismiss";
 import { ReactionType } from "@/types/chatTypes";
 import { LuPin, LuPlus, LuX } from "react-icons/lu";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface ReactionPickerProps {
@@ -38,84 +39,89 @@ const reactionPickerCategoryButtonClass =
 const reactionPickerEmojiButtonClass =
   "relative flex aspect-square items-center justify-center rounded-lg text-xl transition-all";
 
+type ReactionCategory = "smilies" | "gestures" | "objects";
+
+const MAX_PINNED = 6;
+
 // All available Microsoft Fluent animated emojis for reactions (60 popular ones)
-const ALL_REACTIONS: { emoji: ReactionType; name: string; category: string }[] =
+const ALL_REACTIONS: { emoji: ReactionType; category: ReactionCategory }[] =
   [
     // Smilies (35 emojis)
-    { emoji: "😍", name: "Heart Eyes", category: "Smilies" },
-    { emoji: "😂", name: "Laughing", category: "Smilies" },
-    { emoji: "😭", name: "Crying", category: "Smilies" },
-    { emoji: "😡", name: "Angry", category: "Smilies" },
-    { emoji: "🤯", name: "Mind Blown", category: "Smilies" },
-    { emoji: "😊", name: "Smiling", category: "Smilies" },
-    { emoji: "😢", name: "Sad", category: "Smilies" },
-    { emoji: "😮", name: "Surprised", category: "Smilies" },
-    { emoji: "🤔", name: "Thinking", category: "Smilies" },
-    { emoji: "😎", name: "Cool", category: "Smilies" },
-    { emoji: "🥳", name: "Celebrating", category: "Smilies" },
-    { emoji: "😴", name: "Sleeping", category: "Smilies" },
-    { emoji: "🤗", name: "Hugging", category: "Smilies" },
-    { emoji: "❤️", name: "Red Heart", category: "Smilies" },
-    { emoji: "💔", name: "Broken Heart", category: "Smilies" },
-    { emoji: "😘", name: "Kissing", category: "Smilies" },
-    { emoji: "🥰", name: "Love", category: "Smilies" },
-    { emoji: "😜", name: "Winking Tongue", category: "Smilies" },
-    { emoji: "😇", name: "Angel", category: "Smilies" },
-    { emoji: "🤩", name: "Star Eyes", category: "Smilies" },
-    { emoji: "😱", name: "Screaming", category: "Smilies" },
-    { emoji: "🥺", name: "Pleading", category: "Smilies" },
-    { emoji: "😳", name: "Flushed", category: "Smilies" },
-    { emoji: "🙄", name: "Eye Roll", category: "Smilies" },
-    { emoji: "😬", name: "Grimacing", category: "Smilies" },
-    { emoji: "🤐", name: "Zipper Mouth", category: "Smilies" },
-    { emoji: "🤢", name: "Nauseated", category: "Smilies" },
-    { emoji: "🤮", name: "Vomiting", category: "Smilies" },
-    { emoji: "🤧", name: "Sneezing", category: "Smilies" },
-    { emoji: "😷", name: "Mask", category: "Smilies" },
-    { emoji: "🤒", name: "Sick", category: "Smilies" },
-    { emoji: "😈", name: "Devil", category: "Smilies" },
-    { emoji: "👻", name: "Ghost", category: "Smilies" },
-    { emoji: "💀", name: "Skull", category: "Smilies" },
-    { emoji: "🤡", name: "Clown", category: "Smilies" },
+    { emoji: "😍", category: "smilies" },
+    { emoji: "😂", category: "smilies" },
+    { emoji: "😭", category: "smilies" },
+    { emoji: "😡", category: "smilies" },
+    { emoji: "🤯", category: "smilies" },
+    { emoji: "😊", category: "smilies" },
+    { emoji: "😢", category: "smilies" },
+    { emoji: "😮", category: "smilies" },
+    { emoji: "🤔", category: "smilies" },
+    { emoji: "😎", category: "smilies" },
+    { emoji: "🥳", category: "smilies" },
+    { emoji: "😴", category: "smilies" },
+    { emoji: "🤗", category: "smilies" },
+    { emoji: "❤️", category: "smilies" },
+    { emoji: "💔", category: "smilies" },
+    { emoji: "😘", category: "smilies" },
+    { emoji: "🥰", category: "smilies" },
+    { emoji: "😜", category: "smilies" },
+    { emoji: "😇", category: "smilies" },
+    { emoji: "🤩", category: "smilies" },
+    { emoji: "😱", category: "smilies" },
+    { emoji: "🥺", category: "smilies" },
+    { emoji: "😳", category: "smilies" },
+    { emoji: "🙄", category: "smilies" },
+    { emoji: "😬", category: "smilies" },
+    { emoji: "🤐", category: "smilies" },
+    { emoji: "🤢", category: "smilies" },
+    { emoji: "🤮", category: "smilies" },
+    { emoji: "🤧", category: "smilies" },
+    { emoji: "😷", category: "smilies" },
+    { emoji: "🤒", category: "smilies" },
+    { emoji: "😈", category: "smilies" },
+    { emoji: "👻", category: "smilies" },
+    { emoji: "💀", category: "smilies" },
+    { emoji: "🤡", category: "smilies" },
 
     // Hand gestures (15 emojis)
-    { emoji: "👍", name: "Thumbs Up", category: "Hand gestures" },
-    { emoji: "👎", name: "Thumbs Down", category: "Hand gestures" },
-    { emoji: "👏", name: "Clapping", category: "Hand gestures" },
-    { emoji: "🙏", name: "Praying", category: "Hand gestures" },
-    { emoji: "💪", name: "Strong", category: "Hand gestures" },
-    { emoji: "✌️", name: "Peace", category: "Hand gestures" },
-    { emoji: "🤞", name: "Crossed Fingers", category: "Hand gestures" },
-    { emoji: "🤟", name: "Love You", category: "Hand gestures" },
-    { emoji: "🤘", name: "Rock On", category: "Hand gestures" },
-    { emoji: "👌", name: "OK", category: "Hand gestures" },
-    { emoji: "🤝", name: "Handshake", category: "Hand gestures" },
-    { emoji: "✋", name: "Raised Hand", category: "Hand gestures" },
-    { emoji: "👋", name: "Wave", category: "Hand gestures" },
-    { emoji: "🙌", name: "Raising Hands", category: "Hand gestures" },
-    { emoji: "👊", name: "Fist Bump", category: "Hand gestures" },
+    { emoji: "👍", category: "gestures" },
+    { emoji: "👎", category: "gestures" },
+    { emoji: "👏", category: "gestures" },
+    { emoji: "🙏", category: "gestures" },
+    { emoji: "💪", category: "gestures" },
+    { emoji: "✌️", category: "gestures" },
+    { emoji: "🤞", category: "gestures" },
+    { emoji: "🤟", category: "gestures" },
+    { emoji: "🤘", category: "gestures" },
+    { emoji: "👌", category: "gestures" },
+    { emoji: "🤝", category: "gestures" },
+    { emoji: "✋", category: "gestures" },
+    { emoji: "👋", category: "gestures" },
+    { emoji: "🙌", category: "gestures" },
+    { emoji: "👊", category: "gestures" },
 
     // Objects (10 emojis)
-    { emoji: "🔥", name: "Fire", category: "Objects" },
-    { emoji: "🎉", name: "Party", category: "Objects" },
-    { emoji: "💯", name: "Hundred", category: "Objects" },
-    { emoji: "⚡", name: "Lightning", category: "Objects" },
-    { emoji: "⭐", name: "Star", category: "Objects" },
-    { emoji: "✨", name: "Sparkles", category: "Objects" },
-    { emoji: "💥", name: "Boom", category: "Objects" },
-    { emoji: "💫", name: "Dizzy", category: "Objects" },
-    { emoji: "🎊", name: "Confetti", category: "Objects" },
-    { emoji: "🎈", name: "Balloon", category: "Objects" },
+    { emoji: "🔥", category: "objects" },
+    { emoji: "🎉", category: "objects" },
+    { emoji: "💯", category: "objects" },
+    { emoji: "⚡", category: "objects" },
+    { emoji: "⭐", category: "objects" },
+    { emoji: "✨", category: "objects" },
+    { emoji: "💥", category: "objects" },
+    { emoji: "💫", category: "objects" },
+    { emoji: "🎊", category: "objects" },
+    { emoji: "🎈", category: "objects" },
   ];
 
 const ReactionPicker = ({
   pinnedReactions,
   onReactionsChange,
 }: ReactionPickerProps) => {
+  const t = useTranslations("panel.reactions");
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selectedCategory, setSelectedCategory] = useState<"all" | ReactionCategory>("all");
   const [isMounted, setIsMounted] = useState(false);
-  const [anchor, setAnchor] = useState<{ bottom: number; right: number } | null>(null);
+  const [anchor, setAnchor] = useState<{ bottom: number; insetInlineEnd: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -123,21 +129,23 @@ const ReactionPicker = ({
     setIsMounted(true);
   }, []);
 
-  /** Sit the popover just above the trigger and aligned to its right edge, clamped to the viewport. */
+  /** Sit the popover just above the trigger and aligned to its end edge (the left one in Arabic), clamped to the viewport. */
   const updateAnchor = useCallback(() => {
     const trigger = triggerRef.current;
     if (!trigger) return;
 
     const rect = trigger.getBoundingClientRect();
+    const isRtl = document.documentElement.dir === "rtl";
+    const gapToEdge = isRtl ? rect.left : window.innerWidth - rect.right;
     const next = {
       bottom: Math.max(12, window.innerHeight - rect.top + 10),
-      right: Math.max(12, window.innerWidth - rect.right - 4),
+      insetInlineEnd: Math.max(12, gapToEdge - 4),
     };
 
     // Scroll fires far more often than the trigger actually moves — keep the same object when
     // nothing changed so a scrolling chat doesn't re-render the whole grid.
     setAnchor((prev) =>
-      prev && prev.bottom === next.bottom && prev.right === next.right ? prev : next
+      prev && prev.bottom === next.bottom && prev.insetInlineEnd === next.insetInlineEnd ? prev : next
     );
   }, []);
 
@@ -170,13 +178,10 @@ const ReactionPicker = ({
     refs: [triggerRef, panelRef],
   });
 
-  const categories = [
-    "All",
-    ...Array.from(new Set(ALL_REACTIONS.map((r) => r.category))),
-  ];
+  const categories = ["all", "smilies", "gestures", "objects"] as const;
 
   const filteredReactions =
-    selectedCategory === "All"
+    selectedCategory === "all"
       ? ALL_REACTIONS
       : ALL_REACTIONS.filter((r) => r.category === selectedCategory);
 
@@ -185,8 +190,8 @@ const ReactionPicker = ({
       // Unpin
       onReactionsChange(pinnedReactions.filter((e) => e !== emoji));
     } else {
-      // Pin (max 6)
-      if (pinnedReactions.length < 6) {
+      // Pin
+      if (pinnedReactions.length < MAX_PINNED) {
         onReactionsChange([...pinnedReactions, emoji]);
       }
     }
@@ -207,7 +212,7 @@ const ReactionPicker = ({
         }`}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
-        title="Add more reactions"
+        title={t("add")}
       >
         {isOpen ? <LuX size={16} /> : <LuPlus size={16} />}
       </motion.button>
@@ -228,14 +233,14 @@ const ReactionPicker = ({
               minWidth: "280px",
               maxWidth: "calc(100vw - 24px)",
               bottom: anchor.bottom,
-              right: anchor.right,
+              insetInlineEnd: anchor.insetInlineEnd,
             }}
           >
             {/* Header */}
             <div className={`border-b px-3 py-2.5 ${reactionPickerHeaderFooterClass}`}>
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-white font-semibold text-xs">
-                  Pin Reactions ({pinnedReactions.length}/6)
+                  {t("title", { count: pinnedReactions.length, max: MAX_PINNED })}
                 </h3>
                 <button
                   onClick={() => setIsOpen(false)}
@@ -257,7 +262,7 @@ const ReactionPicker = ({
                         : `${appMutedHoverSurfaceClass} text-gray-400`
                     }`}
                   >
-                    {category}
+                    {t(category)}
                   </button>
                 ))}
               </div>
@@ -268,7 +273,7 @@ const ReactionPicker = ({
               <div className="grid grid-cols-6 gap-2">
                 {filteredReactions.map((reaction) => {
                   const pinned = isPinned(reaction.emoji);
-                  const canPin = pinnedReactions.length < 6 || pinned;
+                  const canPin = pinnedReactions.length < MAX_PINNED || pinned;
 
                   return (
                     <motion.button
@@ -284,7 +289,6 @@ const ReactionPicker = ({
                       }`}
                       whileHover={canPin ? { scale: 1.08 } : {}}
                       whileTap={canPin ? { scale: 0.92 } : {}}
-                      title={reaction.name}
                     >
                       {reaction.emoji}
                       {pinned && (
@@ -305,7 +309,7 @@ const ReactionPicker = ({
             {/* Footer */}
             <div className={`border-t px-3 py-2 ${reactionPickerHeaderFooterClass}`}>
               <p className="text-[10px] text-gray-400 text-center">
-                Click to pin/unpin • Max 6 reactions
+                {t("hint", { max: MAX_PINNED })}
               </p>
             </div>
           </motion.div>

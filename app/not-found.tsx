@@ -69,7 +69,7 @@ const NotFound = () => {
                       onClick={handleGoBack}
                       className={`${appEntryActionButtonBaseClass} ${appEntrySecondaryButtonClass} w-full sm:flex-1`}
                     >
-                      <LuArrowLeft className="text-base" />
+                      <LuArrowLeft className="text-base rtl:rotate-180" />
                       <span>{t("goBack")}</span>
                     </button>
                   </div>

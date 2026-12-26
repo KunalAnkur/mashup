@@ -56,7 +56,8 @@
     "clearQueue": "Clear",
     "createRoom": "Create room",
     "creatingRoom": "Creating…",
-    "removeFromQueue": "Remove {title}"
+    "removeFromQueue": "Remove {title}",
+    "live": "LIVE"
   },
   "sidebar": {
     "home": "Home",
@@ -113,7 +114,10 @@
     "or": "or",
     "linkCopied": "Link copied!",
     "copyLink": "Copy Link",
-    "upgradePlan": "Upgrade plan"
+    "upgradePlan": "Upgrade plan",
+    "user": "User",
+    "guest": "Guest",
+    "back": "Go back"
   },
   "panel": {
     "playlist": {
@@ -147,6 +151,7 @@
       "sendMessage": "Send a message...",
       "reply": "Type a reply...",
       "clearAll": "Clear all",
+      "clearAllMessages": "Clear all messages",
       "connecting": "Connecting...",
       "connectingToChat": "Connecting to chat...",
       "joiningChatRoom": "Joining chat room...",
@@ -213,6 +218,9 @@
       "saveChanges": "Save Changes",
       "marketingEmails": "Discounts & news",
       "marketingEmailsDesc": "Special-day discounts, new games, blog posts",
+      "usernameTooShort": "Username must be at least 3 characters long",
+      "usernameTooLong": "Username must be at most 30 characters long",
+      "usernameNoSpaces": "Username cannot contain spaces",
       "tab": "Settings"
     },
     "leaveParty": "Leave Party?",
@@ -227,6 +235,16 @@
       "upgrade": "Upgrade",
       "nudgeTitle": "{minutes} minutes left today",
       "nudgeMessage": "Upgrade now to keep watching without interruption."
+    },
+    "reactions": {
+      "add": "Add more reactions",
+      "title": "Pin Reactions ({count}/{max})",
+      "hint": "Click to pin/unpin • Max {max} reactions",
+      "all": "All",
+      "smilies": "Smilies",
+      "gestures": "Hand gestures",
+      "objects": "Objects",
+      "send": "Send {emoji} reaction"
     },
     "leaveRoom": "Leave the room?",
     "leaveRoomMessage": "You can come back with the same link."
@@ -333,6 +351,22 @@
       "viewerTitle": "Game paused",
       "viewerMessage": "The host has used their {limit} free minutes for today. You can play again as soon as they upgrade, or when the minutes come back."
     },
+    "preparing": {
+      "title": "Preparing your room",
+      "subtitle": "Getting everything ready for your watch party",
+      "initializing": "Initializing"
+    },
+    "player": {
+      "play": "Play",
+      "pause": "Pause",
+      "volume": "Volume",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "hideControls": "Hide controls",
+      "fullscreen": "Fullscreen",
+      "exitFullscreen": "Exit fullscreen",
+      "live": "Live"
+    },
     "bar": {
       "plans": "Plans",
       "chat": "Chat",
@@ -420,6 +454,7 @@
     "loading": "Adding...",
     "addVideoUrl": "Add Video URL",
     "adding": "Adding...",
+    "otherLink": "Other link",
     "linkGuideTitle": "Watch a link together",
     "linkStepCopy": "Copy the link",
     "linkStepPaste": "Paste it here",
@@ -603,8 +638,6 @@
     "alreadySubscribed": "You're already on the {plan} plan.",
     "alreadySubscribedCancelled": "Your {plan} plan is already active and set to end at the close of the current billing period.",
     "checkoutStartFailed": "Unable to start checkout",
-    "checkoutSessionFailed": "Failed to create checkout session",
-    "checkoutUrlMissing": "Missing checkout_url",
     "failedToAddUrl": "Failed to add URL. Please try again.",
     "pleaseEnterUrl": "Please enter a URL",
     "invalidUrl": "Invalid URL. Please enter a supported video URL.",
@@ -612,7 +645,9 @@
     "authenticationFailed": "Authentication failed",
     "failedToSelectFiles": "Failed to select files",
     "reconnected": "Reconnected",
-    "reconnecting": "Reconnecting..."
+    "reconnecting": "Reconnecting...",
+    "callFailed": "Call failed",
+    "callNoDevices": "Could not access camera or microphone."
   },
   "auth": {
     "guestSignIn": {
@@ -683,6 +718,7 @@
       "feature": "Idea",
       "other": "Other"
     },
+    "give": "Give Feedback",
     "windowTitle": "Tell us what you think"
   },
   "marketing": {
@@ -1609,5 +1645,38 @@
     "close": "Close",
     "saved": "Picture updated",
     "failed": "Couldn't save your picture. Please try again."
+  },
+  "checkout": {
+    "backHome": "Back to Home",
+    "success": {
+      "title": "Payment successful",
+      "message": "Your subscription is being activated. If it doesn't show up straight away, refresh your account or check back in a moment.",
+      "processingTitle": "Payment processing",
+      "processingMessage": "We're finalizing your subscription. This may take up to a minute — your new plan will unlock automatically once it's done.",
+      "goToStreaming": "Go to Streaming"
+    },
+    "cancel": {
+      "title": "Checkout cancelled",
+      "message": "Your payment was not completed. You can return and try upgrading again anytime.",
+      "backToPricing": "Back to Pricing"
+    },
+    "failure": {
+      "title": "Payment failed",
+      "message": "Your payment couldn't be completed. No charges were made. You can try again anytime.",
+      "reasons": {
+        "generic": "We couldn't complete your payment, so you have not been charged for this plan. If your bank shows an amount debited, it is a temporary hold and will be returned automatically within 3-5 business days. You can safely try again.",
+        "securityBlock": "Your bank blocked this payment for security reasons.",
+        "declined": "Your bank declined the charge.",
+        "insufficientFunds": "Your card didn't have enough available balance for this charge.",
+        "expiredCard": "Your card has expired.",
+        "incorrectCvc": "The card's security code (CVC) didn't match.",
+        "incorrectNumber": "The card number wasn't recognised.",
+        "cardNotSupported": "Your bank doesn't support this type of payment.",
+        "currencyNotSupported": "Your bank doesn't support payments in this currency.",
+        "onlinePaymentNotAllowed": "Your bank doesn't allow this kind of online payment.",
+        "needsVerification": "Your bank needs to verify this payment before it can go through.",
+        "networkError": "Something went wrong on the payment network."
+      }
+    }
   }
 }

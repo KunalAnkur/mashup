@@ -8,9 +8,11 @@ import {
   appEntryPrimaryButtonClass,
   appEntrySecondaryButtonClass,
 } from "@/components/UI/classTokens";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { trackCheckoutCompleted } from "@/lib/analytics";
 
 export default function SuccessPage() {
+  const t = useTranslations("checkout");
   const router = useRouter();
   const searchParams = useSearchParams();
   const status = (searchParams.get("status") || "").toLowerCase();
@@ -41,12 +43,10 @@ export default function SuccessPage() {
     status === "requires_action" ||
     status === "";
 
-  const title = isProcessing ? "Payment processing" : "Payment successful";
+  const title = isProcessing ? t("success.processingTitle") : t("success.title");
   // Plan-neutral: this page is reached from Couple and Crowd checkouts, so naming a tier
   // here would be wrong for most buyers ("Premium" is a deprecated tier nobody can buy).
-  const message = isProcessing
-    ? "We're finalizing your subscription. This may take up to a minute — your new plan will unlock automatically once it's done."
-    : "Your subscription is being activated. If it doesn't show up straight away, refresh your account or check back in a moment.";
+  const message = isProcessing ? t("success.processingMessage") : t("success.message");
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center p-6">
@@ -58,13 +58,13 @@ export default function SuccessPage() {
             href="/stream"
             className={`${appEntryActionButtonBaseClass} ${appEntryPrimaryButtonClass}`}
           >
-            Go to Streaming
+            {t("success.goToStreaming")}
           </Link>
           <Link
             href="/"
             className={`${appEntryActionButtonBaseClass} ${appEntrySecondaryButtonClass}`}
           >
-            Back to Home
+            {t("backHome")}
           </Link>
         </div>
       </div>

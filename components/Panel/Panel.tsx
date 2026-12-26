@@ -261,7 +261,7 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
             <div className="absolute inset-0 bg-gradient-to-r from-rose-500/20 via-pink-500/20 to-fuchsia-500/20 rounded-full blur-md opacity-50"></div>
             <Image
               src={constants.assets.logo}
-              alt="Logo"
+              alt="Movmash"
               width={26}
               height={26}
               className="relative"

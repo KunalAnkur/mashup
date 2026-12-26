@@ -226,7 +226,7 @@ function BothTimes({ at, me, partner, compact = false }: { at: Date; me: OurSpac
     </div>
   );
   return (
-    <div className={`flex items-center gap-3.5 rounded-[18px] bg-[#1b1620] px-4 ${compact ? "py-3" : "py-3.5"}`}>
+    <div className={`flex items-center gap-3.5 rounded-[18px] bg-[#1b1620] px-4 max-sm:gap-2.5 max-sm:px-3.5 ${compact ? "py-3" : "py-3.5"}`}>
       {side(me, t("you"))}
       <span className="w-px self-stretch bg-white/10" aria-hidden="true" />
       {side(partner, firstName(partner.name))}

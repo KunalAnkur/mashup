@@ -45,38 +45,24 @@ import {
   useUpdatePaymentMethodMutation,
 } from "@/lib/store/api/billingApi";
 import { setSubscription } from "@/lib/store/slices/subscriptionSlice";
-import { useTranslations } from "@/i18n/I18nProvider";
+import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import {
+  formatPlanDate,
   formatPlanPrice,
   getTierDisplayName,
   hasActivePaidSubscription,
 } from "@/utils/subscription";
-import { getApiErrorMessage } from "@/utils/apiError";
 import { SubscriptionStatus } from "@/types/subscriptionTypes";
 import { showError, showSuccess } from "@/utils/toast";
-
-const formatDate = (value?: string | Date | null) => {
-  if (!value) {
-    return null;
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-};
 
 const skeletonBannerClass = `${subPlanBannerClass} ${appPulseSurfaceClass} h-[250px]`;
 
 export default function SubscriptionPage() {
   const dispatch = useDispatch();
   const t = useTranslations("subscription");
+  const tPricing = useTranslations("pricing");
+  const locale = useLocale();
+  const formatDate = (value?: string | Date | null) => formatPlanDate(value, locale);
   const storedSubscription = useSelector(
     (state: RootState) => state.subscription.subscription,
   );
@@ -168,8 +154,8 @@ export default function SubscriptionPage() {
       await refetch();
       showSuccess(t("toast.pendingChangeCancelled"));
     } catch (cancelError: unknown) {
-      const message = getApiErrorMessage(cancelError, t("toast.pendingChangeCancelFailed"));
-      showError(t("toast.cancelFailedTitle"), message);
+      console.error(cancelError);
+      showError(t("toast.cancelFailedTitle"), t("toast.pendingChangeCancelFailed"));
     }
   };
 
@@ -180,8 +166,8 @@ export default function SubscriptionPage() {
       }).unwrap();
       window.location.href = response.data.url;
     } catch (updateError: unknown) {
-      const message = getApiErrorMessage(updateError, t("toast.paymentUpdateFailedDefault"));
-      showError(t("toast.paymentUpdateFailedTitle"), message);
+      console.error(updateError);
+      showError(t("toast.paymentUpdateFailedTitle"), t("toast.paymentUpdateFailedDefault"));
     }
   };
 
@@ -197,8 +183,8 @@ export default function SubscriptionPage() {
       dispatch(setSubscription(response.data));
       showSuccess(t("toast.reactivateSuccess"));
     } catch (reactivateError: unknown) {
-      const message = getApiErrorMessage(reactivateError, t("toast.reactivateFailedDefault"));
-      showError(t("toast.reactivateFailedTitle"), message);
+      console.error(reactivateError);
+      showError(t("toast.reactivateFailedTitle"), t("toast.reactivateFailedDefault"));
     }
   };
 
@@ -238,7 +224,11 @@ export default function SubscriptionPage() {
                         <span className={subPlanPriceClass}>
                           {formatPlanPrice(displayPrice.amount, displayPrice.currency)}
                         </span>
-                        <span className={subPlanCadenceClass}>/{plan.billing_cycle}</span>
+                        {plan.billing_cycle !== "lifetime" ? (
+                          <span className={subPlanCadenceClass}>
+                            {tPricing(plan.billing_cycle === "yearly" ? "perYear" : "perMonth")}
+                          </span>
+                        ) : null}
                       </div>
 
                       <div className={subPlanPerksRowClass}>
@@ -316,12 +306,12 @@ export default function SubscriptionPage() {
                                 ? t("openingPaymentUpdate")
                                 : t("updatePaymentMethod")}
                             </span>
-                            <LuArrowRight className="text-[13px]" />
+                            <LuArrowRight className="text-[13px] rtl:rotate-180" />
                           </button>
                         ) : (
                           <Link href="/pricing" className={subPlanPrimaryActionClass}>
                             <span>{t("viewPlans")}</span>
-                            <LuArrowRight className="text-[13px]" />
+                            <LuArrowRight className="text-[13px] rtl:rotate-180" />
                           </Link>
                         )}
 

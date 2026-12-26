@@ -48,6 +48,8 @@ const LoginDropdown = ({ onClose, id, ariaLabel, panelClassName, compact = false
   const [isGuestProcessing, setIsGuestProcessing] = useState(false);
   const tToast = useTranslations("toast");
   const tCommon = useTranslations("common");
+  const tHome = useTranslations("home");
+  const tLogin = useTranslations("auth.login");
 
   const googleLogin = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
@@ -102,25 +104,13 @@ const LoginDropdown = ({ onClose, id, ariaLabel, panelClassName, compact = false
       if (onClose) onClose();
     } catch (error) {
       console.error("Guest signup failed:", error);
-      const errorMessage =
-        error && typeof error === "object"
-          ? "data" in error &&
-            error.data &&
-            typeof error.data === "object" &&
-            "message" in error.data &&
-            typeof error.data.message === "string"
-            ? error.data.message
-            : "message" in error && typeof error.message === "string"
-              ? error.message
-              : tToast("unableToContinueAsGuest")
-          : tToast("unableToContinueAsGuest");
-      showError(tToast("guestSignupFailed"), errorMessage);
+      showError(tToast("guestSignupFailed"), tToast("unableToContinueAsGuest"));
     } finally {
       setIsGuestProcessing(false);
     }
   };
 
-  const panelAriaLabel = ariaLabel ?? tCommon("login");
+  const panelAriaLabel = ariaLabel ?? tHome("login");
 
   const actionItems = [
     {
@@ -175,15 +165,15 @@ const LoginDropdown = ({ onClose, id, ariaLabel, panelClassName, compact = false
       ))}
       <div className="px-3 pb-3 pt-2">
         <p className="text-center text-[9px] leading-relaxed text-white/45">
-          By continuing you agree to our{" "}
+          {tLogin("agreementPrefix")}{" "}
           <a href="https://movmash.com/terms" target="_blank" rel="noopener noreferrer" className="underline hover:text-white/50 transition-colors">
-            Terms
+            {tLogin("termsOfService")}
           </a>{" "}
-          &{" "}
+          {tLogin("and")}{" "}
           <a href="https://movmash.com/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-white/50 transition-colors">
-            Privacy Policy
+            {tLogin("privacyPolicy")}
           </a>
-          .
+          {tLogin("agreementSuffix")}
         </p>
       </div>
     </DropdownPanel>

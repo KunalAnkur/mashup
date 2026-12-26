@@ -56,7 +56,8 @@
     "clearQueue": "Limpiar",
     "createRoom": "Crear sala",
     "creatingRoom": "Creando…",
-    "removeFromQueue": "Quitar {title}"
+    "removeFromQueue": "Quitar {title}",
+    "live": "EN VIVO"
   },
   "sidebar": {
     "home": "Inicio",
@@ -113,7 +114,10 @@
     "or": "o",
     "linkCopied": "¡Enlace copiado!",
     "copyLink": "Copiar enlace",
-    "upgradePlan": "Mejorar plan"
+    "upgradePlan": "Mejorar plan",
+    "user": "Usuario",
+    "guest": "Invitado",
+    "back": "Volver"
   },
   "panel": {
     "playlist": {
@@ -147,6 +151,7 @@
       "sendMessage": "Envía un mensaje...",
       "reply": "Escribe una respuesta...",
       "clearAll": "Borrar todo",
+      "clearAllMessages": "Borrar todos los mensajes",
       "connecting": "Conectando...",
       "connectingToChat": "Conectando al chat...",
       "joiningChatRoom": "Uniéndose a la sala de chat...",
@@ -213,6 +218,9 @@
       "saveChanges": "Guardar Cambios",
       "marketingEmails": "Descuentos y novedades",
       "marketingEmailsDesc": "Descuentos en fechas especiales, juegos nuevos, artículos del blog",
+      "usernameTooShort": "El nombre de usuario debe tener al menos 3 caracteres",
+      "usernameTooLong": "El nombre de usuario puede tener 30 caracteres como máximo",
+      "usernameNoSpaces": "El nombre de usuario no puede contener espacios",
       "tab": "Ajustes"
     },
     "leaveParty": "¿Dejar la Fiesta?",
@@ -227,6 +235,16 @@
       "upgrade": "Actualizar",
       "nudgeTitle": "Quedan {minutes} minutos hoy",
       "nudgeMessage": "Actualiza ahora para seguir viendo sin interrupciones."
+    },
+    "reactions": {
+      "add": "Agregar más reacciones",
+      "title": "Fijar reacciones ({count}/{max})",
+      "hint": "Haz clic para fijar o quitar • Máximo {max} reacciones",
+      "all": "Todas",
+      "smilies": "Caritas",
+      "gestures": "Gestos",
+      "objects": "Objetos",
+      "send": "Enviar reacción {emoji}"
     },
     "leaveRoom": "¿Salir de la sala?",
     "leaveRoomMessage": "Puedes volver con el mismo enlace."
@@ -333,6 +351,22 @@
       "viewerTitle": "Partida en pausa",
       "viewerMessage": "El anfitrión ha usado sus {limit} minutos gratis de hoy. Podréis volver a jugar en cuanto mejore su plan, o cuando vuelvan los minutos."
     },
+    "preparing": {
+      "title": "Preparando tu sala",
+      "subtitle": "Estamos dejando todo listo para tu fiesta de visualización",
+      "initializing": "Iniciando"
+    },
+    "player": {
+      "play": "Reproducir",
+      "pause": "Pausar",
+      "volume": "Volumen",
+      "mute": "Silenciar",
+      "unmute": "Activar sonido",
+      "hideControls": "Ocultar controles",
+      "fullscreen": "Pantalla completa",
+      "exitFullscreen": "Salir de pantalla completa",
+      "live": "En vivo"
+    },
     "bar": {
       "plans": "Planes",
       "chat": "Chat",
@@ -420,6 +454,7 @@
     "loading": "Agregando...",
     "addVideoUrl": "Agregar URL de Video",
     "adding": "Agregando...",
+    "otherLink": "Otro enlace",
     "linkGuideTitle": "Vean un enlace juntos",
     "linkStepCopy": "Copia el enlace",
     "linkStepPaste": "Pégalo aquí",
@@ -604,8 +639,6 @@
     "alreadySubscribed": "Ya tienes el plan {plan}.",
     "alreadySubscribedCancelled": "Tu plan {plan} sigue activo y terminará al final del periodo de facturación actual.",
     "checkoutStartFailed": "No se pudo iniciar el pago",
-    "checkoutSessionFailed": "No se pudo crear la sesión de pago",
-    "checkoutUrlMissing": "Falta la URL de pago",
     "failedToAddUrl": "Error al agregar URL. Por favor, inténtalo de nuevo.",
     "pleaseEnterUrl": "Por favor, ingresa una URL",
     "invalidUrl": "URL inválida. Por favor, ingresa una URL de video soportada.",
@@ -613,7 +646,9 @@
     "authenticationFailed": "Error de autenticación",
     "failedToSelectFiles": "Error al seleccionar archivos",
     "reconnected": "Reconectado",
-    "reconnecting": "Reconectando..."
+    "reconnecting": "Reconectando...",
+    "callFailed": "La llamada falló",
+    "callNoDevices": "No se pudo acceder a la cámara ni al micrófono."
   },
   "auth": {
     "guestSignIn": {
@@ -684,6 +719,7 @@
       "feature": "Idea",
       "other": "Otro"
     },
+    "give": "Enviar comentarios",
     "windowTitle": "Cuéntanos qué piensas"
   },
   "marketing": {
@@ -1622,5 +1658,38 @@
     "close": "Cerrar",
     "saved": "Imagen actualizada",
     "failed": "No se pudo guardar tu imagen. Inténtalo de nuevo."
+  },
+  "checkout": {
+    "backHome": "Volver al inicio",
+    "success": {
+      "title": "Pago realizado",
+      "message": "Estamos activando tu suscripción. Si no aparece enseguida, actualiza la página o vuelve en un momento.",
+      "processingTitle": "Procesando el pago",
+      "processingMessage": "Estamos terminando de activar tu suscripción. Puede tardar hasta un minuto; tu nuevo plan se activará solo cuando esté listo.",
+      "goToStreaming": "Ir a transmitir"
+    },
+    "cancel": {
+      "title": "Pago cancelado",
+      "message": "Tu pago no se completó. Puedes volver e intentar mejorar tu plan cuando quieras.",
+      "backToPricing": "Volver a precios"
+    },
+    "failure": {
+      "title": "El pago falló",
+      "message": "No se pudo completar tu pago y no se te cobró nada. Puedes intentarlo de nuevo cuando quieras.",
+      "reasons": {
+        "generic": "No pudimos completar tu pago, así que no se te ha cobrado este plan. Si tu banco muestra un cargo, es una retención temporal que se devolverá automáticamente en 3-5 días hábiles. Puedes volver a intentarlo con tranquilidad.",
+        "securityBlock": "Tu banco bloqueó este pago por motivos de seguridad.",
+        "declined": "Tu banco rechazó el cobro.",
+        "insufficientFunds": "Tu tarjeta no tenía saldo suficiente para este cobro.",
+        "expiredCard": "Tu tarjeta ha caducado.",
+        "incorrectCvc": "El código de seguridad (CVC) de la tarjeta no coincide.",
+        "incorrectNumber": "No se reconoció el número de la tarjeta.",
+        "cardNotSupported": "Tu banco no admite este tipo de pago.",
+        "currencyNotSupported": "Tu banco no admite pagos en esta moneda.",
+        "onlinePaymentNotAllowed": "Tu banco no permite este tipo de pago en línea.",
+        "needsVerification": "Tu banco debe verificar este pago antes de aprobarlo.",
+        "networkError": "Algo falló en la red de pagos."
+      }
+    }
   }
 }

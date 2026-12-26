@@ -102,7 +102,7 @@ const JoinRoomCard = () => {
             {isJoining ? (
               <ImSpinner2 className="animate-spin text-[14px]" />
             ) : (
-              <LuArrowRight className="text-[15px]" />
+              <LuArrowRight className="text-[15px] rtl:rotate-180" />
             )}
           </button>
         </div>

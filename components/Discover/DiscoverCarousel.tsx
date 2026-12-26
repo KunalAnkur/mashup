@@ -212,7 +212,7 @@ export function DiscoverCarousel({ slides }: { slides: DiscoverSlide[] }) {
                       ) : isGame ? (
                         <LuPlay className="text-[13px]" />
                       ) : (
-                        <LuArrowRight className="text-[13px]" />
+                        <LuArrowRight className="text-[13px] rtl:rotate-180" />
                       )}
                       {opening
                         ? t("starting")

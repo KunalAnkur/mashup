@@ -7,7 +7,7 @@ import {
 import { useId, useRef, useState } from "react";
 import { locales, languageNames, isRtlLocale, type Locale } from "@/i18n/config";
 import { FaChevronDown, FaCheck } from "react-icons/fa";
-import { useLocale } from "@/i18n/I18nProvider";
+import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import {
   DropdownActionRow,
   DropdownPanel,
@@ -22,6 +22,7 @@ const languageSelectorMenuClass =
 const LanguageSelector = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isChanging, setIsChanging] = useState(false);
+  const t = useTranslations("language");
   const currentLocale = useLocale();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownMenuId = useId();
@@ -67,7 +68,7 @@ const LanguageSelector = () => {
         disabled={isChanging}
         className={`${languageSelectorTriggerClass}
           ${isChanging ? "opacity-50 cursor-wait" : ""}`}
-        aria-label="Select language"
+        aria-label={t("select")}
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-controls={dropdownMenuId}
@@ -83,7 +84,7 @@ const LanguageSelector = () => {
         <DropdownPanel
           id={dropdownMenuId}
           role="menu"
-          aria-label="Language selector"
+          aria-label={t("select")}
           className={`w-40 md:w-44 ${languageSelectorMenuClass}`}
         >
           {locales.map((loc) => {

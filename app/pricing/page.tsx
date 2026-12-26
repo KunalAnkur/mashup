@@ -401,7 +401,7 @@ export default function PricingPage() {
                           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/10" />
 
                           <span
-                            className={`${pricingIconWrapClassName} ${plan.iconClassName} absolute right-5 top-5 sm:right-6 sm:top-6`}
+                            className={`${pricingIconWrapClassName} ${plan.iconClassName} absolute end-5 top-5 sm:end-6 sm:top-6`}
                           >
                             <Icon className="h-[18px] w-[18px]" />
                           </span>
@@ -479,7 +479,7 @@ export default function PricingPage() {
                                 className={`${appEntryActionButtonBaseClass} ${appEntrySecondaryButtonClass} ${pricingCtaClassName}`}
                               >
                                 <span>{t("fixPaymentLabel")}</span>
-                                <LuArrowRight className="text-base" />
+                                <LuArrowRight className="text-base rtl:rotate-180" />
                               </Link>
                             ) : isOnPaidPlan && !plan.isPaid ? (
                               // Moving to Free isn't a Dodo plan change (Free has no Dodo
@@ -490,7 +490,7 @@ export default function PricingPage() {
                                 className={`${appEntryActionButtonBaseClass} ${appEntrySecondaryButtonClass} ${pricingCtaClassName}`}
                               >
                                 <span>{t("downgradeToFreeLabel")}</span>
-                                <LuArrowRight className="text-base" />
+                                <LuArrowRight className="text-base rtl:rotate-180" />
                               </Link>
                             ) : isOnPaidPlan ? (
                               <button
@@ -499,7 +499,7 @@ export default function PricingPage() {
                                 className={`${appEntryActionButtonBaseClass} ${appEntrySecondaryButtonClass} ${pricingCtaClassName}`}
                               >
                                 <span>{t("switchPlanLabel")}</span>
-                                <LuArrowRight className="text-base" />
+                                <LuArrowRight className="text-base rtl:rotate-180" />
                               </button>
                             ) : plan.isPaid ? (
                               <StartPremiumCheckoutButton
@@ -519,7 +519,7 @@ export default function PricingPage() {
                                 className={`${appEntryActionButtonBaseClass} ${appEntrySecondaryButtonClass} ${pricingCtaClassName}`}
                               >
                                 <span>{plan.ctaLabel}</span>
-                                <LuArrowRight className="text-base" />
+                                <LuArrowRight className="text-base rtl:rotate-180" />
                               </Link>
                             )}
                           </div>

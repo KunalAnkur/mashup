@@ -1,20 +1,5 @@
-export function getApiErrorMessage(error: unknown, fallback: string): string {
-  if (typeof error !== "object" || error === null) {
-    return fallback;
-  }
-
-  const maybeError = error as {
-    data?: { message?: unknown };
-    message?: unknown;
-  };
-
-  if (typeof maybeError.data?.message === "string") {
-    return maybeError.data.message;
-  }
-
-  if (typeof maybeError.message === "string") {
-    return maybeError.message;
-  }
-
-  return fallback;
+/** guardian says this only in words, in English; the reader gets our own translated line. */
+export function isUsernameTaken(error: unknown): boolean {
+  const message = (error as { data?: { message?: unknown } } | null)?.data?.message;
+  return typeof message === "string" && message.toLowerCase().includes("already exists");
 }

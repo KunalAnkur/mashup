@@ -69,10 +69,9 @@ export default function GuestSignInModal({
       showSuccess(tAuth("connected"));
       onClose();
       await onAuthenticated?.(response.data.token);
-    } catch (error: any) {
-      const message =
-        error?.data?.message || error?.message || tAuth("failedBody");
-      showError(tAuth("failedTitle"), message);
+    } catch (error) {
+      console.error("Google sign-in failed:", error);
+      showError(tAuth("failedTitle"), tAuth("failedBody"));
     } finally {
       setIsAuthenticating(false);
     }

@@ -2,8 +2,11 @@
 
 import Image from "next/image";
 import * as constants from "@/constants";
+import { useTranslations } from "@/i18n/I18nProvider";
 
 const RoomPreparingSplash = () => {
+  const t = useTranslations("room");
+
   return (
     <div className="relative flex h-screen w-full items-center justify-center overflow-hidden bg-transparent">
 
@@ -103,7 +106,7 @@ const RoomPreparingSplash = () => {
           <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#0d0e18] ring-1 ring-white/10">
             <Image
               src={constants.assets.logo192}
-              alt="Movmash logo"
+              alt="Movmash"
               width={36}
               height={36}
               className="h-9 w-9 object-contain"
@@ -136,10 +139,10 @@ const RoomPreparingSplash = () => {
 
         {/* Text */}
         <h1 className="text-[1.6rem] font-semibold tracking-tight text-white [font-family:var(--parkinsans)]">
-          Preparing your room
+          {t("preparing.title")}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-white/50">
-          Getting everything ready for your watch party
+          {t("preparing.subtitle")}
         </p>
 
         {/* Loading bar — segmented heartbeat style */}
@@ -173,10 +176,10 @@ const RoomPreparingSplash = () => {
 
           {/* Status label */}
           <div className="flex items-center justify-between px-0.5">
-            <span className="text-[10px] tracking-widest uppercase text-white/25">Initializing</span>
+            <span className="text-[10px] tracking-widest uppercase text-white/25">{t("preparing.initializing")}</span>
             <div className="flex items-center gap-1">
               <span className="h-1 w-1 rounded-full bg-rose-500" style={{ animation: "pulse 1s ease-in-out infinite" }} />
-              <span className="text-[10px] tracking-widest uppercase text-white/25">Live</span>
+              <span className="text-[10px] tracking-widest uppercase text-white/25">{t("player.live")}</span>
             </div>
           </div>
         </div>

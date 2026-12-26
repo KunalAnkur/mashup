@@ -193,7 +193,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
                         </div>
                     ): 
                         <div className="rounded-xl bg-black/45 px-2.5 h-[30px] flex items-center text-[12px] font-medium text-white/90 backdrop-blur-sm">
-                        <span className="tabular-nums text-white/70">Live</span>
+                        <span className="tabular-nums text-white/70">{tRoom("player.live")}</span>
                     </div>}
                     {/* AFFILIATE GIFT (disabled) — the store button that opened ProductBottomSheet. */}
                     {/* {showStore && <button onClick={() => onOpenStore?.()} className="z-50 cursor-pointer flex gap-2 items-center absolute left-1/2 -translate-x-1/2  rounded-full bg-black/30 p-2 text-[12px] font-medium text-white/90 backdrop-blur-sm">
@@ -216,8 +216,8 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
                         type="button"
                         onClick={onHiddingFullControls}
                         onPointerDown={handleFullscreenPointerDown}
-                        title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
-                        aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+                        title={tRoom("player.hideControls")}
+                        aria-label={tRoom("player.hideControls")}
                         className="flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white/90 backdrop-blur-sm transition-transform active:scale-95"
                     >
                         <MdPlayDisabled />
@@ -227,8 +227,8 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
                             type="button"
                             onClick={handleFullscreenClick}
                             onPointerDown={handleFullscreenPointerDown}
-                            title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
-                            aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+                            title={tRoom(fullscreen ? "player.exitFullscreen" : "player.fullscreen")}
+                            aria-label={tRoom(fullscreen ? "player.exitFullscreen" : "player.fullscreen")}
                             className="flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white/90 backdrop-blur-sm transition-transform active:scale-95"
                         >
                                 {fullscreen ? (

@@ -12,6 +12,7 @@ import {
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { LuX } from "react-icons/lu";
+import { useTranslations } from "@/i18n/I18nProvider";
 import {
   dangerModalIconWrapClass,
   movmashModalGradientStopsClass,
@@ -48,7 +49,7 @@ const modalCloseButtonBaseClass =
   "appearance-none border-0 p-2 rounded-xl bg-transparent text-white/40 outline-none ring-0 transition-colors duration-200 hover:bg-transparent hover:text-white focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0";
 const modalSubtleCloseButtonClass = "text-white/45 hover:text-white/82";
 const modalCornerCloseButtonClass =
-  "absolute right-2.5 top-2.5 z-10 h-8 w-8 p-1.5 md:right-3 md:top-3";
+  "absolute end-2.5 top-2.5 z-10 h-8 w-8 p-1.5 md:end-3 md:top-3";
 const modalHeaderBaseClass = "relative flex items-center justify-between gap-3 px-6 pt-6 pb-2";
 const modalHeaderTitleClass = "text-lg font-bold text-white font-parkinsans";
 const modalHeaderSubtitleClass =
@@ -113,18 +114,22 @@ interface ModalCloseButtonProps
 const ModalCloseButton = ({
   className = "",
   icon = <LuX size={20} />,
-  label = "Close modal",
+  label,
   ...props
-}: ModalCloseButtonProps) => (
-  <button
-    type="button"
-    aria-label={label}
-    className={[modalCloseButtonBaseClass, className].filter(Boolean).join(" ")}
-    {...props}
-  >
-    {icon}
-  </button>
-);
+}: ModalCloseButtonProps) => {
+  const tCommon = useTranslations("common");
+
+  return (
+    <button
+      type="button"
+      aria-label={label ?? tCommon("close")}
+      className={[modalCloseButtonBaseClass, className].filter(Boolean).join(" ")}
+      {...props}
+    >
+      {icon}
+    </button>
+  );
+};
 
 interface ModalIconActionButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "aria-label"> {
