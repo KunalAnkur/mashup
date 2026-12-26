@@ -15,10 +15,11 @@ interface CallTileProps {
   isInCall?: boolean;
   size?: "sm" | "md";
   avatarUrl?: string;
+  /** Fill the parent: the faces on a phone. */
   fill?: boolean;
   /** Fill the parent's height on mobile, revert to a 16:9 box at md+. */
   responsiveFill?: boolean;
-  /** The computer room: the biggest 16:9 picture its place can hold, and this short name on a pill. */
+  /** In the room: the biggest 16:9 picture its place can hold, and this short name on a pill. */
   roomName?: string;
   /** In the room on a computer: who this is, so the face can glide to its next place (RoomMotion). */
   motionKey?: string;
@@ -168,7 +169,7 @@ export default function CallTile({
       )}
 
       {!showVideo && !children && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-2">
+        <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2 px-2`}>
           <div
             className={`${avatarSize} flex items-center justify-center overflow-hidden rounded-full font-semibold text-white shadow-lg ring-2 ring-white/10 ${
               avatarUrl ? "" : `bg-gradient-to-br ${gradientFor(username)}`
@@ -188,6 +189,7 @@ export default function CallTile({
             {isInCall && isMuted && (
               <LuMicOff size={11} className="shrink-0 text-red-400/90" />
             )}
+            {!isMuted && stream && <VoiceWave streams={[stream]} bars={4} className="h-3 w-[18px] shrink-0 text-emerald-300" />}
             {isInCall && isCameraOff && (
               <LuVideoOff size={11} className="shrink-0 text-white/40" />
             )}
@@ -226,8 +228,10 @@ export default function CallTile({
       {showVideo && !roomName && (
         <div className="pointer-events-none absolute inset-x-1.5 bottom-1.5 z-10 flex">
           <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-black/45 px-1.5 py-[3px] text-[10px] font-medium leading-none text-white/95 backdrop-blur-sm">
-            {isMuted && (
+            {isMuted ? (
               <LuMicOff size={9} className="shrink-0 text-red-400" />
+            ) : (
+              stream && <VoiceWave streams={[stream]} bars={4} className="h-2.5 w-[15px] shrink-0 text-emerald-300" />
             )}
             <span className="truncate">{label}</span>
           </span>

@@ -14,7 +14,7 @@ const FADE_MS = 1400;
 const washClass = "absolute inset-0 h-full w-full [filter:saturate(1.2)]";
 
 /**
- * The film's own colours behind the whole room (computers only).
+ * The film's own colours behind the whole room (computers, and a game on a phone).
  *
  * Every FADE_MS the playing <video> is drawn very small on the hidden one of two canvases, which
  * then fades in (or out) over the other. The browser does the fading, so the colours never jump,
@@ -33,6 +33,9 @@ export default function RoomBackdrop({ stageRef, active }: { stageRef: RefObject
   const { locale } = useI18n();
   const content = useSelector((state: RootState) => state.room.playlist.find((item) => item.selected) ?? null);
 
+  // A phone's film fills its width and leaves nothing to colour; a game leaves plenty.
+  const shown = desktop || content?.type === "activity";
+
   let cover: string | null = null;
   if (content?.type === "activity") {
     const entry = getCatalogEntry(content.link, { locale });
@@ -44,7 +47,7 @@ export default function RoomBackdrop({ stageRef, active }: { stageRef: RefObject
   useEffect(() => {
     const lower = lowerRef.current;
     const upper = upperRef.current;
-    if (!lower || !upper || !desktop || !active) return;
+    if (!lower || !upper || !shown || !active) return;
 
     const small = document.createElement("canvas");
     small.width = 16;
@@ -98,12 +101,12 @@ export default function RoomBackdrop({ stageRef, active }: { stageRef: RefObject
       clearInterval(timer);
       if (image) image.onload = null;
     };
-  }, [stageRef, cover, desktop, active, content?.id]);
+  }, [stageRef, cover, shown, active, content?.id]);
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 hidden overflow-hidden bg-primaryDark md:block [:fullscreen_&]:hidden"
+      className={`pointer-events-none absolute inset-0 overflow-hidden bg-primaryDark [:fullscreen_&]:hidden ${shown ? "" : "hidden"}`}
     >
       <div className={`absolute -inset-[12%] transition-opacity duration-700 motion-safe:animate-[roomDrift_26s_ease-in-out_infinite_alternate] ${active ? "opacity-100" : "opacity-0"}`}>
         <canvas ref={lowerRef} width={64} height={36} className={washClass} />

@@ -13,26 +13,10 @@ import {
   roomEmptyPrimaryButtonClass,
   roomEmptySecondaryButtonClass,
 } from "@/components/UI/classTokens";
+import { wantFilm } from "./filmMoments";
 import { RoomEmptyScreen } from "./RoomEmptyScreen";
-import { useIsDesktopRoom } from "./useIsDesktopRoom";
 
-// A film change always loads paused, and in file rooms it brings a new Player, so "Play next" and
-// "Play now" (RoomContentModal) leave their wish here. It lapses, so a film that never loads cannot start a later one.
-const PLAY_NEXT_MS = 20000;
-let playNextUntil = 0;
-
-export function wantPlayNext() {
-  playNextUntil = Date.now() + PLAY_NEXT_MS;
-}
-
-/** True once, for the first film that is ready after "Play next". */
-export function takePlayNext() {
-  const wanted = Date.now() < playNextUntil;
-  playNextUntil = 0;
-  return wanted;
-}
-
-/** "One more?" for the host on a computer. Under the player's controls, so those keep working. */
+/** "One more?" for the host. Under the player's controls, so those keep working. */
 function FilmEndScreen({ onAgain }: { onAgain: () => void }) {
   const t = useTranslations("room.goodbye");
   const dispatch = useDispatch();
@@ -52,7 +36,7 @@ function FilmEndScreen({ onAgain }: { onAgain: () => void }) {
         <div className={roomEmptyButtonRowClass}>
           {next && (
             <button type="button" onClick={() => {
-                wantPlayNext();
+                wantFilm({ play: true });
                 selectContent(next.id);
               }} className={roomEmptyPrimaryButtonClass}>
               <LuPlay size={18} className="fill-current" aria-hidden="true" />
@@ -73,8 +57,7 @@ function FilmEndScreen({ onAgain }: { onAgain: () => void }) {
   );
 }
 
-/** For Player's `endScreen`: undefined for guests and phones, where the end stays as it was. */
+/** For Player's `endScreen`: undefined for guests, where the end stays as it was. */
 export function useFilmEndScreen(isHost: boolean) {
-  const desktop = useIsDesktopRoom();
-  return desktop && isHost ? (again: () => void) => <FilmEndScreen onAgain={again} /> : undefined;
+  return isHost ? (again: () => void) => <FilmEndScreen onAgain={again} /> : undefined;
 }

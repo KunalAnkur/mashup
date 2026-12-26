@@ -4,13 +4,14 @@ import { RootState } from "@/lib/store";
 import { ContentSelection, PlaylistCard } from "./PlaylistTab/";
 import { useEffect, useState } from "react";
 import { Playlist } from "@/types/storeTypes";
-import { LuLock } from "react-icons/lu";
+import { LuLayoutGrid, LuLock } from "react-icons/lu";
 import { useUpdateRoomByRoomIdMutation } from "@/lib/store/api/roomApi";
-import { updateRoomInfo } from "@/lib/store/slices/roomSlice";
+import { setContentModal, updateRoomInfo } from "@/lib/store/slices/roomSlice";
 import { useRoomContext } from "@/context/RoomContext";
 import { useMediaStreamContext } from "@/context/MediaStreamContext";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { usePlaylistActions } from "@/hooks/usePlaylistActions";
+import { panelPlaylistChangeClass, panelRoomActionsAddIconClass } from "@/components/UI/classTokens";
 import {
     panelEmptyMessageTextClass,
     panelMetaLabelClass,
@@ -32,6 +33,7 @@ const PlaylistTab = () => {
     const { handleStopScreenSharing } = useMediaStreamContext();
     const isHost = roomState.host;
     const t = useTranslations("panel.playlist");
+    const tRoom = useTranslations("room");
     useEffect(() => {
         setPlaylist(playlistState);
     }, [playlistState]);
@@ -97,10 +99,16 @@ const PlaylistTab = () => {
             )}
 
             <div className={playlistHeaderSectionClass}>
-                <div className="flex px-1">
-                    <span className={panelMetaLabelClass}>
-                        {t("title")} · {playlist.length} {playlist.length === 1 ? t("item") : t("items")}
+                <div className="flex items-center justify-between gap-2 px-1">
+                    <span className={`min-w-0 truncate ${panelMetaLabelClass}`}>
+                        {t("tab")} · {playlist.length} {playlist.length === 1 ? t("item") : t("items")}
                     </span>
+                    {isHost && (
+                        <button type="button" onClick={() => dispatch(setContentModal({ open: true }))} className={panelPlaylistChangeClass}>
+                            <LuLayoutGrid size={14} className={panelRoomActionsAddIconClass} aria-hidden="true" />
+                            {tRoom("addContentLabel")}
+                        </button>
+                    )}
                 </div>
                 {!isHost && (
                     <div className="flex items-center justify-end gap-1 px-1 text-[10px] text-white/[0.34]">

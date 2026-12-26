@@ -323,9 +323,7 @@
       "getCouple": "Obtener Couple"
     },
     "reconnectingBanner": "Reconectando...",
-    "connectionLostReload": "No se pudo reconectar. Actualiza la página.",
     "closePanel": "Ocultar chat",
-    "addContent": "Cambiar",
     "addContentLabel": "Cambiar contenido",
     "playLimit": {
       "title": "Se acabaron tus minutos gratis de hoy",
@@ -372,7 +370,6 @@
       "left": "El anfitrión salió de la sala.",
       "leftBy": "{name} salió de la sala.",
       "leftHint": "¿Quieres ver algo más con amigos?",
-      "ended": "Sesión terminada",
       "newRoom": "Crear otra sala",
       "backTitle": "Tu película",
       "backAccent": "sigue aquí."
@@ -395,7 +392,19 @@
       "fullBody": "No quedan sitios. Pide al anfitrión que haga hueco e inténtalo de nuevo.",
       "stillFull": "Sigue llena. Espera un momento e inténtalo de nuevo.",
       "tryAgain": "Intentar de nuevo",
-      "ownRoom": "Crear tu propia sala"
+      "ownRoom": "Crear tu propia sala",
+      "leftTitle": "{name} se ha",
+      "leftAccent": "ido.",
+      "leftBody": "Pausamos en {time} para que nadie se pierda nada.",
+      "keepWatching": "Seguir viendo",
+      "sendLink": "Enviar el enlace",
+      "back": "{name} ha vuelto",
+      "backBody": "Dale a reproducir cuando quieras",
+      "nowOn": "Ahora: {name}",
+      "backTo": "Volver a {name}",
+      "closedTitle": "Esta sala está",
+      "closedAccent": "cerrada.",
+      "closedBody": "Se cerró o el enlace es antiguo. Pide un enlace nuevo o crea tu propia sala."
     },
     "inviteTitle": "Tu sala está lista",
     "inviteText": "Envía el enlace a tu persona favorita."
@@ -904,7 +913,9 @@
       "loadingBoard": "Cargando el tablero...",
       "playAgain": "Jugar de nuevo",
       "exitGame": "Salir del juego",
-      "openPanel": "Chat"
+      "openingGame": "Abriendo {game}",
+      "cantOpen": "{game} no se puede abrir ahora",
+      "cantOpenHint": "Inténtalo de nuevo en un momento."
     },
     "roomPickerTitle": "Elige un juego",
     "roomPickerSubtitle": "Todos en la sala juegan juntos. Tu lista se conserva.",

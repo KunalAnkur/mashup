@@ -10,7 +10,8 @@ import { roomWindowArt } from "@/constants/assets";
 import { ourSpaceEnabled } from "@/constants/common";
 import { useRoomContext } from "@/context/RoomContext";
 import { useTranslations } from "@/i18n/I18nProvider";
-import { trackOurSpace, trackRoomLinkCopied } from "@/lib/analytics";
+import { trackOurSpace } from "@/lib/analytics";
+import { useCopyRoomLink } from "./useCopyRoomLink";
 import { showError } from "@/utils/toast";
 import { PictureModal } from "@/components/UI/PictureModal";
 import { pictureModalPrimaryButtonClass, pictureModalSecondaryButtonClass } from "@/components/UI/classTokens";
@@ -21,14 +22,14 @@ import { CoupleLeaveWindow, nightForLeaveWindow, useRoomCouple } from "@/compone
  * the top bar on a computer. Whoever uses it renders `leaveDialog` once.
  */
 export function useRoomHeaderActions() {
-  const { leaveRoom, roomId } = useRoomContext();
+  const { leaveRoom } = useRoomContext();
   const router = useRouter();
   const dispatch = useDispatch();
   const auth = useSelector((state: RootState) => state.auth);
   const tToast = useTranslations("toast");
   const tPanel = useTranslations("panel");
 
-  const [copied, setCopied] = useState(false);
+  const { copied, copyLink } = useCopyRoomLink();
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
 
   // Linked couples leave the room for Our space; everyone else for Explore.
@@ -41,14 +42,6 @@ export function useRoomHeaderActions() {
   const couple = useRoomCouple();
   const [closingNight, setClosingNight] = useState<RoomNight | null>(null);
   const leaveNight = closingNight ? (couple.night?.id === closingNight.id ? couple.night : closingNight) : null;
-
-  const copyLink = () => {
-    if (!roomId) return;
-    navigator.clipboard.writeText(`${window.location.origin}/room/${roomId}`);
-    setCopied(true);
-    trackRoomLinkCopied(roomId);
-    setTimeout(() => setCopied(false), 1500);
-  };
 
   const openPlans = () => router.push("/subscription");
 

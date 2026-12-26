@@ -1,6 +1,5 @@
 "use client";
 
-import { isDesktopRoom } from "@/components/Room/useIsDesktopRoom";
 import { createContext, useContext, useEffect, useState, useCallback, useRef, ReactNode } from "react";
 import { useSocket } from "@/context/SocketContext";
 import { useMediaStreamContext } from "@/context/MediaStreamContext";
@@ -246,19 +245,9 @@ export const RoomProvider = ({ children }: { children: ReactNode }) => {
                 dispatch(setHostPlaybackPlaying(false));
                 const refused = response?.type === 'NOT_ALLOWED';
                 setJoinRefused(refused);
-                // A computer shows the whole "This room is full" screen instead (RoomStopScreen).
-                if (refused && isDesktopRoom()) return;
-                const errorMessage = response?.error || tToast("checkConnection");
-                showError(tToast("failedToJoinRoom"), errorMessage);
-                if (refused) {
-                    // Open upgrade subscription modal with the message from response
-                    console.log("Room joining not allowed", response);
-                    dispatch(setUpgradeSubscriptionModal({
-                        open: true,
-                        message: response?.message,
-                        context: "room_full"
-                    }));
-                }
+                // The whole screen says "This room is full" (RoomStopScreen).
+                if (refused) return;
+                showError(tToast("failedToJoinRoom"), response?.error || tToast("checkConnection"));
             }
         } catch (error: any) {
             console.error("Error joining room:", error);

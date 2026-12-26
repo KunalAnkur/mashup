@@ -15,7 +15,7 @@ export const chatStatusBannerBaseClass =
 export const chatStatusBannerRowClass = "relative flex items-center gap-1.5 md:gap-2";
 
 export const chatComposerIconButtonClass =
-  "relative flex items-center justify-center p-1.5 md:p-2 rounded-lg md:rounded-xl transition-colors duration-200";
+  "relative flex h-9 w-8 items-center justify-center md:h-auto md:w-auto md:p-2 rounded-lg md:rounded-xl transition-colors duration-200";
 
 export const chatMessageAvatarBaseClass =
   "w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-white text-xs md:text-sm font-semibold border border-white/10";

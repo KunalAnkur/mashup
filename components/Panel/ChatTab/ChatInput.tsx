@@ -36,12 +36,13 @@ export const ChatInput = ({
   t,
 }: ChatInputProps) => {
   return (
-    <div className="relative flex items-center gap-1 overflow-visible rounded-xl px-2.5 py-1 md:min-h-12 md:rounded-[24px] md:border-transparent md:bg-white/[0.075] md:py-1 md:pe-1 md:ps-4 bg-white/[0.05] border border-white/[0.07] transition-colors duration-200 focus-within:border-white/15 focus-within:bg-white/[0.07]">
+    <div className="relative flex min-h-11 items-center gap-1 overflow-visible rounded-xl px-2.5 py-1 md:min-h-12 md:rounded-[24px] md:border-transparent md:bg-white/[0.075] md:py-1 md:pe-1 md:ps-4 bg-white/[0.05] border border-white/[0.07] transition-colors duration-200 focus-within:border-white/15 focus-within:bg-white/[0.07]">
       {isMobile ? (
         <Input
           variant="raw"
           ref={inputRef as React.RefObject<HTMLInputElement>}
           type="text"
+          data-chat-input
           placeholder={isJoined ? t("sendMessage") : t("connecting")}
           value={messageInput}
           onChange={onInputChange}
@@ -52,6 +53,7 @@ export const ChatInput = ({
         />
       ) : (
         <textarea
+          data-chat-input
           ref={inputRef as React.RefObject<HTMLTextAreaElement>}
           placeholder={isJoined ? t("sendMessage") : t("connecting")}
           value={messageInput}
@@ -80,12 +82,12 @@ export const ChatInput = ({
         >
           {showReactions ? (
             <MdOutlineCelebration
-              size={16}
+              size={18}
               className={`relative md:w-[18px] md:h-[18px]`}
             />
           ) : (
             <MdCelebration
-              size={16}
+              size={18}
               className={`relative md:w-[18px] md:h-[18px]`}
             />
           )}
@@ -101,7 +103,7 @@ export const ChatInput = ({
           : "text-white/45 hover:text-white/75"
           }`}
       >
-        <LuSmile size={18} className="relative md:w-5 md:h-5" />
+        <LuSmile size={20} className="relative" />
       </button>
 
       {/* Send Button - Show only when input has text */}

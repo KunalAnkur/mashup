@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { ActivitySurface, useActivitySession } from "@movmash/arcade-client";
+import { useSelector } from "react-redux";
+import { ActivitySurface, getCatalogEntry, useActivitySession } from "@movmash/arcade-client";
 import { takeHandoff } from "@/lib/activity/handoff";
 import {
   trackGameEnded,
@@ -12,20 +12,19 @@ import {
   trackGameStarted,
 } from "@/lib/analytics/events";
 import { ImSpinner2 } from "react-icons/im";
-import { LuArrowLeft, LuMessageCircle, LuX } from "react-icons/lu";
+import { LuRotateCcw, LuX } from "react-icons/lu";
 
 import { RootState } from "@/lib/store";
 import { useSocket } from "@/context/SocketContext";
 import { useRoomContext } from "@/context/RoomContext";
 import { useI18n, useTranslations } from "@/i18n/I18nProvider";
 import { usePlaylistActions } from "@/hooks/usePlaylistActions";
-import { setPanelCollapsed } from "@/lib/store/slices/roomSlice";
-import {
-  roomActivityBarButtonClass,
-  roomActivityBarClass,
-  roomBarPillButtonClass,
-  roomExitActivityClass,
-} from "@/components/UI/classTokens";
+import { roomBarPillButtonClass, roomEmptyPrimaryButtonClass } from "@/components/UI/classTokens";
+import { coverOf } from "@/components/Games/cover";
+import { PhoneGameBar, PhoneGameMessages } from "@/components/Room/PhoneGameBar";
+import { RoomEmptyWave } from "@/components/Room/RoomEmptyScreen";
+import RoomInviteCard from "@/components/Room/RoomInviteCard";
+import { useIsDesktopRoom } from "@/components/Room/useIsDesktopRoom";
 import { useActivityTransport } from "./useActivityTransport";
 import { useActivityMedia } from "./useActivityMedia";
 import { useActivityPreferences } from "./useActivityPreferences";
@@ -46,9 +45,10 @@ import { activityDesignTokens } from "./activityTokens";
  */
 export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElement | null }) {
   const { socket } = useSocket();
-  const { isJoined } = useRoomContext();
+  const { isJoined, participants } = useRoomContext();
   const { locale } = useI18n();
   const t = useTranslations("games");
+  const tGoodbye = useTranslations("room.goodbye");
 
   const roomState = useSelector((state: RootState) => state.room);
   const authUser = useSelector((state: RootState) => state.auth.user);
@@ -56,10 +56,8 @@ export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElemen
   const transport = useActivityTransport(socket);
   const session = useActivitySession({ transport });
   const { removeActivity } = usePlaylistActions();
-  const dispatch = useDispatch();
   const isHost = roomState.host;
   const isPlaybackBlocked = roomState.settings.isPlaybackBlocked;
-  const panelCollapsed = roomState.settings.panelCollapsed;
 
   const me = useMemo(
     () => ({
@@ -331,88 +329,83 @@ export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElemen
   };
   useEffect(() => () => leaveOnUnmountRef.current(), []);
 
+  const desktop = useIsDesktopRoom();
+  const entry = gameId ? getCatalogEntry(gameId, { locale }) : null;
+  const gameName = entry?.title ?? "";
+  const cover = entry ? coverOf(entry.presentation) : null;
+
   /**
-   * The room's own controls, under the board rather than over it.
+   * The room's own controls, outside the board and never over it.
    *
-   * Phones only. On a computer both live in RoomTopBar, and Exit is drawn into its slot from
-   * here (`exitSlot`), because leaving has to tell this session. Exit is host-only — the playlist is
+   * On a computer they are in RoomTopBar, and Exit is drawn into its slot from here (`exitSlot`),
+   * because leaving has to tell this session. On a phone they are the bar on top (PhoneGameBar), and
+   * mic, camera and chat are the bar below (PanelCallSection). Exit is host-only — the playlist is
    * shared state, so returning the surface is not a guest's call.
    *
    * Rendered even when the board is not up yet (choosing a game, waiting on a session), or
    * a host who opened the wrong game would have no way out of it.
    */
-  const activityBar = (
-    <>
-      {isHost && exitSlot
-        ? createPortal(
-            <button type="button" onClick={handleExitGame} className={`${roomBarPillButtonClass} shrink-0 px-3.5 text-sm font-bold`}>
-              <LuX size={16} className="shrink-0 text-pink-300" aria-hidden="true" />
-              <span className="whitespace-nowrap">{t("room.exitGame")}</span>
-            </button>,
-            exitSlot,
-          )
-        : null}
-      <div className={`${roomActivityBarClass} md:hidden`}>
-        {isHost ? (
-          <button type="button" onClick={handleExitGame} className={roomExitActivityClass}>
-            <LuArrowLeft className="text-[13px]" />
-            {t("room.exitGame")}
-          </button>
-        ) : (
-          <span />
-        )}
-
-        {panelCollapsed ? (
-          <button
-            type="button"
-            onClick={() => dispatch(setPanelCollapsed({ panelCollapsed: false }))}
-            className={`${roomActivityBarButtonClass} md:hidden`}
-          >
-            <LuMessageCircle className="text-[14px]" />
-            {t("room.openPanel")}
-          </button>
-        ) : null}
-      </div>
-    </>
+  const controls = desktop ? (
+    isHost && exitSlot ? (
+      createPortal(
+        <button type="button" onClick={handleExitGame} className={`${roomBarPillButtonClass} shrink-0 px-3.5 text-sm font-bold`}>
+          <LuX size={16} className="shrink-0 text-pink-300" aria-hidden="true" />
+          <span className="whitespace-nowrap">{t("room.exitGame")}</span>
+        </button>,
+        exitSlot,
+      )
+    ) : null
+  ) : (
+    <PhoneGameBar name={gameName} cover={cover?.sm ?? cover?.src} onExit={isHost ? handleExitGame : undefined} />
   );
 
-  if (!gameId) {
+  /** The host alone in front of an empty chair. On a computer the chat offers the same button. */
+  const inviteOnPhone = !desktop && participants.length <= 1 && session.status !== "active" && (
+    <div className="flex shrink-0 justify-center pb-2">
+      <RoomInviteCard underText />
+    </div>
+  );
+
+  if (!gameId || !session.sessionId) {
     return (
       <div className="flex h-full w-full flex-col">
+        {controls}
         <div className="relative min-h-0 flex-1">
           <Centered>
-            <p className="text-sm text-white/50">{t("room.chooseGame")}</p>
+            {!gameId ? (
+              <p className="text-sm text-white/50">{t("room.chooseGame")}</p>
+            ) : (
+              <div className="flex w-full max-w-[340px] flex-col items-center text-center" role={session.error ? "alert" : "status"}>
+                {cover && (
+                  // eslint-disable-next-line @next/next/no-img-element -- pre-sized webp with its own srcSet
+                  <img src={cover.src} srcSet={cover.srcSet} sizes="270px" alt="" className="mb-5 aspect-video w-[min(270px,70%)] rounded-3xl object-cover [@media(max-height:480px)]:hidden" />
+                )}
+                <h2 className="text-2xl font-bold leading-tight tracking-[-0.02em] text-white [text-wrap:balance]">
+                  {t(session.error ? "room.cantOpen" : "room.openingGame", { game: gameName })}
+                </h2>
+                {session.error ? (
+                  <>
+                    <p className="mt-2 text-[15px] text-dashTextDim">{t("room.cantOpenHint")}</p>
+                    <button type="button" onClick={playAgain} className={`${roomEmptyPrimaryButtonClass} mt-5`}>
+                      <LuRotateCcw size={17} aria-hidden="true" />
+                      {tGoodbye("tryAgain")}
+                    </button>
+                  </>
+                ) : (
+                  <RoomEmptyWave />
+                )}
+              </div>
+            )}
           </Centered>
         </div>
-        {activityBar}
-      </div>
-    );
-  }
-
-  if (!session.sessionId) {
-    return (
-      <div className="flex h-full w-full flex-col">
-        <div className="relative min-h-0 flex-1">
-        <Centered>
-        {session.error ? (
-          <p className="max-w-xs text-center text-sm text-rose-300">
-            {session.error.message || t("room.unavailable")}
-          </p>
-        ) : (
-          <p className="flex items-center gap-2 text-sm text-white/40">
-            <ImSpinner2 className="animate-spin" />
-            {t("room.waiting")}
-          </p>
-        )}
-        </Centered>
-        </div>
-        {activityBar}
+        {inviteOnPhone}
       </div>
     );
   }
 
   return (
     <div className="flex h-full w-full flex-col">
+      {controls}
       {/* min-h-0 so the board is bounded by what is left after the bar, rather than
           overflowing it — a flex child defaults to its content's height. */}
       <div className="relative min-h-0 flex-1">
@@ -471,8 +464,9 @@ export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElemen
           </Centered>
         )}
       />
+      {!desktop && <PhoneGameMessages />}
       </div>
-      {activityBar}
+      {inviteOnPhone}
     </div>
   );
 }

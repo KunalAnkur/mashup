@@ -1,12 +1,9 @@
 "use client";
 
-import { LuTriangleAlert } from "react-icons/lu";
 import { useRoomContext } from "@/context/RoomContext";
-import { useIsDesktopRoom } from "@/components/Room/useIsDesktopRoom";
 import { useTranslations } from "@/i18n/I18nProvider";
 import {
   appReconnectBannerClass,
-  appReconnectBannerFailedClass,
   appReconnectBannerSpinnerClass,
   appReconnectBannerWrapClass,
 } from "@/components/UI/classTokens";
@@ -29,25 +26,15 @@ const ReconnectingBanner = () => {
   const { isReconnecting, connectionFailed } = useRoomContext();
   const t = useTranslations("room");
 
-  const desktop = useIsDesktopRoom();
-
-  if (!isReconnecting && !connectionFailed) return null;
-  // Computers say it on the whole screen instead (RoomStopScreen).
-  if (connectionFailed && desktop) return null;
+  // Gone for good: the whole screen says so (RoomStopScreen).
+  if (!isReconnecting || connectionFailed) return null;
 
   return (
     <div className={appReconnectBannerWrapClass}>
-      {connectionFailed ? (
-        <div className={appReconnectBannerFailedClass} role="alert">
-          <LuTriangleAlert size={14} className="shrink-0" />
-          <span>{t("connectionLostReload")}</span>
-        </div>
-      ) : (
-        <div className={appReconnectBannerClass} role="status" aria-live="polite">
-          <span className={appReconnectBannerSpinnerClass} aria-hidden="true" />
-          <span>{t("reconnectingBanner")}</span>
-        </div>
-      )}
+      <div className={appReconnectBannerClass} role="status" aria-live="polite">
+        <span className={appReconnectBannerSpinnerClass} aria-hidden="true" />
+        <span>{t("reconnectingBanner")}</span>
+      </div>
     </div>
   );
 };

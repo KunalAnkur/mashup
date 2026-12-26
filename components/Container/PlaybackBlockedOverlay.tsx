@@ -1,18 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { LuClock, LuCrown } from "react-icons/lu";
+import { LuCrown } from "react-icons/lu";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/lib/store";
 import { useTranslations } from "@/i18n/I18nProvider";
 import UpgradeSubscriptionModal from "@/components/Modals/UpgradeSubscriptionModal";
 import { RoomEmptyScreen } from "@/components/Room/RoomEmptyScreen";
-import { useIsDesktopRoom } from "@/components/Room/useIsDesktopRoom";
 import {
-  playbackBlockedOverlayBodyClass,
-  playbackBlockedOverlayClass,
-  playbackBlockedOverlayIconClass,
-  playbackBlockedOverlayTitleClass,
   roomEmptyOverFilmClass,
   roomEmptyPrimaryButtonClass,
 } from "@/components/UI/classTokens";
@@ -45,7 +40,6 @@ const PlaybackBlockedOverlay = ({ variant = "watch" }: PlaybackBlockedOverlayPro
   const isHost = useSelector((state: RootState) => state.room.host);
   const info = useSelector((state: RootState) => state.room.settings.playbackBlockedInfo);
 
-  const desktop = useIsDesktopRoom();
   const [plansOpen, setPlansOpen] = useState(false);
 
   // `limit` is what both messages interpolate; without it there is no sentence to show.
@@ -55,33 +49,17 @@ const PlaybackBlockedOverlay = ({ variant = "watch" }: PlaybackBlockedOverlayPro
 
   const message = isHost ? t(`${group}.message`, { limit: info.limit }) : t(`${group}.viewerMessage`, { limit: info.limit });
 
-  if (desktop) {
-    return (
-      <div className={`${roomEmptyOverFilmClass} z-40`} role="status" aria-live="polite">
-        <RoomEmptyScreen art="moon" title={t("goodbye.timeTitle")} accent={t("goodbye.timeAccent")} body={message}>
-          {isHost && (
-            <button type="button" onClick={() => setPlansOpen(true)} className={`${roomEmptyPrimaryButtonClass} mt-6`}>
-              <LuCrown size={18} aria-hidden="true" />
-              {t("upgrade.upgradeNow")}
-            </button>
-          )}
-        </RoomEmptyScreen>
-        <UpgradeSubscriptionModal isOpen={plansOpen} onClose={() => setPlansOpen(false)} isHost={true} context="watch_limit" />
-      </div>
-    );
-  }
-
   return (
-    <div className={playbackBlockedOverlayClass} role="status" aria-live="polite">
-      <div className={playbackBlockedOverlayIconClass}>
-        <LuClock size={20} />
-      </div>
-      <h3 className={playbackBlockedOverlayTitleClass}>
-        {isHost ? t(`${group}.title`) : t(`${group}.viewerTitle`)}
-      </h3>
-      <p className={playbackBlockedOverlayBodyClass}>
-        {message}
-      </p>
+    <div className={`${roomEmptyOverFilmClass} z-40`} role="status" aria-live="polite">
+      <RoomEmptyScreen art="moon" title={t("goodbye.timeTitle")} accent={t("goodbye.timeAccent")} body={message}>
+        {isHost && (
+          <button type="button" onClick={() => setPlansOpen(true)} className={`${roomEmptyPrimaryButtonClass} mt-6 max-md:mt-4`}>
+            <LuCrown size={18} aria-hidden="true" />
+            {t("upgrade.upgradeNow")}
+          </button>
+        )}
+      </RoomEmptyScreen>
+      <UpgradeSubscriptionModal isOpen={plansOpen} onClose={() => setPlansOpen(false)} isHost={true} context="watch_limit" />
     </div>
   );
 };

@@ -26,6 +26,7 @@ import RoomInviteCard from "@/components/Room/RoomInviteCard";
 import { ChatInput } from "./ChatInput";
 import { ReactionBar } from "./ReactionBar";
 import { RoomLinkCard, useRoomLink } from "@/components/OurSpace/RoomLinkCard";
+import { isDesktopRoom, useIsDesktopRoom } from "@/components/Room/useIsDesktopRoom";
 import { RoomStreakLine, useRoomTogether } from "@/components/OurSpace/RoomStreakBar";
 import { RoomMomentLine, useNewMoments, useRoomCouple } from "@/components/OurSpace/RoomNight";
 
@@ -57,7 +58,8 @@ const EmojiPicker = dynamic(() => import("emoji-picker-react"), {
   ),
 });
 
-const ChatTab = () => {
+/** `typing`: a phone's keyboard is up, so the reactions make room for the messages. */
+const ChatTab = ({ typing = false }: { typing?: boolean }) => {
   // State
   const [showEmojis, setShowEmojis] = useState(false);
   const [showReactions, setShowReactions] = useState(true);
@@ -96,6 +98,7 @@ const ChatTab = () => {
   const user = useSelector((state: RootState) => state.auth.user);
   const { participants, isHost } = useRoomContext();
   const t = useTranslations("panel.chat");
+  const desktop = useIsDesktopRoom();
   const tToast = useTranslations("toast");
   const tCommon = useTranslations("common");
 
@@ -234,6 +237,7 @@ const ChatTab = () => {
     left: number;
     width: number;
     bottom: number;
+    height: number;
   } | null>(null);
 
   useEffect(() => {
@@ -247,10 +251,13 @@ const ChatTab = () => {
     const rootRect = root.getBoundingClientRect();
     const inputTop = inputRef.current?.getBoundingClientRect().top ?? rootRect.bottom;
 
+    // On a phone it fills the panel over the message box, and leaves the film in sight.
+    const panelTop = root.closest('[data-motion="panel"]')?.getBoundingClientRect().top ?? 0;
     const next = {
       left: rootRect.left,
       width: rootRect.width,
       bottom: Math.max(12, window.innerHeight - inputTop + 8),
+      height: isDesktopRoom() ? 400 : Math.min(400, Math.max(200, inputTop - panelTop - 16)),
     };
 
     // Scroll fires far more often than the input actually moves — keep the same object when
@@ -259,7 +266,8 @@ const ChatTab = () => {
       prev &&
       prev.left === next.left &&
       prev.width === next.width &&
-      prev.bottom === next.bottom
+      prev.bottom === next.bottom &&
+      prev.height === next.height
         ? prev
         : next
     );
@@ -609,7 +617,7 @@ const ChatTab = () => {
       >
         {messages.length === 0 && isJoined && !isLoading && ourSpaceItems.length === 0 && (
           <EmptyState message={t("noMessages")}>
-            <RoomInviteCard underText />
+            {desktop && <RoomInviteCard underText />}
           </EmptyState>
         )}
 
@@ -698,14 +706,15 @@ const ChatTab = () => {
 
         {ourSpaceAt("end")}
 
-        {/* Only room lines so far ("joined", "started the video"). One written message and it is gone. */}
-        {(messages.length > 0 || ourSpaceItems.length > 0) && messages.every((message) => message.type === "system") && <RoomInviteCard />}
+        {/* Only room lines so far ("joined", "started the video"). One written message and it is gone.
+            Never on phones: the link button over the chat is enough there. */}
+        {desktop && (messages.length > 0 || ourSpaceItems.length > 0) && messages.every((message) => message.type === "system") && <RoomInviteCard />}
 
         <TypingIndicator typingDisplayNames={typingDisplayNames} t={t} />
       </div>
 
       <ReactionBar
-        showReactions={showReactions}
+        showReactions={showReactions && !typing}
         pinnedReactions={pinnedReactions}
         animatingReaction={animatingReaction}
         isJoined={isJoined}
@@ -739,7 +748,7 @@ const ChatTab = () => {
             theme={"dark" as Theme}
             searchPlaceHolder={t("searchEmojis")}
             width="100%"
-            height="400px"
+            height={emojiAnchor.height}
             previewConfig={{
               showPreview: false,
             }}
@@ -787,7 +796,11 @@ const ChatTab = () => {
         onInputChange={handleInputChange}
         onKeyDown={handleKeyDown}
         onSendMessage={handleSendMessage}
-        onToggleEmojis={() => setShowEmojis(!showEmojis)}
+        onToggleEmojis={() => {
+          // A phone has no room for both the keyboard and the emojis.
+          if (isMobile && !showEmojis) inputRef.current?.blur();
+          setShowEmojis(!showEmojis);
+        }}
         onToggleReactions={() => setShowReactions(!showReactions)}
         onTextareaInput={handleTextareaInput}
         t={t}
@@ -814,10 +827,6 @@ const ChatTab = () => {
         }
 
         @media (max-width: 639px) {
-          .emoji-picker-container {
-            min-width: 100% !important;
-            max-width: 100% !important;
-          }
           .emoji-picker-container .epr-emoji-size {
             --epr-emoji-size: 20px !important;
           }

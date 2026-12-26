@@ -30,12 +30,8 @@ interface PlayerControlsProps {
     formatTime: (seconds: number) => string;
     hideControls: ControlComponents[];
     showHidingControlsBtn?: boolean
-    /**
-     * One more control from the page that mounts the player (the room's "Save moment"), next to
-     * volume. Shown on phones too, as its own pill. Gets where the film is, in seconds, or null
-     * when the player can't know (a live stream).
-     */
-    extraControl?: (positionSeconds: number | null) => ReactNode;
+    /** One more control next to volume (the room's "Save moment"). On phones it is in ProgressBar's row. */
+    extra?: ReactNode;
 }
 
 const CtrlBtn = ({
@@ -82,13 +78,11 @@ const PlayerControls = ({
     showHidingControlsBtn = true,
     showChangeContent = false,
     onChangeContent,
-    extraControl,
+    extra,
     // AFFILIATE GIFT (disabled)
     // onOpenStore
 }: PlayerControlsProps) => {
     const currentTime = formatTime((progress / 100) * duration || 0);
-    const knowsPosition = Number.isFinite(duration) && duration > 0;
-    const extra = extraControl?.(knowsPosition ? Math.max(0, Math.round((progress / 100) * duration)) : null);
     const totalTime = formatTime(duration || 0);
 
     const showPlay = !isMobile && !hideControls.includes(ControlComponents.PLAY);

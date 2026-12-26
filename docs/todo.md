@@ -13,14 +13,15 @@ Bigger jobs get a plan in `docs/plans/`.
 - Spacing clean-up toward shared layout patterns, and clearer ownership between the stream and sync pages (deferred 2026-03).
 - Watch-limit nudge: the 10-minutes-left threshold is a guess; tune it from PostHog `watch_limit_nudge_shown` vs
   `upgrade_clicked` / `daily_limit_reached`.
-- `Panel.tsx`, `ProductCarousel.tsx` and `ProductCard.tsx` pass no Embla `direction` and were never checked in Arabic (found 2026-10-08).
+- `ProductCarousel.tsx` and `ProductCard.tsx` pass no Embla `direction` and were never checked in Arabic (found 2026-10-08).
 - Room, seen while testing Our space (2026-12-22): the same user in two tabs, closing the older tab posts "<name> left" in the chat although they are still in the room.
 - Room (2026-12-22): after the host leaves, a guest stays in the room with no "Session ended" message.
 - Room (2026-12-22): "You started the video" is posted again on every play after a pause or a content change, so the chat fills with copies.
-- Room on phones: after a film ends the host has to press Play twice to watch it again (computers have the "One more?" screen, found 2026-12-25).
-- Room redesign (computers built 2026-12-25, design: canvas "Room redesign, every state"). Still open: the phone version
-  (chat look, goodbye moments and empty screens are computers only). Left out on purpose, they change behaviour and need Ankur's OK: pausing when
-  someone leaves, waiting a minute before "host left", a screen for a wrong or old link (`AuthGuard`).
+- Room redesign (computers built 2026-12-25, design: canvas "Room redesign, every state"). The phone version was built 2026-12-26 (not yet tried on a real phone: check the keyboard in Safari first).
+  Built 2026-12-26 with Ankur's OK: pausing when the last other person leaves, "is back", undo after a change, the closed-room screen (`AuthGuard`).
+  Still left out, they change behaviour and need Ankur's OK: waiting a minute for a host whose internet dropped, "Start without them", GIFs, telling the host that someone can't come in.
+- Room, old quirk (found 2026-12-26): a guest learns the host's plan only at the moment of joining (`hostIsPremium` in `RoomContext`). A guest who comes in while the host is away sees the mic and camera locked until a refresh, even when the host has a paid plan.
+- `components/VideoCall/FloatingCallOverlay.tsx` and `CallTiles.tsx` are not used anymore (phones have the faces under the film since 2026-12-26). Delete them when you like.
 - Room chat: in a full chat the typing dots sit just below the visible part. Scrolling to them makes the list jump when they go, so they need a fixed place (2026-12-25).
 - Room: the nine pictures in `public/assets/room/` can move to asset.movmash.com like the other artwork (`roomArt` in `constants/assets.ts`).
 - Delete dead `utils/playerState.tsx` (its text is now in `room.empty`, found 2026-12-25).

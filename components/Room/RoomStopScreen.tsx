@@ -12,7 +12,7 @@ import {
 } from "@/components/UI/classTokens";
 import { RoomEmptyScreen } from "./RoomEmptyScreen";
 
-/** In place of the film on a computer: the connection is gone for good, or the room was full. */
+/** In place of the film: the connection is gone for good, or the room was full. */
 export default function RoomStopScreen() {
   const t = useTranslations("room.goodbye");
   const { connectionFailed, retryJoin, isLoading } = useRoomContext();
@@ -22,7 +22,7 @@ export default function RoomStopScreen() {
     return (
       <div className="h-full w-full" role="alert">
         <RoomEmptyScreen art="plug" title={t("offlineTitle")} accent={t("offlineAccent")} body={t("offlineBody")}>
-          <button type="button" onClick={() => window.location.reload()} className={`${roomEmptyPrimaryButtonClass} mt-6`}>
+          <button type="button" onClick={() => window.location.reload()} className={`${roomEmptyPrimaryButtonClass} mt-6 max-md:mt-4`}>
             <LuRotateCcw size={18} aria-hidden="true" />
             {t("tryAgain")}
           </button>

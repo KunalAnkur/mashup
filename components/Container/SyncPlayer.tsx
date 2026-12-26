@@ -1,7 +1,7 @@
 "use client";
 
 import { useFilmEndScreen } from "@/components/Room/FilmEndScreen";
-import { useIsDesktopRoom } from "@/components/Room/useIsDesktopRoom";
+import { useFriendMoments } from "@/components/Room/FriendMoments";
 import PlaybackBlockedOverlay from "./PlaybackBlockedOverlay";
 import { SaveMomentButton } from "@/components/OurSpace/RoomNight";
 import { useEffect, useRef, useState, useCallback } from "react";
@@ -60,8 +60,8 @@ const SyncPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
     enabled: isJoined && roomType === "sync",
   });
 
-  const desktop = useIsDesktopRoom();
   const endScreen = useFilmEndScreen(isHost);
+  const moments = useFriendMoments(isHost);
 
   const handleReady = useCallback(() => {
     originalOnReady();
@@ -150,11 +150,12 @@ const SyncPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
         autoResumeOnFullscreenExit={!isHost}
         syncWithHost={syncWithHost}
         endScreen={endScreen}
-        extraControl={(position) => <SaveMomentButton position={position} />}
+        moments={moments}
+        extraControl={(position, fullscreen) => <SaveMomentButton position={position} fullscreen={fullscreen} />}
       >
         <PlayerOverlay />
       </Player>
-      {isPlaybackBlocked && desktop && <PlaybackBlockedOverlay />}
+      {isPlaybackBlocked && <PlaybackBlockedOverlay />}
     </div>
   );
 };

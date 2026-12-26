@@ -8,6 +8,7 @@ import PlaybackBlockedOverlay from "./PlaybackBlockedOverlay";
 import { RootState, store } from "@/lib/store";
 import { Player } from "@/components/VideoPlayer";
 import { useFilmEndScreen } from "@/components/Room/FilmEndScreen";
+import { useFriendMoments } from "@/components/Room/FriendMoments";
 import PlayerOverlay from "@/components/Container/PlayerOverlay";
 import StreamPlayerEmptyState from "@/components/Container/StreamPlayerEmptyState";
 import type ReactPlayer from "react-player";
@@ -222,6 +223,10 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
         if (!isHost) return;
         const currentItemId = activeItem?.id || null;
         if (currentItemId !== lastInitializedItemIdRef.current) {
+            // Forgotten at once, not on the next init: a film opened and left without being played
+            // never gets one, and going back would then look like "nothing changed" while its new
+            // player has a new capture. The viewers stayed on a still picture.
+            lastInitializedItemIdRef.current = null;
             console.log("[P2PStreamPlayer] Active item changed, will reinitialize on next video ready");
         }
     }, [activeItem?.id, isHost]);
@@ -253,6 +258,7 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
     }, [isHost, isJoined, handleVideoReady]);
     
     const endScreen = useFilmEndScreen(isHost);
+    const moments = useFriendMoments(isHost);
 
     const handleVideoEnded = useCallback(() => {
         // Handle video ended
@@ -416,7 +422,8 @@ const P2PStreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
                 }
                 autoResumeOnFullscreenExit={!isHost}
                 endScreen={endScreen}
-                extraControl={(position) => <SaveMomentButton position={position} />}
+                moments={moments}
+                extraControl={(position, fullscreen) => <SaveMomentButton position={position} fullscreen={fullscreen} />}
             >
                 <PlayerOverlay />
             </Player>

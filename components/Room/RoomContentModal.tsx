@@ -31,7 +31,7 @@ import {
   roomContentOverlayClass,
   roomContentPanelClass,
 } from "@/components/UI/classTokens";
-import { wantPlayNext } from "./FilmEndScreen";
+import { wantFilm } from "./filmMoments";
 import { FileSection } from "./content/FileSection";
 import { GameSection } from "./content/GameSection";
 import { LinkSection } from "./content/LinkSection";
@@ -85,7 +85,7 @@ function ContentWindow({ onClose, onAddContent }: Omit<RoomContentModalProps, "o
   const shared = useSharedLinks(false);
 
   const add = (content: Playlist[], source: Playlist["source"], playNow = false) => {
-    if (playNow) wantPlayNext();
+    if (playNow) wantFilm({ play: true });
     if (content.length > 0) onAddContent(content, source, playNow);
     onClose();
   };

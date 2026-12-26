@@ -2,7 +2,9 @@
 
 import { chatNoteLineClass } from "@/components/Panel/ChatTab/styles";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useSelector } from "react-redux";
+import { isMobile } from "react-device-detect";
 import { LuFile, LuHeart, LuMonitor, LuPencil, LuStar } from "react-icons/lu";
 import { useRoomContext } from "@/context/RoomContext";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
@@ -23,8 +25,10 @@ import { formatVideoTime } from "@/utils/timeFormatter";
 import { PictureModal } from "@/components/UI/PictureModal";
 import {
   pictureModalPrimaryButtonClass,
+  phoneTalkButtonClass,
   pictureModalTextButtonClass,
   roomBarPillButtonClass,
+  roomRoundButtonClass,
 } from "@/components/UI/classTokens";
 import { roomWindowArt } from "@/constants/assets";
 import { useRoomTogether } from "./RoomStreakBar";
@@ -75,7 +79,7 @@ export function parseMinute(text: string): number | null {
 
 // ── The note on the film after a save (lives over the player, fullscreen too) ──
 
-type MomentNote = { momentId: string; time: string | null; failed?: boolean } | null;
+type MomentNote = { momentId: string; time: string | null; failed?: "save" | "undo" } | null;
 let note: MomentNote = null;
 let noteTimer: ReturnType<typeof setTimeout> | null = null;
 const noteListeners = new Set<() => void>();
@@ -106,7 +110,7 @@ export function MomentNoteOnFilm() {
       trackOurSpace("our_space_moment_undone", {});
       setNote(null);
     } catch {
-      setNote({ ...current, failed: true }, 4000);
+      setNote({ ...current, failed: "undo" }, 4000);
     }
   };
 
@@ -118,7 +122,7 @@ export function MomentNoteOnFilm() {
       >
         <LuStar size={15} className="shrink-0 text-amber-200" aria-hidden="true" />
         {current.failed ? (
-          <span>{t("undoError")}</span>
+          <span>{t(current.failed === "save" ? "saveError" : "undoError")}</span>
         ) : (
           <>
             <span className="min-w-0 truncate">
@@ -329,11 +333,32 @@ function NameEditor({ night, onClose }: { night: RoomNight | null; onClose: (ref
 
 // ── Save moment ──────────────────────────────────────────────────────────────
 
+// On a phone the button is not on the film but beside the mic and camera. Only the player knows the
+// minute, so the button stays its child and is drawn into the place the panel offers.
+let place: HTMLElement | null = null;
+const placeListeners = new Set<() => void>();
+const setPlace = (element: HTMLElement | null) => {
+  place = element;
+  placeListeners.forEach((listener) => listener());
+};
+const subscribePlace = (listener: () => void) => {
+  placeListeners.add(listener);
+  return () => placeListeners.delete(listener);
+};
+
+/** Where "Save moment" goes on a phone. Empty for everyone who can't save one. */
+export function SaveMomentPlace() {
+  return <span ref={setPlace} className="contents" />;
+}
+
 /**
- * Next to volume. One press saves where the film is; when the player can't know (a screen share,
+ * Next to volume, on a phone beside the mic and camera (SaveMomentPlace), and there on the film only
+ * in full screen or with the panel hidden. One press saves where the film is; when the player can't know (a screen share,
  * or a file streamed from the other computer) it asks which minute, guessing from tonight's time.
  */
-export function SaveMomentButton({ position }: { position: number | null }) {
+export function SaveMomentButton({ position, fullscreen = false }: { position: number | null; fullscreen?: boolean }) {
+  const panelPlace = useSyncExternalStore(subscribePlace, () => place, () => null);
+  const inPanel = fullscreen ? null : panelPlace;
   const t = useTranslations("ourSpace.roomNight");
   const { view, night } = useRoomCouple();
   const content = useRoomContent();
@@ -341,7 +366,6 @@ export function SaveMomentButton({ position }: { position: number | null }) {
   const [save, { isLoading }] = useSaveMomentMutation();
   const [justSaved, setJustSaved] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [failed, setFailed] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -349,80 +373,93 @@ export function SaveMomentButton({ position }: { position: number | null }) {
     const timer = setTimeout(() => setJustSaved(false), 2500);
     return () => clearTimeout(timer);
   }, [justSaved]);
-  useEffect(() => {
-    if (!failed) return;
-    const timer = setTimeout(() => setFailed(false), 4000);
-    return () => clearTimeout(timer);
-  }, [failed]);
 
   if (!view || !roomId || !content || content.source === "game") return null;
 
   const doSave = async (at: number | null, how: "player" | "typed" | "skipped") => {
-    setFailed(false);
     try {
       const { moment } = await save({ roomId, position: at }).unwrap();
       setNote({ momentId: moment.id, time: at === null ? null : momentTime(at) });
       setJustSaved(true);
       trackOurSpace("our_space_moment_saved", { source: content.source, minute: how });
     } catch {
-      setFailed(true);
+      setNote({ momentId: "", time: null, failed: "save" }, 4000);
     }
   };
 
-  const label = failed ? t("saveError") : justSaved ? t("saved") : t("saveMoment");
+  const label = justSaved ? t("saved") : t("saveMoment");
+  const button = (
+    <button
+      ref={buttonRef}
+      type="button"
+      // Not disabled while saving: a disabled button drops keyboard focus to the page.
+      aria-busy={isLoading}
+      onClick={() => {
+        if (isLoading) return;
+        if (position === null) setAsking((a) => !a);
+        else void doSave(position, "player");
+      }}
+      aria-haspopup={position === null ? "dialog" : undefined}
+      aria-expanded={position === null ? asking : undefined}
+      title={label}
+      aria-label={label}
+      className={
+        inPanel
+          ? `${roomRoundButtonClass} ${phoneTalkButtonClass} text-amber-200 aria-busy:opacity-60 ${justSaved ? "bg-amber-200/20" : "bg-white/[0.08]"}`
+          : `flex shrink-0 items-center gap-1.5 font-semibold text-amber-200 transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/70 aria-busy:opacity-60 ${
+              isMobile
+                ? `h-8 w-8 justify-center rounded-full backdrop-blur-sm ${justSaved ? "bg-amber-200/25" : "bg-black/45"}`
+                : `h-9 rounded-2xl px-3 text-[13px] shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset backdrop-blur-lg sm:h-10 sm:px-3.5 ${
+                    justSaved ? "bg-amber-200/15 ring-amber-200/50" : "bg-black/35 ring-amber-200/35 hover:bg-black/50"
+                  }`
+            }`
+      }
+    >
+      <LuStar size={14} aria-hidden="true" className={justSaved ? "fill-amber-200" : ""} />
+      {/* With the panel open on a small laptop the bar is narrow: the star alone, the words on hover. */}
+      <span aria-live="polite" className={inPanel || isMobile ? "sr-only" : "max-w-[46vw] truncate md:hidden lg:inline"}>
+        {label}
+      </span>
+    </button>
+  );
+  const ask = asking && (
+    <MinuteAsk
+      onTop={!!inPanel}
+      guess={night?.seconds ?? 0}
+      screen={content.source === "screen"}
+      busy={isLoading}
+      onSave={(at, how) => {
+        setAsking(false);
+        buttonRef.current?.focus();
+        void doSave(at, how);
+      }}
+      onClose={() => {
+        setAsking(false);
+        buttonRef.current?.focus();
+      }}
+    />
+  );
+
+  // The question goes to the top of the page there: inside the panel, the keyboard would fold its row away.
+  if (inPanel) return <>{createPortal(button, inPanel)}{ask && createPortal(ask, document.body)}</>;
   return (
     <div className="relative">
-      <button
-        ref={buttonRef}
-        type="button"
-        // Not disabled while saving: a disabled button drops keyboard focus to the page.
-        aria-busy={isLoading}
-        onClick={() => {
-          if (isLoading) return;
-          if (position === null) setAsking((a) => !a);
-          else void doSave(position, "player");
-        }}
-        aria-haspopup={position === null ? "dialog" : undefined}
-        aria-expanded={position === null ? asking : undefined}
-        title={label}
-        aria-label={label}
-        className={`flex h-9 shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[13px] font-semibold text-amber-200 shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset backdrop-blur-lg transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/70 aria-busy:opacity-60 sm:h-10 sm:px-3.5 ${
-          justSaved ? "bg-amber-200/15 ring-amber-200/50" : "bg-black/35 ring-amber-200/35 hover:bg-black/50"
-        }`}
-      >
-        <LuStar size={14} aria-hidden="true" className={justSaved ? "fill-amber-200" : ""} />
-        {/* With the panel open on a small laptop the bar is narrow: the star alone, the words on hover. */}
-        <span aria-live="polite" className="max-w-[46vw] truncate md:hidden lg:inline">
-          {label}
-        </span>
-      </button>
-      {asking && (
-        <MinuteAsk
-          guess={night?.seconds ?? 0}
-          screen={content.source === "screen"}
-          busy={isLoading}
-          onSave={(at, how) => {
-            setAsking(false);
-            buttonRef.current?.focus();
-            void doSave(at, how);
-          }}
-          onClose={() => {
-            setAsking(false);
-            buttonRef.current?.focus();
-          }}
-        />
-      )}
+      {button}
+      {ask}
     </div>
   );
 }
 
 function MinuteAsk({
+  onTop,
   guess,
   screen,
   busy,
   onSave,
   onClose,
 }: {
+  /** On a phone: over the film, above the keyboard. Else over its button. */
+  onTop: boolean;
   guess: number;
   screen: boolean;
   busy: boolean;
@@ -472,7 +509,7 @@ function MinuteAsk({
           onClose();
         }
       }}
-      className="absolute bottom-full end-0 z-50 mb-2 w-[min(320px,86vw)] rounded-[14px] bg-[#141416] p-4 text-sm text-[#ececee] shadow-[0_20px_50px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-white/12"
+      className={`${onTop ? "fixed inset-x-4 top-4 z-[70] mx-auto max-w-[360px]" : "absolute bottom-full end-0 z-50 mb-2 w-[min(320px,86vw)]"} rounded-[14px] bg-[#141416] p-4 text-sm text-[#ececee] shadow-[0_20px_50px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-white/12`}
     >
       <p id={titleId} className="flex items-center gap-2 font-bold">
         <LuStar size={15} aria-hidden="true" />

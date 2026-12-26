@@ -323,9 +323,7 @@
       "getCouple": "Couple’a geç"
     },
     "reconnectingBanner": "Yeniden bağlanılıyor...",
-    "connectionLostReload": "Yeniden bağlanılamadı. Lütfen sayfayı yenileyin.",
     "closePanel": "Sohbeti gizle",
-    "addContent": "Değiştir",
     "addContentLabel": "İçeriği değiştir",
     "playLimit": {
       "title": "Bugünkü ücretsiz dakikaların doldu",
@@ -372,7 +370,6 @@
       "left": "Oda sahibi odadan ayrıldı.",
       "leftBy": "{name} odadan ayrıldı.",
       "leftHint": "Arkadaşlarınla başka bir şey izlemek ister misin?",
-      "ended": "Oturum bitti",
       "newRoom": "Yeni bir oda oluştur",
       "backTitle": "Filmin",
       "backAccent": "hâlâ burada."
@@ -395,7 +392,19 @@
       "fullBody": "Bütün yerler dolu. Oda sahibinden yer açmasını iste, sonra tekrar dene.",
       "stillFull": "Hâlâ dolu. Biraz bekleyip tekrar dene.",
       "tryAgain": "Tekrar dene",
-      "ownRoom": "Kendi odanı kur"
+      "ownRoom": "Kendi odanı kur",
+      "leftTitle": "{name}",
+      "leftAccent": "ayrıldı.",
+      "leftBody": "Kimse bir şey kaçırmasın diye {time} anında durdurduk.",
+      "keepWatching": "İzlemeye devam et",
+      "sendLink": "Bağlantıyı gönder",
+      "back": "{name} geri döndü",
+      "backBody": "Hazır olunca oynat",
+      "nowOn": "Şimdi: {name}",
+      "backTo": "Geri dön: {name}",
+      "closedTitle": "Bu oda",
+      "closedAccent": "kapalı.",
+      "closedBody": "Oda kapatılmış ya da bağlantı eski. Yeni bir bağlantı iste ya da kendi odanı kur."
     },
     "inviteTitle": "Odan hazır",
     "inviteText": "Bağlantıyı sevdiğin kişiye gönder."
@@ -903,7 +912,9 @@
       "loadingBoard": "Tahta yükleniyor...",
       "playAgain": "Tekrar oyna",
       "exitGame": "Oyundan çık",
-      "openPanel": "Sohbet"
+      "openingGame": "{game} açılıyor",
+      "cantOpen": "{game} şu anda açılamıyor",
+      "cantOpenHint": "Birazdan tekrar deneyin."
     },
     "roomPickerTitle": "Bir oyun seç",
     "roomPickerSubtitle": "Odadaki herkes birlikte oynar. Oynatma listen korunur.",

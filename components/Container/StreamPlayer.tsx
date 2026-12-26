@@ -7,6 +7,7 @@ import { RootState, store } from "@/lib/store";
 import { Player } from "@/components/VideoPlayer";
 import { ControlComponents } from "@/components/VideoPlayer/Player";
 import { useFilmEndScreen } from "@/components/Room/FilmEndScreen";
+import { useFriendMoments } from "@/components/Room/FriendMoments";
 import PlayerOverlay from "@/components/Container/PlayerOverlay";
 import StreamPlayerEmptyState from "@/components/Container/StreamPlayerEmptyState";
 import type ReactPlayer from "react-player";
@@ -236,6 +237,9 @@ const StreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
         if (currentItemId !== lastInitializedItemIdRef.current) {
             console.log("[StreamPlayer] Active item changed, will reinitialize on next video ready");
             // Don't reset isInitialSetupRef here - let handleVideoReady handle it
+            // A film opened and left without being played never gets an init. Without this, going back
+            // to the one before it would look like "nothing changed", and viewers kept a still picture.
+            lastInitializedItemIdRef.current = null;
         }
     }, [activeItem?.id, isHost]);
 
@@ -273,6 +277,7 @@ const StreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
     }, [isHost, isJoined, handleVideoReady]);
     
     const endScreen = useFilmEndScreen(isHost);
+    const moments = useFriendMoments(isHost);
 
     // The end of a film ends its captured tracks, and useStream then closes the stream. Playing
     // the same film again fires no "ready" that would open it, so the first play after the end does.
@@ -475,7 +480,8 @@ const StreamPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
                 hideControls={isPlaybackBlocked ? [...controlsConfig.hideControls, ControlComponents.PLAY] : controlsConfig.hideControls}
                 autoResumeOnFullscreenExit={!isHost}
                 endScreen={endScreen}
-                extraControl={(position) => <SaveMomentButton position={position} />}
+                moments={moments}
+                extraControl={(position, fullscreen) => <SaveMomentButton position={position} fullscreen={fullscreen} />}
             >
                 <PlayerOverlay />
             </Player>

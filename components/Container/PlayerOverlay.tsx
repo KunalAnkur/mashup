@@ -29,6 +29,8 @@ const PlayerOverlay = () => {
   const { messages, isJoined, sendMessage, sendReaction } = useChatContext();
   const tToast = useTranslations("toast");
   const t = useTranslations("panel.chat");
+  const tPanel = useTranslations("panel");
+  const tRoom = useTranslations("room");
 
   // Track displayed messages to avoid showing old messages
   const [displayedMessageIds, setDisplayedMessageIds] = useState<Set<string>>(
@@ -278,15 +280,16 @@ const PlayerOverlay = () => {
         <div className="ms-auto flex gap-2 md:gap-3">
 
           <button
-            className="rounded-2xl flex justify-center items-center bg-black/45 h-7 w-7 sm:h-fit sm:w-fit sm:p-4 backdrop-blur-sm sm:backdrop-blur-lg shadow-[0_8px_22px_rgba(0,0,0,0.35)]"
+            className="rounded-2xl flex justify-center items-center bg-black/45 h-8 w-8 sm:h-fit sm:w-fit sm:p-4 backdrop-blur-sm sm:backdrop-blur-lg shadow-[0_8px_22px_rgba(0,0,0,0.35)]"
             onClick={handleTogglePanelExpand}
+            aria-label={panelCollapsed ? tRoom("bar.chat") : tPanel("closePanel")}
           >
             {isMobile ? (
-              // On mobile: show up arrow when panel is collapsed (to open it), down arrow when open (to close it)
+              // The panel is under the film, and beside it when a small phone is held sideways.
               panelCollapsed ? (
-                <FiChevronDown size={15} className="md:w-5 md:h-5 transition rotate-180" />
+                <FiChevronDown size={17} className="md:w-5 md:h-5 transition rotate-180 max-md:landscape:rotate-90 rtl:max-md:landscape:-rotate-90" />
               ) : (
-                <FiChevronDown size={15} className="md:w-5 md:h-5 transition" />
+                <FiChevronDown size={17} className="md:w-5 md:h-5 transition max-md:landscape:-rotate-90 rtl:max-md:landscape:rotate-90" />
               )
             ) : (
               // On desktop: show left/right arrows

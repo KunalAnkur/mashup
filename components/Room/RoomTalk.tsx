@@ -1,16 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useSelector } from "react-redux";
 import { LuLoader, LuLock, LuMic, LuMicOff, LuVideoOff } from "react-icons/lu";
-import type { RootState } from "@/lib/store";
-import { useCallStream } from "@/context/CallStreamContext";
-import { useRoomContext } from "@/context/RoomContext";
 import { useTranslations } from "@/i18n/I18nProvider";
 import UpgradeSubscriptionModal from "@/components/Modals/UpgradeSubscriptionModal";
 import OurSpaceAvatar from "@/components/OurSpace/OurSpaceAvatar";
-import { useCallTiles } from "@/components/VideoCall/useCallTiles";
-import { useWhoTalks } from "@/components/VideoCall/useWhoTalks";
+import { useTalkStatus } from "@/components/VideoCall/useTalkStatus";
 import VoiceWave from "@/components/VideoCall/VoiceWave";
 import {
   roomBarPillClass,
@@ -30,49 +25,11 @@ import {
  * says who is talking: the proof that it works. `inBar` is the small version in the top bar: only while the chat is hidden and mics are on.
  */
 export default function RoomTalk({ inBar = false }: { inBar?: boolean }) {
-  const t = useTranslations("room.talk");
   const tCall = useTranslations("room.call");
-  const tUpsell = useTranslations("room.callUpsell");
-  const { hostIsPremium, isHost } = useCallStream();
-  const { mySocketId, me, others, iAmOn, anyCamera, isJoining, pressMic, pressCamera } = useCallTiles();
-  const playing = useSelector((state: RootState) => state.room.playlist.some((item) => item.type === "activity"));
-  const { participants } = useRoomContext();
+  const { me, talkers, live, talking, title, hint, locked, isHost, iAmOn, anyCamera, isJoining, pressMic, pressCamera } = useTalkStatus();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
-
-  const locked = !hostIsPremium;
-  const talkers = others.filter((tile) => !tile.isMuted);
-  const live = anyCamera ? [] : me.isMuted ? talkers : [me, ...talkers];
-  const talking = useWhoTalks(live);
   if (anyCamera && iAmOn) return null;
   if (inBar && !anyCamera && !iAmOn && talkers.length === 0) return null;
-
-  let title = t(playing ? "play" : "watch");
-  let hint: string | null = null;
-  if (locked) {
-    hint = tUpsell(isHost ? "hostHint" : "guestHint");
-  } else if (isJoining) {
-    hint = tCall("startingFeed");
-  } else if (!me.isMuted && talkers.length > 0) {
-    title = t("youCanTalk");
-    hint = talkers.length === 1 ? t("bothOn") : t("micsOn", { count: talkers.length + 1 });
-  } else if (!me.isMuted) {
-    title = t("onlyYou");
-    hint = t(participants.length > 1 ? "onlyYouHint" : "noOneHint");
-  } else if (!anyCamera && talkers.length > 0) {
-    title = t("theyTalk", { name: talkers[0].shortName });
-    hint = t("theyTalkHint");
-  }
-
-  const listeners = participants.length - 1;
-  if (talking === me.key && listeners > 0) {
-    const listener = participants.find((person) => person.socketId !== mySocketId);
-    const name = (listener?.name || listener?.username || "").split(" ")[0];
-    const heard = listeners === 1 && name ? t("heard", { name }) : t("heardAll");
-    if (talkers.length > 0) title = heard;
-    else hint = heard;
-  } else if (talking && talking !== me.key) {
-    title = t("voice", { name: talkers.find((tile) => tile.key === talking)?.shortName ?? "" });
-  }
 
   const press = (action: () => void) => () => (locked ? setUpgradeOpen(true) : action());
   const size = inBar ? "h-[34px] w-[34px]" : "h-9 w-9";
