@@ -1,7 +1,8 @@
 import { ReactionType } from "@/types/chatTypes";
 
 export type MessageReactionPlacement = "top" | "bottom";
-export type MessageActionPlacement = "side" | "top";
+/** "side" is right of the bubble, "side-left" left of it. */
+export type MessageActionPlacement = "side" | "side-left" | "top";
 
 export type ActiveReactionDetails = {
   messageId: string;

@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { LuSearch, LuX } from "react-icons/lu";
+import { useEffect, useState } from "react";
+import { LuListPlus, LuSearch, LuX } from "react-icons/lu";
 
 import { useTranslations } from "@/i18n/I18nProvider";
 import {
@@ -11,55 +11,33 @@ import {
   type YouTubeVideoCard,
 } from "@/lib/store/api/youtubeApi";
 import { VideoCard } from "./VideoCard";
-import { QueueBar } from "./QueueBar";
 import {
+  appStreamScreenPrimaryButtonClass,
+  roomContentChipClass,
+  roomContentQueueBarClass,
+  roomContentSearchClass,
+  roomContentVideoGridClass,
   ytChipActiveClass,
-  ytChipClass,
-  ytChipIdleClass,
-  ytChipRowClass,
-  ytEmptyClass,
-  ytGridClass,
-  ytSearchInputClass,
-  ytSearchWrapClass,
-  ytSectionHeadClass,
-  ytSkeletonThumbClass,
 } from "@/components/UI/classTokens";
 
 /** Typing must not fire a search per keystroke at 101 quota units each. */
 const SEARCH_DEBOUNCE_MS = 600;
-const SKELETON_COUNT = 8;
+const SKELETON_COUNT = 9;
 
-/**
- * Browse YouTube and build a queue — the browsing half of /youtube, without the part
- * that decides what the queue is *for*.
- *
- * The page turns its queue into a new room; the in-room picker adds it to the playlist of
- * a room that already exists. Everything up to that point — trending, categories, the
- * debounced search, the queue and its strip — is identical, so it lives here and the
- * caller supplies only `onConfirm` and the word on the button.
- *
- * Deliberately additive: /youtube was left exactly as it was rather than rebuilt on top of
- * this. The duplication is a few lines of query wiring, which is cheaper than the risk of
- * reworking a page that already works.
- */
-export function YouTubeBrowser({
-  confirmLabel,
-  busyLabel,
-  busy = false,
-  onConfirm,
-}: {
+interface YouTubeBrowserProps {
+  /** In the order they were picked: that is the order they will play in. Held by the window. */
+  queue: YouTubeVideoCard[];
+  onQueueChange: (queue: YouTubeVideoCard[]) => void;
   confirmLabel: string;
-  busyLabel: string;
-  busy?: boolean;
   onConfirm: (videos: YouTubeVideoCard[]) => void;
-}) {
-  const t = useTranslations("youtube");
+}
 
+/** Trending, categories and search inside the room's "Change content" window. /youtube has its own. */
+export function YouTubeBrowser({ queue, onQueueChange, confirmLabel, onConfirm }: YouTubeBrowserProps) {
+  const t = useTranslations("youtube");
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  /** In the order they were picked — that is the order they will play in. */
-  const [queue, setQueue] = useState<YouTubeVideoCard[]>([]);
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(draft.trim()), SEARCH_DEBOUNCE_MS);
@@ -67,146 +45,134 @@ export function YouTubeBrowser({
   }, [draft]);
 
   const { data: categories } = useGetCategoriesQuery();
-
-  const trending = useGetTrendingQuery(
-    { categoryId },
-    // Skipped entirely while searching, so switching back to browsing is instant from
-    // RTK Query's own cache rather than another round trip.
-    { skip: query.length > 0 },
-  );
+  // Skipped while searching, so going back to browsing is instant from RTK Query's own cache.
+  const trending = useGetTrendingQuery({ categoryId }, { skip: query.length > 0 });
   const search = useSearchVideosQuery({ q: query }, { skip: query.length === 0 });
-
   const active = query ? search : trending;
   const videos = active.data?.items ?? [];
+  const chips = [{ id: "", title: t("all") }, ...(categories ?? [])];
 
-  const toggle = useCallback((video: YouTubeVideoCard) => {
-    setQueue((current) =>
-      current.some((item) => item.videoId === video.videoId)
-        ? current.filter((item) => item.videoId !== video.videoId)
-        : [...current, video],
+  const toggle = (video: YouTubeVideoCard) =>
+    onQueueChange(
+      queue.some((item) => item.videoId === video.videoId)
+        ? queue.filter((item) => item.videoId !== video.videoId)
+        : [...queue, video]
     );
-  }, []);
-
-  const remove = useCallback((videoId: string) => {
-    setQueue((current) => current.filter((item) => item.videoId !== videoId));
-  }, []);
-
-  /** Queue position, 1-based. 0 means "not queued" — see VideoCard. */
-  const positionOf = useCallback(
-    (videoId: string) => queue.findIndex((item) => item.videoId === videoId) + 1,
-    [queue],
-  );
-
-  const chips = useMemo(
-    () => [{ id: "", title: t("all") }, ...(categories ?? [])],
-    [categories, t],
-  );
-
-  const handleConfirm = useCallback(() => {
-    if (queue.length === 0 || busy) return;
-    onConfirm(queue);
-    setQueue([]);
-  }, [queue, busy, onConfirm]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="shrink-0 px-4 pb-2 pt-1">
-        <div className={ytSearchWrapClass}>
-          <LuSearch className="shrink-0 text-[16px] text-white/38" />
+      <div className="shrink-0 px-4 lg:px-7 lg:pt-[23px]">
+        <div className={roomContentSearchClass}>
+          <LuSearch aria-hidden className="shrink-0 text-lg" />
           <input
             type="search"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder={t("searchPlaceholder")}
-            className={ytSearchInputClass}
+            aria-label={t("searchPlaceholder")}
+            className="min-w-0 flex-1 bg-transparent text-base text-dashText placeholder:text-dashTextDim focus:outline-none lg:text-[15px] [&::-webkit-search-cancel-button]:hidden"
           />
-          {draft ? (
+          {draft && (
             <button
               type="button"
               onClick={() => setDraft("")}
               aria-label={t("clearSearch")}
-              className="shrink-0 text-white/38 transition-colors hover:text-white/70"
+              className="-me-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:text-dashText"
             >
-              <LuX className="text-[15px]" />
+              <LuX />
             </button>
-          ) : null}
+          )}
         </div>
-
-        {/* Categories filter trending, not search — YouTube's own search has no category
-            facet either, and pretending otherwise would return the same results with a
-            chip highlighted. */}
-        {!query && chips.length > 1 ? (
-          <div className={`${ytChipRowClass} mt-2`}>
+        {/* YouTube's own search has no categories, so they only filter what is trending. */}
+        {!query && chips.length > 1 && (
+          <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-3.5 [scrollbar-width:none] lg:-mx-7 lg:px-7 lg:pb-[18px]">
             {chips.map((chip) => (
               <button
                 key={chip.id || "all"}
                 type="button"
+                aria-pressed={categoryId === chip.id}
                 onClick={() => setCategoryId(chip.id)}
-                className={`${ytChipClass} ${
-                  categoryId === chip.id ? ytChipActiveClass : ytChipIdleClass
+                className={`${roomContentChipClass} ${
+                  categoryId === chip.id ? ytChipActiveClass : "bg-white/[0.075] text-dashText hover:bg-white/[0.12]"
                 }`}
               >
                 {chip.title}
               </button>
             ))}
           </div>
-        ) : null}
+        )}
+        {query && <div className="h-4" />}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2">
-        {active.isLoading || active.isFetching ? (
-          <div className={ytGridClass}>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 [scrollbar-width:none] lg:px-7">
+        {active.isFetching ? (
+          <div className={roomContentVideoGridClass}>
             {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
               <div key={index} className="animate-pulse">
-                <div className={ytSkeletonThumbClass} />
-                <div className="mt-3 flex gap-3">
-                  <div className="h-9 w-9 shrink-0 rounded-full bg-white/[0.05]" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-3 w-full rounded bg-white/[0.05]" />
-                    <div className="h-3 w-2/3 rounded bg-white/[0.05]" />
-                  </div>
-                </div>
+                <div className="aspect-video w-full rounded-[16px] bg-white/[0.05]" />
+                <div className="mt-2.5 h-3 w-4/5 rounded bg-white/[0.05]" />
+                <div className="mt-2 h-3 w-1/2 rounded bg-white/[0.05]" />
               </div>
             ))}
           </div>
-        ) : active.isError ? (
-          <p className={ytEmptyClass}>
-            {/* 429 is the shared daily search budget running out, which is a different
-                thing from YouTube being down and deserves a different sentence. */}
-            {(active.error as { status?: number })?.status === 429
-              ? t("searchUnavailable")
-              : t("loadFailed")}
+        ) : active.isError || videos.length === 0 ? (
+          <p className="px-4 py-16 text-center text-[15px] text-dashTextDim">
+            {active.isError
+              ? // 429 is the shared daily search budget running out, not YouTube being down.
+                (active.error as { status?: number })?.status === 429
+                ? t("searchUnavailable")
+                : t("loadFailed")
+              : query
+                ? t("noResults", { query })
+                : t("empty")}
           </p>
-        ) : videos.length === 0 ? (
-          <p className={ytEmptyClass}>{query ? t("noResults", { query }) : t("empty")}</p>
         ) : (
-          <>
-            <h2 className={ytSectionHeadClass}>
-              {query ? t("resultsFor", { query }) : t("trending")}
-            </h2>
-            <div className={ytGridClass}>
-              {videos.map((video) => (
-                <VideoCard
-                  key={video.videoId}
-                  video={video}
-                  onToggle={toggle}
-                  position={positionOf(video.videoId)}
-                />
-              ))}
-            </div>
-          </>
+          <div className={roomContentVideoGridClass}>
+            {videos.map((video) => (
+              <VideoCard
+                key={video.videoId}
+                compact
+                video={video}
+                onToggle={toggle}
+                position={queue.findIndex((item) => item.videoId === video.videoId) + 1}
+              />
+            ))}
+          </div>
         )}
       </div>
 
-      <QueueBar
-        queue={queue}
-        onRemove={remove}
-        onClear={() => setQueue([])}
-        onCreate={handleConfirm}
-        creating={busy}
-        confirmLabel={confirmLabel}
-        busyLabel={busyLabel}
-      />
+      {queue.length > 0 && (
+        <div className={roomContentQueueBarClass}>
+          <ul className="flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none]">
+            {queue.map((video) => (
+              <li key={video.videoId} className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => toggle(video)}
+                  aria-label={t("removeFromQueue", { title: video.title })}
+                  title={t("removeFromQueue", { title: video.title })}
+                  className="group/thumb relative block h-[46px] w-[46px] overflow-hidden rounded-dashSm lg:h-[38px] lg:w-[58px]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={video.thumbnail} alt="" className="h-full w-full object-cover" />
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-white opacity-0 transition-opacity group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100">
+                    <LuX />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <span className="hidden shrink-0 text-[15px] text-dashTextDim md:block">{t("queueCount", { count: queue.length })}</span>
+          <button
+            type="button"
+            onClick={() => onConfirm(queue)}
+            className={`${appStreamScreenPrimaryButtonClass} ms-auto !h-[50px] shrink-0 !px-5 lg:!h-12`}
+          >
+            <LuListPlus className="shrink-0 text-lg" />
+            {confirmLabel}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

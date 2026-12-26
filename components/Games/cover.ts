@@ -28,6 +28,8 @@ interface LegacyOrCurrentCover {
 
 export interface GameCover {
   src: string;
+  /** The 400 px one, for a thumbnail. */
+  sm?: string;
   srcSet?: string;
   width?: number;
   height?: number;
@@ -51,6 +53,7 @@ export function coverOf(presentation: CatalogEntry["presentation"]): GameCover |
 
   return {
     src: cover.src,
+    ...(cover.sm ? { sm: cover.sm } : {}),
     ...(candidates.length > 1 ? { srcSet: candidates.join(", ") } : {}),
     ...(cover.width ? { width: cover.width } : {}),
     ...(cover.height ? { height: cover.height } : {}),

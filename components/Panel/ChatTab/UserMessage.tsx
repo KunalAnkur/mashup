@@ -212,7 +212,7 @@ export const UserMessage = ({
                   : "bg-white/[0.04]"
                 }`}
             >
-              <p className={chatMessageTextClass}>
+              <p dir="auto" className={chatMessageTextClass}>
                 {message.message}
               </p>
             </div>

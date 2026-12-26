@@ -1,26 +1,17 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { LuClock } from "react-icons/lu";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { trackUpgradeModalShown } from "@/lib/analytics";
-import { SubscriptionTier } from "@/types/subscriptionTypes";
 import UpgradePlanOffer from "@/components/Modals/UpgradePlanOffer";
-import {
-  Modal,
-  ModalHeader,
-  modalAccentIconWrapClass,
-  modalAccentTitleClass,
-  modalConfirmSurfaceClass,
-  modalBalancedContentClass,
-  modalDiscardActionButtonClass,
-  modalSubtleCloseButtonClass,
-} from "@/components/UI";
+import { PictureModal } from "@/components/UI/PictureModal";
+import { pictureModalSecondaryButtonClass, pictureModalTextButtonClass } from "@/components/UI/classTokens";
+import { roomWindowArt } from "@/constants/assets";
+import { useRoomContext } from "@/context/RoomContext";
 
 interface PlaybackBlockedModalProps {
   isOpen: boolean;
-  limit: number;
   /** Which allowance ran out, in the words the room was spending it on — a game room is
    *  told about play, not watch time. Same minutes either way. */
   variant?: "watch" | "play";
@@ -38,7 +29,10 @@ function useResetTime(locale: string): string {
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
     );
     try {
-      return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(reset);
+      return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" })
+        .format(reset)
+        // "5:30 AM" stays on one line.
+        .replace(/\s/g, "\u00a0");
     } catch {
       return reset.toLocaleTimeString();
     }
@@ -58,14 +52,16 @@ function useResetTime(locale: string): string {
  *   them an upgrade button would take money for nothing. They get an explanation they can
  *   dismiss; the player stays blocked regardless of this modal.
  */
-const PlaybackBlockedModal = ({ isOpen, limit, variant = "watch" }: PlaybackBlockedModalProps) => {
+const PlaybackBlockedModal = ({ isOpen, variant = "watch" }: PlaybackBlockedModalProps) => {
   const t = useTranslations("room");
   const locale = useLocale();
   const roomId = useSelector((state: RootState) => state.room.roomId);
   const isHost = useSelector((state: RootState) => state.room.host);
   const [dismissed, setDismissed] = useState(false);
   const resetTime = useResetTime(locale);
-  const group = variant === "play" ? "playLimit" : "watchLimit";
+  const { participants } = useRoomContext();
+  const host = participants.find((person) => person.host);
+  const hostName = (host?.name || host?.username || "").split(" ")[0];
 
   useEffect(() => {
     if (isOpen) {
@@ -82,66 +78,53 @@ const PlaybackBlockedModal = ({ isOpen, limit, variant = "watch" }: PlaybackBloc
 
   const dismiss = () => setDismissed(true);
 
+  if (isHost) {
+    return (
+      <PictureModal
+        open={isOpen && !dismissed}
+        onClose={dismiss}
+        look="side"
+        art={roomWindowArt.hourglass}
+        artClassName="object-[57%_45%]"
+        overlayClassName="playback-blocked-modal"
+        showClose={false}
+        closeOnBackdropClick={false}
+        title={t("watchLimit.windowTitle")}
+        text={t("watchLimit.windowText", { time: resetTime })}
+      >
+        <UpgradePlanOffer
+          actionLabel={t(variant === "play" ? "watchLimit.keepPlaying" : "watchLimit.keepWatching")}
+          context="daily_limit"
+          roomId={roomId}
+        />
+        <button type="button" onClick={dismiss} className={`${pictureModalTextButtonClass} mt-2`}>
+          {t("watchLimit.notNow")}
+        </button>
+      </PictureModal>
+    );
+  }
+
   return (
-    <Modal
+    <PictureModal
       open={isOpen && !dismissed}
       onClose={dismiss}
-      closeOnBackdropClick={!isHost}
-      closeOnEscape
-      overlayClassName="playback-blocked-modal z-[99999]"
-      panelClassName={`${modalConfirmSurfaceClass} max-w-md`}
-    >
-      <div className="w-full">
-        <ModalHeader
-          className="mb-4 px-0 pt-0 pb-0"
-          icon={
-            <div className={modalAccentIconWrapClass}>
-              <LuClock size={18} />
-            </div>
-          }
-          title={isHost ? t(`${group}.title`) : t(`${group}.viewerTitle`)}
-          titleClassName={`${modalAccentTitleClass} text-base md:text-lg`}
-          onClose={dismiss}
-          closeButtonClassName={modalSubtleCloseButtonClass}
-        />
-
-        <div className={modalBalancedContentClass}>
-          <p className="text-xs leading-relaxed text-white/70 md:text-sm">
-            {isHost
-              ? t(`${group}.message`, { limit })
-              : t(`${group}.viewerMessage`, { limit })}
-          </p>
-          <p className="mb-4 mt-2 flex items-center gap-1.5 text-[11px] text-white/45 md:mb-5">
-            <LuClock size={12} className="shrink-0" />
-            {t("watchLimit.resetsAt", { time: resetTime })}
-          </p>
-
-          {isHost ? (
-            <>
-              <UpgradePlanOffer
-                tier={SubscriptionTier.COUPLE}
-                lead="watch_time"
-                context="daily_limit"
-                roomId={roomId}
-              />
-              <button
-                onClick={dismiss}
-                className="mt-1 w-full rounded-xl py-2 text-xs font-medium text-white/45 transition-colors hover:text-white/75"
-              >
-                {t("watchLimit.notNow")}
-              </button>
-            </>
-          ) : (
-            <button
-              onClick={dismiss}
-              className={`${modalDiscardActionButtonClass} w-full`}
-            >
-              {t("watchLimit.gotIt")}
-            </button>
-          )}
-        </div>
-      </div>
-    </Modal>
+      look="top"
+      art={roomWindowArt.curtain}
+      artClassName="object-[50%_60%]"
+      overlayClassName="playback-blocked-modal"
+      showClose={false}
+      title={t("watchLimit.breakTitle")}
+      text={
+        hostName
+          ? t("watchLimit.breakText", { name: hostName, time: resetTime })
+          : t("watchLimit.breakTextHost", { time: resetTime })
+      }
+      actions={
+        <button type="button" onClick={dismiss} className={pictureModalSecondaryButtonClass}>
+          {t("watchLimit.gotIt")}
+        </button>
+      }
+    />
   );
 };
 

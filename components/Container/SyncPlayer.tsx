@@ -1,5 +1,8 @@
 "use client";
 
+import { useFilmEndScreen } from "@/components/Room/FilmEndScreen";
+import { useFriendMoments } from "@/components/Room/FriendMoments";
+import PlaybackBlockedOverlay from "./PlaybackBlockedOverlay";
 import { SaveMomentButton } from "@/components/OurSpace/RoomNight";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -56,6 +59,9 @@ const SyncPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
     initialPlaying: initialPlayerState.playing,
     enabled: isJoined && roomType === "sync",
   });
+
+  const endScreen = useFilmEndScreen(isHost);
+  const moments = useFriendMoments(isHost);
 
   const handleReady = useCallback(() => {
     originalOnReady();
@@ -119,33 +125,38 @@ const SyncPlayer = ({ fullscreenTargetRef, setFocus }: Props) => {
     }
   }, [roomState.settings.upgradeSubscriptionModal, isHost]);
   return (
-    <Player
-      playerRef={playerRef}
-      playing={isPlaying && !isPlaybackBlocked}
-      onPlay={onPlay}
-      onProgress={captureWatchTime}
-      onPause={onPause}
-      onSeekEnd={(seekTime) => onSeeked(seekTime)}
-      onReady={handleReady}
-      hasVideoTrack={hasVideoTrack}
-      fullscreenTargetRef={fullscreenTargetRef}
-      url={videoUrl}
-      muted={initialStateForRender.muted}
-      hasUserInteracted={roomState.focused}
-      askToUnmute={!isHost}
-      onMute={setFocus}
-      disableControls={isPlaybackBlocked ? [...controlsConfig.disableControls, ControlComponents.PLAY] : controlsConfig.disableControls}
-      hideControls={isPlaybackBlocked ? [...controlsConfig.hideControls, ControlComponents.PLAY] : controlsConfig.hideControls}
-      onOpenStore={() =>  dispatch(toggleBottomSheet())}
-      showChangeContent={roomState.host}
-      onChangeContent={() => dispatch(setContentModal({ open: true }))}
-      disableSeekPauseResume={helper.shouldDisableSeekPauseResume(videoUrl)}
-      autoResumeOnFullscreenExit={!isHost}
-      syncWithHost={syncWithHost}
-      extraControl={(position) => <SaveMomentButton position={position} />}
-    >
-      <PlayerOverlay />
-    </Player>
+    <div className="relative h-full w-full">
+      <Player
+        playerRef={playerRef}
+        playing={isPlaying && !isPlaybackBlocked}
+        onPlay={onPlay}
+        onProgress={captureWatchTime}
+        onPause={onPause}
+        onSeekEnd={(seekTime) => onSeeked(seekTime)}
+        onReady={handleReady}
+        hasVideoTrack={hasVideoTrack}
+        fullscreenTargetRef={fullscreenTargetRef}
+        url={videoUrl}
+        muted={initialStateForRender.muted}
+        hasUserInteracted={roomState.focused}
+        askToUnmute={!isHost}
+        onMute={setFocus}
+        disableControls={isPlaybackBlocked ? [...controlsConfig.disableControls, ControlComponents.PLAY] : controlsConfig.disableControls}
+        hideControls={isPlaybackBlocked ? [...controlsConfig.hideControls, ControlComponents.PLAY] : controlsConfig.hideControls}
+        onOpenStore={() =>  dispatch(toggleBottomSheet())}
+        showChangeContent={roomState.host}
+        onChangeContent={() => dispatch(setContentModal({ open: true }))}
+        disableSeekPauseResume={helper.shouldDisableSeekPauseResume(videoUrl)}
+        autoResumeOnFullscreenExit={!isHost}
+        syncWithHost={syncWithHost}
+        endScreen={endScreen}
+        moments={moments}
+        extraControl={(position, fullscreen) => <SaveMomentButton position={position} fullscreen={fullscreen} />}
+      >
+        <PlayerOverlay />
+      </Player>
+      {isPlaybackBlocked && <PlaybackBlockedOverlay />}
+    </div>
   );
 };
 

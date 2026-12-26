@@ -15,7 +15,7 @@ export const TypingIndicator = ({ typingDisplayNames, t }: TypingIndicatorProps)
       </div>
       <span className="text-white/50 text-[10px] md:text-xs">
         <span className="font-medium text-white/65">{typingDisplayNames.join(", ")}</span>
-        <span className="ml-1">
+        <span className="ms-1">
           {typingDisplayNames.length === 1 ? t("isTyping") : t("areTyping")}
         </span>
       </span>

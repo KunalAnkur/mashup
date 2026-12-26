@@ -1,7 +1,10 @@
 "use client";
 
+import { chatNoteLineClass } from "@/components/Panel/ChatTab/styles";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useSelector } from "react-redux";
+import { isMobile } from "react-device-detect";
 import { LuFile, LuHeart, LuMonitor, LuPencil, LuStar } from "react-icons/lu";
 import { useRoomContext } from "@/context/RoomContext";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
@@ -16,9 +19,18 @@ import {
   type SavedMoment,
   type WatchlistItem,
 } from "@/lib/store/api/ourSpaceApi";
+import { contentName } from "@/utils/filePlaylist";
 import { trackOurSpace } from "@/lib/analytics";
 import { formatVideoTime } from "@/utils/timeFormatter";
-import { modalBrandActionButtonClass } from "@/components/UI/Modal";
+import { PictureModal } from "@/components/UI/PictureModal";
+import {
+  pictureModalPrimaryButtonClass,
+  phoneTalkButtonClass,
+  pictureModalTextButtonClass,
+  roomBarPillButtonClass,
+  roomRoundButtonClass,
+} from "@/components/UI/classTokens";
+import { roomWindowArt } from "@/constants/assets";
 import { useRoomTogether } from "./RoomStreakBar";
 import { Art } from "./OurSpaceWatchlist";
 import { FLAME_PATH, hoursMinutesText, useSourceLabel } from "./OurSpaceTogether";
@@ -67,7 +79,7 @@ export function parseMinute(text: string): number | null {
 
 // ── The note on the film after a save (lives over the player, fullscreen too) ──
 
-type MomentNote = { momentId: string; time: string | null; failed?: boolean } | null;
+type MomentNote = { momentId: string; time: string | null; failed?: "save" | "undo" } | null;
 let note: MomentNote = null;
 let noteTimer: ReturnType<typeof setTimeout> | null = null;
 const noteListeners = new Set<() => void>();
@@ -98,7 +110,7 @@ export function MomentNoteOnFilm() {
       trackOurSpace("our_space_moment_undone", {});
       setNote(null);
     } catch {
-      setNote({ ...current, failed: true }, 4000);
+      setNote({ ...current, failed: "undo" }, 4000);
     }
   };
 
@@ -110,7 +122,7 @@ export function MomentNoteOnFilm() {
       >
         <LuStar size={15} className="shrink-0 text-amber-200" aria-hidden="true" />
         {current.failed ? (
-          <span>{t("undoError")}</span>
+          <span>{t(current.failed === "save" ? "saveError" : "undoError")}</span>
         ) : (
           <>
             <span className="min-w-0 truncate">
@@ -135,7 +147,7 @@ export function MomentNoteOnFilm() {
 // ── Name it ──────────────────────────────────────────────────────────────────
 
 /** Top-left of a file or a screen share: tonight's name. YouTube and links bring their own. */
-export function RoomNightChip() {
+export function RoomNightChip({ inBar = false }: { inBar?: boolean }) {
   const t = useTranslations("ourSpace.roomNight");
   const { view, night } = useRoomCouple();
   const content = useRoomContent();
@@ -148,7 +160,7 @@ export function RoomNightChip() {
   // that was on before).
   const name =
     night?.title ||
-    (source === "screen" ? t("screenShare") : content?.metadata?.title || night?.auto_title || t("nameLabel"));
+    (source === "screen" ? t("screenShare") : (inBar && content ? contentName(content) : content?.metadata?.title) || night?.auto_title || t("nameLabel"));
   const Icon = source === "screen" ? LuMonitor : LuFile;
 
   return (
@@ -160,10 +172,14 @@ export function RoomNightChip() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`${t("nameHint")}: ${name}`}
-        className="flex h-7 max-w-[55vw] items-center gap-2 rounded-full bg-black/55 px-3 text-[13px] text-white shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset ring-white/15 backdrop-blur-sm transition hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70 sm:h-[38px] sm:max-w-[340px] sm:text-[15px]"
+        className={
+          inBar
+            ? `${roomBarPillButtonClass} max-w-full px-4 text-[15px]`
+            : "flex h-7 max-w-[55vw] items-center gap-2 rounded-full bg-black/55 px-3 text-[13px] text-white shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset ring-white/15 backdrop-blur-sm transition hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70 sm:h-[38px] sm:max-w-[340px] sm:text-[15px]"
+        }
       >
-        <Icon size={15} className="shrink-0" aria-hidden="true" />
-        <b className="min-w-0 truncate font-semibold">{name}</b>
+        <Icon size={15} className={`shrink-0 ${inBar ? "text-white/70" : ""}`} aria-hidden="true" />
+        <b className={`min-w-0 truncate font-semibold ${inBar ? "max-w-[260px]" : ""}`}>{name}</b>
         <LuPencil size={13} className="shrink-0 text-white/55" aria-hidden="true" />
       </button>
       {open && (
@@ -317,11 +333,32 @@ function NameEditor({ night, onClose }: { night: RoomNight | null; onClose: (ref
 
 // ── Save moment ──────────────────────────────────────────────────────────────
 
+// On a phone the button is not on the film but beside the mic and camera. Only the player knows the
+// minute, so the button stays its child and is drawn into the place the panel offers.
+let place: HTMLElement | null = null;
+const placeListeners = new Set<() => void>();
+const setPlace = (element: HTMLElement | null) => {
+  place = element;
+  placeListeners.forEach((listener) => listener());
+};
+const subscribePlace = (listener: () => void) => {
+  placeListeners.add(listener);
+  return () => placeListeners.delete(listener);
+};
+
+/** Where "Save moment" goes on a phone. Empty for everyone who can't save one. */
+export function SaveMomentPlace() {
+  return <span ref={setPlace} className="contents" />;
+}
+
 /**
- * Next to volume. One press saves where the film is; when the player can't know (a screen share,
+ * Next to volume, on a phone beside the mic and camera (SaveMomentPlace), and there on the film only
+ * in full screen or with the panel hidden. One press saves where the film is; when the player can't know (a screen share,
  * or a file streamed from the other computer) it asks which minute, guessing from tonight's time.
  */
-export function SaveMomentButton({ position }: { position: number | null }) {
+export function SaveMomentButton({ position, fullscreen = false }: { position: number | null; fullscreen?: boolean }) {
+  const panelPlace = useSyncExternalStore(subscribePlace, () => place, () => null);
+  const inPanel = fullscreen ? null : panelPlace;
   const t = useTranslations("ourSpace.roomNight");
   const { view, night } = useRoomCouple();
   const content = useRoomContent();
@@ -329,7 +366,6 @@ export function SaveMomentButton({ position }: { position: number | null }) {
   const [save, { isLoading }] = useSaveMomentMutation();
   const [justSaved, setJustSaved] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [failed, setFailed] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -337,80 +373,93 @@ export function SaveMomentButton({ position }: { position: number | null }) {
     const timer = setTimeout(() => setJustSaved(false), 2500);
     return () => clearTimeout(timer);
   }, [justSaved]);
-  useEffect(() => {
-    if (!failed) return;
-    const timer = setTimeout(() => setFailed(false), 4000);
-    return () => clearTimeout(timer);
-  }, [failed]);
 
   if (!view || !roomId || !content || content.source === "game") return null;
 
   const doSave = async (at: number | null, how: "player" | "typed" | "skipped") => {
-    setFailed(false);
     try {
       const { moment } = await save({ roomId, position: at }).unwrap();
       setNote({ momentId: moment.id, time: at === null ? null : momentTime(at) });
       setJustSaved(true);
       trackOurSpace("our_space_moment_saved", { source: content.source, minute: how });
     } catch {
-      setFailed(true);
+      setNote({ momentId: "", time: null, failed: "save" }, 4000);
     }
   };
 
-  const label = failed ? t("saveError") : justSaved ? t("saved") : t("saveMoment");
+  const label = justSaved ? t("saved") : t("saveMoment");
+  const button = (
+    <button
+      ref={buttonRef}
+      type="button"
+      // Not disabled while saving: a disabled button drops keyboard focus to the page.
+      aria-busy={isLoading}
+      onClick={() => {
+        if (isLoading) return;
+        if (position === null) setAsking((a) => !a);
+        else void doSave(position, "player");
+      }}
+      aria-haspopup={position === null ? "dialog" : undefined}
+      aria-expanded={position === null ? asking : undefined}
+      title={label}
+      aria-label={label}
+      className={
+        inPanel
+          ? `${roomRoundButtonClass} ${phoneTalkButtonClass} text-amber-200 aria-busy:opacity-60 ${justSaved ? "bg-amber-200/20" : "bg-white/[0.08]"}`
+          : `flex shrink-0 items-center gap-1.5 font-semibold text-amber-200 transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/70 aria-busy:opacity-60 ${
+              isMobile
+                ? `h-8 w-8 justify-center rounded-full backdrop-blur-sm ${justSaved ? "bg-amber-200/25" : "bg-black/45"}`
+                : `h-9 rounded-2xl px-3 text-[13px] shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset backdrop-blur-lg sm:h-10 sm:px-3.5 ${
+                    justSaved ? "bg-amber-200/15 ring-amber-200/50" : "bg-black/35 ring-amber-200/35 hover:bg-black/50"
+                  }`
+            }`
+      }
+    >
+      <LuStar size={14} aria-hidden="true" className={justSaved ? "fill-amber-200" : ""} />
+      {/* With the panel open on a small laptop the bar is narrow: the star alone, the words on hover. */}
+      <span aria-live="polite" className={inPanel || isMobile ? "sr-only" : "max-w-[46vw] truncate md:hidden lg:inline"}>
+        {label}
+      </span>
+    </button>
+  );
+  const ask = asking && (
+    <MinuteAsk
+      onTop={!!inPanel}
+      guess={night?.seconds ?? 0}
+      screen={content.source === "screen"}
+      busy={isLoading}
+      onSave={(at, how) => {
+        setAsking(false);
+        buttonRef.current?.focus();
+        void doSave(at, how);
+      }}
+      onClose={() => {
+        setAsking(false);
+        buttonRef.current?.focus();
+      }}
+    />
+  );
+
+  // The question goes to the top of the page there: inside the panel, the keyboard would fold its row away.
+  if (inPanel) return <>{createPortal(button, inPanel)}{ask && createPortal(ask, document.body)}</>;
   return (
     <div className="relative">
-      <button
-        ref={buttonRef}
-        type="button"
-        // Not disabled while saving: a disabled button drops keyboard focus to the page.
-        aria-busy={isLoading}
-        onClick={() => {
-          if (isLoading) return;
-          if (position === null) setAsking((a) => !a);
-          else void doSave(position, "player");
-        }}
-        aria-haspopup={position === null ? "dialog" : undefined}
-        aria-expanded={position === null ? asking : undefined}
-        title={label}
-        aria-label={label}
-        className={`flex h-9 shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[13px] font-semibold text-amber-200 shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset backdrop-blur-lg transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/70 aria-busy:opacity-60 sm:h-10 sm:px-3.5 ${
-          justSaved ? "bg-amber-200/15 ring-amber-200/50" : "bg-black/35 ring-amber-200/35 hover:bg-black/50"
-        }`}
-      >
-        <LuStar size={14} aria-hidden="true" className={justSaved ? "fill-amber-200" : ""} />
-        {/* With the panel open on a small laptop the bar is narrow: the star alone, the words on hover. */}
-        <span aria-live="polite" className="max-w-[46vw] truncate md:hidden lg:inline">
-          {label}
-        </span>
-      </button>
-      {asking && (
-        <MinuteAsk
-          guess={night?.seconds ?? 0}
-          screen={content.source === "screen"}
-          busy={isLoading}
-          onSave={(at, how) => {
-            setAsking(false);
-            buttonRef.current?.focus();
-            void doSave(at, how);
-          }}
-          onClose={() => {
-            setAsking(false);
-            buttonRef.current?.focus();
-          }}
-        />
-      )}
+      {button}
+      {ask}
     </div>
   );
 }
 
 function MinuteAsk({
+  onTop,
   guess,
   screen,
   busy,
   onSave,
   onClose,
 }: {
+  /** On a phone: over the film, above the keyboard. Else over its button. */
+  onTop: boolean;
   guess: number;
   screen: boolean;
   busy: boolean;
@@ -460,7 +509,7 @@ function MinuteAsk({
           onClose();
         }
       }}
-      className="absolute bottom-full end-0 z-50 mb-2 w-[min(320px,86vw)] rounded-[14px] bg-[#141416] p-4 text-sm text-[#ececee] shadow-[0_20px_50px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-white/12"
+      className={`${onTop ? "fixed inset-x-4 top-4 z-[70] mx-auto max-w-[360px]" : "absolute bottom-full end-0 z-50 mb-2 w-[min(320px,86vw)]"} rounded-[14px] bg-[#141416] p-4 text-sm text-[#ececee] shadow-[0_20px_50px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-white/12`}
     >
       <p id={titleId} className="flex items-center gap-2 font-bold">
         <LuStar size={15} aria-hidden="true" />
@@ -557,11 +606,9 @@ export function RoomMomentLine({ moment, mine, partnerName }: { moment: SavedMom
       ? t("lineTheirs", { name: partnerName, time })
       : t("lineTheirsNoTime", { name: partnerName });
   return (
-    <div className="flex justify-center py-0.5">
-      <div className="inline-flex items-center gap-1.5 text-[11px]">
-        <LuStar size={11} className="text-amber-200/80" aria-hidden="true" />
-        <span className="text-white/45">{text}</span>
-      </div>
+    <div className={chatNoteLineClass}>
+      <LuStar size={11} className="shrink-0 text-amber-200/80" aria-hidden="true" />
+      <span className="min-w-0 text-white/45">{text}</span>
     </div>
   );
 }
@@ -573,19 +620,19 @@ export const nightForLeaveWindow = (night: RoomNight | null) =>
   night && night.memory_id && night.seconds >= 10 * 60 ? night : null;
 
 /**
- * "That was 1h 12m together": what was saved, a way to fix its name, the streak, and the way back
- * to Our space. In place of "Leave Party?" for a linked couple after 10 minutes together.
+ * "1h 12m together": what was saved, a way to fix its name, the streak, and the way back to
+ * Our space. In place of "Leave the room?" for a linked couple after 10 minutes together.
  */
 export function CoupleLeaveWindow({
+  open,
   night,
   streak,
-  partnerName,
   onLeave,
   onStay,
 }: {
+  open: boolean;
   night: RoomNight;
   streak: number;
-  partnerName: string;
   onLeave: () => void;
   onStay: () => void;
 }) {
@@ -593,13 +640,13 @@ export function CoupleLeaveWindow({
   const locale = useLocale();
   const sourceLabel = useSourceLabel();
   const { roomId } = useRoomContext();
+  const poster = useSelector((state: RootState) => state.room.playlist.find((item) => item.selected)?.metadata?.thumbnail);
   const [nameNight, { isLoading }] = useNameNightMutation();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(night.title || night.auto_title || "");
   const [failed, setFailed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const pencilRef = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
 
   useEffect(() => {
     if (editing) {
@@ -611,10 +658,7 @@ export function CoupleLeaveWindow({
   const name = night.title || night.auto_title || sourceLabel(night.source_type) || "";
   const plural = (key: "momentsCount" | "daysInRow", count: number) =>
     t(`${key}.${new Intl.PluralRules(locale).select(count)}`, { count });
-  const how = sourceLabel(night.source_type);
-  const details = [how && how.charAt(0).toLocaleUpperCase(locale) + how.slice(1), night.moments.length ? `★ ${plural("momentsCount", night.moments.length)}` : null]
-    .filter(Boolean)
-    .join(" · ");
+  const moments = night.moments.length ? `★ ${plural("momentsCount", night.moments.length)}` : null;
 
   const saveName = async () => {
     if (!roomId) return;
@@ -635,26 +679,43 @@ export function CoupleLeaveWindow({
   };
 
   return (
-    <div className="px-6 pb-5 pt-7 text-center text-[#f4f4f5] md:px-7" role="document" aria-labelledby={titleId}>
-      <div className="text-[34px] leading-none" aria-hidden="true">
-        🎬
-      </div>
-      <h2 id={titleId} className="mt-2 text-xl font-bold md:text-[22px]">
-        {t("leaveTitle", { time: hoursMinutesText(locale, night.seconds) })}
-      </h2>
-      <p className="mt-1.5 text-sm text-[#9c9c9c]">{t("leaveSub", { name: partnerName })}</p>
-
-      <div className="mb-1.5 mt-5 flex items-center gap-3 rounded-[14px] bg-[#1a1a1d] p-3 text-start">
-        <span
-          className="flex h-[58px] w-[58px] shrink-0 -rotate-[4deg] rounded-lg bg-white p-1 pb-3 shadow-[0_6px_14px_rgba(0,0,0,0.35)]"
-          aria-hidden="true"
-        >
-          <span className="flex flex-1 items-center justify-center rounded-[3px] bg-gradient-to-br from-[#2b1830] via-[#4a1f3f] to-[#7a2d4f]">
-            <svg width="18" height="18" viewBox="0 0 24 24">
+    <PictureModal
+      open={open}
+      onClose={onStay}
+      look="top"
+      art={roomWindowArt.together}
+      showClose={false}
+      closeOnBackdropClick={false}
+      closeOnEscape={false}
+      overlayClassName="leave-modal"
+      title={t("leaveTitle", { time: hoursMinutesText(locale, night.seconds) })}
+      text={t("leaveSub")}
+      actions={
+        <>
+          <button type="button" onClick={onLeave} className={pictureModalPrimaryButtonClass}>
+            <LuHeart size={17} aria-hidden="true" />
+            {t("backToOurSpace")}
+          </button>
+          <button type="button" onClick={onStay} className={pictureModalTextButtonClass}>
+            {t("stay")}
+          </button>
+        </>
+      }
+    >
+      <div className="mt-5 flex items-center gap-3.5 rounded-[18px] bg-white/[0.055] p-2.5 text-start">
+        {poster ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={poster} alt="" className="h-[54px] w-[74px] shrink-0 rounded-xl object-cover" />
+        ) : (
+          <span
+            className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-xl bg-orange-400/[0.14]"
+            aria-hidden="true"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24">
               <path fill="#fb923c" d={FLAME_PATH} />
             </svg>
           </span>
-        </span>
+        )}
         <div className="min-w-0 flex-1">
           {editing ? (
             <form
@@ -680,15 +741,21 @@ export function CoupleLeaveWindow({
                 onBlur={() => void saveName()}
                 disabled={isLoading}
                 aria-label={t("rename")}
-                className="w-full rounded-lg bg-[#232327] px-2 py-1 text-[15px] font-bold text-white outline-none ring-1 ring-inset ring-pink-300/50"
+                className="w-full rounded-lg bg-white/[0.09] px-2 py-1 text-base font-semibold text-dashText outline-none ring-2 ring-inset ring-pink-500/60"
               />
             </form>
           ) : (
-            <b className="block truncate text-[15px]">{name}</b>
+            <b dir="auto" className="block truncate text-start text-base font-semibold">{name}</b>
           )}
-          {details && <p className="mt-0.5 text-[13px] leading-snug text-[#9b9ba0]">{details}</p>}
+          {(streak > 0 || moments) && (
+            <p className="mt-0.5 text-sm leading-snug text-dashTextDim">
+              {streak > 0 && <span className="text-orange-300">{plural("daysInRow", streak)}</span>}
+              {streak > 0 && moments && " · "}
+              {moments}
+            </p>
+          )}
           {failed && (
-            <p role="alert" className="mt-0.5 text-xs text-rose-300">
+            <p role="alert" className="mt-0.5 text-[13px] text-rose-300">
               {t("nameError")}
             </p>
           )}
@@ -700,32 +767,12 @@ export function CoupleLeaveWindow({
             onClick={() => setEditing(true)}
             aria-label={t("rename")}
             title={t("rename")}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#9b9ba0] transition hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.07] text-dashText transition hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
-            <LuPencil size={15} aria-hidden="true" />
+            <LuPencil size={16} aria-hidden="true" />
           </button>
         )}
       </div>
-
-      {streak > 0 && (
-        <p className="mb-4 mt-3 flex items-center justify-center gap-2 text-sm text-orange-300">
-          <span aria-hidden="true">🔥</span>
-          <b>{plural("daysInRow", streak)}</b>
-        </p>
-      )}
-      {streak === 0 && <div className="h-4" />}
-
-      <button type="button" onClick={onLeave} className={`${modalBrandActionButtonClass} flex w-full items-center justify-center gap-2`}>
-        <LuHeart size={15} aria-hidden="true" />
-        {t("backToOurSpace")}
-      </button>
-      <button
-        type="button"
-        onClick={onStay}
-        className="mt-1 h-[38px] w-full rounded-xl text-sm font-semibold text-[#9c9c9c] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
-      >
-        {t("stay")}
-      </button>
-    </div>
+    </PictureModal>
   );
 }

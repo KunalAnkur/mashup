@@ -259,11 +259,6 @@ export const cancelReasonOptionClass =
 export const cancelReasonOptionActiveClass =
   "flex w-full items-center gap-3 rounded-xl bg-pink-500/10 px-3.5 py-2.5 text-left text-[13px] font-medium text-white ring-1 ring-pink-400/50";
 
-// The priced plan inside an upgrade prompt: the featured pricing card's pink wash and ring,
-// without its lift and wide glow, which crowd a modal.
-export const upgradeOfferSurfaceClass =
-  "rounded-2xl bg-[linear-gradient(180deg,rgba(236,72,153,0.14)_0%,rgba(244,63,94,0.05)_40%,rgba(255,255,255,0.025)_100%)] p-4 ring-1 ring-pink-500/40";
-
 export const appStreamScreenShareButtonClass =
   "flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl bg-[radial-gradient(circle_at_top,rgba(96,165,250,0.12),transparent_46%),radial-gradient(circle_at_bottom_left,rgba(168,85,247,0.10),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(244,63,94,0.10),transparent_40%),linear-gradient(180deg,rgba(255,255,255,0.036),rgba(255,255,255,0.026))] p-4 transition-[filter,background] duration-200 hover:brightness-105 sm:p-6";
 
@@ -323,24 +318,6 @@ export const appStreamScreenAudioToggleTrackClass =
 
 export const appStreamScreenAudioToggleKnobClass =
   "absolute start-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-lg transition-transform duration-300 ease-in-out";
-
-// Sits over the player while the room's daily watch limit is in force. Opaque rather than a
-// translucent scrim: what it covers is a screen share whose tracks have just gone to black
-// frames, and a scrim over black reads as a rendering fault. This has to look deliberate.
-//
-// z-40 matches the player's own unmute overlay and stays well under the blocked modal
-// (z-[99999]), so the two stack in the order they are meant to.
-export const playbackBlockedOverlayClass =
-  "absolute inset-0 z-40 flex flex-col items-center justify-center gap-2 bg-black/85 px-6 text-center backdrop-blur-sm";
-
-export const playbackBlockedOverlayIconClass =
-  "mb-1 flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.07] text-white/70";
-
-export const playbackBlockedOverlayTitleClass =
-  "text-sm font-semibold tracking-tight text-white sm:text-base";
-
-export const playbackBlockedOverlayBodyClass =
-  "max-w-sm text-xs leading-relaxed text-white/65 sm:text-[13px]";
 
 // Capture-quality picker, shared by /stream/screen and the in-room playlist panel. On the
 // former it takes appStreamScreenToggleSurfaceClass so it pairs with the audio-only control
@@ -528,9 +505,9 @@ export const appTransactionStatusFailedClass = "bg-rose-500/14 text-rose-200";
 export const appTransactionStatusNeutralClass = "bg-white/[0.06] text-white/60";
 
 export const appWatchLimitCardClass =
-  "rounded-2xl bg-white/[0.035] p-2.5 ring-1 ring-white/[0.08]";
+  "rounded-2xl bg-white/[0.035] p-2.5 ring-1 ring-white/[0.08] md:bg-white/[0.07] md:ring-0";
 export const appWatchLimitCardUrgentClass =
-  "rounded-2xl bg-gradient-to-r from-rose-500/[0.08] via-rose-400/[0.06] to-transparent ring-1 ring-rose-400/15";
+  "rounded-2xl bg-rose-500/[0.16]";
 
 // Reconnect banner — shown over the player while the socket is recovering (deploy restart or
 // network drop). Deliberately a non-blocking floating pill rather than a modal: the room is
@@ -540,9 +517,6 @@ export const appReconnectBannerWrapClass =
 
 export const appReconnectBannerClass =
   "pointer-events-auto flex items-center gap-2.5 rounded-full bg-[linear-gradient(180deg,rgba(22,22,30,0.94),rgba(14,14,20,0.94))] px-4 py-2 text-[12px] font-medium text-white/80 shadow-lg shadow-black/30 backdrop-blur-xl ring-1 ring-white/[0.08] sm:text-[13px]";
-
-export const appReconnectBannerFailedClass =
-  "pointer-events-auto flex items-center gap-2.5 rounded-full bg-[linear-gradient(180deg,rgba(60,20,28,0.94),rgba(40,14,20,0.94))] px-4 py-2 text-[12px] font-medium text-rose-100 shadow-lg shadow-black/30 backdrop-blur-xl ring-1 ring-rose-400/20 sm:text-[13px]";
 
 export const appReconnectBannerSpinnerClass =
   "h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-white/25 border-t-white/80";
@@ -1179,7 +1153,7 @@ export function choiceGridWideColumnsClass(count: number): string {
   if (count <= 1) return "min-[1280px]:grid-cols-1";
   if (count === 2) return "min-[1280px]:grid-cols-2";
   if (count === 3) return "min-[1280px]:grid-cols-3";
-  return "min-[1280px]:grid-cols-4";
+  return "min-[1280px]:grid-cols-4 md:[@container(min-width:560px)]:grid-cols-4";
 }
 
 // Column count comes from choiceGridColumnsClass / choiceGridWideColumnsClass — see above.
@@ -1188,12 +1162,14 @@ export const roomEmptyChoiceGridClass = "grid w-full gap-2.5 sm:gap-3";
 
 export const roomEmptyChoiceClass =
   "group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-dashMd border border-white/[0.06] bg-white/[0.02] px-2 py-4 text-center " +
+  "md:gap-3 md:rounded-[22px] md:border-0 md:bg-white/[0.06] md:py-6 md:hover:bg-white/[0.1] " +
   "transition-[transform,border-color,background-color] duration-200 " +
   "hover:-translate-y-px hover:border-white/15 hover:bg-white/[0.05] " +
   "active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const roomEmptyChoiceIconClass =
-  "flex h-10 w-10 items-center justify-center rounded-[12px] bg-white/[0.05] transition-colors duration-200 group-hover:bg-white/[0.08]";
+  "flex h-10 w-10 items-center justify-center rounded-[12px] bg-white/[0.05] transition-colors duration-200 group-hover:bg-white/[0.08] " +
+  "md:h-7 md:w-7 md:bg-transparent md:group-hover:bg-transparent md:[&_svg]:h-[26px] md:[&_svg]:w-[26px]";
 
 // Deliberately NOT whitespace-nowrap. The labels were breaking in two because the grid
 // was trapped in a 360px column (see .sp-content--wide), and nowrap turned that wrap into
@@ -1201,39 +1177,61 @@ export const roomEmptyChoiceIconClass =
 // line at every real width; if some future layout is tighter than that, a second line is
 // a better failure than losing the text.
 export const roomEmptyChoiceLabelClass =
-  "text-[12.5px] font-bold leading-tight text-white/90";
+  "text-[12.5px] font-bold leading-tight text-white/90 md:text-[15px]";
 
 // ---------------------------------------------------------------------------
-// In-room content picker — everything the room can play, in one modal, reachable
-// without leaving what is already playing.
+// "Change content", the room's window for everything it can play.
+//   computer: a list on the left, the section beside it
+//   tablet:   the same window with the sections as tabs on top
+//   phone:    a sheet that opens right under the 16:9 film and leaves it in sight.
+//             On short screens there is no room under the film, so it covers most of it.
+//   sideways: a phone on its side keeps only the tabs, the steps and the buttons.
 // ---------------------------------------------------------------------------
 
-/**
- * Tall and wide, and a flex column rather than a block: the YouTube tab inside it has a
- * scrolling grid with a pinned queue bar, which needs a bounded height to scroll within.
- *
- * On a phone it is effectively full-screen. A picker that must show a search box, a grid
- * of results and a queue has no useful small form, and half-height would mean scrolling a
- * grid inside a sheet inside a page.
- */
-export const roomContentModalPanelClass =
-  "flex h-[88vh] max-h-[880px] w-full max-w-3xl flex-col overflow-hidden rounded-dashLg border border-white/[0.07] bg-dashSurface max-md:h-[92vh] max-md:max-w-none";
+export const roomContentOverlayClass =
+  "!bg-[rgba(9,8,12,0.55)] !backdrop-blur-none max-md:!items-end max-md:!bg-black/20 max-md:!p-0";
 
-export const roomContentTabRowClass =
-  "flex shrink-0 items-center gap-1 overflow-x-auto border-b border-white/[0.06] px-3 py-2 scrollbar-hide";
+export const roomContentPanelClass =
+  "relative flex h-[min(780px,calc(100dvh-32px))] w-full max-w-[720px] flex-col overflow-hidden !rounded-[28px] !bg-[#141117] text-dashText !shadow-[0_30px_80px_rgba(0,0,0,0.5)] " +
+  "lg:h-[min(640px,calc(100dvh-32px))] lg:max-w-[1120px] " +
+  "max-md:h-[max(calc(100dvh-56.25vw),min(592px,calc(100dvh-48px)))] max-md:!max-w-none max-md:!rounded-b-none max-md:!rounded-t-[24px]";
 
-export const roomContentTabClass =
-  "shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors duration-150";
+export const roomContentNavClass =
+  "flex shrink-0 flex-col gap-2.5 px-4 pb-3.5 pt-3 lg:w-[216px] lg:gap-0 lg:bg-white/[0.03] lg:px-3.5 lg:py-[22px] [@media(max-height:480px)]:max-lg:pe-[68px]";
 
-export const roomContentTabActiveClass = "bg-white/[0.10] text-white";
+export const roomContentNavButtonClass =
+  "flex h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[15px] px-1 text-[13px] font-semibold transition-colors duration-200 " +
+  "lg:h-[50px] lg:flex-none lg:flex-row lg:justify-start lg:gap-3.5 lg:px-4 lg:text-[15px] [@media(max-height:480px)]:max-lg:h-10 [@media(max-height:480px)]:max-lg:flex-row [@media(max-height:480px)]:max-lg:gap-2";
 
-export const roomContentTabIdleClass = "text-white/50 hover:bg-white/[0.05] hover:text-white/80";
+export const roomContentCloseClass =
+  "absolute end-4 top-3 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[#2a262e] text-lg text-dashText transition-colors duration-200 hover:bg-[#3a3540] lg:end-6 lg:top-6 lg:h-11 lg:w-11";
 
-// Each tab's own body. min-h-0 so a scrolling child is bounded by the panel rather than
-// growing it — without it the YouTube grid pushes the queue bar off the bottom.
-export const roomContentTabBodyClass = "flex min-h-0 flex-1 flex-col";
+export const roomContentHeadingClass = "text-balance text-[22px] font-bold leading-tight text-dashText lg:text-[28px]";
 
-export const roomContentPadBodyClass = "min-h-0 flex-1 overflow-y-auto px-4 py-4";
+export const roomContentStepClass =
+  "flex w-full flex-col items-center gap-1.5 rounded-[15px] px-1 py-2.5 text-center text-[13px] font-semibold leading-tight transition-colors duration-200 " +
+  "max-lg:h-full lg:min-h-[58px] lg:flex-row lg:gap-3.5 lg:px-4 lg:text-start lg:text-base";
+
+export const roomContentStepNumberClass =
+  "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors duration-200 lg:h-7 lg:w-7 lg:text-sm";
+
+export const roomContentPictureClass =
+  "relative min-h-[130px] w-full flex-1 overflow-hidden rounded-[20px] bg-dashSurfaceAlt max-lg:max-h-[420px] md:max-lg:mx-auto md:max-lg:max-w-[500px] [@media(max-height:480px)]:max-lg:hidden lg:min-h-0 lg:w-auto";
+
+/** The buttons under a preview: half a phone each, their own width on a computer. */
+export const roomContentFooterButtonClass = "!h-14 min-w-0 flex-1 !px-3 text-center leading-tight lg:!h-12 lg:flex-none lg:!px-5";
+
+// YouTube's part of the window. VideoCard and the /youtube page keep their own yt* styles.
+export const roomContentSearchClass =
+  "flex h-12 items-center gap-3 rounded-[15px] bg-white/[0.075] px-4 text-dashTextDim transition-colors focus-within:bg-white/[0.1] lg:h-[46px] lg:me-[60px]";
+
+export const roomContentChipClass =
+  "h-9 shrink-0 whitespace-nowrap rounded-[11px] px-[15px] text-sm font-semibold transition-colors duration-150";
+
+export const roomContentVideoGridClass = "grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 lg:gap-x-4 lg:gap-y-5";
+
+export const roomContentQueueBarClass =
+  "flex shrink-0 items-center gap-3 bg-[#1d1921] px-4 pb-6 pt-3 lg:px-7 lg:py-3.5";
 
 // ---------------------------------------------------------------------------
 // Panel room-actions card — what you can do in this room, above the chat.
@@ -1252,11 +1250,6 @@ export const roomContentPadBodyClass = "min-h-0 flex-1 overflow-y-auto px-4 py-4
  * place and does not need two phone icons explained. A guest has no Change button, so the
  * copy stays for them and the row reads as it always did.
  */
-export const panelRoomActionsCardClass =
-  "rounded-2xl bg-white/[0.035] p-2 ring-1 ring-white/[0.08]";
-
-export const panelRoomActionsRowClass = "flex items-center gap-2";
-
 /**
  * The same surface as the audio-call button sitting next to it — `bg-white/[0.08]` over a
  * `ring-1 ring-white/10` — so the row reads as one family of controls instead of three
@@ -1267,49 +1260,56 @@ export const panelRoomActionsRowClass = "flex items-center gap-2";
  * the fight somewhere quieter; matching the neutral surface ends it, and the only colour
  * left is on the icon.
  */
-export const panelRoomActionsAddClass =
-  "group flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-white/[0.08] ring-1 ring-white/10 " +
-  "px-3 py-2.5 text-[12.5px] font-bold text-white/85 " +
-  "transition-colors duration-200 hover:bg-white/[0.14] hover:text-white";
-
 // The one bit of colour it keeps, and the same trick every tile below uses: the meaning
 // lives in the icon, not in the fill.
 export const panelRoomActionsAddIconClass =
   "shrink-0 text-rose-300 transition-colors duration-200 group-hover:text-rose-200";
 
-// Only shown when the calls feature is locked — the one case where the row cannot explain
-// itself, because the buttons open an upsell rather than a call.
-export const panelRoomActionsLockedHintClass =
-  "mt-1.5 flex items-center gap-1 px-0.5 text-[10px] leading-tight text-white/45";
-
-/**
- * The mobile version: one row, no card, no divider. The panel is the whole screen on a
- * phone and every pixel it spends on chrome comes out of the chat, so Change shrinks to a
- * labelled pill beside the call buttons instead of leading its own block.
- */
+/** Mic and camera on a phone while nobody shows their face: one row, no card, so the chat keeps the space. */
 export const panelRoomActionsMobileRowClass =
-  "flex items-center gap-1.5 rounded-full bg-white/[0.04] px-1.5 py-1 ring-1 ring-white/[0.06] md:hidden";
+  "flex items-center gap-1.5 rounded-full bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.07] max-md:landscape:justify-center";
 
-export const panelRoomActionsMobileAddClass =
-  "group inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-white/[0.08] ring-1 ring-white/10 " +
-  "px-2.5 py-1.5 text-[11px] font-bold text-white/85 transition-colors duration-200 hover:bg-white/[0.14] hover:text-white";
+/** "Change content" in the Playlist tab on a phone (on a computer it is in the top bar). */
+export const panelPlaylistChangeClass =
+  "group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.1] px-3.5 text-[13px] font-bold text-white/95 " +
+  "transition-colors duration-200 hover:bg-white/[0.16] md:hidden";
 
-/**
- * The strip of room controls under a game.
- *
- * Exit and Chat used to float over the surface — one pinned top-left, one bottom-centre —
- * and every game has its own chrome in both of those places: a jigsaw puts its picture
- * picker up top and its status bar along the bottom, so the two sets collided. A game owns
- * its surface; the room's controls belong outside it.
- *
- * In the layout rather than over it, so the board is sized to the space that is actually
- * left rather than having a corner of it covered.
- */
-export const roomActivityBarClass =
-  "flex shrink-0 items-center justify-between gap-2 border-t border-white/[0.07] bg-[rgba(12,10,14,0.92)] px-3 py-2.5 backdrop-blur-md";
+// ---- Mic, camera and faces on a phone (PanelCallSection) ----
+// Faces first, buttons under them, everywhere. Held sideways the
+// bars stand at the side, because a sideways phone has width to spare and no height.
+export const phoneTalkClass: Record<"panel" | "film" | "game", string> = {
+  panel: "relative flex shrink-0 flex-col gap-2 px-1 pb-2",
+  film: "relative flex shrink-0 flex-col gap-2 max-md:landscape:h-full max-md:landscape:justify-center",
+  game: "relative flex shrink-0 flex-col gap-2 max-md:landscape:h-full max-md:landscape:items-center",
+};
+/** Two share the whole width. A group shares one lower line, and scrolls from five on. */
+export const phoneFacesClass = (count: number, inPanel: boolean) =>
+  `flex min-w-0 shrink-0 justify-center gap-1 ${count > 4 ? "!justify-start overflow-x-auto scrollbar-hide" : ""} ` +
+  (inPanel ? "" : "max-md:landscape:w-[144px] max-md:landscape:min-h-0 max-md:landscape:flex-col max-md:landscape:!justify-start max-md:landscape:overflow-y-auto max-md:landscape:overflow-x-hidden");
+export const phoneFaceClass = (count: number, inPanel: boolean) =>
+  `${count === 1 ? "aspect-video h-[116px] max-md:landscape:h-[80px]" : count === 2 ? "h-[108px] min-w-0 flex-1" : count <= 4 ? "h-[84px] min-w-0 flex-1" : "h-[84px] w-[84px] shrink-0"} ` +
+  (inPanel ? "" : "max-md:landscape:aspect-video max-md:landscape:!h-auto max-md:landscape:w-full max-md:landscape:flex-none");
+/** Mic and camera under the faces: small, with a finger-sized reach around them. */
+export const phoneFacesButtonsClass = "flex items-center justify-center gap-2.5";
+export const phoneTalkButtonClass = "relative h-8 w-8 before:absolute before:-inset-[5px] before:content-['']";
+export const phoneGameFieldClass =
+  "flex h-12 min-w-0 flex-1 items-center rounded-full bg-white/[0.12] pe-2 ps-4 " +
+  "max-md:landscape:w-12 max-md:landscape:flex-none max-md:landscape:p-0";
 
-export const roomActivityBarButtonClass =
-  "inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-2 text-[12.5px] font-semibold text-white/80 transition-colors duration-150 hover:bg-white/[0.08] hover:text-white";
+/** Everything of the panel that a hidden panel or the keyboard leaves away, still mounted. */
+export const phonePanelBarClass: Record<"film" | "game", string> = {
+  film: "w-full shrink-0 max-md:landscape:h-full max-md:landscape:w-[168px]",
+  game: "w-full shrink-0 max-md:landscape:h-full max-md:landscape:w-auto max-md:landscape:max-w-[168px]",
+};
+
+/** Sideways, an open chat stands next to the film. */
+export const phoneSidePanelClass = "max-md:landscape:!h-full max-md:landscape:!w-[310px] max-md:landscape:!flex-none";
+
+// ---- The bar over a game on a phone (PhoneGameBar) ----
+export const phoneGameBarClass = "relative z-10 flex h-[52px] shrink-0 items-center gap-2 px-2.5";
+export const phoneGameBarButtonClass =
+  "inline-flex h-10 w-9 shrink-0 items-center justify-center rounded-full text-white/85 transition-colors active:bg-white/[0.12] " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70";
 
 /**
  * The room panel as a bottom sheet over a game, on phones.
@@ -1324,20 +1324,17 @@ export const roomActivityBarButtonClass =
  * applies — hence every class here being max-md:.
  */
 export const roomPanelSheetClass =
-  "max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-50 max-md:h-[72vh] " +
+  "max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-50 max-md:h-[72vh] max-md:max-h-full " +
+  "max-md:landscape:start-auto max-md:landscape:h-full max-md:landscape:w-[340px] max-md:landscape:rounded-none " +
   "max-md:rounded-t-2xl max-md:border-t max-md:border-white/10 " +
   "max-md:bg-[rgba(12,10,14,0.97)] max-md:backdrop-blur-xl max-md:shadow-[0_-18px_40px_rgba(0,0,0,0.5)]";
 
 // The grab bar at the top of the sheet. A visible affordance rather than a bare edge,
 // because the sheet covers the board and needs an obvious way back to it.
 export const roomPanelSheetHandleClass =
-  "flex w-full shrink-0 items-center justify-center gap-2 py-2.5 text-[12px] font-semibold text-white/55 transition-colors duration-150 hover:text-white/85 md:hidden";
+  "flex w-full shrink-0 items-center justify-center pb-1 pt-3 md:hidden";
 
-export const roomPanelSheetGripClass = "h-1 w-9 rounded-full bg-white/20";
-
-// Leaves the game. Lives in roomActivityBarClass now rather than floating over the board —
-// see the note there about colliding with the games' own chrome.
-export const roomExitActivityClass = roomActivityBarButtonClass;
+export const roomPanelSheetGripClass = "h-1 w-10 rounded-full bg-white/25";
 
 // ---------------------------------------------------------------------------
 // In-room game picker — the catalogue in a modal, for starting a game without
@@ -1601,7 +1598,200 @@ export const promoInlineClass =
 
 /** Room panel: a ~30px pill under the tabs, same footprint as PanelMobilePlanBar. */
 export const promoPillClass =
-  "flex w-full items-center gap-2 rounded-full bg-pink-500/10 px-3 py-1.5 ring-1 ring-pink-400/25 transition-colors hover:bg-pink-500/15";
+  "flex w-full items-center gap-2 rounded-full bg-pink-500/10 px-3 py-1.5 ring-1 ring-pink-400/25 transition-colors md:ring-0 hover:bg-pink-500/15";
 
 export const promoPillCtaClass =
   "shrink-0 rounded-full bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 px-2 py-0.5 text-[10px] font-semibold text-white";
+
+// ---------------------------------------------------------------------------
+// The room on a computer (md and up): the film's colours behind the page, a top bar over a
+// rounded film, and one rounded panel. Phones keep the plain column, so every class here is
+// md-only. In full screen (the room container is the full-screen element) the film gets the
+// whole screen back.
+// ---------------------------------------------------------------------------
+// --room-* are the sizes of the side column: one or two faces stacked over a shorter panel. The faces are
+// drawn from inside the film's column (a face may not move in the page tree: its <video> plays the voice), so
+// both sides need the same numbers. --room-bar = the top bar and its gap. A face is as wide as the panel,
+// but the panel keeps at least 340px of height; in a low window the two sit side by side instead.
+export const roomFrameClass =
+  "md:gap-6 md:p-5 md:[@media(max-height:520px)]:gap-3 md:[@media(max-height:520px)]:p-3 " +
+  "[&:fullscreen]:gap-0 [&:fullscreen]:bg-black [&:fullscreen]:p-0 " +
+  "[--room-pad:20px] [--room-gap:24px] [--room-bar:58px] [--room-inset:0px] " +
+  "[@media(max-height:520px)]:[--room-pad:12px] [@media(max-height:520px)]:[--room-gap:12px] " +
+  "[&:fullscreen]:![--room-pad:0px] [&:fullscreen]:![--room-gap:0px] [&:fullscreen]:![--room-bar:0px] [&:fullscreen]:![--room-inset:12px] " +
+  "[--room-panel:clamp(320px,(100vw_-_2_*_var(--room-pad))_*_0.25,420px)] [--room-face-w:calc(var(--room-panel)_-_2_*_var(--room-inset))] " +
+  "[--room-face-h:min(var(--room-face-w)_*_9_/_16,(100dvh_-_2_*_var(--room-pad)_-_372px)_/_2)] " +
+  "[@media(max-height:640px)]:[--room-face-h:calc((var(--room-face-w)_-_10px)_/_2_*_9_/_16)]";
+
+export const roomColumnClass = "md:flex md:min-w-0 md:flex-col md:gap-3.5 [:fullscreen_&]:gap-0";
+
+/** The slot the film (or the game, or the empty state) lives in. It measures itself for roomFilmCardClass. */
+export const roomStageClass =
+  "relative h-full w-full md:flex md:min-h-0 md:min-w-0 md:items-center md:justify-center md:[container-type:size] md:[grid-area:film]";
+
+/** The biggest 16:9 card that fits the slot. */
+export const roomFilmCardClass =
+  "md:aspect-video md:h-auto md:w-[min(100%,calc(100cqh_*_16_/_9))] md:overflow-hidden md:rounded-[24px] md:bg-black md:shadow-[0_26px_70px_rgba(0,0,0,0.5)] " +
+  "[:fullscreen_&]:aspect-auto [:fullscreen_&]:h-full [:fullscreen_&]:w-full [:fullscreen_&]:rounded-none [:fullscreen_&]:shadow-none";
+
+export const roomPanelCardClass =
+  // Dark glass over the film's colours. The page behind is blurred already (RoomBackdrop), so this
+  // needs no backdrop-filter. The light falls in from the top; no edge line. Solid version: 0.96.
+  "md:rounded-[26px] md:bg-[linear-gradient(165deg,rgba(255,255,255,0.07),rgba(255,255,255,0.02)_38%,rgba(255,255,255,0.01)),linear-gradient(rgba(10,9,13,0.78),rgba(10,9,13,0.78))] " +
+  "[:fullscreen_&]:rounded-none";
+
+export const roomBarPillClass =
+  "inline-flex h-11 min-w-0 items-center gap-2 rounded-full bg-[rgba(16,14,19,0.72)] text-white ring-1 ring-inset ring-white/[0.08]";
+export const roomBarPillButtonClass =
+  `${roomBarPillClass} transition-colors duration-150 hover:bg-[rgba(26,23,29,0.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70`;
+/** A small window under a button of the top bar, over the film. */
+export const roomBarPopoverClass =
+  "absolute end-0 top-full z-20 mt-2.5 w-[230px] rounded-[20px] bg-dashSurfaceAlt p-4 text-start shadow-[0_24px_60px_rgba(0,0,0,0.6)]";
+export const roomBarIconButtonClass =
+  "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(16,14,19,0.72)] text-white/85 ring-1 ring-inset ring-white/[0.08] transition-colors duration-150 " +
+  "hover:bg-[rgba(26,23,29,0.95)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70 [@container(min-width:820px)]:h-11 [@container(min-width:820px)]:w-11";
+
+/** Chat messages on the film while the chat is hidden: the panel's dark, readable over any picture. */
+export const roomFilmMessageClass = "bg-[rgba(16,14,19,0.88)] shadow-[0_6px_20px_rgba(0,0,0,0.3)]";
+
+/** Where the faces are: off = no camera on, stack = one or two over the panel, row = three or more under the film, side = the chat is hidden (sideFilm: next to a film), swap = faces big and film small. */
+export type RoomCameraLayout = "off" | "stack" | "row" | "side" | "sideFilm" | "swap" | "swapSide";
+
+// One grid for all of them, so film and faces only change place and never remount (a remount would
+// restart the film, and a face's <video> is also what plays that person's voice).
+// The frame around it is only there to be measured (cqw, cqh), so a film can say how wide it is at this height.
+export const roomBodyFrameClass = "relative h-full w-full md:min-h-0 md:flex-1 md:[container-type:size]";
+export const roomBodyFramePadClass = "[:fullscreen_&]:p-3";
+export const roomBodyClass = "relative h-full w-full md:grid";
+export const roomBodyLayoutClass: Record<RoomCameraLayout, string> = {
+  off: "md:[grid-template-areas:'film']",
+  stack: "md:[grid-template-areas:'film']",
+  row:
+    "md:grid-cols-[minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)_120px] md:gap-4 md:[grid-template-areas:'film'_'faces'] " +
+    "md:[@media(max-height:520px)]:grid-rows-[minmax(0,1fr)_84px] md:[@media(max-height:520px)]:gap-2",
+  side: "md:grid-cols-[minmax(0,1fr)_clamp(180px,16cqw,280px)] md:gap-6 md:[grid-template-areas:'film_faces'] [:fullscreen_&]:gap-3",
+  // The film is as big as it can be at the start edge, and the faces take all the width it leaves, at its height.
+  sideFilm:
+    "md:[--faces:clamp(180px,16cqw,280px)] md:[--film:min(100cqw_-_24px_-_var(--faces),100cqh_*_16_/_9)] md:gap-x-6 md:content-center " +
+    "md:grid-cols-[var(--film)_minmax(0,1fr)] md:grid-rows-[calc(var(--film)_*_9_/_16)] md:[grid-template-areas:'film_faces']",
+  swap:
+    "md:grid-cols-[1fr_356px_auto_1fr] md:grid-rows-[minmax(0,1fr)_200px] md:gap-4 md:[grid-template-areas:'faces_faces_faces_faces'_'._film_ctrl_.']",
+  swapSide:
+    "md:grid-cols-[minmax(0,1fr)_356px] md:grid-rows-[200px_auto_minmax(0,1fr)] md:gap-x-6 md:gap-y-4 md:[grid-template-areas:'faces_film'_'faces_ctrl'_'faces_.']",
+};
+
+/** One or two faces over the panel, the other person first. */
+export const roomStackFacesClass =
+  "absolute start-[calc(100%_+_var(--room-gap)_+_var(--room-inset))] top-[calc(var(--room-inset)_-_var(--room-bar))] flex w-[var(--room-face-w)] flex-col gap-4 " +
+  "[@media(max-height:640px)]:flex-row [@media(max-height:640px)]:justify-center [@media(max-height:640px)]:gap-2.5";
+export const roomStackFaceClass =
+  "h-[var(--room-face-h)] w-full shrink-0 [@media(max-height:640px)]:w-[calc((100%_-_10px)_/_2)]";
+/** The panel stands on the bottom of the page and leaves the faces their height. */
+export const roomPanelHeightClass = "md:h-full";
+export const roomPanelUnderFacesClass: Record<1 | 2, string> = {
+  1: "md:h-[calc(100%_-_var(--room-inset)_-_var(--room-face-h)_-_16px)] md:self-end",
+  2:
+    "md:h-[calc(100%_-_var(--room-inset)_-_2_*_(var(--room-face-h)_+_16px))] md:self-end " +
+    "md:[@media(max-height:640px)]:!h-[calc(100%_-_var(--room-inset)_-_var(--room-face-h)_-_16px)]",
+};
+
+/** "+3 See all" next to the faces of a group. */
+export const roomMoreFacesClass =
+  "rounded-[22px] bg-[rgba(16,14,19,0.72)] ring-1 ring-inset ring-white/[0.08] shadow-[0_14px_40px_rgba(0,0,0,0.2)] hover:bg-[rgba(26,23,29,0.95)]";
+export const roomRoundButtonClass =
+  "inline-flex shrink-0 items-center justify-center rounded-full transition-colors duration-150 disabled:cursor-wait disabled:opacity-60 " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70";
+// Off is always a crossed-out icon as well as another colour.
+export const roomRoundButtonOnClass = "bg-white/[0.16] text-white hover:bg-white/[0.24]";
+export const roomRoundButtonOffClass = "bg-white/[0.08] text-rose-300 hover:bg-white/[0.14] hover:text-rose-200";
+/** Muted in a call on a phone. */
+export const roomRoundButtonMutedClass = "bg-red-500 text-white hover:bg-red-400";
+/** A camera that is off, free plan too: green, to invite people to turn it on. */
+export const roomRoundButtonInviteClass = "!bg-emerald-500 !text-white hover:!bg-emerald-400";
+/** The same buttons on your own picture: dark, so they read over any video. */
+export const roomTileButtonClass =
+  "h-[clamp(24px,min(19cqw,34cqh),52px)] w-[clamp(24px,min(19cqw,34cqh),52px)] bg-[rgba(9,9,12,0.72)] hover:bg-[rgba(9,9,12,0.92)]";
+/** They fade in over it: on hover, with the keyboard, or while `data-show` is on. */
+export const roomTileControlsClass =
+  "absolute inset-0 z-20 flex items-center justify-center gap-[clamp(6px,4cqw,14px)] transition-opacity duration-200 " +
+  "data-[show=false]:pointer-events-none data-[show=false]:opacity-0 " +
+  "group-hover/tile:!pointer-events-auto group-hover/tile:!opacity-100 group-focus-within/tile:!pointer-events-auto group-focus-within/tile:!opacity-100";
+
+// The room with nothing to show: one small cinema picture (computers only: a phone has no room for it), a
+// title, a line and the buttons, straight on the page. Sizes follow the slot (cqh), so nothing is cut on a short screen.
+export const roomEmptyClass =
+  "flex h-full w-full animate-fade-in flex-col items-center justify-center overflow-y-auto px-4 text-center scrollbar-hide";
+export const roomEmptyArtClass =
+  "pointer-events-none aspect-[6/5] h-[min(290px,40cqh)] w-auto shrink-0 select-none object-contain [@container(max-height:340px)]:hidden";
+export const roomEmptyTitleClass =
+  "mt-1 text-[clamp(24px,5.4cqh,38px)] font-bold leading-[1.15] tracking-[-0.02em] text-white [text-wrap:balance] max-md:mt-0 max-md:text-[23px]";
+export const roomEmptyAccentClass = "bg-gradient-to-r from-rose-400 via-pink-400 to-fuchsia-400 bg-clip-text text-transparent max-md:from-violet-300 max-md:via-pink-300 max-md:to-cyan-200";
+export const roomEmptyBodyClass =
+  "mt-2.5 max-w-[520px] text-[clamp(15px,2.4cqh,17px)] leading-normal text-dashTextDim [text-wrap:balance] max-md:mt-1.5 max-md:max-w-[320px] max-md:text-[13.5px]";
+export const roomEmptyButtonClass =
+  "inline-flex h-[52px] items-center justify-center gap-2.5 whitespace-nowrap rounded-full px-7 text-base font-bold text-white transition-[filter,background-color] duration-150 " +
+  "max-md:h-11 max-md:gap-2 max-md:px-5 max-md:text-sm disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70";
+export const roomEmptyPrimaryButtonClass = `${roomEmptyButtonClass} bg-secondary hover:brightness-110`;
+export const roomEmptySecondaryButtonClass = `${roomEmptyButtonClass} bg-white/[0.08] hover:bg-white/[0.14]`;
+export const roomEmptyButtonRowClass = "mt-6 flex flex-wrap items-center justify-center gap-3 max-md:mt-4 max-md:gap-2";
+/** The same screen laid over a stopped film, which stays visible as a dim blur. */
+export const roomEmptyOverFilmClass = "absolute inset-0 bg-[rgba(9,9,12,0.84)] backdrop-blur-2xl";
+
+// ---- Short notes at the top of the film: "Theo is back", "Now: … Back to …" ----
+/** On a phone: over the film's name, and clear of the button that hides the chat. */
+export const filmNoteWrapClass =
+  "pointer-events-none absolute inset-x-4 top-4 z-30 flex animate-fade-in justify-center max-md:inset-x-auto max-md:end-14 max-md:start-2 max-md:top-2 max-md:justify-start";
+export const filmNoteClass =
+  "pointer-events-auto flex min-h-[52px] min-w-0 max-w-[560px] items-center gap-3 rounded-full bg-[rgba(16,14,19,0.92)] p-1.5 text-[14.5px] leading-tight text-white shadow-[0_10px_30px_rgba(0,0,0,0.4)] max-md:min-h-[48px] max-md:text-[13.5px]";
+export const filmNoteAvatarClass =
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-violet-600 object-cover text-sm font-bold max-md:h-9 max-md:w-9";
+export const filmNoteButtonClass =
+  "inline-flex h-10 min-w-0 items-center gap-2 rounded-full bg-white/[0.12] px-4 font-bold transition-colors duration-150 hover:bg-white/[0.2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70 max-md:h-9 max-md:px-3.5";
+
+// ---- The room's small windows (PictureModal): invite, leave, plans, sign in, feedback ----
+export const pictureModalOverlayClass =
+  "!z-[99999] !bg-[rgba(9,8,12,0.62)] !backdrop-blur-none max-md:!items-end max-md:!p-0";
+
+const pictureModalPanelBaseClass =
+  "max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain !rounded-[28px] bg-[#141117] text-dashText shadow-[0_30px_80px_rgba(0,0,0,0.5)] [scrollbar-width:none] " +
+  "max-md:max-h-[calc(100dvh-24px)] max-md:!max-w-none max-md:!rounded-b-none max-md:!rounded-t-[26px]";
+
+export const pictureModalPanelClass = {
+  top: `${pictureModalPanelBaseClass} max-w-[440px] text-center`,
+  side: `${pictureModalPanelBaseClass} max-w-[820px] md:flex md:min-h-[min(480px,calc(100dvh-32px))]`,
+  plain: `${pictureModalPanelBaseClass} max-w-[420px]`,
+};
+
+// The picture gives way first: text and buttons should fit on a small phone without scrolling.
+export const pictureModalPictureClass = {
+  top: "relative h-[230px] max-md:h-[clamp(96px,calc(100dvh-470px),196px)] [@media(max-height:480px)]:hidden",
+  side: "relative max-md:h-[clamp(88px,calc(100dvh-536px),176px)] md:w-[45%] md:shrink-0 [@media(max-height:480px)]:max-md:hidden",
+};
+
+export const pictureModalFadeClass =
+  "pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(20,17,23,0)_56%,#141117)]";
+
+const pictureModalBodyPhoneClass = "max-md:px-5 max-md:pb-[max(24px,env(safe-area-inset-bottom))]";
+export const pictureModalBodyClass = {
+  top: `px-[30px] pb-7 pt-1.5 max-md:pt-2 [@media(max-height:480px)]:pt-7 ${pictureModalBodyPhoneClass}`,
+  side: `flex min-w-0 flex-1 flex-col justify-center pt-2 md:px-9 md:pb-9 md:pt-14 [@media(max-height:480px)]:md:py-5 ${pictureModalBodyPhoneClass}`,
+  plain: `p-7 ${pictureModalBodyPhoneClass}`,
+};
+
+export const pictureModalTitleClass = "text-balance text-2xl font-bold leading-tight text-dashText md:text-[26px]";
+
+export const pictureModalCloseClass =
+  "absolute end-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#2a262e]/90 text-lg text-dashText transition-colors duration-200 hover:bg-[#3a3540] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50";
+
+const pictureModalButtonBaseClass =
+  "flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[15px] px-4 py-2 text-center text-base font-semibold leading-tight transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-12 md:text-[15px]";
+export const pictureModalPrimaryButtonClass = `${pictureModalButtonBaseClass} bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 text-white hover:brightness-110`;
+export const pictureModalSecondaryButtonClass = `${pictureModalButtonBaseClass} bg-white/[0.09] text-dashText hover:bg-white/[0.14]`;
+export const pictureModalTextButtonClass =
+  "min-h-11 w-full rounded-[15px] px-4 text-[15px] font-semibold text-dashText/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 disabled:opacity-50";
+
+export const pictureModalFieldClass =
+  "w-full rounded-[15px] border-0 bg-white/[0.075] px-4 py-3.5 text-base text-dashText outline-none transition-colors placeholder:text-dashTextDim focus:bg-white/[0.1] focus:outline-none focus:ring-2 focus:ring-pink-500/60 md:text-[15px]";
+
+export const planOptionClass =
+  "flex cursor-pointer items-center gap-3 rounded-2xl bg-white/[0.055] px-4 py-3 text-start transition-colors hover:bg-white/[0.08] has-[:checked]:bg-pink-500/[0.16] has-[:checked]:shadow-[inset_0_0_0_2px_#ec4899] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white/60";

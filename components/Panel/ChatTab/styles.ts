@@ -15,7 +15,7 @@ export const chatStatusBannerBaseClass =
 export const chatStatusBannerRowClass = "relative flex items-center gap-1.5 md:gap-2";
 
 export const chatComposerIconButtonClass =
-  "relative flex items-center justify-center p-1.5 md:p-2 rounded-lg md:rounded-xl transition-colors duration-200";
+  "relative flex h-9 w-8 items-center justify-center md:h-auto md:w-auto md:p-2 rounded-lg md:rounded-xl transition-colors duration-200";
 
 export const chatMessageAvatarBaseClass =
   "w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-white text-xs md:text-sm font-semibold border border-white/10";
@@ -30,7 +30,7 @@ export const chatMessageBubbleBaseClass =
   "relative px-2.5 md:px-3 py-2 md:py-2.5 transition-colors duration-200";
 
 export const chatMessageTextClass =
-  "text-white/90 text-xs md:text-sm leading-normal break-words whitespace-pre-wrap";
+  "text-white/90 text-xs md:text-sm leading-normal break-words [overflow-wrap:anywhere] whitespace-pre-wrap";
 
 // Faint timestamp sitting beside the username in a message header row.
 export const chatMessageHeaderTimestampClass =
@@ -45,3 +45,6 @@ export const chatSystemMessageTimestampClass =
 
 export const chatInputFieldBaseClass =
   "flex-1 bg-transparent outline-none text-white/90 text-base placeholder:text-white/35 disabled:opacity-50 disabled:cursor-not-allowed";
+
+// "Theo saved 0:48:12" and "20 minutes together today": a quiet line in the middle, like "joined".
+export const chatNoteLineClass = "mx-auto inline-flex items-center gap-1.5 py-0.5 text-[11px]";

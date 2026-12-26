@@ -18,4 +18,4 @@ export const panelMetaMutedLabelClass =
 export const panelEmptyMessageTextClass = "text-xs text-gray-500 md:text-sm";
 
 export const panelFramedCardClass =
-  "relative overflow-hidden rounded-2xl border border-white/[0.05]";
+  "relative overflow-hidden rounded-2xl border border-white/[0.05] md:border-transparent md:bg-white/[0.06]";

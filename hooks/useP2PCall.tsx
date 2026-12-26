@@ -32,6 +32,8 @@ type CallJoinAck = {
   callMode?: "sfu" | "p2p";
   iceServers?: RTCIceServer[];
   existingParticipants?: { socketId: string; username: string; profile?: string }[];
+  /** Without this a mic-only caller looked like an empty camera to whoever joined later. */
+  existingMediaStates?: Record<string, { isMicOn: boolean; isCameraOn: boolean }>;
 };
 
 const DEFAULT_ICE_SERVERS: RTCIceServer[] = [
@@ -226,6 +228,7 @@ export function useP2PCall({
           onParticipantUpdateRef.current(participant.socketId, () => ({
             username: participant.username,
             profile: participant.profile,
+            ...ack.existingMediaStates?.[participant.socketId],
           }));
         }
         if (existing.length) {
@@ -313,6 +316,7 @@ export function useP2PCall({
           onParticipantUpdateRef.current(participant.socketId, () => ({
             username: participant.username,
             profile: participant.profile,
+            ...ack.existingMediaStates?.[participant.socketId],
           }));
         }
 

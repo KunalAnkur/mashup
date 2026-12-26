@@ -3,20 +3,12 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { ImSpinner2 } from "react-icons/im";
-import { LuCrown, LuShieldCheck } from "react-icons/lu";
 import GoogleButton, {
   type GoogleAuthUserInfo,
 } from "@/components/GoogleAuth/GoogleButton";
-import {
-  Modal,
-  ModalHeader,
-  modalAccentIconWrapClass,
-  modalAccentTitleClass,
-  modalBalancedContentClass,
-  modalConfirmSurfaceClass,
-  modalDiscardActionButtonClass,
-  modalSubtleCloseButtonClass,
-} from "@/components/UI";
+import { PictureModal } from "@/components/UI/PictureModal";
+import { pictureModalTextButtonClass } from "@/components/UI/classTokens";
+import { roomWindowArt } from "@/constants/assets";
 import PromoBanner from "@/components/Promo/PromoBanner";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { useAuthProviderMutation } from "@/lib/store/api/authApi";
@@ -35,7 +27,8 @@ type GuestSignInModalProps = {
   onAuthenticated?: (token: string) => void | Promise<void>;
   title: string;
   description: string;
-  nextStepText: string;
+  /** What happens after signing in, when it isn't obvious. */
+  nextStepText?: string;
 };
 
 export default function GuestSignInModal({
@@ -86,74 +79,41 @@ export default function GuestSignInModal({
   };
 
   return (
-    <Modal
+    <PictureModal
       open={open}
       onClose={onClose}
+      look="top"
+      art={roomWindowArt.door}
+      closeDisabled={isAuthenticating}
       closeOnBackdropClick={!isAuthenticating}
       closeOnEscape={!isAuthenticating}
-      overlayClassName="z-[99999]"
-      panelClassName={`${modalConfirmSurfaceClass} max-w-md`}
+      title={title}
+      text={description}
+      actions={
+        <>
+          <GoogleButton
+            name={isAuthenticating ? tAuth("connecting") : tCommon("continueWithGoogle")}
+            onSuccess={handleGoogleSuccess}
+            onError={() => {
+              showError(tAuth("failedTitle"), tAuth("tryAgain"));
+            }}
+            disabled={isAuthenticating}
+            icon={isAuthenticating ? <ImSpinner2 className="animate-spin" size={18} /> : undefined}
+            className="!min-h-[54px] !rounded-[15px] !bg-[#f7f4f6] !text-base !font-semibold !text-[#1b171e] hover:!bg-white disabled:cursor-not-allowed disabled:opacity-50 md:!min-h-12 md:!text-[15px]"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isAuthenticating}
+            className={pictureModalTextButtonClass}
+          >
+            {tAuth("notNow")}
+          </button>
+        </>
+      }
     >
-      <div className="w-full">
-        <ModalHeader
-          className="mb-4 px-0 pt-0 pb-0"
-          icon={
-            <div className={modalAccentIconWrapClass}>
-              <LuCrown size={18} />
-            </div>
-          }
-          title={title}
-          titleClassName={`${modalAccentTitleClass} text-base md:text-lg`}
-          onClose={isAuthenticating ? undefined : onClose}
-          closeButtonClassName={modalSubtleCloseButtonClass}
-        />
-
-        <div className={modalBalancedContentClass}>
-          <p className="text-sm leading-7 text-white/72">{description}</p>
-
-          <div className="mt-4 rounded-2xl bg-white/[0.045] p-4">
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-emerald-300">
-                <LuShieldCheck size={16} />
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-white">
-                  {tAuth("whatHappensNext")}
-                </p>
-                <p className="mt-1 text-xs leading-6 text-white/60">{nextStepText}</p>
-              </div>
-            </div>
-          </div>
-
-          <PromoBanner variant="inline" className="mt-3" />
-
-          <div className="mt-5 space-y-3">
-            <GoogleButton
-              name={isAuthenticating ? tAuth("connecting") : tCommon("continueWithGoogle")}
-              onSuccess={handleGoogleSuccess}
-              onError={() => {
-                showError(tAuth("failedTitle"), tAuth("tryAgain"));
-              }}
-              disabled={isAuthenticating}
-              icon={
-                isAuthenticating ? (
-                  <ImSpinner2 className="animate-spin" size={18} />
-                ) : undefined
-              }
-              className="disabled:cursor-not-allowed disabled:opacity-50"
-            />
-
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isAuthenticating}
-              className={`${modalDiscardActionButtonClass} w-full disabled:cursor-not-allowed disabled:opacity-50`}
-            >
-              {tAuth("notNow")}
-            </button>
-          </div>
-        </div>
-      </div>
-    </Modal>
+      {nextStepText && <p className="mt-2 text-balance text-[13px] leading-snug text-dashTextDim">{nextStepText}</p>}
+      <PromoBanner variant="inline" className="mt-4 text-start" />
+    </PictureModal>
   );
 }

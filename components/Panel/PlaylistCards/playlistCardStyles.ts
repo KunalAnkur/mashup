@@ -8,7 +8,7 @@ export const playlistCardBaseClass =
   "group w-full flex gap-3 rounded-xl p-2 transition-all duration-200 h-[72px] shrink-0";
 
 export const playlistCardPlayingSurfaceClass =
-  "bg-gradient-to-r from-rose-600/20 via-pink-600/20 to-fuchsia-600/20 border border-pink-500/30";
+  "bg-gradient-to-r from-rose-600/20 via-pink-600/20 to-fuchsia-600/20 border border-pink-500/30 md:border-transparent";
 
 export const playlistCardIdleSurfaceClass =
   `${panelCardSurfaceClass} border border-transparent`;

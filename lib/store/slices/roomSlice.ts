@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { Playlist, RoomSetting, RoomState } from "@/types/storeTypes";
+import { Playlist, RoomContentSection, RoomSetting, RoomState } from "@/types/storeTypes";
 import { RoomCreateResponse } from "@/types/responseTypes";
 
 const initialState: RoomState = {
@@ -103,8 +103,9 @@ const roomSlice = createSlice({
       );
       // state.selectedIndex = state.playlist.findIndex((item) => item.selected) || 0;
     },
-    setContentModal: (state, action: PayloadAction<{ open: boolean }>) => {
+    setContentModal: (state, action: PayloadAction<{ open: boolean; section?: RoomContentSection }>) => {
       state.settings.contentModal = action.payload.open;
+      if (action.payload.open) state.settings.contentSection = action.payload.section;
     },
     setPanelCollapsed: (state, action: PayloadAction<Partial<RoomSetting>>) => {
       state.settings = {

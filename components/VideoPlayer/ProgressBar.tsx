@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { isMobile } from "react-device-detect";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { formatVideoTime } from "@/utils/timeFormatter";
 import { CgArrowsExpandLeft, CgCompressLeft } from "react-icons/cg";
 import { LuLayoutGrid } from "react-icons/lu";
@@ -27,6 +28,8 @@ interface ProgressBarProps {
     onFullscreenToggle?: () => void;
     onUserActivity?: () => void;
     onHiddingFullControls?: () => void;
+    /** One more control in the row above the seek bar, phones only. */
+    extra?: ReactNode;
 }
 
 const ProgressBar: React.FC<ProgressBarProps> = ({
@@ -51,8 +54,10 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
     onUserActivity,
     // AFFILIATE GIFT (disabled)
     // onOpenStore,
-    onHiddingFullControls
+    onHiddingFullControls,
+    extra
 }) => {
+    const tRoom = useTranslations("room");
     const progressBarRef = useRef<HTMLDivElement | null>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [dragPercent, setDragPercent] = useState<number | null>(null);
@@ -181,13 +186,13 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
             {showTopRow && (
                 <div className={`flex items-center ${topRowJustify}`}>
                     {showTime ? (
-                        <div className="rounded-xl bg-black/30 px-2 text-[12px] flex items-center h-[28px] font-medium text-white/90 backdrop-blur-sm">
+                        <div className="rounded-xl bg-black/45 px-2.5 text-[12px] flex items-center h-[30px] font-medium text-white/90 backdrop-blur-sm">
                             <span className="tabular-nums">{currentTime}</span>
                             <span className="mx-1 text-white/50">/</span>
                             <span className="tabular-nums text-white/70">{totalTime}</span>
                         </div>
                     ): 
-                        <div className="rounded-xl bg-black/30 px-2 h-[28px] flex items-center text-[12px] font-medium text-white/90 backdrop-blur-sm">
+                        <div className="rounded-xl bg-black/45 px-2.5 h-[30px] flex items-center text-[12px] font-medium text-white/90 backdrop-blur-sm">
                         <span className="tabular-nums text-white/70">Live</span>
                     </div>}
                     {/* AFFILIATE GIFT (disabled) — the store button that opened ProductBottomSheet. */}
@@ -195,13 +200,14 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
                         <FaStore />
                     </button>} */}
                     <div className="flex gap-2 items-center">
+                        {extra}
                         {canChangeContent && (
                             <button
                                 type="button"
                                 onClick={onChangeContent}
-                                title="Change content"
-                                aria-label="Change content"
-                                className="flex h-7 w-7 items-center justify-center rounded-full bg-black/30 text-white/90 backdrop-blur-sm transition-transform active:scale-95"
+                                title={tRoom("addContentLabel")}
+                                aria-label={tRoom("addContentLabel")}
+                                className="flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white/90 backdrop-blur-sm transition-transform active:scale-95"
                             >
                                 <LuLayoutGrid size={13} />
                             </button>
@@ -212,7 +218,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
                         onPointerDown={handleFullscreenPointerDown}
                         title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
                         aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
-                        className="flex h-7 w-7 items-center justify-center rounded-full bg-black/30 text-white/90 backdrop-blur-sm transition-transform active:scale-95"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white/90 backdrop-blur-sm transition-transform active:scale-95"
                     >
                         <MdPlayDisabled />
                     </button>}
@@ -223,7 +229,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
                             onPointerDown={handleFullscreenPointerDown}
                             title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
                             aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
-                            className="flex h-7 w-7 items-center justify-center rounded-full bg-black/30 text-white/90 backdrop-blur-sm transition-transform active:scale-95"
+                            className="flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white/90 backdrop-blur-sm transition-transform active:scale-95"
                         >
                                 {fullscreen ? (
                                     <CgCompressLeft size={13} />

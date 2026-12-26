@@ -77,16 +77,45 @@ export function VideoCard({
   onToggle,
   /** 1-based place in the queue, or 0 when this video is not in it. */
   position = 0,
+  compact = false,
 }: {
   video: YouTubeVideoCard;
   onToggle: (video: YouTubeVideoCard) => void;
   position?: number;
+  /** Smaller, with only the title and channel: the room's window. */
+  compact?: boolean;
 }) {
   const { locale } = useI18n();
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const showAvatar = video.channelThumbnail && !avatarFailed;
   const selected = position > 0;
+
+  if (compact) {
+    return (
+      <button type="button" onClick={() => onToggle(video)} aria-pressed={selected} title={video.title} className="group flex w-full flex-col text-start">
+        <span className="relative block aspect-video w-full overflow-hidden rounded-[16px] bg-white/[0.05]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={video.thumbnail} alt="" loading="lazy" decoding="async" className={ytCardThumbImgClass} />
+          {video.isLive ? (
+            <span className={ytCardLiveClass}>LIVE</span>
+          ) : video.durationSeconds > 0 ? (
+            <span className={ytCardDurationClass}>{formatDuration(video.durationSeconds)}</span>
+          ) : null}
+          {selected && (
+            <>
+              <span className="absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_3px_#ec4899]" />
+              <span className="absolute end-2 top-2 flex h-7 min-w-7 items-center justify-center rounded-full bg-pink-600 px-2 text-sm font-bold tabular-nums text-white">
+                {position}
+              </span>
+            </>
+          )}
+        </span>
+        <span dir="auto" className="mt-2 w-full truncate text-sm font-semibold text-dashText">{video.title}</span>
+        <span dir="auto" className="w-full truncate text-[13px] text-dashTextDim">{video.channelTitle}</span>
+      </button>
+    );
+  }
 
   return (
     <button

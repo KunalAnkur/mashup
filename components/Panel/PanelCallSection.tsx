@@ -1,229 +1,215 @@
 "use client";
 
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useCallStream } from "@/context/CallStreamContext";
-import { useRoomContext } from "@/context/RoomContext";
+import { useSelector } from "react-redux";
+import { LuLoader, LuLock, LuMessageCircle, LuMic, LuMicOff, LuSmile, LuVideo, LuVideoOff } from "react-icons/lu";
+import { MdCelebration } from "react-icons/md";
+import { useChatContext } from "@/context/ChatContext";
 import { useTranslations } from "@/i18n/I18nProvider";
 import UpgradeSubscriptionModal from "@/components/Modals/UpgradeSubscriptionModal";
-import CallTiles from "../VideoCall/CallTiles";
-import { LuLayoutGrid, LuLoader, LuLock, LuPhone, LuVideo } from "react-icons/lu";
-import { RootState } from "@/lib/store";
-import { setContentModal } from "@/lib/store/slices/roomSlice";
+import { SaveMomentPlace } from "@/components/OurSpace/RoomNight";
+import OurSpaceAvatar from "@/components/OurSpace/OurSpaceAvatar";
+import CallTile from "@/components/VideoCall/CallTile";
+import { useTalkStatus } from "@/components/VideoCall/useTalkStatus";
+import type { RootState } from "@/lib/store";
+import type { ReactionType } from "@/types/chatTypes";
 import {
-  panelRoomActionsAddClass,
-  panelRoomActionsAddIconClass,
-  panelRoomActionsCardClass,
-  panelRoomActionsLockedHintClass,
-  panelRoomActionsMobileAddClass,
   panelRoomActionsMobileRowClass,
-  panelRoomActionsRowClass,
+  phoneFaceClass,
+  phoneFacesClass,
+  phoneFacesButtonsClass,
+  phoneGameFieldClass,
+  phoneTalkClass,
+  roomRoundButtonClass,
+  roomRoundButtonInviteClass,
+  phoneTalkButtonClass,
+  roomRoundButtonMutedClass,
+  roomRoundButtonOffClass,
+  roomRoundButtonOnClass,
 } from "@/components/UI/classTokens";
 
-export default function PanelCallSection() {
-  const {
-    isJoining,
-    isInCall,
-    isHost,
-    hostIsPremium,
-    remoteParticipants,
-    joinCall,
-  } = useCallStream();
-  const { participants } = useRoomContext();
-  const t = useTranslations("room.callUpsell");
+/** panel = in the open panel · film = all that stays of a hidden panel while people talk · game = the bar under a game. */
+export type PhoneTalkPlace = "panel" | "film" | "game";
+
+const DEFAULT_REACTIONS: ReactionType[] = ["😍", "😡", "😭", "😂", "🤯", "🔥"];
+
+function pinnedReactions(): ReactionType[] {
+  try {
+    return JSON.parse(localStorage.getItem("pinnedReactions") ?? "null") ?? DEFAULT_REACTIONS;
+  } catch {
+    return DEFAULT_REACTIONS;
+  }
+}
+
+/**
+ * Mic, camera and faces in the room on a phone. (On a computer: RoomTalk and RoomCameras.)
+ *
+ * It stays mounted in all three places, and the faces keep their spot in the tree: a face's <video> is
+ * also what plays that person's voice, so with only mics on it is there, just out of sight.
+ */
+export default function PanelCallSection({
+  place,
+  quiet = false,
+  onOpenChat,
+}: {
+  place: PhoneTalkPlace;
+  /** The keyboard is up: only the chat is left, but the voices go on. */
+  quiet?: boolean;
+  onOpenChat: (start: "text" | "emoji") => void;
+}) {
+  const t = useTranslations("room");
   const tCall = useTranslations("room.call");
-  const tRoom = useTranslations("room");
+  const tChat = useTranslations("panel.chat");
+  const { me, others, talkers, talking, title, locked, isHost, iAmOn, anyCamera, isJoining, pressMic, pressCamera } = useTalkStatus();
+  const { sendReaction } = useChatContext();
+  const panelCollapsed = useSelector((state: RootState) => state.room.settings.panelCollapsed);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [reactionsOpen, setReactionsOpen] = useState(false);
 
-  const dispatch = useDispatch();
-  // Host only, matching every other way into the playlist. A guest sees the call row
-  // exactly as before.
-  const canAddContent = useSelector((state: RootState) => state.room.host);
-  const openContentModal = () => dispatch(setContentModal({ open: true }));
+  const press = (action: () => void) => () => (locked ? setUpgradeOpen(true) : action());
+  const lockedLabel = t(isHost ? "callUpsell.hostHint" : "callUpsell.guestHint");
+  const micLabel = locked ? lockedLabel : tCall(me.isMuted ? "unmuteMic" : "muteMic");
+  const cameraLabel = locked ? lockedLabel : tCall(me.isCameraOff ? "turnCameraOn" : "turnCameraOff");
+  const size = place === "game" ? "h-12 w-12" : phoneTalkButtonClass;
+  const iconSize = place === "game" ? 19 : 15;
+  // Mine first, as in the row under the faces; mine only while my mic or camera is on.
+  const faces = [...(iAmOn ? [me] : []), ...others];
+  const facesShown = anyCamera && !quiet;
+  // Red only next to the faces of a call I am in: before that, "off" is nothing to worry about.
+  const micOffClass = facesShown && iAmOn && place !== "game" ? roomRoundButtonMutedClass : roomRoundButtonOffClass;
 
-  // Non-premium rooms still show the real call control — pressing a button opens the
-  // upgrade sheet instead of joining, so the feature is visible and one tap from unlock.
-  const locked = !hostIsPremium;
-  const hasActiveRemoteCall = remoteParticipants.size > 0 && !locked;
-
-  const startAudio = () => {
-    if (locked) return setUpgradeOpen(true);
-    void joinCall({ micOn: true, cameraOn: false });
-  };
-  const startVideo = () => {
-    if (locked) return setUpgradeOpen(true);
-    void joinCall({ micOn: true, cameraOn: true });
-  };
-
-  const renderStartButtons = (compact = false) => {
-    const sizeClass = compact ? "h-7 w-7" : "h-9 w-9";
-    const iconSize = compact ? 13 : 16;
-    return (
-      <div className="flex shrink-0 items-center gap-1.5">
-        <button
-          type="button"
-          onClick={startAudio}
-          className={`inline-flex ${sizeClass} items-center justify-center rounded-full bg-white/[0.08] text-white/78 ring-1 ring-white/10 transition-colors hover:bg-white/[0.14] hover:text-white`}
-          aria-label={locked ? t("hostHint") : tCall("startAudioCall")}
-          title={locked ? t("hostHint") : tCall("startAudioCall")}
-        >
-          <LuPhone size={iconSize} />
-        </button>
-        <button
-          type="button"
-          onClick={startVideo}
-          className={`inline-flex ${sizeClass} items-center justify-center rounded-full bg-emerald-500 text-white transition-colors hover:bg-emerald-400 ${
-            compact ? "" : "shadow-lg shadow-emerald-950/30"
-          }`}
-          aria-label={locked ? t("hostHint") : tCall("startVideoCall")}
-          title={locked ? t("hostHint") : tCall("startVideoCall")}
-        >
-          <LuVideo size={iconSize} />
-        </button>
-      </div>
-    );
-  };
-
-  const restingTitle = locked ? t("title") : tCall("startCall");
-  const restingHint = locked
-    ? isHost
-      ? t("hostHint")
-      : t("guestHint")
-    : tCall("peopleInRoom", { count: participants.length });
-
-  /**
-   * A host gets the Change button where the call's title and hint used to be; a guest,
-   * who has no Change button, keeps the copy so the two phone icons are still explained.
-   */
-  const callCopy = (compact: boolean) => (
-    <div className="min-w-0 flex-1">
-      <p
-        className={`flex items-center gap-1 leading-tight text-white/85 ${
-          compact ? "text-[11px] font-medium" : "text-[11px] font-semibold"
-        }`}
-      >
-        {locked ? (
-          <LuLock size={11} className="shrink-0 text-amber-200/80" />
-        ) : compact ? (
-          <LuPhone size={12} className="shrink-0" />
-        ) : null}
-        <span className="truncate">{restingTitle}</span>
-      </p>
-      {!compact ? (
-        <p className="mt-0.5 truncate text-[10px] leading-tight text-white/45">
-          {restingHint}
-        </p>
-      ) : null}
-    </div>
-  );
-
-  const restingCard = (
+  const buttons = (
     <>
-      {/* Mobile: one row, no card. The panel is the whole screen on a phone and every
-          pixel of chrome comes out of the chat. */}
-      <div className={panelRoomActionsMobileRowClass}>
-        {canAddContent ? (
-          <button
-            type="button"
-            onClick={openContentModal}
-            className={panelRoomActionsMobileAddClass}
-          >
-            <LuLayoutGrid size={13} className={panelRoomActionsAddIconClass} />
-            <span className="truncate">{tRoom("addContent")}</span>
-          </button>
-        ) : (
-          callCopy(true)
-        )}
-        {renderStartButtons(true)}
-      </div>
-
-      {/* Desktop: Change and the call buttons share one row. */}
-      <div
-        className={`hidden md:block ${panelRoomActionsCardClass} ${
-          locked ? "ring-amber-400/15" : ""
-        }`}
+      <button
+        type="button"
+        onClick={press(pressMic)}
+        disabled={isJoining}
+        aria-label={micLabel}
+        className={`${roomRoundButtonClass} ${size} ${me.isMuted ? micOffClass : roomRoundButtonOnClass}`}
       >
-        <div className={panelRoomActionsRowClass}>
-          {canAddContent ? (
-            <button
-              type="button"
-              onClick={openContentModal}
-              className={panelRoomActionsAddClass}
-            >
-              <LuLayoutGrid size={15} className={panelRoomActionsAddIconClass} />
-              <span className="truncate">{tRoom("addContentLabel")}</span>
-            </button>
-          ) : (
-            callCopy(false)
-          )}
-          {renderStartButtons()}
-        </div>
-
-        {/* The one thing the row cannot say for itself: these buttons open an upsell
-            rather than a call. Only for a host — a guest already has the copy above. */}
-        {locked && canAddContent ? (
-          <p className={panelRoomActionsLockedHintClass}>
-            <LuLock size={10} className="shrink-0 text-amber-200/80" />
-            <span className="truncate">{restingHint}</span>
-          </p>
-        ) : null}
-      </div>
+        {isJoining ? <LuLoader size={iconSize} className="animate-spin" /> : me.isMuted ? <LuMicOff size={iconSize} /> : <LuMic size={iconSize} />}
+      </button>
+      <button
+        type="button"
+        onClick={press(pressCamera)}
+        disabled={isJoining}
+        aria-label={cameraLabel}
+        className={`${roomRoundButtonClass} ${size} ${me.isCameraOff ? roomRoundButtonInviteClass : roomRoundButtonOnClass}`}
+      >
+        {me.isCameraOff ? <LuVideoOff size={iconSize} /> : <LuVideo size={iconSize} />}
+      </button>
     </>
   );
 
-  return (
-    <section className="shrink-0 px-2 pb-2 md:pb-3">
-      {!isInCall && !isJoining ? (
-        hasActiveRemoteCall ? (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold leading-tight text-white/85">
-                  {tCall("liveNow")}
-                </p>
-                <p className="mt-0.5 truncate text-[10px] leading-tight text-white/45">
-                  {tCall("sharingInRoom", { count: remoteParticipants.size })}
-                </p>
-              </div>
-              {renderStartButtons()}
-            </div>
-            <CallTiles compact showControls={false} layout="responsive" />
-          </div>
+  // Only mics on: who you can hear, small in the row.
+  const voices = !anyCamera && talkers.length > 0 && (
+    <span className="mx-1 flex shrink-0 items-center" title={title}>
+      {talkers.slice(0, 3).map((tile, index) => (
+        <span
+          key={tile.key}
+          className={`rounded-full transition-shadow duration-200 ${index > 0 ? "-ms-2" : ""} ${
+            talking === tile.key ? "relative z-10 shadow-[0_0_0_2.5px_#34d399,0_0_14px_4px_rgba(52,211,153,0.45)]" : "shadow-[0_0_0_2px_#34d399]"
+          }`}
+        >
+          <OurSpaceAvatar name={tile.shortName} photoUrl={tile.avatarUrl} size={place === "game" ? 38 : 30} />
+        </span>
+      ))}
+    </span>
+  );
+
+  // A hidden chat with nobody talking hides this row too: then the star goes onto the film.
+  const star = !(place === "panel" && panelCollapsed) && <SaveMomentPlace />;
+
+  const row =
+    place === "game" ? (
+      <div className="flex w-full items-center gap-2 max-md:landscape:mt-auto max-md:landscape:flex-col">
+        {locked ? (
+          <button
+            type="button"
+            onClick={() => setUpgradeOpen(true)}
+            aria-label={`${t("callUpsell.title")}: ${lockedLabel}`}
+            className={`${roomRoundButtonClass} ${size} bg-white/[0.12] text-white`}
+          >
+            <LuLock size={iconSize} />
+          </button>
         ) : (
-          restingCard
-        )
-      ) : isJoining ? (
-        <div className="space-y-2">
-          {hasActiveRemoteCall && (
-            <CallTiles compact showControls={false} layout="responsive" />
-          )}
-          <div className="flex items-center gap-2 rounded-2xl bg-white/[0.035] px-3 py-3 ring-1 ring-white/[0.08]">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08]">
-              <LuLoader className="animate-spin text-white/70" size={15} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold leading-tight text-white/85">
-                {tCall("startingFeed")}
-              </p>
-              <p className="mt-0.5 truncate text-[10px] leading-tight text-white/45">
-                {tCall("startingFeedHint")}
-              </p>
-            </div>
-          </div>
+          buttons
+        )}
+        {voices}
+        <div className={phoneGameFieldClass}>
+          <button type="button" onClick={() => onOpenChat("text")} aria-label={tChat("sendMessage")} className="flex h-full min-w-0 flex-1 items-center text-start text-base text-white/65 max-md:landscape:justify-center">
+            <LuMessageCircle size={19} className="hidden max-md:landscape:block" aria-hidden="true" />
+            <span className="truncate max-md:landscape:hidden">{tChat("sendMessage")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setReactionsOpen(!reactionsOpen)}
+            aria-expanded={reactionsOpen}
+            aria-label={tChat(reactionsOpen ? "hideReactions" : "showReactions")}
+            className={`flex h-11 w-9 shrink-0 items-center justify-center max-md:landscape:hidden ${reactionsOpen ? "text-rose-300" : "text-white/65"}`}
+          >
+            <MdCelebration size={19} />
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenChat("emoji")}
+            aria-label={tChat("emoji")}
+            className="flex h-11 w-9 shrink-0 items-center justify-center text-white/65 max-md:landscape:hidden"
+          >
+            <LuSmile size={20} />
+          </button>
         </div>
-      ) : (
-        <div>
-          <CallTiles compact layout="responsive" />
+      </div>
+    ) : facesShown ? (
+      <div className={phoneFacesButtonsClass}>
+        {buttons}
+        {star}
+      </div>
+    ) : (
+      <div className={panelRoomActionsMobileRowClass}>
+        <p className={`flex min-w-0 flex-1 items-center gap-1.5 ps-2.5 text-[13px] font-semibold text-white/90 ${place === "film" ? "max-md:landscape:hidden" : ""}`} aria-live="polite">
+          {locked && <LuLock size={13} className="shrink-0 text-amber-200" aria-hidden="true" />}
+          <span className="truncate">{locked ? t("callUpsell.title") : title}</span>
+        </p>
+        {voices}
+        {buttons}
+        {star}
+      </div>
+    );
+
+  return (
+    <section className={quiet ? "contents" : phoneTalkClass[place]}>
+      {faces.length > 0 && (
+        <div className={facesShown ? phoneFacesClass(faces.length, place === "panel") : "pointer-events-none absolute h-px w-px overflow-hidden opacity-0"} aria-hidden={!facesShown}>
+          {faces.map((tile) => (
+            <div key={tile.key} className={phoneFaceClass(faces.length, place === "panel")}>
+              <CallTile
+                stream={tile.stream}
+                username={tile.username}
+                avatarUrl={tile.avatarUrl}
+                isLocal={tile.isLocal}
+                isInCall={tile.isInCall}
+                isMuted={tile.isMuted}
+                isCameraOff={tile.isCameraOff}
+                size="sm"
+                fill
+              />
+            </div>
+          ))}
         </div>
       )}
-
+      {place === "game" && reactionsOpen && !quiet && (
+        <div className="flex items-center justify-between rounded-full bg-[rgba(16,14,19,0.82)] px-3 py-1 max-md:landscape:hidden">
+          {pinnedReactions().map((emoji) => (
+            <button key={emoji} type="button" onClick={() => sendReaction(emoji)} className="flex h-11 w-11 items-center justify-center text-2xl transition-transform active:scale-125">
+              {emoji}
+            </button>
+          ))}
+        </div>
+      )}
+      {!quiet && row}
       {locked && (
-        <UpgradeSubscriptionModal
-          isOpen={upgradeOpen}
-          onClose={() => setUpgradeOpen(false)}
-          isHost={isHost}
-          context="calls"
-        />
+        <UpgradeSubscriptionModal isOpen={upgradeOpen} onClose={() => setUpgradeOpen(false)} isHost={isHost} context="calls" />
       )}
     </section>
   );

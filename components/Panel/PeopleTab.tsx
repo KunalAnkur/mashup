@@ -12,7 +12,7 @@ const DEFAULT_DISPLAY_NAME = "User";
 const countBadgeClass =
   "text-[10px] font-semibold uppercase tracking-[0.18em] text-white/[0.38]";
 const emptyStateClass =
-  "relative overflow-hidden rounded-2xl border border-white/[0.05] bg-[linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.018))] px-4 py-10";
+  "relative overflow-hidden rounded-2xl border border-white/[0.05] md:border-transparent bg-[linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.018))] px-4 py-10";
 
 const USER_COLORS = [
   {
@@ -118,7 +118,7 @@ const PeopleTab = () => {
             <div className={emptyStateClass}>
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(244,114,182,0.08),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(56,189,248,0.06),transparent_24%)]" />
               <div className="relative flex flex-col items-center justify-center text-center">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.035] text-white/[0.42]">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.06] md:border-transparent bg-white/[0.035] text-white/[0.42]">
                   <LuUsers size={20} />
                 </div>
                 <p className="text-sm font-medium text-white/[0.78]">{t("noParticipants")}</p>

@@ -13,11 +13,21 @@ Bigger jobs get a plan in `docs/plans/`.
 - Spacing clean-up toward shared layout patterns, and clearer ownership between the stream and sync pages (deferred 2026-03).
 - Watch-limit nudge: the 10-minutes-left threshold is a guess; tune it from PostHog `watch_limit_nudge_shown` vs
   `upgrade_clicked` / `daily_limit_reached`.
-- `Panel.tsx`, `ProductCarousel.tsx` and `ProductCard.tsx` pass no Embla `direction` and were never checked in Arabic (found 2026-10-08).
+- `ProductCarousel.tsx` and `ProductCard.tsx` pass no Embla `direction` and were never checked in Arabic (found 2026-10-08).
 - Room, seen while testing Our space (2026-12-22): the same user in two tabs, closing the older tab posts "<name> left" in the chat although they are still in the room.
 - Room (2026-12-22): after the host leaves, a guest stays in the room with no "Session ended" message.
 - Room (2026-12-22): "You started the video" is posted again on every play after a pause or a content change, so the chat fills with copies.
-- Room: after a film ends the player still thinks it is playing, so the host has to click Play twice to watch it again (`onEnded` in `P2PStreamPlayer.tsx` does nothing, found 2026-12-25).
+- Room redesign (computers built 2026-12-25, design: canvas "Room redesign, every state"). The phone version was built 2026-12-26 (not yet tried on a real phone: check the keyboard in Safari first).
+  Built 2026-12-26 with Ankur's OK: pausing when the last other person leaves, "is back", undo after a change, the closed-room screen (`AuthGuard`).
+  Still left out, they change behaviour and need Ankur's OK: waiting a minute for a host whose internet dropped, "Start without them", GIFs, telling the host that someone can't come in.
+- Room, old quirk (found 2026-12-26): a guest learns the host's plan only at the moment of joining (`hostIsPremium` in `RoomContext`). A guest who comes in while the host is away sees the mic and camera locked until a refresh, even when the host has a paid plan.
+- `components/VideoCall/FloatingCallOverlay.tsx` and `CallTiles.tsx` are not used anymore (phones have the faces under the film since 2026-12-26). Delete them when you like.
+- Room chat: in a full chat the typing dots sit just below the visible part. Scrolling to them makes the list jump when they go, so they need a fixed place (2026-12-25).
+- Room: the nine pictures in `public/assets/room/` can move to asset.movmash.com like the other artwork (`roomArt` in `constants/assets.ts`).
+- Delete dead `utils/playerState.tsx` (its text is now in `room.empty`, found 2026-12-25).
+- Delete dead `components/Panel/AddUrlModal.tsx` and `components/Modals/GamePickerModal.tsx` (and the `gamePicker*Class` tokens): Change content replaced both (2026-12-25, waiting for Ankur's OK).
+- `upgradeSubscriptionMessage` in `roomSlice` is written but not shown any more: the server's text was English only and spoke of a "Premium" plan (2026-12-25).
+- The 9 pictures in `public/assets/room/windows/` can move to asset.movmash.com too (`roomWindowArt`).
 - Our space partner changes reach the other side by polling (15–30 s), not live. A socket event would make them instant (2026-12-22).
 
 ## Product backlog (moved from Zümra's MOVMASH.md §7 on 2026-12-22, written 2026-07, not all re-checked)
@@ -33,3 +43,4 @@ Bigger jobs get a plan in `docs/plans/`.
 - `UrlModal`: for an unsupported link, disable the main button and show a tooltip instead of helper text.
 - Probably done, check and remove: YouTube search (`components/YouTube/YouTubeBrowser.tsx`), `video.captureStream`
   and `window.showOpenFilePicker` support (`utils/streamSource.ts`, `utils/filePersistence.ts`).
+- `SettingTab.tsx`: "Give Feedback" is hardcoded in English in all four languages.

@@ -67,7 +67,7 @@ export const ScreenShareChoosing = ({ withSound }: { withSound: boolean }) => {
   return createPortal(
     <div
       role="status"
-      className="pointer-events-none fixed inset-0 z-[1200] flex animate-fade-in flex-col items-center justify-end gap-5 bg-[#09090c]/75 px-4 pb-[7vh] text-white"
+      className="pointer-events-none fixed inset-0 z-[10000] flex animate-fade-in flex-col items-center justify-end gap-5 bg-[#09090c]/75 px-4 pb-[7vh] text-white"
     >
       <p className="text-2xl font-bold sm:text-3xl">
         {withSound ? tStream("chooseTitle") : tStream("chooseTitleOne")}
