@@ -20,8 +20,11 @@ export const ReactionBar = ({
   onReactionsChange,
 }: ReactionBarProps) => {
   return (
-    <div className={`transition-all duration-300 ease-in-out overflow-hidden ${showReactions ? 'max-h-16 opacity-100 mb-0 md:mb-1' : 'max-h-0 opacity-0 mb-0'}`}>
-      <div className="relative flex items-center justify-center gap-2 md:gap-3 pb-1 md:pb-2">
+    <div
+      className={`transition-all duration-300 ease-in-out ${showReactions ? "max-h-12 opacity-100" : "invisible max-h-0 opacity-0"}`}
+    >
+      {/* Closer together in the narrow panel, never spread over a wide one. */}
+      <div className="flex h-12 items-center justify-center gap-[clamp(2px,calc((100%_-_224px)_/_8),12px)] pb-2.5">
         {pinnedReactions.map((emoji) => (
           <AnimatedReaction
             key={emoji}
@@ -31,18 +34,11 @@ export const ReactionBar = ({
             onClick={() => onReactionClick(emoji)}
           />
         ))}
-
-        <div className="w-px h-5 md:h-6 bg-white/10" />
-
-        <div className="relative">
-          <ReactionPicker
-            pinnedReactions={pinnedReactions}
-            onReactionsChange={onReactionsChange}
-          />
-        </div>
+        <ReactionPicker
+          pinnedReactions={pinnedReactions}
+          onReactionsChange={onReactionsChange}
+        />
       </div>
     </div>
   );
 };
-
-// Made with Bob

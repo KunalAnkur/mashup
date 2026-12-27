@@ -6,6 +6,7 @@ import { LuLoader, LuLock, LuMessageCircle, LuMic, LuMicOff, LuSmile, LuVideo, L
 import { MdCelebration } from "react-icons/md";
 import { useChatContext } from "@/context/ChatContext";
 import { useTranslations } from "@/i18n/I18nProvider";
+import { gifsAvailable } from "@/lib/klipy";
 import UpgradeSubscriptionModal from "@/components/Modals/UpgradeSubscriptionModal";
 import { SaveMomentPlace } from "@/components/OurSpace/RoomNight";
 import OurSpaceAvatar from "@/components/OurSpace/OurSpaceAvatar";
@@ -55,7 +56,7 @@ export default function PanelCallSection({
   place: PhoneTalkPlace;
   /** The keyboard is up: only the chat is left, but the voices go on. */
   quiet?: boolean;
-  onOpenChat: (start: "text" | "emoji") => void;
+  onOpenChat: (start: "text" | "gif" | "emoji") => void;
 }) {
   const t = useTranslations("room");
   const tCall = useTranslations("room.call");
@@ -139,7 +140,7 @@ export default function PanelCallSection({
         <div className={phoneGameFieldClass}>
           <button type="button" onClick={() => onOpenChat("text")} aria-label={tChat("sendMessage")} className="flex h-full min-w-0 flex-1 items-center text-start text-base text-white/65 max-room:landscape:justify-center">
             <LuMessageCircle size={19} className="hidden max-room:landscape:block" aria-hidden="true" />
-            <span className="truncate max-room:landscape:hidden">{tChat("sendMessage")}</span>
+            <span className="truncate max-room:landscape:hidden">{tChat("placeholder")}</span>
           </button>
           <button
             type="button"
@@ -150,6 +151,11 @@ export default function PanelCallSection({
           >
             <MdCelebration size={19} />
           </button>
+          {gifsAvailable && (
+            <button type="button" onClick={() => onOpenChat("gif")} aria-label="GIF" className="flex h-11 w-9 shrink-0 items-center justify-center text-white/65 max-room:landscape:hidden">
+              <span className="rounded-md px-[5px] text-[10.5px] font-bold leading-[18px] ring-[1.5px] ring-inset ring-white/50">GIF</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onOpenChat("emoji")}

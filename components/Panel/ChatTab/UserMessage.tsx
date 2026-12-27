@@ -1,26 +1,31 @@
+import { useState } from "react";
 import { isMobile } from "react-device-detect";
 import { ChatMessage, ReactionType } from "@/types/chatTypes";
 import { useLocale } from "@/i18n/I18nProvider";
 import { formatChatTime } from "@/utils/timeFormatter";
 import MessageReactionPicker from "../MessageReactionPicker";
 import { UserAvatar } from "./UserAvatar";
+import { reportGif } from "@/lib/klipy";
+import { GifImage } from "./GifImage";
 import { MessageBubbleActions } from "./MessageBubbleActions";
 import { MessageReactionChips } from "./MessageReactionChips";
 import { UserColor, MessageActionPlacement, MessageReactionPlacement, ActiveReactionDetails } from "./types";
 import {
   chatMessageUserNameClass,
-  chatMessageBubbleBaseClass,
   chatMessageTextClass,
   chatMessageHeaderTimestampClass,
   chatMessageGutterTimestampClass,
 } from "./styles";
 import { isOnlyEmojis, getMessageReactionGroups } from "./utils";
 
+/** GIFs this person reported: they do not see them again. */
+const reportedGifs = new Set<string>();
+
 interface UserMessageProps {
   message: ChatMessage;
+  isOwn: boolean;
   displayUserName: string;
   userColor: UserColor;
-  isCurrentUser: boolean;
   isGroupedMessage: boolean;
   showPinAction: boolean;
   canPinMessage: boolean;
@@ -53,9 +58,9 @@ interface UserMessageProps {
 
 export const UserMessage = ({
   message,
+  isOwn,
   displayUserName,
   userColor,
-  isCurrentUser,
   isGroupedMessage,
   showPinAction,
   canPinMessage,
@@ -83,6 +88,16 @@ export const UserMessage = ({
 }: UserMessageProps) => {
   const locale = useLocale();
   const onlyEmojis = isOnlyEmojis(message.message);
+  const { gif } = message;
+  const [reported, setReported] = useState(() => !!gif && reportedGifs.has(gif.slug));
+  const handleReportGif =
+    gif && !isOwn && !reported
+      ? () => {
+          reportGif(gif);
+          reportedGifs.add(gif.slug);
+          setReported(true);
+        }
+      : undefined;
   const reactionGroups = getMessageReactionGroups(message, currentReactionOwnerKey);
   const actionPlacement = messageActionPlacements[message.id] || "side";
 
@@ -97,17 +112,16 @@ export const UserMessage = ({
 
   return (
     <div
-      className={`relative flex items-start gap-2 md:gap-3 group ${
+      className={`relative flex items-start gap-3 group ${
         hasActiveReactionPicker || hasActiveReactionDetails ? "z-30" : "z-0"
-      } ${isGroupedMessage ? "mt-0.5" : "mt-2"}`}
+      } ${isGroupedMessage ? "" : "mt-3.5"}`}
     >
-      <div className={`relative flex-shrink-0 ${isGroupedMessage ? "w-8 md:w-10" : ""}`}>
+      <div className="relative w-8 shrink-0">
         {!isGroupedMessage ? (
           <UserAvatar
             displayUserName={displayUserName}
             userProfile={message.userProfile}
             userColor={userColor}
-            isCurrentUser={isCurrentUser}
           />
         ) : (
           <span className={chatMessageGutterTimestampClass}>
@@ -116,9 +130,9 @@ export const UserMessage = ({
         )}
       </div>
 
-      <div className="flex-1 min-w-0 flex flex-col gap-1 md:gap-1.5 items-start">
+      <div className="flex-1 min-w-0 flex flex-col gap-0.5 items-start">
         {!isGroupedMessage && (
-          <div className="flex items-baseline gap-2 min-w-0 w-full">
+          <div className="flex items-baseline gap-[7px] min-w-0 w-full">
             <span
               className={`${chatMessageUserNameClass} ${userColor.text}`}
               title={displayUserName}
@@ -135,9 +149,7 @@ export const UserMessage = ({
           <div
             ref={messageBubbleRef}
             onClick={handleBubbleTap}
-            className={`relative isolate group/message inline-flex max-w-full flex-col ${
-              isGroupedMessage ? "p-0.5 mt-0" : "p-0.5"
-            }`}
+            className="relative isolate group/message inline-flex max-w-full flex-col"
           >
             <MessageBubbleActions
               message={message}
@@ -162,7 +174,7 @@ export const UserMessage = ({
             )}
 
             <div className="relative z-0 inline-block">
-              <p className="relative text-3xl md:text-4xl leading-tight">
+              <p className="relative text-3xl leading-tight">
                 {message.message}
               </p>
             </div>
@@ -195,6 +207,7 @@ export const UserMessage = ({
               revealed={showActions}
               onReactionPickerToggle={onReactionPickerToggle}
               onPinMessage={onPinMessage}
+              onReportGif={handleReportGif}
               t={t}
             />
             {hasActiveReactionPicker && (
@@ -205,19 +218,15 @@ export const UserMessage = ({
               />
             )}
 
-            <div
-              className={`${chatMessageBubbleBaseClass} ${isGroupedMessage
-                  ? "rounded-lg md:rounded-xl mt-0"
-                  : "rounded-xl md:rounded-2xl rounded-tl-sm"
-                } ${isCurrentUser
-                  ? "bg-white/[0.08]"
-                  : "bg-white/[0.04]"
-                }`}
-            >
-              <p dir="auto" className={chatMessageTextClass}>
-                {message.message}
+            {gif && !reported ? (
+              <div className="pt-1">
+                <GifImage gif={gif} />
+              </div>
+            ) : (
+              <p dir="auto" className={gif ? "text-sm text-white/60" : chatMessageTextClass}>
+                {gif ? t("gifs.reported") : message.message}
               </p>
-            </div>
+            )}
             <MessageReactionChips
               message={message}
               reactionGroups={reactionGroups}

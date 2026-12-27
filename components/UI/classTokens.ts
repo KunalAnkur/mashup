@@ -505,9 +505,11 @@ export const appTransactionStatusFailedClass = "bg-rose-500/14 text-rose-200";
 export const appTransactionStatusNeutralClass = "bg-white/[0.06] text-white/60";
 
 export const appWatchLimitCardClass =
-  "rounded-2xl bg-white/[0.035] p-2.5 ring-1 ring-white/[0.08] md:bg-white/[0.07] md:ring-0";
+  "flex min-h-9 items-center gap-2 rounded-[12px] bg-[rgba(230,195,117,0.1)] py-1 pe-[5px] ps-[11px]";
 export const appWatchLimitCardUrgentClass =
-  "rounded-2xl bg-rose-500/[0.16]";
+  "flex min-h-9 items-center gap-2 rounded-[12px] bg-rose-500/[0.16] py-1 pe-[5px] ps-[11px]";
+export const appWatchLimitButtonClass =
+  "h-[26px] shrink-0 rounded-[9px] bg-[#e6c375] px-2.5 text-[12.5px] font-semibold text-[#241b08] transition-colors duration-150 hover:bg-[#f0d28c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/70";
 
 // Reconnect banner — shown over the player while the socket is recovering (deploy restart or
 // network drop). Deliberately a non-blocking floating pill rather than a modal: the room is

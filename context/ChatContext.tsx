@@ -4,6 +4,7 @@ import { createContext, useContext, ReactNode, useEffect } from "react";
 import { useChat } from "@/hooks/useChat";
 import { useRoomContext } from "@/context/RoomContext";
 import {
+    ChatGif,
     ChatMessage,
     TypingUser,
     SendMessageResponse,
@@ -18,7 +19,7 @@ interface ChatContextType {
     typingUsers: TypingUser[];
     reactions: Reaction[];
     pinnedMessage: PinnedChatMessage | null;
-    sendMessage: (message: string) => Promise<SendMessageResponse>;
+    sendMessage: (message: string, gif?: ChatGif) => Promise<SendMessageResponse>;
     sendReaction: (emoji: ReactionType) => void;
     pinMessage: (messageId: string) => Promise<PinMessageResponse>;
     unpinMessage: () => Promise<PinMessageResponse>;

@@ -149,6 +149,7 @@
     "chat": {
       "title": "Chat",
       "sendMessage": "Kirim pesan...",
+      "placeholder": "Pesan",
       "reply": "Tulis balasan...",
       "clearAll": "Hapus semua",
       "clearAllMessages": "Hapus semua pesan",
@@ -182,7 +183,23 @@
       "failedToSend": "Gagal mengirim pesan",
       "checkConnection": "Periksa koneksimu lalu coba lagi.",
       "send": "Kirim",
-      "emoji": "Emoji"
+      "emoji": "Emoji",
+      "gifs": {
+        "search": "Cari di KLIPY",
+        "popular": "Populer",
+        "love": "Cinta",
+        "haha": "Haha",
+        "wow": "Wow",
+        "hug": "Peluk",
+        "sad": "Sedih",
+        "nothing": "Tidak ada untuk “{query}”",
+        "failed": "GIF gagal dimuat.",
+        "tryAgain": "Coba lagi",
+        "clear": "Hapus pencarian",
+        "close": "Tutup GIF",
+        "report": "Laporkan GIF ini",
+        "reported": "Kamu melaporkan GIF ini. Terima kasih."
+      }
     },
     "settings": {
       "title": "Setelan",

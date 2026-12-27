@@ -631,6 +631,12 @@ export const trackVideoBuffering = (roomId: string, durationMs: number) => {
 
 // ============ SHARING / VIRAL EVENTS ============
 
+/** A GIF was sent in a room's chat: one of the popular ones, or found with a word. */
+export const trackGifSent = (from: "popular" | "search") => {
+  safeCapture("gif_sent", { from });
+  logEvent("gif_sent", { from });
+};
+
 /** Track room link copied */
 export const trackRoomLinkCopied = (roomId: string) => {
   safeCapture("room_link_copied", { room_id: roomId });

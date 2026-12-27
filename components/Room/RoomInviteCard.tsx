@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { LuCheck, LuLink } from "react-icons/lu";
 import { useRoomContext } from "@/context/RoomContext";
 import { useSocket } from "@/context/SocketContext";
@@ -8,9 +9,10 @@ import { useCopyRoomLink } from "./useCopyRoomLink";
 
 /**
  * The middle of the chat while you are the only one here and nobody has written
- * anything (ChatTab checks that). It goes as soon as someone joins. `underText`: part of the "No messages yet" group instead of floating over the lines.
+ * anything (ChatTab checks that). It goes as soon as someone joins.
+ * `underText`: in its place in a group, instead of floating over the lines. `seats`: the faces over the button.
  */
-export default function RoomInviteCard({ underText = false }: { underText?: boolean }) {
+export default function RoomInviteCard({ underText = false, seats }: { underText?: boolean; seats?: ReactNode }) {
   const tCommon = useTranslations("common");
   const { participants, isJoined, isHost, roomId } = useRoomContext();
   const { socket } = useSocket();
@@ -29,12 +31,13 @@ export default function RoomInviteCard({ underText = false }: { underText?: bool
       <span aria-live="polite">{tCommon(copied ? "linkCopied" : "copyLink")}</span>
     </button>
   );
-  if (underText) return <div className="mt-3">{button}</div>;
+  if (underText) return button;
 
   return (
     // Always the middle of the chat you see, however many lines there are and wherever they are
     // scrolled to: it takes no height of its own, and sticks to the half from above and from below.
-    <div className="pointer-events-none sticky bottom-1/2 top-1/2 z-10 flex h-0 shrink-0 items-center justify-center pl-2">
+    <div className="pointer-events-none sticky bottom-1/2 top-1/2 z-10 flex h-0 shrink-0 flex-col items-center justify-center gap-4">
+      {seats}
       {button}
     </div>
   );

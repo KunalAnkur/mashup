@@ -149,6 +149,7 @@
     "chat": {
       "title": "Chat",
       "sendMessage": "Envie uma mensagem...",
+      "placeholder": "Mensagem",
       "reply": "Digite uma resposta...",
       "clearAll": "Limpar tudo",
       "clearAllMessages": "Limpar todas as mensagens",
@@ -182,7 +183,23 @@
       "failedToSend": "Não foi possível enviar a mensagem",
       "checkConnection": "Verifique sua conexão e tente de novo.",
       "send": "Enviar",
-      "emoji": "Emoji"
+      "emoji": "Emoji",
+      "gifs": {
+        "search": "Pesquisar no KLIPY",
+        "popular": "Populares",
+        "love": "Amor",
+        "haha": "Haha",
+        "wow": "Uau",
+        "hug": "Abraço",
+        "sad": "Triste",
+        "nothing": "Nada para “{query}”",
+        "failed": "Os GIFs não carregaram.",
+        "tryAgain": "Tentar de novo",
+        "clear": "Limpar pesquisa",
+        "close": "Fechar GIFs",
+        "report": "Denunciar este GIF",
+        "reported": "Você denunciou este GIF. Obrigado."
+      }
     },
     "settings": {
       "title": "Ajustes",

@@ -264,12 +264,12 @@ const Page = () => {
   const space = useSpaceOverKeyboard(containerRef);
 
   /** Straight into the message box (or the emojis) from the bar under a game. */
-  const openChat = (start: "text" | "emoji") => {
+  const openChat = (start: "text" | "gif" | "emoji") => {
     // Now, not on the next frame: iPhones open the keyboard only from inside the tap.
     flushSync(() => dispatch(setPanelCollapsed({ panelCollapsed: false })));
     const panel = panelRef.current;
     if (start === "text") panel?.querySelector<HTMLElement>("[data-chat-input]")?.focus();
-    else panel?.querySelector<HTMLElement>("[data-emoji-button]")?.click();
+    else panel?.querySelector<HTMLElement>(`[data-${start}-button]`)?.click();
   };
 
   // On a computer the closed panel stays until it has slid out (RoomMotion).

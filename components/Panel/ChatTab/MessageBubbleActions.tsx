@@ -1,4 +1,4 @@
-import { LuSmile, LuPin } from "react-icons/lu";
+import { LuFlag, LuSmile, LuPin } from "react-icons/lu";
 import { ChatMessage } from "@/types/chatTypes";
 import { MessageActionPlacement } from "./types";
 import { chatMessageActionsBubbleClass } from "./styles";
@@ -16,6 +16,8 @@ interface MessageBubbleActionsProps {
   revealed: boolean;
   onReactionPickerToggle: (messageId: string) => void;
   onPinMessage: (message: ChatMessage) => void;
+  /** Someone else's GIF. */
+  onReportGif?: () => void;
   t: (key: string) => string;
 }
 
@@ -31,6 +33,7 @@ export const MessageBubbleActions = ({
   revealed,
   onReactionPickerToggle,
   onPinMessage,
+  onReportGif,
   t,
 }: MessageBubbleActionsProps) => {
   const visibilityClass = revealed
@@ -41,7 +44,7 @@ export const MessageBubbleActions = ({
     <div
       className={`pointer-events-none absolute z-20 flex items-center gap-0.5 ${
         actionPlacement === "top"
-          ? "end-1.5 top-0 -translate-y-[42%]"
+          ? "end-1.5 top-0 -translate-y-[78%]"
           : "start-full top-1/2 ms-1 -translate-y-1/2"
       }`}
     >
@@ -70,6 +73,16 @@ export const MessageBubbleActions = ({
             title={pinButtonTitle}
           >
             <LuPin size={12} className="rotate-[18deg] md:h-[13px] md:w-[13px]" />
+          </button>
+        )}
+        {onReportGif && (
+          <button
+            type="button"
+            onClick={onReportGif}
+            className="flex h-6.5 w-6.5 items-center justify-center rounded-full text-white/50 transition-colors duration-150 hover:text-white/90"
+            title={t("gifs.report")}
+          >
+            <LuFlag size={12} />
           </button>
         )}
       </div>

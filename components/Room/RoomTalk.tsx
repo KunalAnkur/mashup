@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { LuLoader, LuLock, LuMic, LuMicOff, LuVideoOff } from "react-icons/lu";
+import { useState, type ReactNode } from "react";
+import { LuLoader, LuMic, LuMicOff, LuVideoOff } from "react-icons/lu";
 import { useTranslations } from "@/i18n/I18nProvider";
 import UpgradeSubscriptionModal from "@/components/Modals/UpgradeSubscriptionModal";
 import OurSpaceAvatar from "@/components/OurSpace/OurSpaceAvatar";
@@ -16,29 +16,30 @@ import {
 } from "@/components/UI/classTokens";
 
 /**
- * Mic and camera while no camera is on (computers). With a camera on, the faces are over the panel or
+ * The first line of the panel on a computer: the tabs, and the mic and camera while no camera is on. With a camera on, the faces are over the panel or
  * next to the film (RoomCameras) and my buttons are on my own picture. Only while mine are both off I
- * have no picture there, and this stays: just the title and the two buttons.
+ * have no picture there, and the two buttons stay.
  *
  * Nobody "calls" anybody: turning yours on is all there is, and the others see or hear it.
- * As soon as a mic is on the row turns into a live wave with the faces of who can be heard, and
+ * As soon as a mic is on, a live wave comes under the line with the faces of who can be heard, and
  * says who is talking: the proof that it works. `inBar` is the small version in the top bar: only while the chat is hidden and mics are on.
  */
-export default function RoomTalk({ inBar = false }: { inBar?: boolean }) {
+export default function RoomTalk({ inBar = false, tabs }: { inBar?: boolean; tabs?: ReactNode }) {
   const tCall = useTranslations("room.call");
   const { me, talkers, live, talking, title, hint, locked, isHost, iAmOn, anyCamera, isJoining, pressMic, pressCamera } = useTalkStatus();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
-  if (anyCamera && iAmOn) return null;
+  const onMyPicture = anyCamera && iAmOn;
+  if (inBar && onMyPicture) return null;
   if (inBar && !anyCamera && !iAmOn && talkers.length === 0) return null;
 
   const press = (action: () => void) => () => (locked ? setUpgradeOpen(true) : action());
-  const size = inBar ? "h-[34px] w-[34px]" : "h-9 w-9";
+  const size = "h-[34px] w-[34px]";
   const lockedLabel = hint ?? "";
   const micLabel = locked ? lockedLabel : tCall(me.isMuted ? "unmuteMic" : "muteMic");
   const cameraLabel = locked ? lockedLabel : tCall("turnCameraOn");
 
   const buttons = (
-    <div className="flex shrink-0 items-center gap-1.5">
+    <div className={`flex shrink-0 items-center ${inBar ? "gap-1.5" : "gap-1"}`}>
       <button
         type="button"
         onClick={press(pressMic)}
@@ -92,23 +93,23 @@ export default function RoomTalk({ inBar = false }: { inBar?: boolean }) {
   }
 
   return (
-    <section className="shrink-0 px-2 pb-2.5">
-      <div className={`rounded-[20px] px-3 py-2 bg-white/[0.06] md:rounded-[12px] ${isLive ? "pt-2.5" : ""}`}>
-        <div className="flex items-center gap-2.5">
-          {faces}
-          <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-sm font-bold leading-tight text-white">{title}</p>
-            {hint && (
-              <p className="mt-0.5 flex items-start gap-1 text-[11.5px] leading-tight text-white/70">
-                {locked && <LuLock size={11} className="mt-px shrink-0 text-amber-200" aria-hidden="true" />}
-                <span className={isLive ? "truncate" : "line-clamp-2"}>{hint}</span>
-              </p>
-            )}
-          </div>
-          {buttons}
-        </div>
-        {isLive && <VoiceWave streams={streams} bars={41} className="mt-2 h-7 w-full text-pink-400" />}
+    <section className="shrink-0 px-2 pb-3.5">
+      <div className="flex items-center gap-1">
+        {tabs}
+        {!onMyPicture && buttons}
       </div>
+      {isLive && !onMyPicture && (
+        <div className="mt-2.5 rounded-[12px] bg-white/[0.06] px-3 pb-2 pt-2.5">
+          <div className="flex items-center gap-2.5">
+            {faces}
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 text-sm font-bold leading-tight text-white">{title}</p>
+              {hint && <p className="mt-0.5 truncate text-[11.5px] leading-tight text-white/70">{hint}</p>}
+            </div>
+          </div>
+          <VoiceWave streams={streams} bars={41} className="mt-2 h-7 w-full text-pink-400" />
+        </div>
+      )}
       {locked && (
         <UpgradeSubscriptionModal isOpen={upgradeOpen} onClose={() => setUpgradeOpen(false)} isHost={isHost} context="calls" />
       )}

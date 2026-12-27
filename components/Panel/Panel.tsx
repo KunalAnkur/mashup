@@ -41,10 +41,12 @@ const mobileTabRailClass =
   "flex min-w-0 items-center gap-1 overflow-x-auto rounded-full bg-white/[0.035] p-1.5 backdrop-blur-xl scrollbar-hide";
 const mobileTabButtonBaseClass =
   "relative flex h-[30px] w-[30px] shrink-0 items-center justify-center overflow-hidden rounded-full p-1.5 text-white transition-colors duration-200";
-const desktopTabRailClass =
-  "relative grid w-full gap-1 rounded-full bg-white/[0.035] p-1.5";
+// Computers: icons in one line with the mic and camera, and the open tab with its name. When a long
+// name does not fit next to its icon, the icon wraps onto the hidden second line and goes.
+const desktopTabRailClass = "flex min-w-0 flex-1 items-center gap-[clamp(0px,calc((100%_-_190px)_/_12),10px)]";
 const desktopTabButtonBaseClass =
-  "relative inline-flex min-h-[30px] min-w-0 w-full items-center justify-center overflow-hidden rounded-full p-1.5 text-[14px] leading-none font-medium text-white transition-colors duration-200";
+  "relative flex h-[34px] items-center justify-center overflow-hidden rounded-full text-[13px] font-semibold text-white transition-colors duration-200 " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pink-300/70";
 const activeTabPillClass = movmashThemeGradientClass;
 const activeTabPillTransition = {
   type: "spring",
@@ -58,7 +60,7 @@ interface PanelProps {
   place?: PhoneTalkPlace;
   /** A phone's keyboard is up: only the chat, so there is something of it to see. */
   typing?: boolean;
-  onOpenChat: (start: "text" | "emoji") => void;
+  onOpenChat: (start: "text" | "gif" | "emoji") => void;
 }
 
 const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
@@ -240,15 +242,49 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
   };
 
 
+  const desktopTabs = (
+    <div className={desktopTabRailClass}>
+      {visibleTabs.map((tab) => {
+        const isActive = activeTab === tab;
+        const tabTone = getTabTone(tab);
 
-
+        return (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => selectTab(tab)}
+            className={`${desktopTabButtonBaseClass} ${isActive ? "me-1 min-w-0 px-2.5" : `w-[29px] shrink-0 ${tabTone.inactiveText}`}`}
+            aria-pressed={isActive}
+            aria-label={getTabLabel(tab)}
+            title={getTabLabel(tab)}
+          >
+            {isActive ? (
+              <>
+                <motion.span
+                  layoutId="panel-active-pill"
+                  className={`pointer-events-none absolute inset-0 rounded-full ${tabTone.activePill}`}
+                  transition={activeTabPillTransition}
+                />
+                <span className="relative z-10 flex h-full min-w-0 flex-row-reverse flex-wrap justify-center gap-x-1.5 overflow-hidden">
+                  <span className="flex h-full items-center whitespace-nowrap">{getShortTabLabel(tab)}</span>
+                  <span className="flex h-full items-center">{getTabIcon(tab, 16)}</span>
+                </span>
+              </>
+            ) : (
+              getTabIcon(tab, 18)
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div className={`relative flex w-full flex-col overflow-hidden bg-transparent ${bar ? "h-full px-3 py-2.5" : "h-full px-3 py-3 room:px-2 room:py-3.5"}`}>
       <div className={`pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent room:hidden ${bar ? "hidden" : ""}`} />
 
 
-      <div className="relative z-30 flex flex-col h-full w-full">
+      <div data-panel-body className="relative z-30 flex flex-col h-full w-full">
         {leaveDialog}
         {plansDialog}
 
@@ -333,50 +369,13 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
         </div>
 
 
-        {/* ============================================== */}
-        {/* DESKTOP VIEW - The tabs, under the talk row and the minutes card (their `order`). The rest of the
-            header is in RoomTopBar. */}
-        {/* ============================================== */}
-        <div className={`order-1 mb-3 hidden px-2 ${typing ? "" : "room:block"}`}>
-          <div>
-            <div
-              className={desktopTabRailClass}
-              style={{ gridTemplateColumns: `repeat(${visibleTabs.length}, minmax(0, auto))` }}
-            >
-              {visibleTabs.map((tab) => {
-                const isActive = activeTab === tab;
-                const tabTone = getTabTone(tab);
+        {/* ── The first line on a computer: tabs, mic and camera. The rest of the header is in RoomTopBar. ── */}
+        {desktop && !typing && (isJoined ? <RoomTalk tabs={desktopTabs} /> : <div className="shrink-0 px-2 pb-3.5">{desktopTabs}</div>)}
 
-                return (
-                  <button
-                    key={tab}
-                    onClick={() => selectTab(tab)}
-                    className={`${desktopTabButtonBaseClass} ${isActive ? "text-white" : tabTone.inactiveText
-                      }`}
-                    aria-pressed={isActive}
-                  >
-                    {isActive ? (
-                      <motion.span
-                        layoutId="panel-active-pill"
-                        className={`pointer-events-none absolute inset-0 rounded-full ${tabTone.activePill}`}
-                        transition={activeTabPillTransition}
-                      />
-                    ) : null}
-                    <span className="relative z-10 whitespace-nowrap">{getShortTabLabel(tab)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* ── Call section — below tabs, above chat ────────────────────── */}
-        {isJoined && !bar && !typing && <div className="max-room:landscape:hidden"><PromoBanner variant="pill" /></div>}
+        {isJoined && !bar && !typing && <div className="max-room:landscape:hidden room:pb-1"><PromoBanner variant="pill" /></div>}
         {isJoined && !bar && !typing && <PanelMobilePlanBar />}
-        {isJoined && (
-          // One or the other, never both hidden by CSS: a face tile plays that person's voice.
-          desktop ? !typing && <RoomTalk /> : <PanelCallSection place={place} quiet={typing} onOpenChat={onOpenChat} />
-        )}
+        {/* Not there at all on a computer, instead of hidden by CSS: a face tile plays that person's voice. */}
+        {isJoined && !desktop && <PanelCallSection place={place} quiet={typing} onOpenChat={onOpenChat} />}
         {isJoined && (
           <div className={typing ? "hidden" : "contents"}>
             <WatchLimitIndicator />
@@ -385,7 +384,7 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
 
 
         {/* Content Area (Shared) */}
-        <div className={`order-2 flex-1 overflow-hidden room:px-2 ${bar ? "hidden" : ""}`}>
+        <div className={`flex-1 overflow-hidden room:px-2 ${bar ? "hidden" : ""}`}>
           <div className="h-full overflow-hidden" ref={tabEmblaRef}>
             <div className="flex h-full touch-pan-y select-none">
               {visibleTabs.map((tab) => (

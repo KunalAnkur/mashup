@@ -7,7 +7,7 @@ import { useRoomContext } from "@/context/RoomContext";
 import { useTranslations } from "@/i18n/I18nProvider";
 import type { RootState } from "@/lib/store";
 import { useGetOurSpaceStatusQuery, useGetRoomTogetherQuery } from "@/lib/store/api/ourSpaceApi";
-import { chatNoteLineClass } from "@/components/Panel/ChatTab/styles";
+import { chatNoteIconClass, chatNoteLineClass } from "@/components/Panel/ChatTab/styles";
 import { FLAME_PATH } from "./OurSpaceTogether";
 
 /**
@@ -60,8 +60,8 @@ export function RoomStreakLine({ goalMinutes }: { goalMinutes: number }) {
   const t = useTranslations("ourSpace.roomStreak");
   return (
     <div className={chatNoteLineClass}>
-      <Flame size={11} />
-      <span className="text-white/45">{t("line", { goal: goalMinutes })}</span>
+      <span className={chatNoteIconClass}><Flame size={12} /></span>
+      <span className="min-w-0">{t("line", { goal: goalMinutes })}</span>
     </div>
   );
 }
