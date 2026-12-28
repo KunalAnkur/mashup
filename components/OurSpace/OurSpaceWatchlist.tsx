@@ -31,6 +31,7 @@ import OurSpaceAvatar from "./OurSpaceAvatar";
 import { usePhone } from "./OurSpaceTogether";
 import { ourSpaceFontVars } from "./fonts";
 import { firstName } from "./format";
+import { TILE_COLOURS } from "./colours";
 import s from "./ourSpace.module.css";
 import { trackOurSpace } from "@/lib/analytics";
 
@@ -138,23 +139,6 @@ const UNDO = <path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />;
 
 const ART_COLOURS = ["#3d4a5c", "#5a4636", "#4d3a52", "#3c4a46"];
 /** The list window's posters, when a title has no picture of its own. */
-const POSTER_GRADIENTS = [
-  "linear-gradient(160deg,#3a4a7a,#1d2440)",
-  "linear-gradient(160deg,#c2410c,#7c2d12)",
-  "linear-gradient(160deg,#0f766e,#134e4a)",
-  "linear-gradient(160deg,#9d174d,#4a0d2a)",
-  "linear-gradient(160deg,#6d28d9,#2e1065)",
-  "linear-gradient(160deg,#a16207,#422006)",
-];
-const TILE_GRADIENTS = [
-  "linear-gradient(165deg,#a3e635,#15803d 50%,#052e16)",
-  "linear-gradient(165deg,#fda4af,#9d174d 55%,#1f0a14)",
-  "linear-gradient(165deg,#c4b5fd,#5b21b6 55%,#120a24)",
-  "linear-gradient(165deg,#fdba74,#c2410c 55%,#2a0f05)",
-  "linear-gradient(165deg,#67e8f9,#155e75 55%,#04161c)",
-  "linear-gradient(165deg,#fde68a,#b45309 55%,#1c0f02)",
-  "linear-gradient(165deg,#38bdf8,#1e3a8a 55%,#0b1020)",
-];
 
 /** Same title, same colour, on every screen and for both partners. */
 function pickOf<T>(list: T[], id: string): T {
@@ -384,20 +368,20 @@ export function UpNext({
   return (
     <section className="flex flex-col gap-3.5" aria-label={t("title")}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className={`${s.h2} m-0 min-w-0 leading-tight max-sm:!text-[20px]`}>
+        <h2 className={`${s.h2} m-0 min-w-0 leading-tight`}>
           {t("title")}
           <span className="font-parkinsans text-[14px] font-normal text-[#a39da7] max-sm:hidden"> · {page.counts.active}</span>
         </h2>
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            className={`${s.pill} !bg-transparent !px-1.5 !text-[#f6f4f2] !shadow-none max-sm:!h-9 max-sm:!text-[13px]`}
+            className={s.pill}
             onClick={() => onOpen({ kind: "list" })}
           >
             {t("seeAll")}
           </button>
           {page.counts.ready >= 2 ? (
-            <button type="button" className={`${s.pill} max-sm:!h-9 max-sm:!px-3 max-sm:!text-[13px]`} onClick={() => onOpen({ kind: "pick", from: null })}>
+            <button type="button" className={s.pill} onClick={() => onOpen({ kind: "pick", from: null })}>
               <Ic size={16}>{DICE}</Ic>
               {t("pick")}
             </button>
@@ -418,7 +402,7 @@ export function UpNext({
         <button
           type="button"
           role="listitem"
-          className={`${s.addTile} snap-start cursor-pointer max-sm:!basis-[120px] max-sm:!rounded-2xl max-sm:!text-xs`}
+          className={`${s.addTile} snap-start cursor-pointer max-sm:!basis-[120px] max-sm:!rounded-2xl max-sm:!text-[14.5px]`}
           onClick={() => onOpen({ kind: "add", from: null })}
         >
           <span className={`${s.plusCircle} max-sm:!h-10 max-sm:!w-10`}>
@@ -435,13 +419,13 @@ export function UpNext({
             aria-label={item.title}
             className={`${s.tile} snap-start outline-none max-sm:!basis-[120px] max-sm:!rounded-2xl`}
             // By place in the row, so neighbours never share a colour.
-            style={{ background: TILE_GRADIENTS[index % TILE_GRADIENTS.length] }}
+            style={{ background: TILE_COLOURS[index % TILE_COLOURS.length] }}
           >
             <span className={`${s.tileText} max-sm:!p-2.5`}>
-              <b className={`${s.serif} line-clamp-3 text-[19px] leading-[1.1] max-sm:!text-[15px]`}>
+              <b className="line-clamp-3 break-words text-[19px] leading-[1.1] max-sm:!text-[15px]">
                 <bdi>{item.title}</bdi>
               </b>
-              <span className="text-xs text-white/[.82] max-sm:!text-[10px]">{sub(item)}</span>
+              <span className="text-[14.5px] text-white/[.82] max-sm:!text-[14.5px]">{sub(item)}</span>
             </span>
             <div className={s.tileOver}>
               <button type="button" className={s.shPlay} onClick={() => start(item)}>
@@ -543,7 +527,7 @@ export function WatchlistWindow({
         open={view !== null}
         onClose={() => onChange(null)}
         ariaLabel={label}
-        overlayClassName={`!items-start !bg-[rgba(6,5,8,.72)] !backdrop-blur-[3px] ${top} max-sm:!items-end max-sm:!p-0`}
+        overlayClassName={`!items-start !bg-[rgba(9,8,12,.72)] !backdrop-blur-none ${top} max-sm:!items-end max-sm:!p-0`}
         panelClassName={`${ourSpaceFontVars} ${s.w2} ${width} max-sm:!max-w-none`}
       >
         {view?.kind === "list" && !empty ? (
@@ -700,7 +684,7 @@ function ListView({
     <div className={`${s.wlWin} ${s.shWin} ${sheet(phone, true)} sm:max-h-[min(860px,calc(100dvh-100px))]`}>
       {phone ? <div className={`${s.wlGrab} mb-1.5 mt-2.5`} /> : null}
       <div className="flex items-start justify-between gap-5 px-10 pb-[26px] pt-9 max-sm:!gap-3 max-sm:!px-4 max-sm:!pb-4 max-sm:!pt-2">
-        <h2 className={`${s.wlH1} m-0 min-w-0 self-center text-[36px] leading-[1.1] max-sm:!text-[26px]`}>{t("title")}</h2>
+        <h2 className={`${s.wlH1} m-0 min-w-0 self-center text-[28px] leading-[1.1] max-sm:!text-[26px]`}>{t("title")}</h2>
         <button type="button" className={`${s.shX} max-sm:!h-10 max-sm:!w-10`} aria-label={t("close")} onClick={() => onChange(null)}>
           <Ic size={20}>{CLOSE}</Ic>
         </button>
@@ -716,7 +700,7 @@ function ListView({
         </div>
         <div className="flex shrink-0 gap-2.5">
           {counts.ready >= 2 ? (
-            <button type="button" className={`${s.shGhost} max-sm:!h-9 max-sm:!px-3.5 max-sm:!text-[13px]`} onClick={() => onChange({ kind: "pick", from: "list" })}>
+            <button type="button" className={`${s.shGhost} max-sm:!h-9 max-sm:!px-3.5 max-sm:!text-[14.5px]`} onClick={() => onChange({ kind: "pick", from: "list" })}>
               <Ic size={18}>{DICE}</Ic>
               {t("pick")}
             </button>
@@ -759,7 +743,7 @@ function ListView({
                             // YouTube's 4:3 stills carry black bands above and below the 16:9 picture.
                             ...(/ytimg\.com/.test(item.thumbnail_url) ? { backgroundSize: "auto 134%" } : {}),
                           }
-                        : { background: pickOf(POSTER_GRADIENTS, item.id) }
+                        : { background: pickOf(TILE_COLOURS, item.id) }
                   }
                 >
                   {phone ? (
@@ -783,7 +767,7 @@ function ListView({
                   {needs ? (
                     <button
                       type="button"
-                      className={`${s.shGhost} relative mt-3 self-start !h-9 !px-3.5 !text-[13px] max-sm:!h-8 max-sm:!px-3 max-sm:!text-xs`}
+                      className={`${s.shGhost} relative mt-3 self-start !h-9 !px-3.5 !text-[14.5px] max-sm:!h-8 max-sm:!px-3 max-sm:!text-[14.5px]`}
                       onClick={() => start(item)}
                     >
                       {t("addSource")}
@@ -1322,12 +1306,12 @@ function AddView({
       ) : null}
       {source === "file" && file ? (
         <>
-          <button type="button" className={`${s.wlIn} ${s.wlInOn} cursor-pointer border-0 font-mono text-[13px]`} onClick={chooseFile} disabled={busy}>
+          <button type="button" className={`${s.wlIn} ${s.wlInOn} cursor-pointer border-0 font-mono text-[14.5px]`} onClick={chooseFile} disabled={busy}>
             <Ic>{FILE}</Ic>
             <span className="min-w-0 truncate" dir="ltr">
               {file.name}
             </span>
-            <span className="ms-auto shrink-0 font-parkinsans text-xs text-[var(--wl-dim)]">{size(file.size)}</span>
+            <span className="ms-auto shrink-0 font-parkinsans text-[14.5px] text-[var(--wl-dim)]">{size(file.size)}</span>
           </button>
           <div className={s.wlTip}>
             <Ic>{LOCK}</Ic>

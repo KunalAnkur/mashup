@@ -9,7 +9,7 @@ import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { useJoinRoom } from "@/hooks";
 import { Input, Modal } from "@/components/UI";
 import { useDropdownDismiss } from "@/components/UI/useDropdownDismiss";
-import { ACTION_THEMES, useWatchSourceActions } from "@/components/Onboard/SourceSelection";
+import { useWatchSourceActions } from "@/components/Onboard/SourceSelection";
 import { ROOM_CODE_LENGTH } from "@/utils/validation";
 import {
   type OurSpaceLive,
@@ -127,7 +127,7 @@ export function SourcePicker({ open, onClose, anchorRef, sheet = false }: {
   }, [open, phone, onClose]);
 
   useEffect(() => {
-    if (open) menuRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    if (open) menuRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
   }, [open, phone]);
 
   if (!open) return null;
@@ -145,11 +145,10 @@ export function SourcePicker({ open, onClose, anchorRef, sheet = false }: {
       }}
     >
       <span
-        className={`${s.menuChip} ${phone ? "!h-10 !w-10" : ""}`}
-        style={{ background: ACTION_THEMES[key].gradient }}
+        className={s.menuChip}
         aria-hidden="true"
       >
-        <Icon size={phone ? 20 : 18} />
+        <Icon size={22} />
       </span>
       {tHome(key)}
     </button>
@@ -198,9 +197,9 @@ function JoinCodeDialog({ open, onClose }: { open: boolean; onClose: () => void 
   }, [open, inputRef]);
 
   return (
-    <Modal open={open} onClose={onClose} panelClassName="max-w-[400px]">
+    <Modal open={open} onClose={onClose} overlayClassName="!bg-[rgba(9,8,12,.72)] !backdrop-blur-none" panelClassName="max-w-[400px]">
       <div className={`${s.window} !gap-4`}>
-        <b className="text-xl">{t("joinTitle")}</b>
+        <b>{t("joinTitle")}</b>
         <div className="flex gap-2">
           <Input
             ref={inputRef}
@@ -224,12 +223,12 @@ function JoinCodeDialog({ open, onClose }: { open: boolean; onClose: () => void 
             onClick={handleJoinRoom}
             disabled={isJoinDisabled || isJoining}
             aria-label={tHome("join")}
-            className={`${s.cta} !h-12 !w-12 !px-0 disabled:!opacity-50`}
+            className={`${s.cta} !h-[50px] !w-[50px] shrink-0 !px-0 disabled:!opacity-50`}
           >
             {isJoining ? <ImSpinner2 className="animate-spin" size={16} /> : <LuArrowRight size={18} className="rtl:rotate-180" />}
           </button>
         </div>
-        {joinError ? <span className="text-[13px] text-rose-300">{joinError}</span> : null}
+        {joinError ? <span className="text-[14.5px] text-rose-300">{joinError}</span> : null}
       </div>
     </Modal>
   );
@@ -277,7 +276,7 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
         <span className="flex min-w-0 flex-col text-start max-sm:flex-1">
           <b className="whitespace-nowrap text-[15px]">{t("together")}</b>
           {todaySeconds > 0 ? (
-            <span className="whitespace-nowrap text-[12px] text-[#f1d7e3]">{t("todayTogether", { time: minutesText(locale, todaySeconds) })}</span>
+            <span className="whitespace-nowrap text-[14.5px] text-[#f1d7e3]">{t("todayTogether", { time: minutesText(locale, todaySeconds) })}</span>
           ) : null}
         </span>
         <button type="button" className={`${s.wbtn} max-sm:w-full max-sm:justify-center`} onClick={() => router.push(roomPath(live.me!.room_id))}>
@@ -302,7 +301,7 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
             {live.partner.source_type === "game" ? t("isPlaying", { name }) : t("isWatching", { name })}
           </b>
           {/* The title gives way, the minutes always show. */}
-          <span className="flex min-w-0 max-w-[150px] text-[12px] text-[#f1d7e3] sm:max-w-[240px]">
+          <span className="flex min-w-0 max-w-[150px] text-[14.5px] text-[#f1d7e3] sm:max-w-[240px]">
             {what ? <span dir="auto" className="min-w-0 truncate">{what}</span> : null}
             <span className="shrink-0 whitespace-pre">{what ? " · " : ""}{minutesText(locale, since)}</span>
           </span>
@@ -324,7 +323,7 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
           <LuPlay size={16} className="fill-current" aria-hidden="true" />
           {t("backToYourRoom")}
         </button>
-        <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#f1ebf3] [text-shadow:0_1px_8px_rgba(0,0,0,.6)] sm:text-[14px]">
+        <span className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#f1ebf3] [text-shadow:0_1px_8px_rgba(0,0,0,.6)]">
           <LuBell size={14} aria-hidden="true" />
           {t("gotPing", { name })}
         </span>
@@ -349,7 +348,7 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
         </button>
         <SourcePicker open={pickerOpen} onClose={() => onPickerChange(false)} anchorRef={anchorRef} />
       </div>
-      <button type="button" className={`${s.link} inline-flex items-center gap-1.5 max-sm:!text-[13px]`} onClick={() => setJoinOpen(true)}>
+      <button type="button" className={`${s.link} inline-flex items-center gap-1.5 max-sm:!text-[14.5px]`} onClick={() => setJoinOpen(true)}>
         <LuKeyRound size={15} aria-hidden="true" />
         {t("joinWithCode")}
       </button>
@@ -416,7 +415,7 @@ export function StreakCard({ streak }: { streak: OurSpaceStreak }) {
             ) : (
               <span className="h-9 w-9 rounded-full bg-white/[0.06] lg:h-11 lg:w-11" />
             )}
-            <span className={`whitespace-nowrap text-[10px] sm:text-[12px] ${isToday ? "font-bold text-amber-400" : "text-[#a39da7]"}`}>
+            <span className={`whitespace-nowrap text-[14.5px] ${isToday ? "font-bold text-amber-400" : "text-[#a39da7]"}`}>
               {isToday ? t("today") : weekdayLetter(d.day)}
             </span>
           </span>
@@ -427,7 +426,7 @@ export function StreakCard({ streak }: { streak: OurSpaceStreak }) {
 
   const endsTag =
     streak.current > 0 && !streak.today_done ? (
-      <span className={`${s.tag} bg-indigo-200/10 text-indigo-200`}>
+      <span className={s.tag}>
         <LuMoon size={14} aria-hidden="true" />
         {t("endsIn", { time: hoursMinutesText(locale, left) })}
       </span>
@@ -437,7 +436,6 @@ export function StreakCard({ streak }: { streak: OurSpaceStreak }) {
     <section
       aria-label={`${streak.current} ${countLabel}`}
       className={`${s.card} flex flex-col gap-3.5 p-[18px] [--os-dot:36px] sm:flex-row sm:items-center sm:gap-6 sm:px-[26px] sm:py-6 lg:[--os-dot:44px]`}
-      style={{ background: "radial-gradient(circle at 10% 30%, rgba(249,115,22,.25), rgba(249,115,22,0) 50%), #120f16" }}
     >
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <defs>
@@ -454,10 +452,10 @@ export function StreakCard({ streak }: { streak: OurSpaceStreak }) {
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-1.5">
-            <span className={`${s.serif} text-[34px] font-bold leading-none`}>{streak.current}</span>
+            <span className="text-[34px] font-bold leading-none">{streak.current}</span>
             <span className="text-[14px] font-semibold">{countLabel}</span>
           </div>
-          <div className="mt-0.5 text-[13px] text-[#d6cfda]">{line}</div>
+          <div className="mt-0.5 text-[14.5px] text-[#d6cfda]">{line}</div>
         </div>
       </div>
       {/* Desktop: the round badge */}
@@ -466,8 +464,8 @@ export function StreakCard({ streak }: { streak: OurSpaceStreak }) {
         style={{ background: "radial-gradient(circle, rgba(251,191,36,.28), rgba(251,191,36,0) 70%)" }}
       >
         <Flame size={40} fill="url(#os-flame-live)" />
-        <span className={`${s.serif} text-[40px] font-bold leading-[.95]`}>{streak.current}</span>
-        <span className="whitespace-nowrap text-[12px] text-[#d6cfda]">{countLabel}</span>
+        <span className="text-[40px] font-bold leading-[.95]">{streak.current}</span>
+        <span className="whitespace-nowrap text-[14.5px] text-[#d6cfda]">{countLabel}</span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3.5">
         {week}
@@ -550,21 +548,21 @@ export function MemoriesRow({
   return (
     <section ref={sectionRef} className="flex flex-col gap-3.5" aria-label={tEx("memoriesTitle")}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className={`${s.h2} m-0 max-sm:!text-[20px]`}>
+        <h2 className={`${s.h2} m-0`}>
           {tEx("memoriesTitle")}
           {totalSeconds > 0 ? (
-            <span className="font-parkinsans text-[12px] font-normal text-[#a39da7] sm:text-[14px]"> · {t("hoursTogether", { time: hours })}</span>
+            <span className="font-parkinsans text-[14.5px] font-normal text-[#a39da7]"> · {t("hoursTogether", { time: hours })}</span>
           ) : null}
         </h2>
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            className={`${s.pill} !bg-transparent !px-1.5 !text-[#f6f4f2] !shadow-none max-sm:!h-9 max-sm:!text-[13px]`}
+            className={s.pill}
             onClick={onSeeAll}
           >
             {tMem("seeAll")}
           </button>
-          <button type="button" aria-label={tMem("addMemory")} className={`${s.pill} shrink-0 max-sm:!px-2.5`} onClick={onAdd}>
+          <button type="button" aria-label={tMem("addMemory")} className={`${s.pill} shrink-0 max-sm:!px-[13px]`} onClick={onAdd}>
             <LuPlus size={15} aria-hidden="true" />
             <span className="max-sm:hidden">{tEx("add")}</span>
           </button>
@@ -592,7 +590,7 @@ export function MemoriesRow({
             <span className={s.plusCircle}>
               <LuPlus size={22} />
             </span>
-            <b className="px-1 text-center text-[13px] sm:text-[14px]">{tMem("addMemory")}</b>
+            <b className="px-1 text-center text-[14.5px]">{tMem("addMemory")}</b>
           </span>
           <span className="h-[40px] sm:h-[46px]" />
         </button>
@@ -674,7 +672,7 @@ export function MemoryPolaroid({
         <QuestionPaper text={text} className={size.picture} />
         <span className={`block ${size.caption}`}>
           <span className={`${s.hand} block truncate leading-none ${size.main}`}>{tQ("title")}</span>
-          <span className="block truncate text-[10px] text-[#7a6f80] sm:text-[11px]">
+          <span className="block truncate text-[14.5px] text-[#7a6f80]">
             {date} · {asker}
           </span>
         </span>
@@ -710,12 +708,12 @@ export function MemoryPolaroid({
         {added ? (
           <AddedTag label={mine ? tMem("addedByYou") : tMem("addedByThem", { name: partner })} />
         ) : m.title ? null : (
-          <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-[13px] font-bold text-white sm:text-sm">{t("addName")}</span>
+          <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-[14.5px] font-bold text-white sm:text-sm">{t("addName")}</span>
         )}
       </span>
       <span className={`block ${size.caption}`}>
         <span dir="auto" className={`${s.hand} block truncate leading-none ${size.main}`}>{main}</span>
-        <span className="block truncate text-[10px] text-[#7a6f80] sm:text-[11px]">
+        <span className="block truncate text-[14.5px] text-[#7a6f80]">
           {date} · {detail}
         </span>
       </span>

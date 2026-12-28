@@ -52,6 +52,7 @@ export function useResolvedSlides(slides: DiscoverSlide[]): DiscoverSlide[] {
             media: {
               ...slide.media,
               src: slide.media.src ?? cover?.src,
+              fallbackSrc: cover?.src,
               width: slide.media.width ?? cover?.width,
               height: slide.media.height ?? cover?.height,
             },

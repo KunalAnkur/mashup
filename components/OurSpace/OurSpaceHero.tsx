@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { LuClock3, LuMail, LuPencil, LuPlus, LuSettings } from "react-icons/lu";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { LuCamera, LuImage, LuLink2, LuMail, LuPlus, LuSettings, LuUnlink } from "react-icons/lu";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
-import { ourSpaceArt } from "@/constants/assets";
+import { coverArt, coverFor, type CoverKey } from "@/constants/assets";
 import { Modal } from "@/components/UI";
 import { useDropdownDismiss } from "@/components/UI/useDropdownDismiss";
 import { useUnlinkMutation, type OurSpaceInvite, type OurSpaceMember } from "@/lib/store/api/ourSpaceApi";
 import { showError, showSuccess } from "@/utils/toast";
 import OurSpaceAvatar from "./OurSpaceAvatar";
 import OurSpaceAvatarPicker from "./OurSpaceAvatarPicker";
+import OurSpaceCoverPicker from "./OurSpaceCoverPicker";
 import { browserTimeZone, clockIn, countryName, daysSince, firstName, shortEmail } from "./format";
 import s from "./ourSpace.module.css";
 
@@ -26,20 +27,23 @@ function useNow(): Date {
   return now;
 }
 
-function ClockChip({ timeZone, country, now }: { timeZone: string | null; country?: string | null; now: Date }) {
+/** The time where someone is, and the country, under their face. */
+function Clock({ timeZone, country, now }: { timeZone: string | null; country?: string | null; now: Date }) {
   const locale = useLocale();
   const place = countryName(country, locale);
   return (
-    <span className={`${s.glass} inline-flex max-w-[44vw] items-center gap-1.5 rounded-full px-3 py-1.5 sm:gap-2.5 sm:pe-4 sm:ps-3`}>
-      <LuClock3 size={15} className="shrink-0 max-sm:hidden" aria-hidden="true" />
-      <b className="whitespace-nowrap text-[14px] sm:text-[15px]">{clockIn(timeZone, locale, now)}</b>
-      {place ? <span className="min-w-0 truncate text-[12.5px] text-[#e7e1ea] sm:text-[13px]">{place}</span> : null}
+    <span className="flex max-w-full flex-wrap items-baseline justify-center gap-x-2 text-center leading-snug">
+      <b className="whitespace-nowrap text-[18px] sm:text-[20px]">{clockIn(timeZone, locale, now)}</b>
+      {place ? <span className="min-w-0 break-words text-[15px] text-[#e2d8e0] sm:text-[16px]">{place}</span> : null}
     </span>
   );
 }
 
-/** Both photos on a phone: 60px (96px from sm up), and the initial shown without a photo to match. */
-const PHONE_PHOTO = "max-sm:!h-[60px] max-sm:!w-[60px] max-sm:[&>span]:!text-[24px]";
+/** Both faces: 136px, 84px on a phone, and the initial shown without a photo to match. */
+const FACE = 136;
+const PHONE_FACE = "max-sm:!h-[84px] max-sm:!w-[84px] max-sm:[&>span]:!text-[34px]";
+const CIRCLE = "flex h-[136px] w-[136px] items-center justify-center rounded-full max-sm:h-[84px] max-sm:w-[84px]";
+const PERSON = "flex min-w-0 flex-col items-center gap-[13px]";
 
 /** Your picture in the linked hero, with a badge that opens the avatar window. */
 function MyPhoto({ me }: { me: OurSpaceMember }) {
@@ -47,31 +51,32 @@ function MyPhoto({ me }: { me: OurSpaceMember }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="relative">
-      <span className={`block rounded-full ${s.myRing}`}>
-        <OurSpaceAvatar name={me.name} photoUrl={me.photo_url} size={96} className={PHONE_PHOTO} />
+      <span className={`block rounded-full ${s.faceRing}`}>
+        <OurSpaceAvatar name={me.name} photoUrl={me.photo_url} size={FACE} className={PHONE_FACE} />
       </span>
       <button
         type="button"
         aria-label={t("hero.changePhoto")}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="absolute -bottom-1 end-[-4px] flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1d1220] shadow-lg before:absolute before:-inset-2.5 max-sm:h-6 max-sm:w-6"
+        className="absolute -bottom-1 end-[-4px] flex h-9 w-9 items-center justify-center rounded-full bg-[#f6f4f2] text-[#1a1216] before:absolute before:-inset-2 max-sm:h-8 max-sm:w-8"
       >
-        <LuPencil size={14} className="max-sm:h-3 max-sm:w-3" />
+        <LuCamera size={18} className="max-sm:h-4 max-sm:w-4" />
       </button>
       <OurSpaceAvatarPicker open={open} onClose={() => setOpen(false)} me={me} />
     </div>
   );
 }
 
-/** The gear on the linked hero: a one-item menu (Unlink) and a short "are you sure?". */
-function CoupleMenu({ partnerName }: { partnerName: string }) {
+/** The gear on the linked hero: change the cover, or unlink (with a short "are you sure?"). */
+function CoupleMenu({ partnerName, cover }: { partnerName: string; cover: CoverKey | null }) {
   const t = useTranslations("ourSpace");
   const tSet = useTranslations("ourSpace.settings");
   const tErr = useTranslations("ourSpace.errors");
   const [unlink, { isLoading: unlinking }] = useUnlinkMutation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [coverOpen, setCoverOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useDropdownDismiss({
@@ -101,38 +106,55 @@ function CoupleMenu({ partnerName }: { partnerName: string }) {
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((v) => !v)}
-        className={`${s.glass} flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/20`}
+        className={s.roundBtn}
       >
-        <LuSettings size={18} />
+        <LuSettings size={20} />
       </button>
       {menuOpen ? (
         <div
           role="menu"
-          className="absolute end-0 top-[calc(100%+8px)] z-20 flex w-max flex-col overflow-hidden rounded-2xl bg-[#1d1922] p-1.5 text-[14px] shadow-2xl ring-1 ring-white/10"
+          className="absolute end-0 top-[calc(100%+8px)] z-20 flex w-max flex-col overflow-hidden rounded-[18px] bg-[#17131b] p-1.5 text-[16px] shadow-2xl"
         >
+          {cover ? (
+            <button
+              type="button"
+              role="menuitem"
+              className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-start font-semibold hover:bg-[#2a2430]"
+              onClick={() => {
+                setMenuOpen(false);
+                setCoverOpen(true);
+              }}
+            >
+              <LuImage size={18} aria-hidden="true" />
+              {t("cover.change")}
+            </button>
+          ) : null}
           <button
             type="button"
             role="menuitem"
-            className="rounded-xl px-3.5 py-2.5 text-start font-semibold text-rose-300 hover:bg-white/[0.07]"
+            className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-start font-semibold text-rose-300 hover:bg-[#2a2430]"
             onClick={() => {
               setMenuOpen(false);
               setConfirmOpen(true);
             }}
           >
+            <LuUnlink size={18} aria-hidden="true" />
             {tSet("unlink")}
           </button>
         </div>
       ) : null}
+      {cover ? <OurSpaceCoverPicker open={coverOpen} onClose={() => setCoverOpen(false)} current={cover} /> : null}
       <Modal
         open={confirmOpen}
         onClose={() => !unlinking && setConfirmOpen(false)}
         closeOnBackdropClick={!unlinking}
         closeOnEscape={!unlinking}
+        overlayClassName="!bg-[rgba(9,8,12,.72)] !backdrop-blur-none"
         panelClassName="max-w-[380px]"
       >
         <div className={`${s.window} !gap-4 text-center`}>
-          <b className="text-xl">{tSet("confirmTitle", { name: partnerName })}</b>
-          <span className="text-[14px] text-[#b7b2ba]">{tSet("confirmBody")}</span>
+          <b>{tSet("confirmTitle", { name: partnerName })}</b>
+          <span className="text-[15.5px] text-[#cfc6d2]">{tSet("confirmBody")}</span>
           <div className="mt-1 flex gap-3">
             <button type="button" className={`${s.ghostBtn} flex-1`} onClick={() => setConfirmOpen(false)} disabled={unlinking}>
               {tSet("keep")}
@@ -169,6 +191,8 @@ type HeroProps =
       me: OurSpaceMember;
       partner: OurSpaceMember;
       linkedAt: string | null;
+      /** The painting they picked; undefined from an older guardian, which can't save one. */
+      coverKey?: string | null;
       /** The bell, top right next to the gear. */
       bell?: ReactNode;
       /** Under the two photos: Watch together, or the live bar. */
@@ -178,9 +202,9 @@ type HeroProps =
     };
 
 /**
- * The top of Our space: the painting, both of you with your clocks, and what to do next.
- * Before linking the second circle is empty (tap → invite); while an invite is open it shows who
- * you're waiting for; once linked it shows your person.
+ * The top of Our space: the painting from edge to edge, both of you in the middle with your
+ * clocks, and what to do next. Before linking the second circle is empty (tap → invite); while an
+ * invite is open it shows who you're waiting for; once linked it shows your person.
  */
 export default function OurSpaceHero(props: HeroProps) {
   const t = useTranslations("ourSpace");
@@ -188,12 +212,18 @@ export default function OurSpaceHero(props: HeroProps) {
   const now = useNow();
   const myTimeZone = props.mode === "linked" ? props.me.timezone || browserTimeZone() : browserTimeZone();
 
-  let subtitle = t("tagline");
+  const savedCover = props.mode === "linked" ? props.coverKey : null;
+  const cover = coverFor(savedCover);
+  const art = coverArt(cover);
+
+  let title = t("hero.homeForTwo");
+  let line = t("hero.linkToStart");
   if (props.mode === "linked") {
     const days = daysSince(props.linkedAt, now);
-    const couple = t("hero.couple", { me: firstName(props.me.name), partner: firstName(props.partner.name) });
-    const age = days === 0 ? t("hero.today") : days === 1 ? t("hero.oneDay") : t("hero.days", { count: days });
-    subtitle = `${couple} · ${age}`;
+    title = t("hero.couple", { me: firstName(props.me.name), partner: firstName(props.partner.name) });
+    line = days === 0 ? t("hero.today") : days === 1 ? t("hero.oneDay") : t("hero.days", { count: days });
+  } else if (props.mode === "waiting") {
+    line = props.invite.email ? t("hero.sent") : t("hero.linkReady");
   }
 
   const copyInviteLink = async (url: string | null) => {
@@ -208,160 +238,108 @@ export default function OurSpaceHero(props: HeroProps) {
 
   return (
     <header
-      className={`${s.hero} flex flex-col max-sm:!min-h-0`}
-      style={{ backgroundImage: `url(${ourSpaceArt.hero})` }}
+      data-our-space-top=""
+      className={`${s.hero} flex flex-col`}
+      style={{ "--cover": `url(${art.wide})`, "--cover-phone": `url(${art.phone})` } as CSSProperties}
     >
       <div className={s.heroShade} aria-hidden="true" />
 
-      {/* The line under the title has the whole width, so it stays one line on small phones. */}
-      <div className="relative px-5 pt-5 [text-shadow:0_2px_16px_rgba(0,0,0,.45)] sm:px-10 sm:pt-7">
-        <div className="flex items-start justify-between gap-3">
-          <h1 className={`${s.serif} m-0 min-w-0 text-[28px] font-bold max-[400px]:text-[24px] max-sm:leading-10 sm:text-[32px]`}>{t("title")}</h1>
-          {props.mode === "linked" ? (
-            <div className="flex shrink-0 items-center gap-2 [text-shadow:none]">
-              {props.bell}
-              <CoupleMenu partnerName={firstName(props.partner.name)} />
-            </div>
+      {/* On phones the see-through top bar lies over the picture's first 60px. */}
+      <div className="relative flex min-h-[46px] justify-end gap-2.5 px-10 pt-6 max-[1080px]:px-6 max-[760px]:px-4 max-[760px]:pt-[74px]">
+        {props.mode === "linked" ? (
+          <>
+            {props.bell}
+            <CoupleMenu partnerName={firstName(props.partner.name)} cover={savedCover === undefined ? null : cover} />
+          </>
+        ) : null}
+      </div>
+
+      <div className="relative mt-auto flex flex-col items-center px-4 pb-[30px] pt-10 text-center max-sm:pb-[22px]">
+        {/* Two columns as wide as the wider clock, so the heart stays in the middle of the page. */}
+        <div className="grid w-fit max-w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-11 [text-shadow:0_1px_12px_rgba(0,0,0,.75)] max-sm:gap-x-4">
+          <div className={PERSON}>
+            {props.mode === "linked" ? (
+              <MyPhoto me={props.me} />
+            ) : (
+              <span className={`block rounded-full ${s.faceRing}`}>
+                <OurSpaceAvatar name={props.myName} photoUrl={props.myPhoto} size={FACE} className={PHONE_FACE} />
+              </span>
+            )}
+            <Clock timeZone={myTimeZone} country={props.mode === "linked" ? props.me.country : props.myCountry} now={now} />
+          </div>
+
+          <span className="flex h-[136px] items-center max-sm:h-[84px]" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#fb7185">
+              <path d={HEART_PATH} />
+            </svg>
+          </span>
+
+          <div className={PERSON}>
+            {props.mode === "linked" ? (
+              <>
+                <span className={`relative block rounded-full ${s.faceRing}`}>
+                  <OurSpaceAvatar name={props.partner.name} photoUrl={props.partner.photo_url} size={FACE} className={PHONE_FACE} />
+                  {props.partnerLive ? (
+                    <span
+                      className={`${s.liveDot} absolute bottom-1.5 end-1.5 h-5 w-5 shadow-[0_0_0_3px_#09090c] max-sm:bottom-0.5 max-sm:end-0.5 max-sm:h-4 max-sm:w-4`}
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </span>
+                <Clock timeZone={props.partner.timezone} country={props.partner.country} now={now} />
+              </>
+            ) : props.mode === "waiting" ? (
+              <>
+                <button type="button" onClick={props.onOpen} aria-label={tInv("waitingTitle")} className={`${CIRCLE} ${s.emptyCircle}`}>
+                  <LuMail size={44} strokeWidth={1.6} className="max-sm:h-8 max-sm:w-8" />
+                </button>
+                <span className="line-clamp-2 max-w-[240px] break-words text-[17px] font-semibold max-sm:text-[15.5px]">
+                  {props.invite.email
+                    ? t("hero.waitingFor", { who: shortEmail(props.invite.email) })
+                    : t("hero.waitingForThem")}
+                </span>
+              </>
+            ) : (
+              <>
+                <button type="button" onClick={props.onLink} aria-label={t("linkCta")} className={`${CIRCLE} ${s.emptyCircle}`}>
+                  <LuPlus size={48} strokeWidth={1.6} className="max-sm:h-9 max-sm:w-9" />
+                </button>
+                <span className="text-[17px] font-semibold">{t("yourPerson")}</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <h1
+          className="m-0 mt-[26px] max-w-full break-words text-[44px] font-bold leading-[1.12] tracking-[-0.015em] [text-shadow:0_1px_14px_rgba(0,0,0,.6)] max-sm:mt-[22px] max-sm:text-[31px]"
+        >
+          {title}
+        </h1>
+        <p className="m-0 mt-1.5 text-[19px] text-[#eadfe6] [text-shadow:0_1px_14px_rgba(0,0,0,.6)] max-sm:text-[16.5px]">{line}</p>
+
+        <div className="mt-6 flex w-full flex-col items-center gap-2.5 max-sm:mt-5">
+          {props.mode === "linked" ? props.action : null}
+          {props.mode === "empty" ? (
+            <button type="button" className={`${s.cta} max-sm:w-full`} onClick={props.onLink}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d={HEART_PATH} />
+              </svg>
+              {t("linkCta")}
+            </button>
+          ) : null}
+          {props.mode === "waiting" ? (
+            <>
+              <button type="button" className={`${s.cta} max-sm:w-full`} onClick={() => copyInviteLink(props.invite.url)}>
+                <LuLink2 size={18} aria-hidden="true" />
+                {t("hero.copyLink")}
+              </button>
+              <button type="button" className={s.link} onClick={props.onCancel}>
+                {t("hero.cancelInvite")}
+              </button>
+            </>
           ) : null}
         </div>
-        <p className="mt-0.5 text-[13px] text-[#f1ebf3]">{subtitle}</p>
       </div>
-
-      {/* Both of you, with the dotted arc and the heart between. flex + justify-around puts the
-          two at about a quarter and three quarters, and mirrors itself in right-to-left pages. */}
-      <div className="relative mt-6 flex justify-around px-4 pb-4 sm:mt-8">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1000 200"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-x-0 -top-8 h-[150px] w-full"
-        >
-          <path
-            d="M 250 120 Q 500 -40 750 120"
-            fill="none"
-            stroke="rgba(255,255,255,.45)"
-            strokeWidth="1.5"
-            strokeDasharray="1 8"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        <span
-          aria-hidden="true"
-          className="absolute start-1/2 top-[-12px] flex h-[34px] w-[34px] -translate-x-1/2 items-center justify-center rounded-full bg-rose-500/20 rtl:translate-x-1/2"
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fb7185" strokeWidth="1.8">
-            <path d={HEART_PATH} />
-          </svg>
-        </span>
-
-        <div className="relative flex w-[44%] flex-col items-center gap-3 max-sm:gap-2.5">
-          {props.mode === "linked" ? (
-            <MyPhoto me={props.me} />
-          ) : (
-            <span className={`block rounded-full ${s.myRing}`}>
-              <OurSpaceAvatar
-                name={props.myName}
-                photoUrl={props.myPhoto}
-                size={96}
-                className={PHONE_PHOTO}
-              />
-            </span>
-          )}
-          <ClockChip timeZone={myTimeZone} country={props.mode === "linked" ? props.me.country : props.myCountry} now={now} />
-        </div>
-
-        <div className="relative flex w-[44%] flex-col items-center gap-3 max-sm:gap-2.5">
-          {props.mode === "linked" ? (
-            <>
-              <span className={`relative block rounded-full ${s.theirRing}`}>
-                <OurSpaceAvatar
-                  name={props.partner.name}
-                  photoUrl={props.partner.photo_url}
-                  size={96}
-                  className={PHONE_PHOTO}
-                />
-                {props.partnerLive ? (
-                  <span
-                    className={`${s.liveDot} absolute bottom-0.5 end-0 h-[18px] w-[18px] shadow-[0_0_0_3px_#09090c] max-sm:h-[13px] max-sm:w-[13px]`}
-                    aria-hidden="true"
-                  />
-                ) : null}
-              </span>
-              <ClockChip timeZone={props.partner.timezone} country={props.partner.country} now={now} />
-            </>
-          ) : props.mode === "waiting" ? (
-            <>
-              <button
-                type="button"
-                onClick={props.onOpen}
-                aria-label={tInv("waitingTitle")}
-                className={`flex h-24 w-24 items-center justify-center rounded-full max-sm:h-[60px] max-sm:w-[60px] ${s.waitCircle}`}
-              >
-                <LuMail size={30} className="max-sm:h-6 max-sm:w-6" />
-              </button>
-              <span
-                className={`${s.glass} max-w-[44vw] truncate rounded-full px-4 py-1.5 text-[13px] font-semibold sm:text-[14px]`}
-              >
-                {props.invite.email
-                  ? t("hero.waitingFor", { who: shortEmail(props.invite.email) })
-                  : t("hero.waitingForThem")}
-              </span>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={props.onLink}
-                aria-label={t("linkCta")}
-                className={`flex h-24 w-24 items-center justify-center rounded-full max-sm:h-[60px] max-sm:w-[60px] ${s.emptyCircle}`}
-              >
-                <LuPlus size={30} className="max-sm:h-6 max-sm:w-6" />
-              </button>
-              <span className={`${s.glass} rounded-full px-4 py-1.5 text-[13px] font-semibold sm:text-[14px]`}>
-                {t("yourPerson")}
-              </span>
-            </>
-          )}
-        </div>
-      </div>
-
-      {props.mode === "linked" && props.action ? (
-        <div className="relative mt-auto flex flex-col items-center gap-2.5 px-2 pb-5 pt-4 text-center sm:px-4 sm:pb-[18px]">
-          {props.action}
-        </div>
-      ) : null}
-
-      {props.mode !== "linked" ? (
-        <div className="relative mt-auto flex flex-col items-center gap-2.5 px-5 pb-5 pt-4 text-center">
-          {props.mode === "empty" ? (
-            <>
-              <button type="button" className={`${s.cta} max-sm:w-full`} onClick={props.onLink}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <path d={HEART_PATH} />
-                </svg>
-                {t("linkCta")}
-              </button>
-            </>
-          ) : (
-            <>
-              <span
-                className={`${s.glass} inline-flex min-h-[48px] items-center rounded-full px-6 text-[14px] font-semibold sm:text-[15px]`}
-              >
-                {props.invite.email ? t("hero.sent") : t("hero.linkReady")}
-              </span>
-              <span className="flex gap-5">
-                <button type="button" className={s.link} onClick={() => copyInviteLink(props.invite.url)}>
-                  {t("hero.copyLink")}
-                </button>
-                <button type="button" className={s.link} onClick={props.onCancel}>
-                  {t("hero.cancelInvite")}
-                </button>
-              </span>
-            </>
-          )}
-        </div>
-      ) : null}
     </header>
   );
 }

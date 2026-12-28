@@ -1,41 +1,64 @@
 "use client";
 
-import { useTranslations } from "@/i18n/I18nProvider";
+import { LuGamepad2, LuPlay } from "react-icons/lu";
+
 import { GameCard } from "@/components/Games/GameCard";
 import { useGameGallery } from "@/components/Games/useGameGallery";
+import { HeroCarousel } from "@/components/Hero/HeroCarousel";
 import {
-  appSectionTitleTextClass,
-  dashGamesCatalogGridClass,
-  dashPageTitleWrapClass,
+  gameCatalogGridClass,
+  heroSectionHeadClass,
+  heroSectionTitleClass,
 } from "@/components/UI/classTokens";
+import { useTranslations } from "@/i18n/I18nProvider";
+import { coverOf } from "./cover";
 
 /**
- * The page title and the catalogue grid, lifted out of `/games/page.tsx` so that page
- * can be a server component and fetch its guides.
+ * The games page: the hero, one slide per game, and the catalogue under it.
  *
- * Nothing here changed in the move: the games, the viewer's tier and the press handler
- * still come from `useGameGallery`, which the home strip also uses, so the two surfaces
- * cannot disagree about which games exist or what starting one does. The title travelled
- * with the grid rather than staying behind because it needs `useTranslations`, and a
- * separate client component for one heading would be a file that earns nothing.
+ * Both come from `useGameGallery`, which the home strip also uses, so no two surfaces can
+ * disagree about which games exist or what starting one does.
  */
+export function GamesHero() {
+  const t = useTranslations("games");
+  const { games, opening, play } = useGameGallery();
+
+  return (
+    <HeroCarousel
+      slides={games.map((entry) => {
+        const { min, max } = entry.players;
+        const players = min === max ? t("playersExact", { min }) : t("players", { min, max });
+        return {
+          id: entry.gameId,
+          title: entry.title,
+          kicker: `${t(`categories.${entry.category}`)} · ${players}`,
+          icon: <LuGamepad2 className="shrink-0" aria-hidden="true" />,
+          cta: entry.requiresUpgrade ? t("premiumHint") : t("start"),
+          ctaIcon: <LuPlay className="fill-current" aria-hidden="true" />,
+          art: coverOf(entry.presentation)?.src,
+          accent: entry.presentation?.accent,
+        };
+      })}
+      openingId={opening}
+      openingLabel={t("starting")}
+      onPress={(index) => play(games[index])}
+    />
+  );
+}
+
 export function GamesCatalogue() {
   const t = useTranslations("games");
   const { games, opening, play } = useGameGallery();
 
   return (
-    <div>
-      {/* Title centered like every other sidebar route, but the grid stays flush left:
-          a catalogue is a list that grows, and centering it would move the first card
-          sideways every time a game is added. */}
-      <div className={`${dashPageTitleWrapClass} justify-center`}>
-        <h1 className={appSectionTitleTextClass}>{t("title")}</h1>
+    <section>
+      <div className={heroSectionHeadClass}>
+        <h1 className={heroSectionTitleClass}>{t("pickTitle")}</h1>
       </div>
-
       {games.length === 0 ? (
-        <p className="py-16 text-center text-sm text-white/40">{t("empty")}</p>
+        <p className="py-16 text-center text-sm text-dashTextDim">{t("empty")}</p>
       ) : (
-        <div className={dashGamesCatalogGridClass}>
+        <div className={gameCatalogGridClass}>
           {games.map((entry) => (
             <GameCard
               key={entry.gameId}
@@ -48,6 +71,6 @@ export function GamesCatalogue() {
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

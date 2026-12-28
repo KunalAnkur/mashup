@@ -21,7 +21,7 @@ import {
 import { GameCard } from "@/components/Games/GameCard";
 import { useGameGallery } from "@/components/Games/useGameGallery";
 import GuestSignInModal from "@/components/Billing/GuestSignInModal";
-import { dashGamesGridClass, dashPageContentWrapClass } from "@/components/UI/classTokens";
+import { dashGamesGridClass, ourSpaceBodyClass } from "@/components/UI/classTokens";
 import { showError, showSuccess } from "@/utils/toast";
 import { ourSpaceFontVars } from "./fonts";
 import InviteDialog, { type InviteContext } from "./InviteDialog";
@@ -70,26 +70,29 @@ function PlayTogether() {
   );
 }
 
+/** Back up to the picture and its button. */
+const scrollToTop = () => document.querySelector("[data-our-space-top]")?.scrollIntoView({ behavior: "smooth", block: "start" });
+
 /** A note on top of the page ("Maya accepted your invite"), until closed. */
 function Notice({ title, body, onClose }: { title: string; body: string; onClose: () => void }) {
   const t = useTranslations("ourSpace.notices");
   return (
     <div
       role="status"
-      className="relative flex items-start gap-3 rounded-[22px] bg-[#16121b] px-5 py-4 shadow-[inset_0_0_0_1px_rgba(244,114,182,.25)] sm:mx-2"
+      className="relative flex items-start gap-3 rounded-[22px] bg-[#18141c] px-5 py-4"
     >
       <span className="text-xl" aria-hidden="true">
         💌
       </span>
       <div className="min-w-0 flex-1">
         <b className="block text-[15px]">{title}</b>
-        <span className="text-[13.5px] text-[#b7b2ba]">{body}</span>
+        <span className="text-[14.5px] text-[#b7b2ba]">{body}</span>
       </div>
       <button
         type="button"
         onClick={onClose}
         aria-label={t("close")}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
       >
         <LuX size={16} />
       </button>
@@ -210,7 +213,7 @@ export default function OurSpaceHome() {
   // Linked: a tap on a section starts that feature. The streak's way in is watching together.
   const openFeature = (ctx: InviteContext) => {
     if (ctx === "streak") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToTop();
       if (!live?.partner && !live?.me) setPickerOpen(true);
     }
     // The example list's add tile and "Add a title" start the first title.
@@ -237,7 +240,7 @@ export default function OurSpaceHome() {
     if (item && !(item.source_type === "file" && item.file_owner_id !== meId)) {
       if (watchNow({ ...item, title: night!.title } as unknown as WatchlistItem)) return;
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
     setPickerOpen(true);
   };
 
@@ -247,7 +250,7 @@ export default function OurSpaceHome() {
   const showTicket = () => document.querySelector("[data-movie-ticket]")?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   const watchTonight = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
     if (!live?.partner && !live?.me) setPickerOpen(true);
   };
 
@@ -265,7 +268,7 @@ export default function OurSpaceHome() {
   let content;
   if (!token || isLoading || (!data && isFetching)) {
     content = (
-      <div className="flex min-h-[400px] items-center justify-center rounded-[28px] bg-gradient-to-b from-[#1c1730] to-[#09090c]" aria-busy="true">
+      <div className={`${s.hero} flex items-center justify-center`} aria-busy="true">
         <span className={s.spinner} />
       </div>
     );
@@ -295,6 +298,7 @@ export default function OurSpaceHome() {
           me={data.me}
           partner={data.partner}
           linkedAt={data.couple.linked_at}
+          coverKey={data.couple.cover_key}
           partnerLive={Boolean(live?.partner)}
           bell={
             <OurSpaceBell
@@ -330,14 +334,13 @@ export default function OurSpaceHome() {
             />
           }
         />
+        <div className={ourSpaceBodyClass}>
         {data.accepted_notice ? (
-          <div>
             <Notice
               title={t("notices.acceptedTitle", { name: firstName(data.partner.name) })}
               body={t("notices.acceptedBody")}
               onClose={() => closeNote(data.accepted_notice!.id)}
             />
-          </div>
         ) : null}
         <OurSpaceExamples
           onTap={openFeature}
@@ -407,6 +410,7 @@ export default function OurSpaceHome() {
             ) : undefined
           }
         />
+        </div>
         <WatchlistWindow
           view={watchlist}
           onChange={setWatchlist}
@@ -494,19 +498,14 @@ export default function OurSpaceHome() {
         ) : (
           <OurSpaceHero mode="empty" myName={myName} myPhoto={myPhoto} myCountry={data.my_country} onLink={() => openInvite(null)} />
         )}
-        {data.room_request ? (
-          <div>
-            <RoomRequestNotice request={data.room_request} />
-          </div>
-        ) : null}
+        <div className={ourSpaceBodyClass}>
+        {data.room_request ? <RoomRequestNotice request={data.room_request} /> : null}
         {data.unlinked_notice ? (
-          <div>
             <Notice
               title={t("notices.unlinkedTitle", { name: firstName(data.unlinked_notice.partner_name) })}
               body={t("notices.unlinkedBody")}
               onClose={() => closeNote(data.unlinked_notice!.id)}
             />
-          </div>
         ) : null}
         <OurSpaceExamples
           onTap={(ctx) => openInvite(ctx)}
@@ -514,6 +513,7 @@ export default function OurSpaceHome() {
           myPhoto={myPhoto}
           playTogether={<PlayTogether />}
         />
+        </div>
         <InviteDialog
           open={dialog.open}
           context={dialog.ctx}
@@ -532,8 +532,6 @@ export default function OurSpaceHome() {
     );
   }
 
-  // Scrolls itself with the scrollbar at the window edge, like the other dashboard pages.
-  return (
-    <div className={`${ourSpaceFontVars} ${dashPageContentWrapClass} flex flex-col gap-6 text-[#f6f4f2]`}>{content}</div>
-  );
+  // <main> scrolls, as on Home and Games: the picture runs from edge to edge.
+  return <div className={`${ourSpaceFontVars} flex w-full flex-1 flex-col text-[#f6f4f2]`}>{content}</div>;
 }

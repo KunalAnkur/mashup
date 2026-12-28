@@ -83,6 +83,8 @@ export interface DiscoverMedia {
    * its own. Uploading art is an override, not a requirement.
    */
   src?: string;
+  /** Used when `src` does not load. */
+  fallbackSrc?: string;
   width?: number;
   height?: number;
   /** Whether the art fills the band or is framed inside it. See `fitOf`. */

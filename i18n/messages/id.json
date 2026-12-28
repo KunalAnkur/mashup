@@ -1,7 +1,6 @@
 {
   "home": {
     "brand": "Movmash",
-    "actionsTitle": "Aksi",
     "discover": {
       "new": "Baru",
       "newGame": "Game baru",
@@ -14,32 +13,45 @@
         "watch": "Nonton bareng",
         "link": "Buka"
       },
-      "previous": "Slide sebelumnya",
       "next": "Slide berikutnya"
     },
     "screenShare": "Bagikan layar",
     "fileShare": "Bagikan file",
     "addUrl": "Tambah URL",
     "youtube": "YouTube",
-    "joinCardTitle": "Gabung ke room",
-    "joinCardHint": "Dapat kode dari si dia? Masukkan di sini.",
     "roomIdPlaceholder": "ID room",
     "join": "Gabung",
     "joining": "Bergabung...",
     "starting": "Membuka room...",
     "login": "Masuk",
     "errors": {
-      "roomNotFound": "Room tidak ditemukan. Periksa lagi ID room-nya.",
+      "roomNotFound": "Tidak ada room dengan kode ini. Cek lagi dan coba lagi.",
       "networkError": "Jaringan bermasalah. Coba lagi.",
       "joinFailed": "Gagal bergabung ke room. Coba lagi."
     },
     "heroTitleLine1": "Nonton bareng.",
     "heroTitleAccent": "Di mana saja.",
     "heroDescription": "Sinkron secara real-time. Room privat. Dibuat untuk yang sedang LDR.",
-    "popularGames": "Game populer",
     "viewAll": "Lihat semua",
     "seeAll": "Lihat semua",
-    "forYouTwo": "Untuk kalian berdua"
+    "forYouTwo": "Untuk kalian berdua",
+    "startTitle": "Atau putar punyamu",
+    "startScreen": "Bagikan layarku",
+    "startLink": "Tempel link",
+    "startFile": "Putar file",
+    "joinWithCode": "Gabung pakai kode",
+    "joinTitle": "Gabung ke room-nya",
+    "joinHint": "Ketik kode yang dikirim ke kamu.",
+    "joinPlaceholder": "Kode room",
+    "joinButton": "Gabung ke room",
+    "playGame": "Main game bareng",
+    "allGames": "Semua game",
+    "twoTitle": "Rumah kecil untuk berdua",
+    "twoText": "Streak, kenangan, dan malam film kalian. Gratis.",
+    "twoCta": "Undang si dia",
+    "greetMorning": "Selamat pagi, {name}",
+    "greetAfternoon": "Selamat siang, {name}",
+    "greetEvening": "Selamat malam, {name}"
   },
   "youtube": {
     "title": "Jelajahi YouTube",
@@ -69,13 +81,13 @@
     "profile": "Profil",
     "about": "Tentang",
     "cozyTitle": "LDR terasa lebih dekat dengan Movmash",
-    "cozyDescription": "Room privat. Sinkron secara real-time. Dibuat untuk hati yang nonton bareng.",
     "joinWithCode": "Gabung dengan kode",
     "purchaseHistory": "Riwayat pembelian",
     "helpSupport": "Bantuan",
-    "aboutMovmash": "Tentang Movmash",
     "ourSpace": "Ruang kita",
-    "explore": "Jelajahi"
+    "explore": "Jelajahi",
+    "upgradeOffer": "Upgrade · diskon {percent}%",
+    "seeProfile": "Lihat profilmu"
   },
   "language": {
     "select": "Pilih bahasa",
@@ -205,7 +217,6 @@
       "title": "Setelan",
       "profileSettings": "Setelan profil",
       "language": "Bahasa",
-      "profilePicture": "Foto profil",
       "changePicture": "Ketuk untuk memilih avatar",
       "name": "Nama",
       "username": "Username",
@@ -238,7 +249,11 @@
       "usernameTooShort": "Username minimal 3 karakter",
       "usernameTooLong": "Username maksimal 30 karakter",
       "usernameNoSpaces": "Username tidak boleh mengandung spasi",
-      "tab": "Setelan"
+      "tab": "Setelan",
+      "yourDetails": "Data kamu",
+      "yourPlan": "Paket kamu",
+      "freePlan": "Paket gratis",
+      "managePlan": "Kelola paket"
     },
     "leaveParty": "Keluar dari room?",
     "stay": "Tetap di sini",
@@ -972,7 +987,9 @@
     },
     "roomPickerTitle": "Pilih game",
     "roomPickerSubtitle": "Semua orang di room main bareng. Playlist-mu tetap tersimpan.",
-    "roomPickerAction": "Main game"
+    "roomPickerAction": "Main game",
+    "pickTitle": "Pilih game",
+    "play": "Main"
   },
   "nesSetup": {
     "title": "Main NES bareng",
@@ -1006,11 +1023,14 @@
     "signInHint": "Diskon {percent}% Couple Tahunan dengan kode {code}",
     "daysLeft": "Sisa {days} hari",
     "lastDay": "Hari terakhir",
-    "cta": "Ambil"
+    "cta": "Ambil",
+    "unitDays": "hr",
+    "unitHours": "jam",
+    "unitMinutes": "mnt",
+    "unitSeconds": "dtk"
   },
   "ourSpace": {
     "title": "Ruang kita",
-    "tagline": "Rumah kecil untukmu dan si dia",
     "yourPerson": "Si dia",
     "linkCta": "Terhubung dengan si dia",
     "example": "Contoh",
@@ -1029,7 +1049,9 @@
       "changePhoto": "Ganti fotomu",
       "settings": "Setelan Ruang kita",
       "sent": "Undangan terkirim",
-      "linkReady": "Link siap"
+      "linkReady": "Link siap",
+      "homeForTwo": "Rumah kecil untuk berdua",
+      "linkToStart": "Hubungkan dengan si dia untuk memulai"
     },
     "notices": {
       "acceptedTitle": "{name} menerima undanganmu",
@@ -1044,12 +1066,12 @@
       "visitDays": "hari",
       "visitUntil": "sampai kalian bertemu",
       "addVisit": "Tambah kunjungan berikutnya",
-      "ticketAdmit": "TIKET BERDUA · MALAM FILM",
+      "ticketAdmit": "Malam film berdua",
       "ticketFilm": "Pesisir yang Sunyi",
-      "ticketDate": "TANGGAL",
-      "ticketYou": "KAMU",
-      "ticketThem": "SI DIA",
-      "ticketPick": "PILIH MALAM",
+      "ticketDate": "Tanggal",
+      "ticketYou": "Kamu",
+      "ticketThem": "Si dia",
+      "ticketPick": "Pilih malam",
       "ticketBothTimes": "Tampil di jam kalian berdua",
       "ticketPlan": "Atur malam film",
       "questionTitle": "Pertanyaan hari ini",
@@ -1347,7 +1369,7 @@
       "alreadyOnList": "Link itu sudah ada di daftar kalian.",
       "alreadyWatched": "Kalian sudah menontonnya. Kembalikan dari tab Ditonton.",
       "notEnough": "Pilihkan untuk kami butuh dua judul yang siap ditonton.",
-      "newTag": "BARU",
+      "newTag": "Baru",
       "makeMovieNight": "Jadikan malam film"
     },
     "dates": {
@@ -1382,7 +1404,7 @@
       "inDays": {
         "other": "{count} hari lagi"
       },
-      "todayBand": "HARI INI",
+      "todayBand": "Hari ini",
       "visitDays": {
         "other": "hari"
       },
@@ -1519,11 +1541,11 @@
       "callOffTitle": "Batalkan malam film?",
       "callOffBody": "“{title}” pada {day} dibatalkan untukmu dan {name}. {name} akan dikabari. Kalian bisa mengatur yang lain kapan saja.",
       "keep": "Biarkan",
-      "admitTonight": "TIKET BERDUA · MALAM INI",
-      "admitNow": "TIKET BERDUA · SEKARANG",
+      "admitTonight": "Malam film berdua · Malam ini",
+      "admitNow": "Malam film berdua · Sekarang",
       "today": "Hari ini",
-      "startsIn": "MULAI DALAM",
-      "itsTime": "SAATNYA",
+      "startsIn": "Mulai dalam",
+      "itsTime": "Saatnya",
       "inRoom": "{name} ada di room",
       "joinName": "Temani {name}",
       "freeLine": "Film ini {length}. Room gratis berhenti di {limit} per hari.",
@@ -1639,6 +1661,15 @@
       "rename": "Ganti nama",
       "backToOurSpace": "Kembali ke Ruang kita",
       "stay": "Tetap di room"
+    },
+    "cover": {
+      "change": "Ganti sampul",
+      "title": "Pilih sampulmu",
+      "hint": "Kalian berdua melihatnya.",
+      "option": "Sampul {n}",
+      "close": "Tutup",
+      "saved": "Sampul diperbarui",
+      "failed": "Sampulmu tidak tersimpan. Coba lagi."
     }
   },
   "avatarPicker": {

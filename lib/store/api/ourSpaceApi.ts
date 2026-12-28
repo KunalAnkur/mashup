@@ -333,7 +333,12 @@ export interface QuestionIdea {
 export type OurSpaceOverview =
   | {
       linked: true;
-      couple: { id: string; linked_at: string | null };
+      couple: {
+        id: string;
+        linked_at: string | null;
+        /** The painting at the top, null = the default. Missing from an older guardian. */
+        cover_key?: string | null;
+      };
       me: OurSpaceMember;
       partner: OurSpaceMember;
       /** "Maya accepted your invite", shown to the inviter until closed. */
@@ -754,6 +759,24 @@ export const ourSpaceApi = createApi({
       invalidatesTags: ["OurSpace"],
     }),
 
+    /** The painting at the top of the page, for both of them. The page changes at once when it is saved. */
+    updateCover: builder.mutation<{ cover_key: string | null }, string>({
+      query: (cover_key) => ({ url: "/cover", method: "PATCH", body: { cover_key } }),
+      transformResponse: unwrap<{ cover_key: string | null }>,
+      async onQueryStarted(_key, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            ourSpaceApi.util.updateQueryData("getOurSpace", undefined, (draft) => {
+              if (draft.linked) draft.couple.cover_key = data.cover_key;
+            })
+          );
+        } catch {
+          // The window says so (its caller unwraps the result).
+        }
+      },
+    }),
+
     // ── Movie night ──
 
     /** "Plan it": a new night, or a change to the planned one. */
@@ -925,6 +948,7 @@ export const {
   useStartUploadMutation,
   useCompleteUploadMutation,
   useUpdateMeMutation,
+  useUpdateCoverMutation,
   useGetWatchlistQuery,
   useAddWatchlistItemMutation,
   useUpdateWatchlistItemMutation,

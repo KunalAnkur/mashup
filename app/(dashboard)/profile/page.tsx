@@ -1,245 +1,174 @@
 "use client";
 
-import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { LuCheck, LuPencil } from "react-icons/lu";
-import { ImSpinner2 } from "react-icons/im";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { useSelector } from "react-redux";
+import { LuCamera, LuChevronRight, LuCircleHelp, LuGlobe, LuInfo, LuLogOut, LuReceipt } from "react-icons/lu";
 import { RootState } from "@/lib/store";
-import { useUpdateProfileMutation } from "@/lib/store/api/userApi";
-import { updateProfile as updateProfileAction } from "@/lib/store/slices/authSlice";
-import { validateUsername } from "@/utils/validation";
-import { showError, showSuccess } from "@/utils/toast";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
-import { locales, languageNames, isRtlLocale, type Locale } from "@/i18n/config";
-import { Input } from "@/components/UI";
-import AvatarPicker from "@/components/UI/AvatarPicker";
-import { isUsernameTaken } from "@/utils/apiError";
+import { languageNames } from "@/i18n/config";
+import LoginDropdown from "@/components/Header/LoginDropdown";
+import DetailsForm from "@/components/Profile/DetailsForm";
+import LanguageDialog from "@/components/Profile/LanguageDialog";
+import PlanCard from "@/components/Profile/PlanCard";
+import LogoutConfirm from "@/components/Sidebar/LogoutConfirm";
 import SidebarAvatarChip from "@/components/Sidebar/SidebarAvatarChip";
+import AvatarPicker from "@/components/UI/AvatarPicker";
+import { useDropdownDismiss } from "@/components/UI/useDropdownDismiss";
 import {
-  appSectionTitleTextClass,
-  dashPageTitleWrapClass,
+  dashLoginPopoverOverrideClass,
   dashPageContentWrapClass,
-  dashSettingsSectionLabelClass,
-  dashSettingsFieldLabelClass,
-  dashSettingsFieldWrapClass,
-  dashSettingsFieldInputClass,
-  dashSettingsFieldStaticClass,
-  dashSettingsSaveButtonClass,
-  dashPopoverRowClass,
-  dashLanguageRowActiveClass,
+  profileCameraClass,
+  profileColumnsClass,
+  profileHandleClass,
+  profileHeadClass,
+  profileHeadingClass,
+  profileNameClass,
+  profilePageClass,
+  profileRowClass,
+  profileUpgradeButtonClass,
 } from "@/components/UI/classTokens";
 
+const chevron = <LuChevronRight aria-hidden="true" size={18} className="text-dashTextMute rtl:rotate-180" />;
+const iconClass = "text-pink-300";
+
 const ProfilePage = () => {
-  const dispatch = useDispatch();
-  const authState = useSelector((state: RootState) => state.auth);
-  const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
+  const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
   const t = useTranslations("panel.settings");
   const tCommon = useTranslations("common");
-  const currentLocale = useLocale();
+  const tSidebar = useTranslations("sidebar");
+  const tHome = useTranslations("home");
+  const locale = useLocale();
+  const [open, setOpen] = useState<"avatar" | "language" | "logout" | "login" | null>(null);
+  const close = () => setOpen(null);
+  const loginRef = useRef<HTMLDivElement>(null);
+  useDropdownDismiss({ isOpen: open === "login", onClose: close, refs: [loginRef] });
 
-  const [name, setName] = useState(authState.user?.name || "");
-  const [username, setUsername] = useState(authState.user?.username || "");
-  const [usernameError, setUsernameError] = useState("");
-  const [isChangingLocale, setIsChangingLocale] = useState(false);
-  const [avatarOpen, setAvatarOpen] = useState(false);
-
-  const isGuest = !!authState.user?.isGuestUser;
-  const showEmailField = !isGuest;
-  const displayName = authState.user?.name || authState.user?.username || tCommon("guest");
-
-  const handleSave = async () => {
-    if (!authState.user?.id) {
-      showError(tCommon("error"), t("userNotFound"));
-      return;
-    }
-    if (!name.trim() || !username.trim()) {
-      showError(t("validationError"), t("fillFields"));
-      return;
-    }
-
-    const problem = validateUsername(username);
-    if (problem) {
-      setUsernameError(t(problem));
-      showError(t("invalidUsername"), t(problem));
-      return;
-    }
-    setUsernameError("");
-
-    try {
-      const result = await updateProfile({
-        id: authState.user.id,
-        name: name.trim(),
-        username: username.trim(),
-      }).unwrap();
-
-      if (result.data) {
-        dispatch(
-          updateProfileAction({
-            name: result.data.name,
-            username: result.data.username,
-          }),
-        );
-      }
-      showSuccess(t("profileUpdated"));
-    } catch (error: unknown) {
-      const taken = isUsernameTaken(error);
-      if (taken) setUsernameError(t("usernameTaken"));
-      showError(t("updateFailed"), t(taken ? "usernameTaken" : "updateFailedDescription"));
-    }
-  };
-
-  const handleLanguageChange = (locale: Locale) => {
-    if (locale === currentLocale || isChangingLocale) return;
-    setIsChangingLocale(true);
-    document.cookie = `NEXT_LOCALE=${locale};path=/;max-age=31536000;SameSite=Lax`;
-    setTimeout(() => {
-      window.location.href = window.location.pathname + window.location.search;
-    }, 100);
-  };
+  const isGuest = !!user?.isGuestUser;
+  const displayName = (isAuthenticated && (user?.name || user?.username)) || tCommon("guest");
+  const handle = !isAuthenticated ? "" : isGuest ? tCommon("guestAccount") : user?.username ? `@${user.username}` : "";
+  const avatar = (
+    <SidebarAvatarChip
+      key={user?.profile}
+      name={displayName}
+      photoUrl={isAuthenticated ? user?.profile : null}
+      profile
+    />
+  );
 
   return (
     <div className={dashPageContentWrapClass}>
-      {/* Horizontally centered only — top-aligned vertically (owner: "yukarı yaslansın,
-          dikey center olmasın"), scoped to this page only. */}
-      <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
-      <div className={`${dashPageTitleWrapClass} justify-center`}>
-        <h1 className={appSectionTitleTextClass}>{t("profileSettings")}</h1>
-      </div>
+      <div className={profilePageClass}>
+        <header className={profileHeadClass}>
+          {isAuthenticated && !isGuest ? (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={t("changePicture")}
+              onClick={() => setOpen("avatar")}
+              className="group relative shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              {avatar}
+              <span className={profileCameraClass}>
+                <LuCamera aria-hidden="true" size={19} />
+              </span>
+            </button>
+          ) : (
+            avatar
+          )}
+          <div className="min-w-0">
+            <h1 className={profileNameClass}>{displayName}</h1>
+            {handle ? <p className={profileHandleClass}><bdi>{handle}</bdi></p> : null}
+          </div>
+        </header>
 
-      <div className="grid w-full grid-cols-1 gap-8 sm:grid-cols-2">
-        {/* Profile column — no "Settings" section label here on purpose: the page's own
-            <h1> already says "Profile Settings", a second label right under it was redundant. */}
-        <div>
-          {!isGuest ? (
-            <>
+        <div className={profileColumnsClass}>
+          {/* On a phone the plan comes first, then the details, then the links. */}
+          <div className="min-w-0 max-[960px]:order-2">
+            {isAuthenticated ? (
+              <DetailsForm />
+            ) : (
+              <div className="relative" ref={loginRef}>
+                <button
+                  type="button"
+                  aria-expanded={open === "login"}
+                  onClick={() => setOpen(open === "login" ? null : "login")}
+                  className={profileUpgradeButtonClass}
+                >
+                  {tHome("login")}
+                </button>
+                {open === "login" ? (
+                  <LoginDropdown
+                    onClose={close}
+                    panelClassName={`!left-0 !right-0 !w-full ${dashLoginPopoverOverrideClass}`}
+                    compact
+                  />
+                ) : null}
+              </div>
+            )}
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-[22px] max-[960px]:contents">
+            {isAuthenticated ? (
+              <section className="max-[960px]:order-1">
+                <h2 className={`${profileHeadingClass} max-[960px]:sr-only`}>{t("yourPlan")}</h2>
+                <PlanCard />
+              </section>
+            ) : null}
+            <div className="flex flex-col gap-2.5 max-[960px]:order-3">
               <button
                 type="button"
                 aria-haspopup="dialog"
-                onClick={() => setAvatarOpen(true)}
-                className="group mb-5 flex max-w-full items-center gap-3.5 text-start"
+                onClick={() => setOpen("language")}
+                className={profileRowClass}
               >
-                <span className="relative shrink-0">
-                  <SidebarAvatarChip
-                    key={authState.user?.profile}
-                    name={displayName}
-                    photoUrl={authState.user?.profile}
-                    large
-                  />
-                  <span className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#1d1220]">
-                    <LuPencil size={11} />
-                  </span>
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-[13px] font-semibold text-dashText">
-                    {t("profilePicture")}
-                  </span>
-                  <span className="block truncate text-[12px] text-dashTextMute transition-colors group-hover:text-dashText">
-                    {t("changePicture")}
-                  </span>
-                </span>
+                <LuGlobe aria-hidden="true" size={21} className={iconClass} />
+                <span className="min-w-0 flex-1">{t("language")}</span>
+                <span className="font-medium text-dashTextDim">{languageNames[locale].nativeName}</span>
+                {chevron}
               </button>
-              <AvatarPicker open={avatarOpen} onClose={() => setAvatarOpen(false)} />
-            </>
-          ) : (
-            <div className="mb-5 flex items-center gap-3.5">
-              <SidebarAvatarChip name={displayName} large />
-              <div className="min-w-0 truncate text-[13px] font-semibold text-dashText">
-                {displayName}
-              </div>
-            </div>
-          )}
-
-          {showEmailField ? (
-            <div className="mb-4 flex flex-col gap-1.5">
-              <span className={dashSettingsFieldLabelClass}>{t("emailAddress")}</span>
-              <div className={dashSettingsFieldStaticClass}>
-                <span className="truncate">{authState.user?.email}</span>
-              </div>
-            </div>
-          ) : null}
-
-          <div className="mb-4 flex flex-col gap-1.5">
-            <span className={dashSettingsFieldLabelClass}>{t("name")}</span>
-            <div className={dashSettingsFieldWrapClass}>
-              <Input
-                variant="raw"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t("enterName")}
-                className={dashSettingsFieldInputClass}
-                disabled={isSaving}
-              />
-            </div>
-          </div>
-
-          <div className="mb-5 flex flex-col gap-1.5">
-            <span className={dashSettingsFieldLabelClass}>{t("username")}</span>
-            <div className={dashSettingsFieldWrapClass}>
-              <span className="shrink-0 pr-0.5 text-[13.5px] text-dashTextMute">@</span>
-              <Input
-                variant="raw"
-                type="text"
-                value={username}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setUsername(next);
-                  if (!next.trim()) {
-                    setUsernameError("");
-                    return;
-                  }
-                  const problem = validateUsername(next);
-                  setUsernameError(problem ? t(problem) : "");
-                }}
-                placeholder={t("enterUsername")}
-                className={dashSettingsFieldInputClass}
-                disabled={isSaving}
-              />
-            </div>
-            {usernameError ? (
-              <p className="px-1 text-[11px] font-medium text-rose-400">{usernameError}</p>
-            ) : null}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={isSaving || !name.trim() || !username.trim() || !!usernameError}
-            className={dashSettingsSaveButtonClass}
-          >
-            {isSaving ? <ImSpinner2 className="animate-spin" /> : null}
-            {t("saveChanges")}
-          </button>
-        </div>
-
-        {/* Language column */}
-        <div className="sm:border-l sm:border-dashBorder sm:pl-8">
-          <p className={`${dashSettingsSectionLabelClass} mb-4`}>{t("language")}</p>
-          <div className="flex flex-col gap-0.5">
-            {locales.map((loc) => {
-              const lang = languageNames[loc];
-              const isActive = loc === currentLocale;
-              const isRtl = isRtlLocale(loc);
-              return (
+              {isAuthenticated ? (
+                <Link href="/subscription" className={profileRowClass}>
+                  <LuReceipt aria-hidden="true" size={21} className={iconClass} />
+                  <span className="min-w-0 flex-1">{tSidebar("purchaseHistory")}</span>
+                  {chevron}
+                </Link>
+              ) : null}
+              <a href="https://movmash.com/contact" target="_blank" rel="noopener noreferrer" className={profileRowClass}>
+                <LuCircleHelp aria-hidden="true" size={21} className={iconClass} />
+                <span className="min-w-0 flex-1">{tSidebar("helpSupport")}</span>
+                {chevron}
+              </a>
+              {/* The sidebar has About; a phone has no sidebar. */}
+              <a
+                href="https://movmash.com/about"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${profileRowClass} min-[761px]:hidden`}
+              >
+                <LuInfo aria-hidden="true" size={21} className={iconClass} />
+                <span className="min-w-0 flex-1">{tSidebar("about")}</span>
+                {chevron}
+              </a>
+              {isAuthenticated ? (
                 <button
-                  key={loc}
                   type="button"
-                  onClick={() => handleLanguageChange(loc)}
-                  disabled={isChangingLocale}
-                  className={`${dashPopoverRowClass} ${isActive ? dashLanguageRowActiveClass : ""} ${
-                    isChangingLocale ? "opacity-50" : ""
-                  } ${isRtl ? "flex-row-reverse text-right" : ""}`}
+                  aria-haspopup="dialog"
+                  onClick={() => setOpen("logout")}
+                  className={`${profileRowClass} !text-rose-300`}
                 >
-                  <span className="shrink-0 text-base leading-none">{lang.flag}</span>
-                  <span className="min-w-0 flex-1 truncate">{lang.nativeName}</span>
-                  {isActive ? <LuCheck size={14} className="shrink-0" /> : null}
+                  <LuLogOut aria-hidden="true" size={21} className="rtl:rotate-180" />
+                  {tCommon("logout")}
                 </button>
-              );
-            })}
+              ) : null}
+            </div>
           </div>
         </div>
       </div>
-      </div>
+
+      <AvatarPicker open={open === "avatar"} onClose={close} />
+      <LanguageDialog open={open === "language"} onClose={close} />
+      <LogoutConfirm open={open === "logout"} onClose={close} />
     </div>
   );
 };

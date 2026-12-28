@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { getPromoHref, type PromoTheme } from "@/lib/promo/promos";
 import { useActivePromo } from "@/lib/promo/useActivePromo";
+import PromoCountdown from "./PromoCountdown";
 import {
   promoBarClass,
+  promoBarCopyClass,
   promoBarCtaClass,
-  promoCodeChipClass,
+  promoBarOfferClass,
   promoInlineClass,
+  promoLightsClass,
   promoPillClass,
   promoPillCtaClass,
 } from "@/components/UI/classTokens";
@@ -20,7 +23,7 @@ const THEME_EMOJI: Record<PromoTheme, string> = {
 
 type PromoBannerProps = {
   /**
-   * - `bar`: home page top, full-width strip with a button.
+   * - `bar`: one line across the very top of Home and Games; all of it is the link.
    * - `inline`: inside the guest sign-in modal, text only (the modal's own button is the action).
    * - `pill`: room panel, one line; opens pricing in a new tab so the movie keeps playing.
    */
@@ -80,26 +83,42 @@ export default function PromoBanner({ variant, className = "" }: PromoBannerProp
   }
 
   return (
-    <aside aria-label={label} className={`${promoBarClass} ${className}`}>
-      <span aria-hidden className="text-2xl leading-none">
-        {emoji}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/80">
-          {label}
-        </p>
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-bold leading-6">
-          <span>{offer}</span>
-          <span className={promoCodeChipClass}>{promo.code}</span>
-          <span className="text-[13px] font-semibold text-white/80">{timeLeft}</span>
-        </p>
-      </div>
-      <Link href={getPromoHref(promo, "home")} className={promoBarCtaClass}>
-        {t("cta")}
-        <span aria-hidden className="inline-block rtl:rotate-180">
-          →
+    <Link href={getPromoHref(promo, "home")} data-promo-bar className={`${promoBarClass} ${className}`}>
+      <Lights className="start-0 rtl:-scale-x-100" />
+      <Lights className="end-0 -scale-x-100 rtl:scale-x-100" />
+      <span className={promoBarCopyClass}>
+        <span className={promoBarOfferClass}>
+          <span className="me-2.5 font-semibold text-[#ffc9dc] max-[900px]:hidden">{label}</span>
+          {offer}
         </span>
-      </Link>
-    </aside>
+        <span className="sr-only">{timeLeft}</span>
+        <PromoCountdown endsAt={promo.endsAt} />
+      </span>
+      <span className={promoBarCtaClass}>{t("cta")}</span>
+    </Link>
+  );
+}
+
+/** Where the bulbs hang along the wire, and how bright each one is. */
+const BULBS = [
+  [22, 17, 1],
+  [66, 28, 0.7],
+  [112, 31, 1],
+  [158, 25, 0.6],
+  [204, 12, 0.85],
+] as const;
+
+function Lights({ className }: { className: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 260 54" className={`${promoLightsClass} ${className}`}>
+      <path d="M-6 4 Q110 52 236 -4" fill="none" stroke="#d9849f" strokeOpacity="0.45" strokeWidth="1.2" />
+      {BULBS.map(([x, y, glow]) => (
+        <g key={x} opacity={glow}>
+          <circle cx={x} cy={y + 3} r="11" fill="#ffb65c" opacity="0.16" />
+          <circle cx={x} cy={y + 3} r="6" fill="#ffb65c" opacity="0.3" />
+          <circle cx={x} cy={y + 3} r="3.2" fill="#ffe3b3" />
+        </g>
+      ))}
+    </svg>
   );
 }

@@ -3,6 +3,7 @@ import {
   dashAvatarChipClass,
   dashAvatarChipCompactClass,
   dashAvatarChipLargeClass,
+  profileAvatarClass,
 } from "../UI/classTokens";
 
 export const getInitials = (name: string) =>
@@ -18,11 +19,13 @@ type SidebarAvatarChipProps = {
   photoUrl?: string | null;
   compact?: boolean;
   large?: boolean;
+  /** The big round one at the top of the Profile page. */
+  profile?: boolean;
 };
 
-const SidebarAvatarChip = ({ name, photoUrl, compact = false, large = false }: SidebarAvatarChipProps) => {
+const SidebarAvatarChip = ({ name, photoUrl, compact = false, large = false, profile = false }: SidebarAvatarChipProps) => {
   const [photoFailed, setPhotoFailed] = useState(false);
-  const shapeClass = large ? dashAvatarChipLargeClass : compact ? dashAvatarChipCompactClass : dashAvatarChipClass;
+  const shapeClass = profile ? profileAvatarClass : large ? dashAvatarChipLargeClass : compact ? dashAvatarChipCompactClass : dashAvatarChipClass;
   const showPhoto = !!photoUrl && !photoFailed;
 
   return (
@@ -34,7 +37,8 @@ const SidebarAvatarChip = ({ name, photoUrl, compact = false, large = false }: S
     <span className={showPhoto ? `${shapeClass} !rounded-full !bg-none overflow-hidden` : shapeClass}>
       {showPhoto ? (
         <img
-          src={photoUrl as string}
+          // Google hands out a 96 px picture; the big circle needs a sharper one.
+          src={profile ? photoUrl.replace(/=s\d+-c$/, "=s384-c") : photoUrl}
           alt={name}
           className="h-full w-full object-cover"
           onError={() => setPhotoFailed(true)}

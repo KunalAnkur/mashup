@@ -13,7 +13,8 @@ import { hasActivePaidSubscription } from "@/utils/subscription";
  * Each entry must match its Dodo discount (code, product, expiry) — Dodo is what actually
  * applies the price. Dodo shows expiry in the dashboard timezone (UTC unless changed), so
  * `endsAt` is in UTC. Campaigns must not overlap; the first live one wins.
- * To run a new campaign: create the code in Dodo, then add one line here.
+ * To run a new campaign: create the code in Dodo, then add one line here and one in the website's
+ * own list (spotlight/src/lib/promo.ts).
  */
 export type PromoTheme = "christmas" | "newyear";
 

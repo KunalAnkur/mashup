@@ -948,6 +948,7 @@ type OurSpaceEventProps = {
   /** The closing window on Leave: back to Our space, or stayed in the room. */
   our_space_night_closed: { choice: "our_space" | "stay" };
   our_space_unlinked: Record<string, never>;
+  our_space_cover_changed: { cover: string };
   our_space_memory_added: { kind: string; has_photo: boolean };
   our_space_memory_deleted: Record<string, never>;
   our_space_title_added: { source: string };

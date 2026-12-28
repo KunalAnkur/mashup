@@ -12,7 +12,7 @@ const TICK_MS = 60 * 1000;
  * Development only: `?promo_now=2026-12-27T10:00:00Z` pretends it is that moment, to check
  * the Christmas → New Year switch and the expiry without changing the clock.
  */
-function readNow(): number {
+export function readNow(): number {
   if (process.env.NODE_ENV !== "production") {
     const override = new URLSearchParams(window.location.search).get("promo_now");
     const parsed = override ? Date.parse(override) : NaN;

@@ -197,7 +197,7 @@ export default function MemoryView({
     <button
       type="button"
       aria-label={t("close")}
-      className="flex shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white/[0.06] text-[#b7b2ba]"
+      className="flex shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[#2a262e] text-[#b7b2ba]"
       style={{ width: size, height: size }}
       onClick={close}
     >
@@ -245,10 +245,10 @@ export default function MemoryView({
                 disabled={busy}
               />
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[#7a6f80]">{t("renameHint", { name: partner })}</span>
+                <span className="text-[14.5px] text-[#7a6f80]">{t("renameHint", { name: partner })}</span>
                 <button
                   type="submit"
-                  className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl border-0 bg-[#2a1424] px-3.5 text-[13px] font-bold text-white disabled:opacity-50"
+                  className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl border-0 bg-[#2a1424] px-3.5 text-[14.5px] font-bold text-white disabled:opacity-50"
                   disabled={busy || (added && !value.trim())}
                 >
                   {renaming ? <span className={`${s.spinner} !h-3.5 !w-3.5`} /> : null}
@@ -261,7 +261,7 @@ export default function MemoryView({
               <div dir="auto" className={`${s.hand} break-words leading-none`} style={{ fontSize: phone ? 22 : 25 }}>
                 {main}
               </div>
-              <div className="mt-[3px] text-[11px] text-[#7a6f80]">{date}</div>
+              <div className="mt-[3px] text-[14.5px] text-[#7a6f80]">{date}</div>
             </div>
           )}
         </div>
@@ -271,14 +271,14 @@ export default function MemoryView({
   const deleteContent = m ? (
     <div className="flex flex-col gap-[18px]">
       <div className="flex items-center justify-between gap-3">
-        <h2 className={`${s.serif} m-0 text-2xl font-bold`}>{t("deleteTitle")}</h2>
+        <h2 className="m-0 text-[26px] font-bold">{t("deleteTitle")}</h2>
         {closeButton(34)}
       </div>
       <div className="flex items-center gap-4">
         <div className="w-[90px] shrink-0">
           <div className={`${s.polaroid} !w-auto`}>
             {q ? (
-              <QuestionPaper text={main} className="h-[70px] !p-2 [&_.line-clamp-4]:!text-[10px]" />
+              <QuestionPaper text={main} className="h-[70px] !p-2 [&_.line-clamp-4]:!text-[14.5px]" />
             ) : (
               <div className="h-[70px] rounded-[2px] bg-[#2a1424] bg-cover bg-center" style={{ backgroundImage: `url(${bigPicture(m)})` }} />
             )}
@@ -294,7 +294,7 @@ export default function MemoryView({
       <div className="flex gap-2.5">
         <button
           type="button"
-          className={`${s.pill} !h-12 flex-1 justify-center !bg-white/[0.06] !text-[#f6f4f2]`}
+          className={`${s.pill} !h-[50px] flex-1 justify-center`}
           onClick={() => setMode("view")}
           disabled={busy}
           autoFocus
@@ -330,7 +330,7 @@ export default function MemoryView({
         ref={deleteRef}
         type="button"
         aria-label={t("delete")}
-        className={`${s.pill} !h-[46px] !w-[46px] justify-center !bg-[rgba(225,29,72,.12)] !p-0 !text-[#fb7185]`}
+        className={`${s.pill} !h-[46px] !w-[46px] justify-center !bg-[#3a1722] !p-0 !text-[#fb7185]`}
         onClick={() => setMode("delete")}
       >
         <Ic>{BIN}</Ic>
@@ -358,7 +358,7 @@ export default function MemoryView({
       open={memory !== null}
       onClose={close}
       ariaLabel={main}
-      overlayClassName="!bg-[rgba(6,4,9,.74)] !backdrop-blur-[5px] max-sm:!items-end max-sm:!p-0"
+      overlayClassName="!bg-[rgba(9,8,12,.72)] !backdrop-blur-none max-sm:!items-end max-sm:!p-0"
       panelClassName={`${ourSpaceFontVars} ${mode === "delete" ? "sm:max-w-[440px]" : q ? "sm:max-w-[480px]" : "sm:max-w-[760px]"} max-sm:!max-w-none`}
     >
       <div
@@ -371,12 +371,12 @@ export default function MemoryView({
         ) : q && m ? (
           <>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[13px] text-[#a39da7]">
+              <span className="text-[14.5px] text-[#a39da7]">
                 {date} · {q.asked_by === meId ? tQ("youAsked") : tQ("theyAsked", { name: partner })}
               </span>
               {closeButton(34)}
             </div>
-            <h2 dir="auto" className={`${s.serif} m-0 break-words text-[26px] font-semibold leading-tight`}>
+            <h2 dir="auto" className="m-0 break-words text-[26px] font-semibold leading-tight">
               {main}
             </h2>
             <div className="flex flex-col gap-3.5">
@@ -392,7 +392,7 @@ export default function MemoryView({
                         size={40}
                       />
                       <div className="min-w-0">
-                        <div dir="auto" className="mb-1.5 text-[13px] font-bold text-[#ede7f0]">
+                        <div dir="auto" className="mb-1.5 text-[14.5px] font-bold text-[#ede7f0]">
                           {mine ? t("you") : partner}
                         </div>
                         <div
@@ -420,7 +420,7 @@ export default function MemoryView({
         ) : (
           <>
             <div className="flex items-center justify-between gap-3">
-              <h2 dir="auto" className={`${s.serif} m-0 min-w-0 truncate text-2xl font-bold`}>
+              <h2 dir="auto" className="m-0 min-w-0 truncate text-[26px] font-bold">
                 {main}
               </h2>
               {closeButton(34)}

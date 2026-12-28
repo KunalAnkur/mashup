@@ -73,3 +73,8 @@ export function shortEmail(email: string): string {
   const at = email.indexOf("@");
   return at > 0 ? `${email.slice(0, at)}@…` : email;
 }
+
+/** Month and weekday names start small in some languages; on their own they start big. */
+export function capitalize(text: string, locale: string): string {
+  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+}

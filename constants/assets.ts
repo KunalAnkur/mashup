@@ -5,14 +5,6 @@ const visualizerLogo = '/assets/logo-visualizer1.svg';
 const defaultAvatar =
   "https://png.pngtree.com/png-vector/20231019/ourmid/pngtree-user-profile-avatar-png-image_10211471.png";
 
-// Art behind the sidebar's promo card. On the CDN rather than in public/ so it can be
-// swapped without a deploy — the same reason arcade keeps its game covers there.
-const sidebarIllustration = "https://asset.movmash.com/platform/img/sidebar_illus.png";
-
-// Art at the top of the home rail's join-by-code card. On the CDN for the same reason as
-// the sidebar illustration above — swapping the picture should not need a deploy.
-const joinRoomIllustration = "https://asset.movmash.com/platform/img/join_room_card.webp";
-
 // Our space paintings (hero, movie-night ticket, next visit, memory). On the CDN like the art
 // above; NEXT_PUBLIC_OUR_SPACE_ART_BASE can point a local build at a folder of the same files.
 const ourSpaceArtBase =
@@ -25,6 +17,36 @@ const ourSpaceArt = {
   cinema: `${ourSpaceArtBase}/cinema.webp`,
   couch: `${ourSpaceArtBase}/couch.webp`,
 };
+
+/**
+ * The paintings a couple can put at the top of Our space, in picker order. Same keys as guardian's
+ * utils/cover.ts. The first one is what everyone has until they pick. Browsers keep the files for
+ * a year: a new painting needs a new key.
+ */
+const COVERS = [
+  "homes",
+  "glow",
+  "dusk",
+  "watercolour",
+  "thread",
+  "world",
+  "planet",
+  "hills",
+  "clouds",
+  "blossom",
+  "lanterns",
+  "rooftop",
+  "cinema",
+  "horizon",
+] as const;
+type CoverKey = (typeof COVERS)[number];
+const coverArt = (key: CoverKey) => ({
+  wide: `${ourSpaceArtBase}/covers/${key}.webp`,
+  phone: `${ourSpaceArtBase}/covers/${key}-phone.webp`,
+  small: `${ourSpaceArtBase}/covers/${key}-small.webp`,
+});
+/** What to show for a saved name: the default for none, or for one this build doesn't know. */
+const coverFor = (saved: string | null | undefined): CoverKey => COVERS.find((key) => key === saved) ?? COVERS[0];
 
 /** The drawn profile pictures, in picker order. Same keys as guardian's utils/avatar.ts. */
 const AVATARS = ["w1", "m1", "w2", "m2", "w3", "m3", "w4", "m4", "w5", "m5"] as const;
@@ -62,6 +84,17 @@ const linkShareArt = {
   them: `${watchTogetherArtBase}/link-share/them.webp`,
 };
 
+/**
+ * Home: the way into Our space, the window for joining with a code, the side menu's card.
+ * Browsers keep the files for a year: a changed picture needs a new name.
+ */
+const homeArt = {
+  twoHomes: "https://asset.movmash.com/home/two-homes.webp",
+  join: "https://asset.movmash.com/home/join.webp",
+  sidebar: "https://asset.movmash.com/home/together.webp",
+};
+
+
 /** The room with nothing to show (computers). See-through, on the dark page. */
 const roomArt = {
   seats: "/assets/room/seats.webp",
@@ -88,14 +121,18 @@ const roomWindowArt = {
   hourglass: "/assets/room/windows/hourglass.webp",
 };
 
-export type { AvatarKey };
+export type { AvatarKey, CoverKey };
 export {
   AVATARS,
+  COVERS,
+  coverArt,
+  coverFor,
   ourSpaceArt,
   screenShareArt,
   fileShareArt,
   linkShareArt,
   roomArt,
+  homeArt,
   roomWindowArt,
   avatarUrl,
   ourSpacePhotoUploads,
@@ -103,6 +140,4 @@ export {
   logo192,
   defaultAvatar,
   visualizerLogo,
-  sidebarIllustration,
-  joinRoomIllustration,
 };

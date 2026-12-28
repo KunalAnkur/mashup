@@ -1,7 +1,6 @@
 {
   "home": {
     "brand": "Movmash",
-    "actionsTitle": "Actions",
     "discover": {
       "new": "New",
       "newGame": "New game",
@@ -14,32 +13,45 @@
         "watch": "Watch together",
         "link": "Open"
       },
-      "previous": "Previous slide",
       "next": "Next slide"
     },
     "screenShare": "Screen Share",
     "fileShare": "File Share",
     "addUrl": "Add URL",
     "youtube": "YouTube",
-    "joinCardTitle": "Join a room",
-    "joinCardHint": "Got a code from your person? Drop it in.",
     "roomIdPlaceholder": "Room ID",
     "join": "Join",
     "joining": "Joining...",
     "starting": "Opening room...",
     "login": "Login",
     "errors": {
-      "roomNotFound": "Room not found. Please check the Room ID.",
+      "roomNotFound": "No room with this code. Check it and try again.",
       "networkError": "Network error. Please try again.",
       "joinFailed": "Failed to join room. Please try again."
     },
     "heroTitleLine1": "Watch together.",
     "heroTitleAccent": "Anywhere.",
     "heroDescription": "Real-time sync. Private rooms. Made for long distance hearts.",
-    "popularGames": "Popular Games",
     "viewAll": "View all",
     "seeAll": "See all",
-    "forYouTwo": "For You Two"
+    "forYouTwo": "For You Two",
+    "startTitle": "Or play your own",
+    "startScreen": "Share my screen",
+    "startLink": "Paste a link",
+    "startFile": "Play a file",
+    "joinWithCode": "Join with a code",
+    "joinTitle": "Join their room",
+    "joinHint": "Type the code they sent you.",
+    "joinPlaceholder": "Room code",
+    "joinButton": "Join room",
+    "playGame": "Play a game together",
+    "allGames": "All games",
+    "twoTitle": "A little home for two",
+    "twoText": "Your streak, memories and movie nights. It’s free.",
+    "twoCta": "Invite your person",
+    "greetMorning": "Good morning, {name}",
+    "greetAfternoon": "Good afternoon, {name}",
+    "greetEvening": "Good evening, {name}"
   },
   "youtube": {
     "title": "Browse YouTube",
@@ -69,20 +81,20 @@
     "profile": "Profile",
     "about": "About",
     "cozyTitle": "Long distance is shorter with Movmash",
-    "cozyDescription": "Private rooms. Real-time sync. Made for hearts that watch together.",
     "joinWithCode": "Join with a Code",
-    "purchaseHistory": "Purchase History",
-    "helpSupport": "Help & Support",
-    "aboutMovmash": "About Movmash",
+    "purchaseHistory": "Purchase history",
+    "helpSupport": "Help",
     "ourSpace": "Our space",
-    "explore": "Explore"
+    "explore": "Explore",
+    "upgradeOffer": "Upgrade · {percent}% off",
+    "seeProfile": "See your profile"
   },
   "language": {
     "select": "Select Language",
     "current": "Language"
   },
   "common": {
-    "logout": "Logout",
+    "logout": "Log out",
     "confirmLogout": "Confirm Logout",
     "confirmLogoutMessage": "Are you sure you want to logout? You will be redirected to the home page.",
     "cancel": "Cancel",
@@ -205,7 +217,6 @@
       "title": "Settings",
       "profileSettings": "Profile Settings",
       "language": "Language",
-      "profilePicture": "Profile picture",
       "changePicture": "Tap to choose an avatar",
       "name": "Name",
       "username": "Username",
@@ -238,7 +249,11 @@
       "usernameTooShort": "Username must be at least 3 characters long",
       "usernameTooLong": "Username must be at most 30 characters long",
       "usernameNoSpaces": "Username cannot contain spaces",
-      "tab": "Settings"
+      "tab": "Settings",
+      "yourDetails": "Your details",
+      "yourPlan": "Your plan",
+      "freePlan": "Free plan",
+      "managePlan": "Manage plan"
     },
     "leaveParty": "Leave Party?",
     "stay": "Stay",
@@ -973,7 +988,9 @@
     },
     "roomPickerTitle": "Choose a game",
     "roomPickerSubtitle": "Everyone in the room plays together. Your playlist is kept.",
-    "roomPickerAction": "Play a game"
+    "roomPickerAction": "Play a game",
+    "pickTitle": "Pick a game",
+    "play": "Play"
   },
   "nesSetup": {
     "title": "Play NES together",
@@ -1007,11 +1024,14 @@
     "signInHint": "{percent}% off Couple Yearly with code {code}",
     "daysLeft": "{days} days left",
     "lastDay": "Last day",
-    "cta": "Get the deal"
+    "cta": "Get the deal",
+    "unitDays": "d",
+    "unitHours": "h",
+    "unitMinutes": "m",
+    "unitSeconds": "s"
   },
   "ourSpace": {
     "title": "Our space",
-    "tagline": "A little home for you and your person",
     "yourPerson": "Your person",
     "linkCta": "Link with your person",
     "example": "Example",
@@ -1030,7 +1050,9 @@
       "changePhoto": "Change your photo",
       "settings": "Our space settings",
       "sent": "Invite sent",
-      "linkReady": "Link ready"
+      "linkReady": "Link ready",
+      "homeForTwo": "A little home for two",
+      "linkToStart": "Link with your person to start it"
     },
     "notices": {
       "acceptedTitle": "{name} accepted your invite",
@@ -1045,12 +1067,12 @@
       "visitDays": "days",
       "visitUntil": "until you're together",
       "addVisit": "Add your next visit",
-      "ticketAdmit": "ADMIT TWO · MOVIE NIGHT",
+      "ticketAdmit": "Movie night for two",
       "ticketFilm": "The Quiet Coast",
-      "ticketDate": "DATE",
-      "ticketYou": "YOU",
-      "ticketThem": "THEM",
-      "ticketPick": "PICK A NIGHT",
+      "ticketDate": "Date",
+      "ticketYou": "You",
+      "ticketThem": "Them",
+      "ticketPick": "Pick a night",
       "ticketBothTimes": "Shown in both your times",
       "ticketPlan": "Plan a movie night",
       "questionTitle": "Today's question",
@@ -1354,7 +1376,7 @@
       "alreadyOnList": "That link is already on your list.",
       "alreadyWatched": "You’ve already watched this. Put it back from the Watched tab.",
       "notEnough": "Pick for us needs two titles that are ready to watch.",
-      "newTag": "NEW",
+      "newTag": "New",
       "makeMovieNight": "Make it movie night"
     },
     "dates": {
@@ -1391,7 +1413,7 @@
         "one": "in {count} day",
         "other": "in {count} days"
       },
-      "todayBand": "TODAY",
+      "todayBand": "Today",
       "visitDays": {
         "one": "day",
         "other": "days"
@@ -1530,11 +1552,11 @@
       "callOffTitle": "Call off movie night?",
       "callOffBody": "“{title}” on {day} is called off for you and {name}. {name} gets a note. You can plan another any time.",
       "keep": "Keep it",
-      "admitTonight": "ADMIT TWO · TONIGHT",
-      "admitNow": "ADMIT TWO · NOW",
+      "admitTonight": "Movie night for two · Tonight",
+      "admitNow": "Movie night for two · Now",
       "today": "Today",
-      "startsIn": "STARTS IN",
-      "itsTime": "IT'S TIME",
+      "startsIn": "Starts in",
+      "itsTime": "It's time",
       "inRoom": "{name} is in the room",
       "joinName": "Join {name}",
       "freeLine": "This film is {length}. Free rooms stop at {limit} a day.",
@@ -1652,6 +1674,15 @@
       "rename": "Rename",
       "backToOurSpace": "Back to Our space",
       "stay": "Stay in the room"
+    },
+    "cover": {
+      "change": "Change cover",
+      "title": "Choose your cover",
+      "hint": "You both see it.",
+      "option": "Cover {n}",
+      "close": "Close",
+      "saved": "Cover updated",
+      "failed": "Couldn't save your cover. Please try again."
     }
   },
   "avatarPicker": {

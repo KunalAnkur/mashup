@@ -29,7 +29,7 @@ function Card({ children }: { children: ReactNode }) {
 }
 
 function Title({ children }: { children: ReactNode }) {
-  return <h1 className={`${s.serif} m-0 text-[26px] font-bold leading-tight`}>{children}</h1>;
+  return <h1 className="m-0 text-[26px] font-bold leading-tight">{children}</h1>;
 }
 
 function Body({ children }: { children: ReactNode }) {
@@ -265,14 +265,14 @@ export default function InvitePage() {
   } else if (!viewer) {
     card = (
       <Card>
-        <span className={`block rounded-full ${s.theirRing}`}>
+        <span className={`block rounded-full ${s.faceRing}`}>
           <OurSpaceAvatar name={inviterName} photoUrl={preview.inviter?.photo_url} size={84} />
         </span>
         <Title>{t("wantsToLink", { name: inviterName })}</Title>
         <Body>{t("pitch")}</Body>
         <ShareList withPhoto={false} />
         {googleButton}
-        <span className="text-[12.5px] text-[#9a949e]">{t("freeUnlink")}</span>
+        <span className="text-[14.5px] text-[#9a949e]">{t("freeUnlink")}</span>
       </Card>
     );
   } else if (isGuest) {
@@ -287,11 +287,11 @@ export default function InvitePage() {
     card = (
       <Card>
         <div className="flex items-center gap-4">
-          <span className={`block rounded-full ${s.theirRing}`}>
+          <span className={`block rounded-full ${s.faceRing}`}>
             <OurSpaceAvatar name={inviterName} photoUrl={preview.inviter?.photo_url} size={76} />
           </span>
           <Heart />
-          <span className={`block rounded-full ${s.myRing}`}>
+          <span className={`block rounded-full ${s.faceRing}`}>
             <OurSpaceAvatar name={auth.user?.name || ""} photoUrl={auth.user?.profile || null} size={76} />
           </span>
         </div>
@@ -304,7 +304,7 @@ export default function InvitePage() {
         <button type="button" className={`${s.ghostBtn} w-full`} onClick={() => setOutcome({ kind: "later" })} disabled={accepting}>
           {t("notNow")}
         </button>
-        <span className="text-[12.5px] text-[#9a949e]">
+        <span className="text-[14.5px] text-[#9a949e]">
           {t("signedInAs", { email: auth.user?.email || "" })} ·{" "}
           <button
             type="button"

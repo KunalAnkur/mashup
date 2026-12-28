@@ -12,10 +12,13 @@ import { trackCTAClicked } from "@/lib/analytics";
 import { useOurSpaceNav } from "@/components/OurSpace/useOurSpaceNav";
 import Logo from "../UI/Logo";
 import LoginDropdown from "../Header/LoginDropdown";
-import SidebarProfileMenu from "./SidebarProfileMenu";
+import SidebarAvatarChip from "./SidebarAvatarChip";
 import { useDropdownDismiss } from "../UI/useDropdownDismiss";
 import {
   dashMobileTopbarClass,
+  dashMobileTopbarClearClass,
+  dashMobileTopbarLoginClass,
+  dashMobileTopbarSolidClass,
   dashMobileBottombarClass,
   dashMobileTabItemClass,
   dashMobileTabItemActiveClass,
@@ -32,13 +35,17 @@ const OurSpaceWatchTab = dynamic(() => import("@/components/OurSpace/OurSpaceWat
   loading: () => <span className="w-[62px] shrink-0" aria-hidden="true" />,
 });
 
-const MobileDashboardBars = () => {
+/** `seeThrough`: the page under the top bar starts with a picture. */
+const MobileDashboardBars = ({ seeThrough = false }: { seeThrough?: boolean }) => {
   const pathname = usePathname();
   const router = useRouter();
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
   const t = useTranslations("sidebar");
   const tHome = useTranslations("home");
-  const [profileSheetOpen, setProfileSheetOpen] = useState(false);
+  // Signed in, Profile is a page. Signed out, it is this sheet with the login in it, so people
+  // stay on the page they were on.
+  const [loginSheetOpen, setLoginSheetOpen] = useState(false);
+  const profileSheetOpen = loginSheetOpen && !isAuthenticated;
   const [loginOpen, setLoginOpen] = useState(false);
   const loginRef = useRef<HTMLDivElement>(null);
 
@@ -54,8 +61,13 @@ const MobileDashboardBars = () => {
   const isGames = pathname?.startsWith("/games");
   const ourSpace = useOurSpaceNav();
 
+  const openProfile = () => {
+    if (isAuthenticated) router.push("/profile");
+    else setLoginSheetOpen(true);
+  };
+
   const goTab = (path: string, cta: Parameters<typeof trackCTAClicked>[0]) => {
-    setProfileSheetOpen(false);
+    setLoginSheetOpen(false);
     trackCTAClicked(cta);
     router.push(path);
   };
@@ -84,7 +96,7 @@ const MobileDashboardBars = () => {
     </span>,
     t("ourSpace"),
     () => {
-      setProfileSheetOpen(false);
+      setLoginSheetOpen(false);
       router.push("/our-space");
     },
   );
@@ -95,15 +107,32 @@ const MobileDashboardBars = () => {
     () => goTab("/", "create_room"),
   );
   const gamesTab = tab(isGames && !profileSheetOpen, <LuGamepad2 size={22} />, t("games"), () => goTab("/games", "games"));
-  const profileTab = tab(profileSheetOpen, <LuUserRound size={22} />, t("profile"), () => setProfileSheetOpen(true));
+  const profileTab = tab(
+    profileSheetOpen || pathname === "/profile",
+    <LuUserRound size={22} />,
+    t("profile"),
+    openProfile,
+  );
 
   return (
     <>
-      <div className={dashMobileTopbarClass}>
+      <div className={`${dashMobileTopbarClass} ${seeThrough && !profileSheetOpen ? dashMobileTopbarClearClass : dashMobileTopbarSolidClass}`}>
         <Link href="/" className="flex items-center gap-2">
           <Logo height={24} width={24} custom />
           <span className={dashLogoWordClass}>{tHome("brand")}</span>
         </Link>
+        <button
+          type="button"
+          onClick={openProfile}
+          aria-label={isAuthenticated ? t("profile") : undefined}
+          className={isAuthenticated ? "rounded-full" : dashMobileTopbarLoginClass}
+        >
+          {isAuthenticated ? (
+            <SidebarAvatarChip name={user?.name || user?.username || "?"} photoUrl={user?.profile} compact />
+          ) : (
+            tHome("login")
+          )}
+        </button>
       </div>
 
       <nav className={dashMobileBottombarClass}>
@@ -113,7 +142,7 @@ const MobileDashboardBars = () => {
               {ourSpaceTab}
               {gamesTab}
             </div>
-            <OurSpaceWatchTab onTap={() => setProfileSheetOpen(false)} />
+            <OurSpaceWatchTab onTap={() => setLoginSheetOpen(false)} />
             <div className={dashMobileTabHalfClass}>
               {homeTab}
               {profileTab}
@@ -131,29 +160,23 @@ const MobileDashboardBars = () => {
 
       {profileSheetOpen && (
         <div className={dashMobileProfileSheetClass}>
-          {isAuthenticated ? (
-            <div className="flex flex-col gap-px">
-              <SidebarProfileMenu onNavigate={() => setProfileSheetOpen(false)} />
-            </div>
-          ) : (
-            <div className="relative" ref={loginRef}>
-              <button
-                type="button"
-                onClick={() => setLoginOpen((v) => !v)}
-                className={dashLoginTriggerClass}
-              >
-                <LuLogIn size={14} />
-                {tHome("login")}
-              </button>
-              {loginOpen && (
-                <LoginDropdown
-                  onClose={() => setLoginOpen(false)}
-                  panelClassName={`!left-0 !right-0 !w-full ${dashLoginPopoverOverrideClass}`}
-                  compact
-                />
-              )}
-            </div>
-          )}
+          <div className="relative" ref={loginRef}>
+            <button
+              type="button"
+              onClick={() => setLoginOpen((v) => !v)}
+              className={dashLoginTriggerClass}
+            >
+              <LuLogIn size={14} />
+              {tHome("login")}
+            </button>
+            {loginOpen && (
+              <LoginDropdown
+                onClose={() => setLoginOpen(false)}
+                panelClassName={`!left-0 !right-0 !w-full ${dashLoginPopoverOverrideClass}`}
+                compact
+              />
+            )}
+          </div>
         </div>
       )}
     </>

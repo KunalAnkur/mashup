@@ -219,14 +219,14 @@ function BothTimes({ at, me, partner, compact = false }: { at: Date; me: OurSpac
     <div className="flex min-w-0 flex-1 items-center gap-2.5">
       <OurSpaceAvatar name={who.name} photoUrl={who.photo_thumb_url} size={36} />
       <div className="flex min-w-0 flex-col leading-tight">
-        <span className="text-[12.5px] text-[#a39da7]">{label}</span>
+        <span className="text-[14.5px] text-[#a39da7]">{label}</span>
         <b className="whitespace-nowrap text-[15px]">{timeIn(locale, at, who.timezone)}</b>
-        <span className="truncate text-[12.5px] text-[#a39da7]">{dayIn(locale, at, who.timezone)}</span>
+        <span className="truncate text-[14.5px] text-[#a39da7]">{dayIn(locale, at, who.timezone)}</span>
       </div>
     </div>
   );
   return (
-    <div className={`flex items-center gap-3.5 rounded-[18px] bg-[#1b1620] px-4 max-sm:gap-2.5 max-sm:px-3.5 ${compact ? "py-3" : "py-3.5"}`}>
+    <div className={`flex items-center gap-3.5 rounded-[18px] bg-[#241e29] px-4 max-sm:gap-2.5 max-sm:px-3.5 ${compact ? "py-3" : "py-3.5"}`}>
       {side(me, t("you"))}
       <span className="w-px self-stretch bg-white/10" aria-hidden="true" />
       {side(partner, firstName(partner.name))}
@@ -251,7 +251,7 @@ export function TicketPlanLine({ seconds = null }: { seconds?: number | null }) 
   const limit = new Intl.NumberFormat(locale, { style: "unit", unit: "minute", unitDisplay: "short" }).format(FREE_MINUTES);
   return (
     <div
-      className="relative flex cursor-default flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-[rgba(251,207,232,.16)] bg-[rgba(12,6,14,.72)] px-5 py-3 text-[13.5px] text-[#f3e8f0] backdrop-blur-[10px] sm:min-h-[52px] sm:px-8 sm:py-2.5"
+      className="relative flex cursor-default flex-wrap items-center gap-x-4 gap-y-2.5 bg-[rgba(20,8,18,.8)] px-5 py-3 text-[14.5px] text-[#f3e8f0] sm:min-h-[52px] sm:px-8 sm:py-2.5"
       onClick={(e) => e.stopPropagation()}
     >
       {/* The basis makes the button drop under the text instead of squeezing it. */}
@@ -265,7 +265,7 @@ export function TicketPlanLine({ seconds = null }: { seconds?: number | null }) 
       </span>
       <button
         type="button"
-        className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-[20px] bg-gradient-to-br from-[#fde68a] to-[#f59e0b] px-4 text-[13px] font-extrabold text-[#3b1d06] max-sm:h-11 max-sm:w-full max-sm:rounded-[22px] max-sm:text-[14px]"
+        className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-[20px] bg-gradient-to-br from-[#fde68a] to-[#f59e0b] px-4 text-[14.5px] font-extrabold text-[#3b1d06] max-sm:h-11 max-sm:w-full max-sm:rounded-[22px] max-sm:text-[14px]"
         onClick={() => {
           trackUpgradeClicked("movie_night", null, couple?.slug);
           router.push(couple ? `/pricing?plan=${encodeURIComponent(couple.slug)}` : "/pricing");
@@ -309,7 +309,6 @@ export function MovieNightTicket({
   const now = useTicker(20_000);
   const start = new Date(night.starts_at);
   const phase = phaseOf(night, now);
-  const upper = (text: string) => text.toLocaleUpperCase(locale);
   const duration = night.item?.duration_seconds ?? null;
   const joining = phase === "now" && partnerInRoom;
 
@@ -343,27 +342,27 @@ export function MovieNightTicket({
           aria-hidden="true"
         />
         <div className="relative flex flex-1 flex-col justify-between gap-5 px-5 py-6 sm:px-8">
-          <span className="text-[11px] font-bold tracking-[.14em] text-pink-200 sm:text-xs sm:tracking-[.32em]">{upper(admit)}</span>
+          <span className="text-[14.5px] font-bold text-pink-200">{admit}</span>
           <div className="flex flex-col gap-4">
             <span className="flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-2">
-              <span dir="auto" className={`${s.serif} line-clamp-2 text-[28px] font-bold leading-tight sm:text-[40px]`}>
+              <span dir="auto" className="line-clamp-2 text-[28px] font-bold leading-tight sm:text-[40px]">
                 {night.title}
               </span>
               {duration ? (
-                <span className="inline-flex h-[26px] items-center gap-[5px] whitespace-nowrap rounded-[13px] bg-white/[0.16] px-2.5 text-xs font-bold">
+                <span className="inline-flex h-[26px] items-center gap-[5px] whitespace-nowrap rounded-[13px] bg-white/[0.16] px-2.5 text-[14.5px] font-bold">
                   <Ic size={13}>{CLOCK}</Ic>
                   {hoursMinutesText(locale, duration)}
                 </span>
               ) : null}
             </span>
-            <div className="flex text-[13px] sm:text-sm">
+            <div className="flex text-[14.5px] sm:text-sm">
               {[
-                [upper(tEx("ticketDate")), phase !== "planned" ? t("today") : dayIn(locale, start, me.timezone)],
-                [upper(tEx("ticketYou")), timeIn(locale, start, me.timezone)],
-                [upper(firstName(partner.name)), timeIn(locale, start, partner.timezone)],
+                [tEx("ticketDate"), phase !== "planned" ? t("today") : dayIn(locale, start, me.timezone)],
+                [tEx("ticketYou"), timeIn(locale, start, me.timezone)],
+                [firstName(partner.name), timeIn(locale, start, partner.timezone)],
               ].map(([label, value], i) => (
                 <div key={i} className={`min-w-0 ${i ? "ps-3.5 sm:ps-[22px]" : ""} ${i < 2 ? "border-e border-white/30 pe-3.5 sm:pe-[22px]" : ""}`}>
-                  <div className="truncate text-[10.5px] tracking-[.08em] text-[#e7dcec] sm:tracking-[.2em]">{label}</div>
+                  <div className="truncate text-[14.5px] text-[#e7dcec]">{label}</div>
                   <b className="whitespace-nowrap">{value}</b>
                 </div>
               ))}
@@ -376,7 +375,7 @@ export function MovieNightTicket({
       <div className={s.ticketStub}>
         <div className={s.stubBody}>
           <div className="flex min-w-0 flex-col gap-1.5 sm:gap-2.5">
-          <span className="text-[11px] font-bold tracking-[.12em] text-[#7a4a3a] sm:tracking-[.25em]">{upper(stubKey)}</span>
+          <span className="text-[14.5px] font-bold text-[#7a4a3a]">{stubKey}</span>
           {joining ? (
             <span className="flex items-center gap-2.5">
               <span className="shrink-0 rounded-full shadow-[0_0_0_2px_#fff]">
@@ -385,7 +384,7 @@ export function MovieNightTicket({
               <span className="text-[14px] font-bold leading-tight sm:max-lg:hidden">{t("inRoom", { name: firstName(partner.name) })}</span>
             </span>
           ) : phase !== "now" ? (
-            <span className={`${s.serif} text-[26px] font-bold leading-none sm:max-lg:text-[22px] lg:text-[34px]`}>
+            <span className="text-[26px] font-bold leading-none sm:max-lg:text-[22px] lg:text-[34px]">
               {countdown(locale, start.getTime() - now.getTime())}
             </span>
           ) : null}
@@ -439,7 +438,7 @@ export function MovieNightWindow({
       open={kind !== null}
       onClose={() => onChange(null)}
       ariaLabel={label}
-      overlayClassName="!bg-[rgba(6,5,8,.72)] !backdrop-blur-[3px] max-sm:!items-end max-sm:!p-0"
+      overlayClassName="!bg-[rgba(9,8,12,.72)] !backdrop-blur-none max-sm:!items-end max-sm:!p-0"
       panelClassName={`${ourSpaceFontVars} ${width} max-sm:!max-w-none`}
     >
       {view?.kind === "plan" ? (
@@ -616,7 +615,7 @@ function PlanView({
     >
       {phone ? <span className={s.dtGrab} aria-hidden="true" /> : null}
       <div className="flex items-center justify-between gap-3">
-        <h2 className={`${s.serif} m-0 text-[26px] font-bold max-sm:!text-[23px]`}>{night ? t("change") : t("plan")}</h2>
+        <h2 className="m-0 text-[26px] font-bold max-sm:!text-[23px]">{night ? t("change") : t("plan")}</h2>
         <button type="button" className={s.dtX} aria-label={t("close")} onClick={() => onChange(null)}>
           <Ic size={18}>{CLOSE}</Ic>
         </button>
@@ -629,12 +628,12 @@ function PlanView({
           return (
             <label
               key={item.id}
-              className={`flex cursor-pointer items-center gap-3.5 rounded-2xl p-2 transition-colors ${on ? "bg-[rgba(244,114,182,.12)]" : "hover:bg-white/[0.04]"}`}
+              className={`flex cursor-pointer items-center gap-3.5 rounded-2xl p-2 transition-colors ${on ? "bg-[#4a1831]" : "hover:bg-white/[0.04]"}`}
             >
               <Art item={item} width={40} height={56} radius={9} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <b dir="auto" className="truncate text-[15px] rtl:text-right">{item.title}</b>
-                <span className="flex items-center gap-1.5 truncate text-[12.5px] text-[#a39da7]">
+                <span className="flex items-center gap-1.5 truncate text-[14.5px] text-[#a39da7]">
                   <Ic size={13}>{SOURCE_ICON[item.source_type]}</Ic>
                   {sourceLine(item)}
                 </span>
@@ -650,7 +649,7 @@ function PlanView({
           );
         })}
         {picked === "typed" ? (
-          <div ref={typedRef} onBlur={foldTyped} className="mt-1 flex flex-col gap-2 rounded-2xl bg-[rgba(244,114,182,.08)] p-2.5">
+          <div ref={typedRef} onBlur={foldTyped} className="mt-1 flex flex-col gap-2 rounded-2xl bg-[#241e29] p-2.5">
             <input
               className={s.dtInput}
               autoFocus={!night || Boolean(night.item)}
@@ -774,22 +773,21 @@ function NightView({
 }) {
   const t = useTranslations("ourSpace.movieNight");
   const tEx = useTranslations("ourSpace.examples");
-  const locale = useLocale();
   const sourceLine = useSourceLine(me, partner);
   const who = night.created_by === me.id ? t("byYou") : t("byName", { name: firstName(partner.name) });
   return (
     <div className={`${s.dtWin} ${sheetCls(phone)} gap-5 px-7 pb-6 pt-[26px] max-sm:!gap-4 max-sm:!px-5 max-sm:!pb-7 max-sm:!pt-2.5`}>
       {phone ? <span className={s.dtGrab} aria-hidden="true" /> : null}
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] font-bold tracking-[.2em] text-[#f9a8d4] sm:text-xs sm:tracking-[.32em]">
-          {tEx("ticketAdmit").toLocaleUpperCase(locale)}
+        <span className="text-[14.5px] font-bold text-[#f9a8d4]">
+          {tEx("ticketAdmit")}
         </span>
         <button type="button" className={s.dtX} aria-label={t("close")} onClick={() => onChange(null)}>
           <Ic size={18}>{CLOSE}</Ic>
         </button>
       </div>
       <div className="flex flex-col gap-2">
-        <h2 dir="auto" className={`${s.serif} m-0 text-[34px] font-bold leading-tight max-sm:!text-[28px]`}>
+        <h2 dir="auto" className="m-0 text-[34px] font-bold leading-tight max-sm:!text-[28px]">
           {night.title}
         </h2>
         <span className="flex items-center gap-1.5 text-[14px] text-[#a39da7]">
@@ -810,7 +808,7 @@ function NightView({
           <Ic size={16}>{PLAY}</Ic>
           {t("openRoom")}
         </button>
-        <button type="button" className={`${s.pill} !h-[50px] !px-5 !text-[15px] max-sm:justify-center`} onClick={() => onChange({ kind: "plan" })}>
+        <button type="button" className={`${s.pill} !h-[52px] max-sm:justify-center`} onClick={() => onChange({ kind: "plan" })}>
           <Ic size={16}>{PEN}</Ic>
           {t("changeShort")}
         </button>
@@ -850,7 +848,7 @@ function CallOffView({
   return (
     <div className={`${s.dtWin} ${sheetCls(phone)} gap-4 px-7 pb-6 pt-[26px] max-sm:!px-5 max-sm:!pb-7 max-sm:!pt-2.5`}>
       {phone ? <span className={s.dtGrab} aria-hidden="true" /> : null}
-      <h2 className={`${s.serif} m-0 text-2xl font-bold`}>{t("callOffTitle")}</h2>
+      <h2 className="m-0 text-[26px] font-bold">{t("callOffTitle")}</h2>
       <p className="m-0 text-[14px] leading-relaxed text-[#cfc8d4]">
         {t("callOffBody", { title: night.title, day: dayIn(locale, new Date(night.starts_at)), name: firstName(partner.name) })}
       </p>

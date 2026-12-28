@@ -1,51 +1,35 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  LuCrown,
-  LuSparkles,
-  LuChevronRight,
-  LuHistory,
-  LuCircleHelp,
-  LuInfo,
-  LuLogOut,
-} from "react-icons/lu";
+import { LuChevronRight, LuCircleHelp, LuCrown, LuInfo, LuLogOut, LuReceipt, LuSparkles } from "react-icons/lu";
 import { RootState } from "@/lib/store";
-import { logout } from "@/lib/store/slices/authSlice";
-import { useLogoutMutation } from "@/lib/store/api/authApi";
 import { useGetMySubscriptionQuery } from "@/lib/store/api/userApi";
 import { setSubscription } from "@/lib/store/slices/subscriptionSlice";
+import { getPromoHref } from "@/lib/promo/promos";
+import { useActivePromo } from "@/lib/promo/useActivePromo";
 import { useTranslations } from "@/i18n/I18nProvider";
-import { showError } from "@/utils/toast";
 import { getTierDisplayName, hasActivePaidSubscription } from "@/utils/subscription";
-import Modal, { ModalConfirmContent, modalConfirmSurfaceClass } from "../UI/Modal";
+import LogoutConfirm from "./LogoutConfirm";
 import SidebarAvatarChip from "./SidebarAvatarChip";
 import {
   dashPopoverRowClass,
-  dashPopoverRowIconClass,
-  dashPopoverRowIconUpgradeClass,
-  dashPopoverDividerClass,
+  dashPopoverUpgradeRowClass,
   dashPopoverDangerRowClass,
   dashProfileNameClass,
   dashProfileHandleClass,
 } from "../UI/classTokens";
 
-type SidebarProfileMenuProps = {
-  onNavigate?: () => void;
-};
-
-const SidebarProfileMenu = ({ onNavigate }: SidebarProfileMenuProps) => {
-  const router = useRouter();
+/** The computer's account menu, over the name in the sidebar. A phone has the Profile page instead. */
+const SidebarProfileMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
   const dispatch = useDispatch();
-  const { user, isAuthenticated, token } = useSelector((state: RootState) => state.auth);
+  const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
   const subscription = useSelector((state: RootState) => state.subscription.subscription);
-  const [logoutApi, { isLoading: isLoggingOut }] = useLogoutMutation();
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const promo = useActivePromo();
   const tCommon = useTranslations("common");
   const tSidebar = useTranslations("sidebar");
-  const tToast = useTranslations("toast");
 
   const { data: subscriptionData } = useGetMySubscriptionQuery(undefined, {
     skip: !isAuthenticated || !!user?.isGuestUser,
@@ -54,125 +38,54 @@ const SidebarProfileMenu = ({ onNavigate }: SidebarProfileMenuProps) => {
     if (subscriptionData?.data) dispatch(setSubscription(subscriptionData.data));
   }, [subscriptionData, dispatch]);
 
-  const isPremiumUser = hasActivePaidSubscription(subscription);
-  const tierDisplayName = getTierDisplayName(subscription?.tier);
+  const isPaid = hasActivePaidSubscription(subscription);
   const displayName = user?.name || user?.username || tCommon("guest");
-  // Guests get an auto-generated username/no email — showing that verbatim reads exactly
-  // like a real account's handle. Show an explicit "Guest account" label instead so it's
-  // never mistaken for a logged-in user.
-  const handle = user?.isGuestUser
-    ? tCommon("guestAccount")
-    : user?.username
-      ? `@${user.username}`
-      : user?.email || "";
-
-  const go = (path: string) => {
-    onNavigate?.();
-    router.push(path);
-  };
-
-  const handleLogoutConfirm = async () => {
-    try {
-      if (isAuthenticated && token) {
-        await logoutApi().unwrap();
-      }
-    } catch (error) {
-      console.error("Logout failed:", error);
-      showError(tToast("logoutFailed"), tToast("errorLoggingOut"));
-    } finally {
-      dispatch(logout());
-      setShowLogoutConfirm(false);
-      window.location.href = "/";
-    }
-  };
 
   return (
     <>
-      <button type="button" className={dashPopoverRowClass} onClick={() => go("/profile")}>
-        <SidebarAvatarChip name={displayName} photoUrl={user?.profile} />
-        <span className="flex min-w-0 flex-1 flex-col items-start leading-tight">
-          <span className={`w-full ${dashProfileNameClass}`}>{displayName}</span>
-          <span className={`w-full ${dashProfileHandleClass}`}>{handle}</span>
+      <Link href="/profile" className={`${dashPopoverRowClass} mb-1 !px-2 !py-2`} onClick={onNavigate}>
+        <SidebarAvatarChip key={user?.profile} name={displayName} photoUrl={user?.profile} large />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className={dashProfileNameClass}>{displayName}</span>
+          {/* A guest's made-up username reads like a real account's, so say what it is. */}
+          <span className={dashProfileHandleClass}>
+            {user?.isGuestUser ? tCommon("guestAccount") : tSidebar("seeProfile")}
+          </span>
         </span>
-        <LuChevronRight size={15} className="ms-auto shrink-0 text-dashTextMute rtl:rotate-180" />
-      </button>
+        <LuChevronRight size={16} className="!text-dashTextMute rtl:rotate-180" />
+      </Link>
 
-      <div className={dashPopoverDividerClass} />
+      <Link
+        href={!isPaid && promo ? getPromoHref(promo.promo, "home") : "/pricing"}
+        className={`${dashPopoverRowClass} ${dashPopoverUpgradeRowClass}`}
+        onClick={onNavigate}
+      >
+        {isPaid ? <LuCrown size={19} /> : <LuSparkles size={19} />}
+        {isPaid
+          ? getTierDisplayName(subscription?.tier)
+          : promo
+            ? tSidebar("upgradeOffer", { percent: promo.promo.percent })
+            : tCommon("upgradePlan")}
+      </Link>
 
-      <button type="button" className={dashPopoverRowClass} onClick={() => go("/pricing")}>
-        <span className={dashPopoverRowIconUpgradeClass}>
-          {isPremiumUser ? <LuCrown size={14} /> : <LuSparkles size={14} />}
-        </span>
-        {isPremiumUser ? tierDisplayName : tCommon("upgradePlan")}
-        <LuChevronRight size={15} className="ms-auto shrink-0 text-dashTextMute rtl:rotate-180" />
-      </button>
-
-      <button type="button" className={dashPopoverRowClass} onClick={() => go("/subscription")}>
-        <span className={dashPopoverRowIconClass}>
-          <LuHistory size={14} />
-        </span>
+      <Link href="/subscription" className={dashPopoverRowClass} onClick={onNavigate}>
+        <LuReceipt size={19} />
         {tSidebar("purchaseHistory")}
-        <LuChevronRight size={15} className="ms-auto shrink-0 text-dashTextMute rtl:rotate-180" />
-      </button>
-
-      <a
-        className={dashPopoverRowClass}
-        href="https://movmash.com/contact"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span className={dashPopoverRowIconClass}>
-          <LuCircleHelp size={14} />
-        </span>
+      </Link>
+      <a className={dashPopoverRowClass} href="https://movmash.com/contact" target="_blank" rel="noopener noreferrer">
+        <LuCircleHelp size={19} />
         {tSidebar("helpSupport")}
-        <LuChevronRight size={15} className="ms-auto shrink-0 text-dashTextMute rtl:rotate-180" />
       </a>
-
-      <a
-        className={dashPopoverRowClass}
-        href="https://movmash.com/about"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span className={dashPopoverRowIconClass}>
-          <LuInfo size={14} />
-        </span>
-        {tSidebar("aboutMovmash")}
-        <LuChevronRight size={15} className="ms-auto shrink-0 text-dashTextMute rtl:rotate-180" />
+      <a className={dashPopoverRowClass} href="https://movmash.com/about" target="_blank" rel="noopener noreferrer">
+        <LuInfo size={19} />
+        {tSidebar("about")}
       </a>
-
-      <div className={dashPopoverDividerClass} />
-
-      <button
-        type="button"
-        className={dashPopoverDangerRowClass}
-        onClick={() => setShowLogoutConfirm(true)}
-      >
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] bg-rose-500/10 text-rose-600">
-          <LuLogOut size={14} />
-        </span>
+      <button type="button" className={dashPopoverDangerRowClass} onClick={() => setConfirmLogout(true)}>
+        <LuLogOut size={19} className="rtl:rotate-180" />
         {tCommon("logout")}
       </button>
 
-      <Modal
-        open={showLogoutConfirm}
-        onClose={() => setShowLogoutConfirm(false)}
-        closeOnBackdropClick={false}
-        closeOnEscape={false}
-        overlayClassName="logout-modal z-[9999]"
-        panelClassName={modalConfirmSurfaceClass}
-      >
-        <ModalConfirmContent
-          icon={<LuLogOut size={18} className="text-current" />}
-          title={tCommon("confirmLogout")}
-          message={tCommon("confirmLogoutMessage")}
-          cancelLabel={tCommon("cancel")}
-          confirmLabel={isLoggingOut ? tCommon("loggingOut") : tCommon("logout")}
-          onCancel={() => setShowLogoutConfirm(false)}
-          onConfirm={handleLogoutConfirm}
-          confirmDisabled={isLoggingOut}
-        />
-      </Modal>
+      <LogoutConfirm open={confirmLogout} onClose={() => setConfirmLogout(false)} />
     </>
   );
 };
