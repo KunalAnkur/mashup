@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@movmash/arcade-client':
-        specifier: ^0.2.2
-        version: 0.2.2(react@19.1.0)
+        specifier: 0.3.0-dev.1
+        version: 0.3.0-dev.1(react@19.1.0)
       '@next/third-parties':
         specifier: ^16.0.8
         version: 16.1.1(next@16.0.8(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react@19.1.0)
@@ -350,8 +350,8 @@ packages:
   '@movmash/activity-sdk@0.1.2':
     resolution: {integrity: sha512-4h24r/cWX0/MpFXqO50kI5Ns2ciqV6engMSu1XEuo8R8ALVmaPbs7m50alUVWlt3HOCVL9H4Y6f5gRn4iK3wAw==, tarball: https://npm.pkg.github.com/download/@movmash/activity-sdk/0.1.2/ba1fb8700bd560cf41a8663a2c808dee260f980a}
 
-  '@movmash/arcade-client@0.2.2':
-    resolution: {integrity: sha512-pnIv+SXV206VsY8Qkc9pjW2MX4TKVyJ3LdnpIVu57JO3rwipI2N4TSlYDVz2vQbksVwLzUxZchSqeofcriHMmA==, tarball: https://npm.pkg.github.com/download/@movmash/arcade-client/0.2.2/cea9b35872535311c07c717a77ea934491dc89aa}
+  '@movmash/arcade-client@0.3.0-dev.1':
+    resolution: {integrity: sha512-PKBqk3zAdFFU9lBqX2c9tqVvKxzAAUCT85j8DNb5/PV22jwRyBo+SSUT+7Glsr69YEYoH967OL/vg/xRZvz29w==, tarball: https://npm.pkg.github.com/download/@movmash/arcade-client/0.3.0-dev.1/216e62bd37d2fa02a98330dc37fdb8c5e131e7f3}
     peerDependencies:
       react: '>=18'
 
@@ -2777,7 +2777,7 @@ snapshots:
 
   '@movmash/activity-sdk@0.1.2': {}
 
-  '@movmash/arcade-client@0.2.2(react@19.1.0)':
+  '@movmash/arcade-client@0.3.0-dev.1(react@19.1.0)':
     dependencies:
       '@movmash/activity-sdk': 0.1.2
       '@movmash/game-connect4': 1.0.0

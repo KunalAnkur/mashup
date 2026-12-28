@@ -7,6 +7,15 @@
  */
 const HIDDEN_GAME_IDS: ReadonlySet<string> = new Set(["nes"]);
 
+/** Try-outs: listed on the dev site and on localhost, never on the live site. */
+const TRY_OUT_GAME_IDS: ReadonlySet<string> = new Set(["garden-guard"]);
+
+/** Anything not known to be a test backend counts as live, so a mistake hides the game. */
+const onTestBackend = /^https?:\/\/(dev-guardian\.movmash\.com|localhost)([:/]|$)/.test(
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "",
+);
+
 export function isListedGame(gameId: string): boolean {
+  if (TRY_OUT_GAME_IDS.has(gameId)) return onTestBackend;
   return !HIDDEN_GAME_IDS.has(gameId);
 }
