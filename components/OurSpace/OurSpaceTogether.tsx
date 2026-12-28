@@ -319,7 +319,7 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
   if (live.me) {
     return (
       <>
-        <button type="button" className={`${s.cta} sm:!h-14 sm:!px-[30px] sm:!text-[17px]`} onClick={() => router.push(roomPath(live.me!.room_id))}>
+        <button type="button" className={`${s.cta} sm:!h-[clamp(48px,5.2dvh,56px)] sm:!px-[clamp(24px,2.8dvh,30px)] sm:!text-[clamp(16px,1.75dvh,17px)]`} onClick={() => router.push(roomPath(live.me!.room_id))}>
           <LuPlay size={16} className="fill-current" aria-hidden="true" />
           {t("backToYourRoom")}
         </button>
@@ -336,7 +336,7 @@ export function LiveControl({ live, me, partner, todaySeconds, pickerOpen, onPic
       <div ref={anchorRef} className="relative">
         <button
           type="button"
-          className={`${s.cta} sm:!h-14 sm:!px-[30px] sm:!text-[17px]`}
+          className={`${s.cta} sm:!h-[clamp(48px,5.2dvh,56px)] sm:!px-[clamp(24px,2.8dvh,30px)] sm:!text-[clamp(16px,1.75dvh,17px)]`}
           aria-haspopup="menu"
           aria-expanded={pickerOpen}
           onClick={() => onPickerChange(!pickerOpen)}

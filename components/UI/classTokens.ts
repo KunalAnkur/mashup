@@ -1468,22 +1468,40 @@ const heroPageInsetClass =
   "mx-auto w-full max-w-[1560px] px-10 max-[1080px]:px-6 max-[760px]:px-4";
 
 /** Our space: everything under the picture. */
-export const ourSpaceBodyClass = `${heroPageInsetClass} flex flex-col gap-[46px] pb-14 pt-3.5 max-[760px]:gap-[34px] max-[760px]:pb-[34px] max-[760px]:pt-2.5`;
+export const ourSpaceBodyClass = `${heroPageInsetClass} flex flex-col gap-[clamp(24px,3.2dvh,46px)] pb-14 pt-3.5 max-[760px]:gap-[34px] max-[760px]:pb-[34px] max-[760px]:pt-2.5`;
 
 export const heroPageBodyClass = `${heroPageInsetClass} flex flex-col gap-[54px] pb-12 pt-3 max-[760px]:gap-9 max-[760px]:pb-8`;
 
+/**
+ * The Games hero leaves room for its heading and the first row of games: `--page` is the width
+ * of the page's content, `--card` the height of one 16:9 picture in gameCatalogGridClass (two in
+ * a row, three from 1700 px). Never under 320 px nor over 740 px. Home sets its own height, in
+ * homeFirstScreenClass.
+ */
 export const heroFrameClass =
-  "relative h-[clamp(430px,72dvh,740px)] w-full shrink-0 max-[760px]:h-[clamp(500px,74dvh,600px)]";
+  "relative w-full shrink-0 [--page:min(100vw_-_clamp(244px,14vw,320px)_-_96px,1480px)] [--card:calc((var(--page)_-_24px)_*_9_/_32)] min-[1700px]:[--card:calc((var(--page)_-_48px)_*_3_/_16)] h-[clamp(320px,100dvh_-_var(--promo-bar,0px)_-_var(--card)_-_166px,740px)] max-[760px]:h-[clamp(500px,74dvh,600px)]";
+
+/**
+ * Home, from 761 px up: the hero takes what the two rows under it leave of the window, so the
+ * games show without scrolling. Never under 320 px (the words need it) nor over 740 px; the
+ * 1300 px stops a gap from opening under the games on a very tall window.
+ */
+export const homeFirstScreenClass =
+  "flex shrink-0 flex-col min-[761px]:min-h-[min(100%,1300px)] [&>section]:min-[761px]:h-auto [&>section]:min-[761px]:min-h-[320px] [&>section]:min-[761px]:max-h-[740px] [&>section]:min-[761px]:flex-[1_0_320px]";
+export const homeFirstRowsClass = `${heroPageInsetClass} flex shrink-0 flex-col gap-[clamp(22px,4dvh,54px)] pb-[clamp(18px,2.6dvh,40px)] pt-3 max-[760px]:gap-9 max-[760px]:pb-8`;
+/** What is left of Home under the first screen; gone when there is nothing to show. */
+export const homeRestClass = `${heroPageInsetClass} pb-12 pt-4 empty:hidden max-[760px]:pb-8 max-[760px]:pt-1`;
 
 export const heroSlideClass = "relative flex h-full min-w-0 flex-[0_0_100%] flex-col justify-end";
 
 export const heroPictureClass = "absolute inset-x-0 top-0 h-full overflow-hidden max-[760px]:h-[82%]";
 
-export const heroArtClass = "absolute inset-0 h-full w-full";
+/** On a wide screen the crop leans up: faces sit high, and the words cover the bottom. */
+export const heroArtClass = "absolute inset-0 h-full w-full min-[761px]:object-[50%_28%]";
 
-/** Ends in the page's own colour, so the picture has no bottom edge. */
+/** Ends in the page's own colour, so the picture has no bottom edge. The px keep a short hero dark behind its words. */
 export const heroScrimClass =
-  "pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_38%,rgba(9,9,12,0.74)_70%,#09090c_97%)] max-[760px]:bg-[linear-gradient(180deg,rgba(9,9,12,0.5),transparent_24%,transparent_44%,#09090c_98%)]";
+  "pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,#09090c_3%,rgba(9,9,12,0.74)_max(30%,165px),transparent_max(62%,310px))] max-[760px]:bg-[linear-gradient(180deg,rgba(9,9,12,0.5),transparent_24%,transparent_44%,#09090c_98%)]";
 
 export const heroCopyClass = `relative ${heroPageInsetClass} flex items-end justify-between gap-10 pb-[68px] max-[900px]:flex-col max-[900px]:items-stretch max-[900px]:gap-4 max-[760px]:pb-[50px]`;
 
@@ -1543,8 +1561,9 @@ export const twoHomesButtonClass =
   "mt-[22px] flex min-h-[50px] items-center justify-center gap-2.5 rounded-2xl bg-dashText px-6 py-2 text-base font-semibold leading-tight text-[#1a1216] transition-opacity group-hover:opacity-90 max-[760px]:mt-3.5 max-[760px]:w-full";
 
 /** The home strip: four across, or a row to swipe on phones. */
+/** Home: one row of four, so it fits under the hero; "All games" has the rest. Phones scroll through all of them. */
 export const gameStripGridClass =
-  "grid gap-[18px] min-[761px]:grid-cols-4 max-[760px]:-mx-4 max-[760px]:auto-cols-[170px] max-[760px]:grid-flow-col max-[760px]:snap-x max-[760px]:scroll-px-4 max-[760px]:gap-3 max-[760px]:overflow-x-auto max-[760px]:px-4 max-[760px]:scrollbar-hide";
+  "grid gap-[18px] min-[761px]:grid-cols-4 min-[761px]:[&>*:nth-child(n+5)]:hidden max-[760px]:-mx-4 max-[760px]:auto-cols-[170px] max-[760px]:grid-flow-col max-[760px]:snap-x max-[760px]:scroll-px-4 max-[760px]:gap-3 max-[760px]:overflow-x-auto max-[760px]:px-4 max-[760px]:scrollbar-hide";
 export const gameCatalogGridClass =
   "grid grid-cols-2 gap-x-6 gap-y-[34px] min-[1700px]:grid-cols-3 max-[760px]:gap-x-3 max-[760px]:gap-y-[22px]";
 

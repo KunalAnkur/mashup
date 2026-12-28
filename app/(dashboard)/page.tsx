@@ -3,7 +3,7 @@ import { DiscoverCarousel } from "@/components/Discover/DiscoverCarousel";
 import GamesPreviewSection from "@/components/Onboard/GamesPreviewSection";
 import { TwoHomesCard } from "@/components/Onboard/TwoHomesCard";
 import { fetchDiscoverFeed } from "@/lib/discover/feed";
-import { heroPageBodyClass } from "@/components/UI/classTokens";
+import { homeFirstRowsClass, homeFirstScreenClass, homeRestClass } from "@/components/UI/classTokens";
 
 /**
  * A server component, so the carousel's feed is fetched once every five minutes for
@@ -15,10 +15,14 @@ const Page = async () => {
 
   return (
     <>
-      <DiscoverCarousel slides={slides} />
-      <div className={heroPageBodyClass}>
-        <SourceSelection />
-        <GamesPreviewSection />
+      <div className={homeFirstScreenClass}>
+        <DiscoverCarousel slides={slides} />
+        <div className={homeFirstRowsClass}>
+          <SourceSelection />
+          <GamesPreviewSection />
+        </div>
+      </div>
+      <div className={homeRestClass}>
         <TwoHomesCard />
       </div>
     </>
