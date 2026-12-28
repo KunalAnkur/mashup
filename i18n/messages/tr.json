@@ -1,7 +1,6 @@
 {
   "home": {
     "brand": "Movmash",
-    "actionsTitle": "İşlemler",
     "discover": {
       "new": "Yeni",
       "newGame": "Yeni oyun",
@@ -14,32 +13,45 @@
         "watch": "Birlikte izle",
         "link": "Aç"
       },
-      "previous": "Önceki",
       "next": "Sonraki"
     },
     "screenShare": "Ekran Paylaşımı",
     "fileShare": "Dosya Paylaşımı",
     "addUrl": "URL Ekle",
     "youtube": "YouTube",
-    "joinCardTitle": "Odaya katıl",
-    "joinCardHint": "Sevdiğinden bir kod mu geldi? Buraya yaz.",
     "roomIdPlaceholder": "Oda ID",
     "join": "Katıl",
     "joining": "Katılınıyor...",
     "starting": "Oda açılıyor...",
     "login": "Giriş Yap",
     "errors": {
-      "roomNotFound": "Oda bulunamadı. Lütfen Oda ID'sini kontrol edin.",
+      "roomNotFound": "Bu kodla bir oda yok. Kontrol edip tekrar dene.",
       "networkError": "Ağ hatası. Lütfen tekrar deneyin.",
       "joinFailed": "Odaya katılma başarısız. Lütfen tekrar deneyin."
     },
     "heroTitleLine1": "Birlikte izle.",
     "heroTitleAccent": "Her yerden.",
     "heroDescription": "Gerçek zamanlı senkron. Özel odalar. Uzak mesafe kalpleri için.",
-    "popularGames": "Popüler Oyunlar",
     "viewAll": "Tümünü gör",
     "seeAll": "Tümünü gör",
-    "forYouTwo": "İkiniz İçin"
+    "forYouTwo": "İkiniz İçin",
+    "startTitle": "Ya da kendin aç",
+    "startScreen": "Ekranımı paylaş",
+    "startLink": "Bağlantı yapıştır",
+    "startFile": "Dosya oynat",
+    "joinWithCode": "Kodla katıl",
+    "joinTitle": "Odasına katıl",
+    "joinHint": "Sana gönderdiği kodu yaz.",
+    "joinPlaceholder": "Oda kodu",
+    "joinButton": "Odaya katıl",
+    "playGame": "Birlikte oyun oynayın",
+    "allGames": "Tüm oyunlar",
+    "twoTitle": "İki kişilik küçük bir yuva",
+    "twoText": "Seriniz, anılarınız ve film geceleriniz. Ücretsiz.",
+    "twoCta": "Sevdiğin kişiyi davet et",
+    "greetMorning": "Günaydın, {name}",
+    "greetAfternoon": "İyi günler, {name}",
+    "greetEvening": "İyi akşamlar, {name}"
   },
   "youtube": {
     "title": "YouTube'a göz at",
@@ -69,13 +81,13 @@
     "profile": "Profil",
     "about": "Hakkında",
     "cozyTitle": "Uzak mesafeler Movmash ile kısalır",
-    "cozyDescription": "Özel odalar. Gerçek zamanlı senkron. Birlikte izleyen kalpler için.",
     "joinWithCode": "Kodla Katıl",
     "purchaseHistory": "Satın Alma Geçmişi",
-    "helpSupport": "Yardım ve Destek",
-    "aboutMovmash": "Movmash Hakkında",
+    "helpSupport": "Yardım",
     "ourSpace": "Bizim alanımız",
-    "explore": "Keşfet"
+    "explore": "Keşfet",
+    "upgradeOffer": "Yükselt · %{percent} indirim",
+    "seeProfile": "Profilini gör"
   },
   "language": {
     "select": "Dil Seçin",
@@ -205,7 +217,6 @@
       "title": "Ayarlar",
       "profileSettings": "Profil Ayarları",
       "language": "Dil",
-      "profilePicture": "Profil fotoğrafı",
       "changePicture": "Avatar seçmek için dokun",
       "name": "Ad",
       "username": "Kullanıcı Adı",
@@ -238,7 +249,11 @@
       "usernameTooShort": "Kullanıcı adı en az 3 karakter olmalı",
       "usernameTooLong": "Kullanıcı adı en fazla 30 karakter olabilir",
       "usernameNoSpaces": "Kullanıcı adında boşluk olamaz",
-      "tab": "Ayarlar"
+      "tab": "Ayarlar",
+      "yourDetails": "Bilgilerin",
+      "yourPlan": "Planın",
+      "freePlan": "Ücretsiz plan",
+      "managePlan": "Planı yönet"
     },
     "leaveParty": "Partiden Ayrıl?",
     "stay": "Kal",
@@ -973,7 +988,9 @@
     },
     "roomPickerTitle": "Bir oyun seç",
     "roomPickerSubtitle": "Odadaki herkes birlikte oynar. Oynatma listen korunur.",
-    "roomPickerAction": "Oyun oyna"
+    "roomPickerAction": "Oyun oyna",
+    "pickTitle": "Bir oyun seç",
+    "play": "Oyna"
   },
   "nesSetup": {
     "title": "Birlikte NES oyna",
@@ -1007,11 +1024,14 @@
     "signInHint": "{code} koduyla Couple Yıllık'ta %{percent} indirim",
     "daysLeft": "{days} gün kaldı",
     "lastDay": "Son gün",
-    "cta": "Fırsatı yakala"
+    "cta": "Fırsatı yakala",
+    "unitDays": "g",
+    "unitHours": "s",
+    "unitMinutes": "dk",
+    "unitSeconds": "sn"
   },
   "ourSpace": {
     "title": "Bizim alanımız",
-    "tagline": "Sen ve sevdiğin için küçük bir yuva",
     "yourPerson": "Sevdiğin kişi",
     "linkCta": "Sevdiğin kişiyle bağlan",
     "example": "Örnek",
@@ -1030,7 +1050,9 @@
       "changePhoto": "Fotoğrafını değiştir",
       "settings": "Bizim alanımız ayarları",
       "sent": "Davet gönderildi",
-      "linkReady": "Link hazır"
+      "linkReady": "Link hazır",
+      "homeForTwo": "İki kişilik küçük bir yuva",
+      "linkToStart": "Başlamak için sevdiğinle bağlan"
     },
     "notices": {
       "acceptedTitle": "{name} davetini kabul etti",
@@ -1045,12 +1067,12 @@
       "visitDays": "gün",
       "visitUntil": "kavuşmanıza kaldı",
       "addVisit": "Sonraki buluşmanızı ekle",
-      "ticketAdmit": "İKİ KİŞİLİK · FİLM GECESİ",
+      "ticketAdmit": "İki kişilik film gecesi",
       "ticketFilm": "Sessiz Kıyı",
-      "ticketDate": "TARİH",
-      "ticketYou": "SEN",
+      "ticketDate": "Tarih",
+      "ticketYou": "Sen",
       "ticketThem": "O",
-      "ticketPick": "BİR GECE SEÇ",
+      "ticketPick": "Bir gece seç",
       "ticketBothTimes": "İkinizin saatinde gösterilir",
       "ticketPlan": "Film gecesi planla",
       "questionTitle": "Günün sorusu",
@@ -1354,7 +1376,7 @@
       "alreadyOnList": "Bu bağlantı zaten listenizde.",
       "alreadyWatched": "Bunu zaten izlediniz. “İzlendi” sekmesinden listeye geri koyabilirsiniz.",
       "notEnough": "Bizim için seç, izlemeye hazır iki başlık ister.",
-      "newTag": "YENİ",
+      "newTag": "Yeni",
       "makeMovieNight": "Film gecesi yap"
     },
     "dates": {
@@ -1391,7 +1413,7 @@
         "one": "{count} gün sonra",
         "other": "{count} gün sonra"
       },
-      "todayBand": "BUGÜN",
+      "todayBand": "Bugün",
       "visitDays": {
         "one": "gün",
         "other": "gün"
@@ -1530,11 +1552,11 @@
       "callOffTitle": "Film gecesi iptal edilsin mi?",
       "callOffBody": "{day} günkü “{title}” senin ve {name} için iptal edilir. {name} bir not görür. İstediğin zaman yenisini planlayabilirsin.",
       "keep": "Vazgeç",
-      "admitTonight": "İKİ KİŞİLİK · BU GECE",
-      "admitNow": "İKİ KİŞİLİK · ŞİMDİ",
+      "admitTonight": "İki kişilik film gecesi · Bu gece",
+      "admitNow": "İki kişilik film gecesi · Şimdi",
       "today": "Bugün",
-      "startsIn": "BAŞLAMASINA",
-      "itsTime": "ZAMANI GELDİ",
+      "startsIn": "Başlamasına",
+      "itsTime": "Zamanı geldi",
       "inRoom": "{name} odada",
       "joinName": "{name} ile katıl",
       "freeLine": "Bu film {length}. Ücretsiz odalar günde {limit} sonra durur.",
@@ -1652,6 +1674,15 @@
       "rename": "Yeniden adlandır",
       "backToOurSpace": "Our space'e dön",
       "stay": "Odada kal"
+    },
+    "cover": {
+      "change": "Kapağı değiştir",
+      "title": "Kapağını seç",
+      "hint": "İkiniz de görürsünüz.",
+      "option": "Kapak {n}",
+      "close": "Kapat",
+      "saved": "Kapak güncellendi",
+      "failed": "Kapağın kaydedilemedi. Lütfen tekrar dene."
     }
   },
   "avatarPicker": {

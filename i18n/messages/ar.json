@@ -1,7 +1,6 @@
 {
   "home": {
     "brand": "موفماش",
-    "actionsTitle": "إجراءات",
     "discover": {
       "new": "جديد",
       "newGame": "لعبة جديدة",
@@ -14,32 +13,45 @@
         "watch": "شاهدوا معًا",
         "link": "افتح"
       },
-      "previous": "السابق",
       "next": "التالي"
     },
     "screenShare": "مشاركة الشاشة",
     "fileShare": "مشاركة الملف",
     "addUrl": "إضافة رابط",
     "youtube": "يوتيوب",
-    "joinCardTitle": "انضم إلى غرفة",
-    "joinCardHint": "هل لديك رمز من شريكك؟ اكتبه هنا.",
     "roomIdPlaceholder": "معرف الغرفة",
     "join": "انضم",
     "joining": "جاري الانضمام...",
     "starting": "جارٍ فتح الغرفة...",
     "login": "تسجيل الدخول",
     "errors": {
-      "roomNotFound": "الغرفة غير موجودة. يرجى التحقق من معرف الغرفة.",
+      "roomNotFound": "لا توجد غرفة بهذا الرمز. تحقق منه وحاول مجددًا.",
       "networkError": "خطأ في الشبكة. يرجى المحاولة مرة أخرى.",
       "joinFailed": "فشل الانضمام إلى الغرفة. يرجى المحاولة مرة أخرى."
     },
     "heroTitleLine1": "شاهدا معًا.",
     "heroTitleAccent": "من أي مكان.",
     "heroDescription": "مزامنة فورية. غرف خاصة. لمن يفصل بينهما مسافة.",
-    "popularGames": "الألعاب الشائعة",
     "viewAll": "عرض الكل",
     "seeAll": "عرض الكل",
-    "forYouTwo": "لكما أنتما"
+    "forYouTwo": "لكما أنتما",
+    "startTitle": "أو شغّل ما تريد",
+    "startScreen": "مشاركة شاشتي",
+    "startLink": "الصق رابطًا",
+    "startFile": "شغّل ملفًا",
+    "joinWithCode": "انضم برمز",
+    "joinTitle": "انضم إلى غرفته",
+    "joinHint": "اكتب الرمز الذي أُرسل إليك.",
+    "joinPlaceholder": "رمز الغرفة",
+    "joinButton": "انضم إلى الغرفة",
+    "playGame": "العبا معًا",
+    "allGames": "كل الألعاب",
+    "twoTitle": "بيت صغير لشخصين",
+    "twoText": "سلسلتكما وذكرياتكما وليالي الأفلام. مجانًا.",
+    "twoCta": "ادعُ شخصك",
+    "greetMorning": "صباح الخير، {name}",
+    "greetAfternoon": "نهارك سعيد، {name}",
+    "greetEvening": "مساء الخير، {name}"
   },
   "youtube": {
     "title": "تصفّح يوتيوب",
@@ -69,13 +81,13 @@
     "profile": "حسابي",
     "about": "حول",
     "cozyTitle": "المسافة تصبح أقصر مع موفماش",
-    "cozyDescription": "غرف خاصة. مزامنة فورية. لمن يشاهدون معًا.",
     "joinWithCode": "الانضمام برمز",
     "purchaseHistory": "سجل المشتريات",
-    "helpSupport": "المساعدة والدعم",
-    "aboutMovmash": "عن موفماش",
+    "helpSupport": "المساعدة",
     "ourSpace": "مساحتنا",
-    "explore": "استكشف"
+    "explore": "استكشف",
+    "upgradeOffer": "ترقية · خصم {percent}%",
+    "seeProfile": "عرض ملفك الشخصي"
   },
   "language": {
     "select": "اختر اللغة",
@@ -205,7 +217,6 @@
       "title": "الإعدادات",
       "profileSettings": "إعدادات الملف الشخصي",
       "language": "اللغة",
-      "profilePicture": "الصورة الشخصية",
       "changePicture": "اضغط لاختيار صورة رمزية",
       "name": "الاسم",
       "username": "اسم المستخدم",
@@ -238,7 +249,11 @@
       "usernameTooShort": "يجب أن يتكون اسم المستخدم من 3 أحرف على الأقل",
       "usernameTooLong": "يجب ألا يتجاوز اسم المستخدم 30 حرفًا",
       "usernameNoSpaces": "لا يمكن أن يحتوي اسم المستخدم على مسافات",
-      "tab": "الإعدادات"
+      "tab": "الإعدادات",
+      "yourDetails": "بياناتك",
+      "yourPlan": "خطتك",
+      "freePlan": "الخطة المجانية",
+      "managePlan": "إدارة الخطة"
     },
     "leaveParty": "مغادرة الحفلة؟",
     "stay": "البقاء",
@@ -977,7 +992,9 @@
     },
     "roomPickerTitle": "اختر لعبة",
     "roomPickerSubtitle": "يلعب الجميع في الغرفة معًا. تبقى قائمة التشغيل كما هي.",
-    "roomPickerAction": "العب لعبة"
+    "roomPickerAction": "العب لعبة",
+    "pickTitle": "اختر لعبة",
+    "play": "العب"
   },
   "nesSetup": {
     "title": "العب NES معًا",
@@ -1011,11 +1028,14 @@
     "signInHint": "خصم {percent}% على Couple السنوي بالرمز {code}",
     "daysLeft": "الأيام المتبقية: {days}",
     "lastDay": "اليوم الأخير",
-    "cta": "احصل على العرض"
+    "cta": "احصل على العرض",
+    "unitDays": "ي",
+    "unitHours": "س",
+    "unitMinutes": "د",
+    "unitSeconds": "ث"
   },
   "ourSpace": {
     "title": "مساحتنا",
-    "tagline": "بيت صغير لك ولشخصك المفضّل",
     "yourPerson": "شخصك",
     "linkCta": "ارتبط بشخصك",
     "example": "مثال",
@@ -1034,7 +1054,9 @@
       "changePhoto": "تغيير صورتك",
       "settings": "إعدادات مساحتنا",
       "sent": "أُرسلت الدعوة",
-      "linkReady": "الرابط جاهز"
+      "linkReady": "الرابط جاهز",
+      "homeForTwo": "بيت صغير لشخصين",
+      "linkToStart": "اربط حسابك بشخصك المفضّل لتبدآ"
     },
     "notices": {
       "acceptedTitle": "قبل {name} دعوتك",
@@ -1704,6 +1726,15 @@
       "rename": "إعادة التسمية",
       "backToOurSpace": "العودة إلى Our space",
       "stay": "ابقَ في الغرفة"
+    },
+    "cover": {
+      "change": "تغيير الغلاف",
+      "title": "اختر الغلاف",
+      "hint": "يظهر لكما معًا.",
+      "option": "غلاف {n}",
+      "close": "إغلاق",
+      "saved": "تم تحديث الغلاف",
+      "failed": "تعذّر حفظ الغلاف. حاول مرة أخرى."
     }
   },
   "avatarPicker": {

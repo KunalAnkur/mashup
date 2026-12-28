@@ -178,7 +178,7 @@ export default function InviteDialog({
       type="button"
       onClick={onClose}
       aria-label={t("close")}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/70 transition-colors hover:bg-white/[0.12] hover:text-white"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2a262e] text-white/70 transition-colors hover:bg-white/[0.12] hover:text-white"
     >
       <LuX size={16} />
     </button>
@@ -202,7 +202,7 @@ export default function InviteDialog({
         {justDid ? "✅" : current ? "⏳" : emoji}
       </span>
       <div className="flex flex-col items-center gap-1.5 text-center">
-        <b className={`${s.serif} text-2xl`}>{title}</b>
+        <b className="text-2xl">{title}</b>
         {sub ? <span className="text-[14px] text-[#b7b2ba]">{sub}</span> : null}
       </div>
     </>
@@ -215,14 +215,14 @@ export default function InviteDialog({
         current.email ? t("sentTo", { email: current.email }) : undefined,
       )}
       {linkRow}
-      <button type="button" className={`${s.link} mx-auto text-[13.5px]`} onClick={cancel} disabled={cancelling}>
+      <button type="button" className={`${s.link} mx-auto text-[14.5px]`} onClick={cancel} disabled={cancelling}>
         {t("cancel")}
       </button>
     </>
   ) : (
     <>
       {head(context ? t(CONTEXT[context].key) : t("title"), context ? t("needPartner") : undefined)}
-      <button type="button" className={`${s.cta} w-full !h-12 !text-[15px]`} onClick={copyLink} disabled={busy !== null}>
+      <button type="button" className={`${s.cta} w-full`} onClick={copyLink} disabled={busy !== null}>
         {busy === "link" ? <span className={s.spinner} /> : share ? <LuShare2 size={17} /> : <LuLink2 size={17} />}
         {share ? t("shareLink") : t("copyLink")}
       </button>
@@ -260,13 +260,13 @@ export default function InviteDialog({
             </button>
           </div>
           {problem ? (
-            <p id="os-invite-problem" role="alert" className="px-2 text-[13px] font-medium text-rose-300">
+            <p id="os-invite-problem" role="alert" className="px-2 text-[14.5px] font-medium text-rose-300">
               {problemText}
             </p>
           ) : null}
         </form>
       ) : (
-        <button type="button" className={`${s.link} mx-auto inline-flex items-center gap-1.5 text-[13.5px]`} onClick={() => setShowEmail(true)}>
+        <button type="button" className={`${s.link} mx-auto inline-flex items-center gap-1.5 text-[14.5px]`} onClick={() => setShowEmail(true)}>
           <LuMail size={14} />
           {t("byEmail")}
         </button>
@@ -278,7 +278,7 @@ export default function InviteDialog({
     <Modal
       open={open}
       onClose={onClose}
-      overlayClassName="max-[640px]:!items-end max-[640px]:!p-0"
+      overlayClassName="!bg-[rgba(9,8,12,.72)] !backdrop-blur-none max-[640px]:!items-end max-[640px]:!p-0"
       panelClassName="max-w-[460px] max-[640px]:max-w-none"
     >
       <div

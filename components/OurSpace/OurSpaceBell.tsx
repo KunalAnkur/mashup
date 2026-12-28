@@ -21,6 +21,7 @@ import { FLAME_PATH, usePhone, useSourceLabel } from "./OurSpaceTogether";
 import { bandOf, emojiOf, useDateWords } from "./OurSpaceDates";
 import { useQuestionText } from "./OurSpaceQuestion";
 import { firstName, shortDay } from "./format";
+import { ourSpaceFontVars } from "./fonts";
 import s from "./ourSpace.module.css";
 import { trackOurSpace } from "@/lib/analytics";
 
@@ -178,7 +179,7 @@ export default function OurSpaceBell({
     const text = (title: string, sub: string, tail?: string) => (
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <b className="text-[14px] font-bold leading-snug">{title}</b>
-        <span className="flex min-w-0 text-[12.5px] text-[#a39da7]">
+        <span className="flex min-w-0 text-[14.5px] text-[#a39da7]">
           {sub ? <span dir="auto" className="min-w-0 truncate">{sub}</span> : null}
           {tail ? <span className="shrink-0 whitespace-pre">{sub ? " · " : ""}{tail}</span> : null}
         </span>
@@ -205,7 +206,7 @@ export default function OurSpaceBell({
           {still ? (
             <button
               type="button"
-              className={`${s.smallBtn} !h-[34px] !px-3.5`}
+              className={s.smallBtn}
               onClick={() => {
                 close();
                 trackOurSpace("our_space_partner_joined", { via: "bell" });
@@ -396,7 +397,7 @@ export default function OurSpaceBell({
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[14px] leading-snug">
               <b>{t("addedMemory", { name })}</b>
-              <span className="text-[12.5px] text-[#a39da7]"> · {when(n.created_at, locale, now)}</span>
+              <span className="text-[14.5px] text-[#a39da7]"> · {when(n.created_at, locale, now)}</span>
             </span>
             <span dir="auto" className={`${s.hand} truncate text-[20px] leading-tight text-[#fbcfe8]`}>
               {p.title}
@@ -466,11 +467,11 @@ export default function OurSpaceBell({
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={toggle}
-        className={`${s.glass} relative flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/20 sm:h-[46px] sm:w-[46px] ${open ? "shadow-[0_0_0_4px_rgba(244,114,182,.45)]" : ""}`}
+        className={s.roundBtn}
       >
         <LuBell size={20} aria-hidden="true" />
         {unread > 0 && !open ? (
-          <span className="absolute end-[9px] top-[8px] h-2 w-2 rounded-full bg-rose-500 sm:end-[10px] sm:top-[9px] sm:h-[9px] sm:w-[9px]" aria-hidden="true" />
+          <span className="absolute end-[10px] top-[9px] h-[10px] w-[10px] rounded-full bg-rose-500" aria-hidden="true" />
         ) : null}
       </button>
       {open && !phone ? (
@@ -485,8 +486,8 @@ export default function OurSpaceBell({
       ) : null}
       {open && phone
         ? createPortal(
-            <div role="dialog" aria-label={t("label")} className="fixed inset-0 z-[9990] flex flex-col bg-[#09090c] text-[#f6f4f2]">
-              <div className="flex h-14 shrink-0 items-center gap-1.5 border-b border-white/[0.06] bg-[#0d0b10] px-2">
+            <div role="dialog" aria-label={t("label")} className={`${ourSpaceFontVars} fixed inset-0 z-[9990] flex flex-col bg-[#09090c] text-[#f6f4f2]`}>
+              <div className="flex h-14 shrink-0 items-center gap-1.5 px-2">
                 <button type="button" aria-label={t("back")} onClick={close} className="flex h-11 w-11 items-center justify-center text-white">
                   <LuArrowLeft size={20} className="rtl:rotate-180" />
                 </button>

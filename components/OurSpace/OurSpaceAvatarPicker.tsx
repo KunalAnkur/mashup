@@ -36,7 +36,7 @@ export default function OurSpaceAvatarPicker({ open, onClose, me }: { open: bool
       alsoSave={me.has_own_photo ? () => updateMe({ photo_upload_id: null }).unwrap() : undefined}
       busy={busy}
       panelClassName={ourSpaceFontVars}
-      titleClassName={`${s.serif} text-2xl font-bold max-sm:text-[21px]`}
+      titleClassName={`text-2xl font-bold max-sm:text-[21px]`}
     >
       {ourSpacePhotoUploads ? (
         <>

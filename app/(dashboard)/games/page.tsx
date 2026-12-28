@@ -1,10 +1,7 @@
-import { GamesCatalogue } from "@/components/Games/GamesCatalogue";
+import { GamesCatalogue, GamesHero } from "@/components/Games/GamesCatalogue";
 import { GamesReading } from "@/components/Games/GamesReading";
 import { fetchPlayTogetherPosts } from "@/lib/blog/playTogether";
-import {
-  dashGamesPageColClass,
-  dashPageContentWrapClass,
-} from "@/components/UI/classTokens";
+import { heroPageBodyClass } from "@/components/UI/classTokens";
 
 /**
  * A server component, like the home page, so the guides are fetched once every five
@@ -18,12 +15,13 @@ const Page = async () => {
   const posts = await fetchPlayTogetherPosts();
 
   return (
-    <div className={dashPageContentWrapClass}>
-      <div className={dashGamesPageColClass}>
+    <>
+      <GamesHero />
+      <div className={heroPageBodyClass}>
         <GamesCatalogue />
         <GamesReading posts={posts} />
       </div>
-    </div>
+    </>
   );
 };
 

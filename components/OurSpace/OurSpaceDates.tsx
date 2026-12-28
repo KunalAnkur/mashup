@@ -19,7 +19,8 @@ import {
 import { showError } from "@/utils/toast";
 import { usePhone, useTicker } from "./OurSpaceTogether";
 import { ourSpaceFontVars } from "./fonts";
-import { firstName, shortDay } from "./format";
+import { capitalize, firstName, shortDay } from "./format";
+import { DATE_COLOURS } from "./colours";
 import s from "./ourSpace.module.css";
 
 /**
@@ -36,7 +37,7 @@ export type DatesView =
   | { kind: "confirm"; item: ImportantDateView };
 
 /**
- * A page to bring into the row: from the bell (page scrolls to the section, gold ring) or
+ * A page to bring into the row: from the bell (page scrolls to the section, pink ring) or
  * after saving (the row alone moves, so the new page shows). `n` changes on every request.
  */
 export type DateFocus = { key: string; n: number; from: "bell" | "save" };
@@ -78,16 +79,8 @@ function nextOn(month: number, day: number, year: number | null, yearly: boolean
 
 // ── Words and colours ────────────────────────────────────────────────────────
 
-const BAND: Record<string, string> = {
-  birthday: "#e11d48",
-  anniversary: "#db2777",
-  visit: "#0284c7",
-  custom: "#7c3aed",
-  new_year: "#7c3aed",
-  valentines: "#be185d",
-};
 export const bandOf = (item: Pick<ImportantDateView, "kind" | "holiday">) =>
-  item.kind === "holiday" ? BAND[item.holiday ?? "new_year"] : BAND[item.kind];
+  item.kind === "holiday" ? DATE_COLOURS[item.holiday ?? "new_year"] : DATE_COLOURS[item.kind];
 
 const EMOJI: Record<string, string> = { birthday: "🎂", anniversary: "💞", visit: "✈️", new_year: "🥂", valentines: "💌" };
 export const emojiOf = (item: Pick<ImportantDateView, "kind" | "holiday" | "emoji">) =>
@@ -202,7 +195,7 @@ export function CalendarPage({
   name,
   chip,
   today = false,
-  gold = false,
+  marked = false,
   width = 188,
   height = 266,
   dayFont,
@@ -213,7 +206,7 @@ export function CalendarPage({
   name: ReactNode;
   chip: ReactNode;
   today?: boolean;
-  gold?: boolean;
+  marked?: boolean;
   width?: number;
   height?: number;
   /** The row's pages follow the v9 board (76 / 62 px); windows scale with the width. */
@@ -224,33 +217,32 @@ export function CalendarPage({
   const t = useTranslations("ourSpace.dates");
   const locale = useLocale();
   const date = occursOn ? asDate(occursOn) : null;
-  const upper = (text: string) => text.toLocaleUpperCase(locale);
   const size = dayFont ?? Math.floor((76 * width) / 188);
   // Phone pages are narrow: a smaller name so two lines still fit under the day.
   const compact = width < 176;
   return (
-    <span className={`${s.cal} ${gold ? s.calGold : ""} ${question ? s.calQ : ""} block`} style={{ width }}>
+    <span className={`${s.cal} ${marked ? s.calMarked : ""} ${question ? s.calQ : ""} block`} style={{ width }}>
       <span className={s.calRing} style={{ insetInlineStart: "28%" }} aria-hidden="true" />
       <span className={s.calRing} style={{ insetInlineStart: "68%" }} aria-hidden="true" />
       <span className={s.calPage} style={{ height }}>
         <span className={s.calBand} style={{ background: band, opacity: question ? 0.75 : 1 }}>
-          {question ? "· · ·" : today ? t("todayBand") : date ? upper(new Intl.DateTimeFormat(locale, { month: "long" }).format(date)) : ""}
+          {question ? "· · ·" : today ? t("todayBand") : date ? capitalize(new Intl.DateTimeFormat(locale, { month: "long" }).format(date), locale) : ""}
         </span>
         <span
           className={s.calDay}
-          style={{ fontSize: size, color: question ? "#d9cfc2" : today ? "#e11d48" : "#1f1420", marginTop: question ? 18 : 14 }}
+          style={{ fontSize: size, color: question ? "#d9cfc2" : today ? "#b83a5e" : "#1f1420", marginTop: question ? 18 : 14 }}
         >
           {question ? "?" : date ? new Intl.DateTimeFormat(locale, { day: "numeric" }).format(date) : ""}
         </span>
         {!question && date ? (
-          <span className={s.calWeekday}>{upper(new Intl.DateTimeFormat(locale, { weekday: "long" }).format(date))}</span>
+          <span className={s.calWeekday}>{capitalize(new Intl.DateTimeFormat(locale, { weekday: "long" }).format(date), locale)}</span>
         ) : null}
         <span className={s.calWhat} style={compact ? { padding: "8px 8px 10px", gap: 4 } : undefined}>
           {/* The inner span keeps the space between emoji and name inside the clamped box. */}
-          <b className={`${compact ? "text-[13px] leading-[15px] line-clamp-2" : "text-[14px] leading-tight line-clamp-3"} break-words`}>
+          <b className={`${compact ? "text-[14.5px] leading-[15px] line-clamp-2" : "text-[14px] leading-tight line-clamp-3"} break-words`}>
             <span>{name}</span>
           </b>
-          <span className={s.calLeft} style={{ background: `${band}1f`, color: band }}>
+          <span className={s.calLeft}>
             {chip}
           </span>
         </span>
@@ -320,7 +312,7 @@ export function DatesSection({
   const first = items[0];
   const isToday = Boolean(first && first.occurs_on === today);
   const focusKey = focus?.from === "bell" ? focus.key : null;
-  const goldKey = focusKey && items.some((i) => i.key === focusKey) ? focusKey : first?.key ?? null;
+  const markedKey = focusKey && items.some((i) => i.key === focusKey) ? focusKey : null;
   const empty = dates.count === 0;
   const myBirthday = dates.items.some((i) => i.kind === "birthday" && i.owner_id === me.id);
   const anniversary = dates.items.some((i) => i.kind === "anniversary");
@@ -386,7 +378,7 @@ export function DatesSection({
         name={name}
         chip={left(days)}
         today={days === 0}
-        gold={item.key === goldKey && (!empty || item.key === focusKey)}
+        marked={item.key === markedKey}
         width={w}
         height={h}
         dayFont={font}
@@ -419,7 +411,7 @@ export function DatesSection({
       <CalendarPage
         occursOn={null}
         question
-        band={BAND[kind]}
+        band={DATE_COLOURS[kind]}
         name={`${EMOJI[kind]} ${text}`}
         chip={
           <span className="inline-flex items-center gap-1">
@@ -444,7 +436,7 @@ export function DatesSection({
           <Ic size={22}>{PLUS}</Ic>
         </span>
         <b className="text-[14px]">{t("addDate")}</b>
-        <span className="px-4 text-center text-xs text-[#8f8994]">{tEx("addDateHint")}</span>
+        <span className="px-4 text-center text-[14.5px] text-[#8f8994]">{tEx("addDateHint")}</span>
       </span>
       </span>
     </button>
@@ -452,17 +444,17 @@ export function DatesSection({
 
   const head = empty ? (
     <div className="relative pe-6 max-sm:pe-4">
-      <h2 className={`${s.serif} m-0 text-[22px] font-semibold leading-tight max-sm:!text-[21px]`}>{t("emptyTitle")}</h2>
-      <div className="mt-0.5 text-[13px] text-[#a39da7]">{t("emptySub", { name: firstName(partner.name) })}</div>
+      <h2 className={`${s.h2} m-0 leading-tight`}>{t("emptyTitle")}</h2>
+      <div className="mt-0.5 text-[14.5px] text-[#a39da7]">{t("emptySub", { name: firstName(partner.name) })}</div>
     </div>
   ) : (
     <div className="relative flex items-center justify-between gap-3 pe-6 max-sm:pe-4">
-      <h2 className={`${s.serif} m-0 min-w-0 text-[22px] font-semibold leading-tight max-sm:!text-[21px] ${isToday ? "!font-bold max-sm:!text-[20px]" : ""}`}>
+      <h2 className={`${s.h2} m-0 min-w-0 leading-tight`}>
         {isToday ? onTheDay(first) : t("title")}
       </h2>
       {!isToday ? (
         <div className="flex shrink-0 items-center gap-2">
-          <button type="button" className={`${s.pill} max-sm:!h-[34px] max-sm:!px-[13px]`} onClick={() => onOpen({ kind: "add" })}>
+          <button type="button" className={s.pill} onClick={() => onOpen({ kind: "add" })}>
             <Ic size={15}>{PLUS}</Ic>
             {phone ? t("add") : t("addDate")}
           </button>
@@ -486,11 +478,6 @@ export function DatesSection({
       ref={sectionRef}
       aria-label={empty ? t("emptyTitle") : t("title")}
       className={`${s.card} flex flex-col gap-3 py-6 ps-[26px] max-sm:!gap-2.5 max-sm:!pb-[18px] max-sm:!pt-5 max-sm:!ps-4`}
-      style={{
-        background: isToday
-          ? "radial-gradient(circle at 0% 0%, rgba(225,29,72,.3), rgba(225,29,72,0) 55%), radial-gradient(circle at 100% 100%, rgba(192,38,211,.22), rgba(192,38,211,0) 60%), #160f16"
-          : "radial-gradient(circle at 100% 0%, rgba(253,230,138,.12), rgba(253,230,138,0) 50%), #120f16",
-      }}
     >
       {isToday ? <Confetti /> : null}
       {head}
@@ -498,7 +485,7 @@ export function DatesSection({
         ref={rowRef}
         role="list"
         onScroll={measure}
-        // Starts 3px early so the gold ring of the first page isn't cut by the scroll edge.
+        // Starts 3px early so the pink ring of the first page isn't cut by the scroll edge.
         // No scroll anchoring: a page added in front (today's, a new one) must not push the row along.
         className={`${s.scrollRow} relative -ms-[3px] [overflow-anchor:none] snap-x snap-mandatory scroll-ps-[5px] pb-3.5 pe-6 ps-[5px] pt-1.5 max-sm:!gap-3 max-sm:!pb-2 max-sm:!pe-4`}
       >
@@ -517,14 +504,14 @@ export function DatesSection({
       </div>
       {empty ? (
         <div className="relative mt-auto pe-6">
-          <button type="button" className={`${s.pill} !h-[38px]`} onClick={() => onOpen({ kind: "add", preset: "custom" })}>
+          <button type="button" className={s.pill} onClick={() => onOpen({ kind: "add", preset: "custom" })}>
             <Ic size={15}>{PLUS}</Ic>
             {t("anotherDate")}
           </button>
         </div>
       ) : isToday ? (
         <div className="relative mt-auto flex gap-2 pe-6 max-sm:pe-4">
-          <button type="button" className={`${s.cta} !h-11 !px-5 !text-[15px] max-sm:w-full`} onClick={onWatch}>
+          <button type="button" className={`${s.cta} max-sm:w-full`} onClick={onWatch}>
             <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 4l13 8-13 8z" fill="currentColor" className="rtl:origin-center rtl:-scale-x-100" />
             </svg>
@@ -579,9 +566,9 @@ export function VisitCard({ visit, onOpen }: { visit: ImportantDateView; onOpen:
       />
       {days === 0 ? <Confetti /> : null}
       <span className="relative flex flex-col gap-1.5 px-7 py-[26px]" aria-hidden="true">
-        <span className="text-[13px] text-[#ede7f0]">{shortDay(asDate(visit.occurs_on), locale)}</span>
+        <span className="text-[14.5px] text-[#ede7f0]">{shortDay(asDate(visit.occurs_on), locale)}</span>
         <span className="flex items-baseline gap-2.5">
-          <span className={`${s.serif} font-bold leading-none ${days > 1 ? "text-[68px] max-sm:!text-[52px]" : "text-[56px]"}`}>
+          <span className={`font-bold leading-none ${days > 1 ? "text-[68px] max-sm:!text-[52px]" : "text-[56px]"}`}>
             {days === 0 ? t("visitToday") : days === 1 ? t("visitTomorrow") : new Intl.NumberFormat(locale).format(days)}
           </span>
           {days > 1 ? <span className="text-lg font-semibold">{t(`visitDays.${plural(days)}`)}</span> : null}
@@ -630,7 +617,7 @@ export function DatesWindow({
       open={view !== null}
       onClose={() => onChange(null)}
       ariaLabel={label}
-      overlayClassName={`!bg-[rgba(6,5,8,.72)] !backdrop-blur-[3px] max-sm:!items-end max-sm:!p-0`}
+      overlayClassName={`!bg-[rgba(9,8,12,.72)] !backdrop-blur-none max-sm:!items-end max-sm:!p-0`}
       panelClassName={`${ourSpaceFontVars} ${narrow ? "sm:max-w-[400px]" : view?.kind === "add" && view.only ? "sm:max-w-[560px]" : "sm:max-w-[660px]"} max-sm:!max-w-none`}
     >
       {view?.kind === "add" || view?.kind === "edit" ? (
@@ -929,7 +916,7 @@ function AddDate({
     >
       {phone ? <span className={s.dtGrab} aria-hidden="true" /> : null}
       <div className="flex items-center justify-between gap-3">
-        <h2 className={`${s.serif} m-0 text-[28px] font-semibold max-sm:!text-2xl`}>
+        <h2 className="m-0 text-[26px] font-bold max-sm:!text-[23px]">
           {editing ? t("edit") : only === "visit" ? tEx("addVisit") : t("addDate")}
         </h2>
         <button type="button" className={s.dtX} aria-label={t("close")} onClick={() => onChange(null)}>
@@ -971,7 +958,7 @@ function AddDate({
         </div>
       )}
       {error || inlineError ? (
-        <div className="text-[13px] text-[#f0a3b8]" role="alert">
+        <div className="text-[14.5px] text-[#f0a3b8]" role="alert">
           {error ?? inlineError}
         </div>
       ) : null}
@@ -1033,7 +1020,6 @@ function TapPage({
           }
           chip={left(days)}
           today={days === 0}
-          gold={item.kind !== "holiday"}
           width={phone ? 180 : 200}
           height={phone ? 256 : 282}
         />
@@ -1096,7 +1082,7 @@ function ConfirmDelete({
         <span className="text-4xl" aria-hidden="true">
           {emojiOf(item)}
         </span>
-        <h2 className={`${s.serif} m-0 text-2xl font-semibold`}>{t("deleteTitle")}</h2>
+        <h2 className="m-0 text-[26px] font-bold">{t("deleteTitle")}</h2>
         <span className="text-sm text-[#a39da7]">
           <bdi>{label(item)}</bdi> · {shortDay(asDate(item.occurs_on), locale)}
         </span>

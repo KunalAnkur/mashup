@@ -1,15 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { LuChevronRight } from "react-icons/lu";
 
 import { useTranslations } from "@/i18n/I18nProvider";
 import { GameCard } from "@/components/Games/GameCard";
 import { useGameGallery } from "@/components/Games/useGameGallery";
 import {
-  dashGamesGridClass,
-  dashSectionHeadClass,
-  dashSectionHeadLinkClass,
-  dashSectionHeadTitleClass,
+  gameStripGridClass,
+  heroSectionHeadClass,
+  heroSectionLinkClass,
+  heroSectionTitleClass,
 } from "../UI/classTokens";
 
 const GamesPreviewSection = () => {
@@ -21,14 +22,15 @@ const GamesPreviewSection = () => {
 
   return (
     <section>
-      <div className={dashSectionHeadClass}>
-        <h2 className={dashSectionHeadTitleClass}>{t("popularGames")}</h2>
-        <button type="button" onClick={() => router.push("/games")} className={dashSectionHeadLinkClass}>
-          {t("viewAll")}
+      <div className={heroSectionHeadClass}>
+        <h2 className={heroSectionTitleClass}>{t("playGame")}</h2>
+        <button type="button" onClick={() => router.push("/games")} className={heroSectionLinkClass}>
+          {t("allGames")}
+          <LuChevronRight className="rtl:rotate-180" aria-hidden="true" />
         </button>
       </div>
 
-      <div className={dashGamesGridClass}>
+      <div className={gameStripGridClass}>
         {games.map((entry) => (
           <GameCard
             key={entry.gameId}

@@ -20,9 +20,11 @@ import {
 } from "react-icons/lu";
 import { LuSparkles } from "react-icons/lu";
 import { RootState } from "@/lib/store";
-import { sidebarIllustration } from "@/constants/assets";
+import { homeArt } from "@/constants/assets";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { useScreenShareSupport } from "@/hooks";
+import { getPromoHref } from "@/lib/promo/promos";
+import { useActivePromo } from "@/lib/promo/useActivePromo";
 import { trackCTAClicked } from "@/lib/analytics";
 import { useOurSpaceNav } from "@/components/OurSpace/useOurSpaceNav";
 import Logo from "../UI/Logo";
@@ -39,7 +41,6 @@ import {
   dashNavItemBaseClass,
   dashNavItemActiveClass,
   dashNavItemHoverClass,
-  dashNavItemBadgeClass,
   dashNavChevClass,
   dashSubmenuOuterClass,
   dashSubmenuListClass,
@@ -47,14 +48,10 @@ import {
   dashSubmenuItemDefaultClass,
   dashSubmenuItemActiveClass,
   dashCozyCardClass,
-  dashCozyArtClass,
   dashCozyImgClass,
-  dashCozyScrimClass,
   dashCozyCopyClass,
-  dashCozyTitleClass,
-  dashCozyDescriptionClass,
+  dashCozyLinkClass,
   dashAccountZoneClass,
-  dashUpgradeButtonClass,
   dashProfileTriggerClass,
   dashLoginTriggerClass,
   dashPopoverPanelClass,
@@ -71,6 +68,7 @@ const DashboardSidebar = () => {
   const tCommon = useTranslations("common");
 
   const [watchTogetherOpen, setWatchTogetherOpen] = useState(true);
+  const promo = useActivePromo();
   const [profileOpen, setProfileOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -122,17 +120,18 @@ const DashboardSidebar = () => {
             onClick={() => router.push("/")}
             className={`${dashNavItemBaseClass} ${isHome ? dashNavItemActiveClass : dashNavItemHoverClass}`}
           >
-            <LuHouse size={18} className={isHome ? "text-pink-600" : undefined} />
+            <LuHouse size={20} className={isHome ? "text-pink-600" : undefined} />
             {ourSpace.linked ? t("explore") : t("home")}
           </button>
           {ourSpace.shown && !ourSpace.linked ? <OurSpaceNavItem active={ourSpace.active} label={t("ourSpace")} /> : null}
 
           <button
             type="button"
-            onClick={() => setWatchTogetherOpen((v) => !v)}
+            aria-expanded={watchTogetherOpen}
+            onClick={() => setWatchTogetherOpen((open) => !open)}
             className={`${dashNavItemBaseClass} ${dashNavItemHoverClass}`}
           >
-            <LuRadio size={18} />
+            <LuRadio size={20} />
             {t("watchTogether")}
             <LuChevronDown
               size={15}
@@ -143,7 +142,7 @@ const DashboardSidebar = () => {
             className={dashSubmenuOuterClass}
             style={{ gridTemplateRows: watchTogetherOpen ? "1fr" : "0fr" }}
           >
-            <div className="overflow-hidden">
+            <div className="overflow-hidden" inert={!watchTogetherOpen}>
               <div className={dashSubmenuListClass}>
                 {/* The rail is hidden under 760px, but a tablet can be wide enough to show it and
                     still have no getDisplayMedia — so this follows the capability, not the width. */}
@@ -153,7 +152,7 @@ const DashboardSidebar = () => {
                     onClick={() => go("/stream/screen", "stream")}
                     className={`${dashSubmenuItemClass} ${isScreenShare ? dashSubmenuItemActiveClass : dashSubmenuItemDefaultClass}`}
                   >
-                    <LuMonitor size={15} />
+                    <LuMonitor size={17} />
                     {tHome("screenShare")}
                   </button>
                 )}
@@ -162,7 +161,7 @@ const DashboardSidebar = () => {
                   onClick={() => go("/stream", "stream")}
                   className={`${dashSubmenuItemClass} ${isFileShare ? dashSubmenuItemActiveClass : dashSubmenuItemDefaultClass}`}
                 >
-                  <LuFileUp size={15} />
+                  <LuFileUp size={17} />
                   {tHome("fileShare")}
                 </button>
                 <button
@@ -170,7 +169,7 @@ const DashboardSidebar = () => {
                   onClick={() => go("/sync", "sync")}
                   className={`${dashSubmenuItemClass} ${isAddUrl ? dashSubmenuItemActiveClass : dashSubmenuItemDefaultClass}`}
                 >
-                  <LuLink2 size={15} />
+                  <LuLink2 size={17} />
                   {tHome("addUrl")}
                 </button>
                 <button
@@ -178,7 +177,7 @@ const DashboardSidebar = () => {
                   onClick={() => go("/youtube", "sync")}
                   className={`${dashSubmenuItemClass} ${isYoutube ? dashSubmenuItemActiveClass : dashSubmenuItemDefaultClass}`}
                 >
-                  <LuYoutube size={15} />
+                  <LuYoutube size={17} />
                   {tHome("youtube")}
                 </button>
               </div>
@@ -190,9 +189,8 @@ const DashboardSidebar = () => {
             onClick={() => go("/games", "games")}
             className={`${dashNavItemBaseClass} ${isGames ? dashNavItemActiveClass : dashNavItemHoverClass}`}
           >
-            <LuGamepad2 size={18} className={isGames ? "text-pink-600" : undefined} />
-            {t("game")}
-            <span className={dashNavItemBadgeClass}>{tHome("discover.new")}</span>
+            <LuGamepad2 size={20} className={isGames ? "text-pink-600" : undefined} />
+            {t("games")}
           </button>
 
           <a
@@ -201,36 +199,25 @@ const DashboardSidebar = () => {
             rel="noopener noreferrer"
             className={`${dashNavItemBaseClass} ${dashNavItemHoverClass}`}
           >
-            <LuInfo size={18} />
+            <LuInfo size={20} />
             {t("about")}
           </a>
         </nav>
 
-        <div className={dashCozyCardClass}>
-          <div className={dashCozyArtClass}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={sidebarIllustration}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className={dashCozyImgClass}
-            />
-            <div className={dashCozyScrimClass} />
-          </div>
-          <div className={dashCozyCopyClass}>
-            <h3 className={dashCozyTitleClass}>{t("cozyTitle")}</h3>
-            <p className={dashCozyDescriptionClass}>{t("cozyDescription")}</p>
-          </div>
-        </div>
+        <Link href={promo ? getPromoHref(promo.promo, "home") : "/pricing"} className={dashCozyCardClass}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={homeArt.sidebar} alt="" loading="lazy" decoding="async" className={dashCozyImgClass} />
+          <span className={dashCozyCopyClass}>
+            {t("cozyTitle")}
+            <span className={dashCozyLinkClass}>
+              <LuSparkles className="shrink-0" size={15} aria-hidden="true" />
+              {promo ? t("upgradeOffer", { percent: promo.promo.percent }) : tCommon("upgradePlan")}
+            </span>
+          </span>
+        </Link>
       </div>
 
       <div className={dashAccountZoneClass}>
-        <Link href="/pricing" className={dashUpgradeButtonClass}>
-          <LuSparkles size={14} />
-          {tCommon("upgradePlan")}
-        </Link>
-
         {isAuthenticated ? (
           <div className="relative" ref={profileRef}>
             <button
@@ -286,7 +273,7 @@ const OurSpaceNavItem = ({ active, label }: { active: boolean; label: string }) 
     aria-current={active ? "page" : undefined}
     className={`${dashNavItemBaseClass} ${active ? dashNavItemActiveClass : dashNavItemHoverClass}`}
   >
-    <LuHeart size={18} className={active ? "text-pink-600" : undefined} />
+    <LuHeart size={20} className={active ? "text-pink-600" : undefined} />
     {label}
   </Link>
 );
@@ -308,7 +295,7 @@ const SidebarProfileTriggerSummary = () => {
     <span className="flex min-w-0 flex-1 flex-col items-start leading-tight">
       <span className="w-full truncate text-[13.5px] font-semibold text-dashText">{displayName}</span>
       {handle ? (
-        <span className="w-full truncate text-[11.5px] text-dashTextMute">{handle}</span>
+        <span className="w-full truncate text-[11.5px] text-dashTextMute"><bdi>{handle}</bdi></span>
       ) : null}
     </span>
   );

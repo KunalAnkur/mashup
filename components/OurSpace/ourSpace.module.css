@@ -2,30 +2,19 @@
    "Final · 10 Linking"). Layout is Tailwind in the components; what lives here is what Tailwind
    can't say well: the painted cards, the ticket's cut-outs, calendar pages, polaroids. */
 
-.serif {
-  font-family: var(--os-serif), Georgia, serif;
-}
-
 .hand {
   font-family: var(--os-hand), "Bradley Hand", cursive;
 }
 
-.glass {
-  background: rgba(20, 16, 26, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
 .pill {
   font: inherit;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 18px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 15px;
   border: 0;
-  background: rgba(244, 114, 182, 0.14);
-  color: #f9a8d4;
-  font-size: 13px;
+  background: #1f1b24;
+  color: #f6f4f2;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -35,7 +24,7 @@
   transition: background-color 0.15s;
 }
 .pill:hover {
-  background: rgba(244, 114, 182, 0.22);
+  background: #2a2530;
 }
 
 .cta {
@@ -61,15 +50,66 @@
   cursor: default;
 }
 
+.pill svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #f9a8d4;
+}
+.card .pill,
+.window .pill {
+  background: #2a2430;
+}
+.card .pill:hover,
+.window .pill:hover {
+  background: #352e3c;
+}
+@media (max-width: 639px) {
+  .pill {
+    height: 44px;
+    padding: 0 15px;
+  }
+}
+/* The round button belongs to the picture; in cards and windows it is flat and squarer. */
+.card .cta,
+.window .cta,
+.amWin .cta,
+.amSheet .cta {
+  height: 54px;
+  border-radius: 16px;
+  font-size: 16.5px;
+  box-shadow: none;
+}
+
+/* The bell and the gear on the picture. */
+.roundBtn {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: #17131b;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.roundBtn:hover,
+.roundBtn[aria-expanded="true"] {
+  background: #2a2430;
+}
+
 .ghostBtn {
   font: inherit;
-  height: 48px;
+  height: 50px;
   padding: 0 20px;
   border: 0;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: #2a2430;
   color: #f6f4f2;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -79,7 +119,7 @@
   gap: 8px;
 }
 .ghostBtn:hover {
-  background: rgba(255, 255, 255, 0.13);
+  background: #352e3c;
 }
 .ghostBtn:disabled {
   opacity: 0.55;
@@ -104,15 +144,14 @@
 .input {
   flex: 1;
   min-width: 0;
-  height: 48px;
+  height: 50px;
   padding: 0 18px;
-  border-radius: 24px;
+  border-radius: 16px;
   border: 0;
-  background: #1a1620;
+  background: #241e29;
   color: #f6f4f2;
   font: inherit;
-  font-size: 15px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  font-size: 16px;
   outline: none;
 }
 .input:focus {
@@ -130,44 +169,44 @@
   position: relative;
   z-index: 10;
   flex-shrink: 0;
-  min-height: 400px;
-  border-radius: 28px;
+  min-height: 600px;
+  /* Set by OurSpaceHero; only the one in use is downloaded. */
+  background-image: var(--cover);
   background-color: #1c1730;
   background-size: cover;
-  background-position: center 55%;
+  background-position: center 42%;
 }
 .heroShade {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   background: linear-gradient(
     180deg,
-    rgba(9, 9, 12, 0.5) 0%,
-    rgba(9, 9, 12, 0) 24%,
-    rgba(9, 9, 12, 0) 60%,
+    rgba(9, 9, 12, 0.42) 0,
+    rgba(9, 9, 12, 0) 26%,
+    rgba(9, 9, 12, 0) 46%,
+    rgba(9, 9, 12, 0.72) 82%,
     #09090c 100%
   );
   pointer-events: none;
 }
-.myRing {
-  box-shadow:
-    0 0 0 3px rgba(255, 255, 255, 0.92),
-    0 0 40px 8px rgba(129, 140, 248, 0.4);
-}
-.theirRing {
-  box-shadow:
-    0 0 0 3px rgba(255, 255, 255, 0.92),
-    0 0 40px 8px rgba(244, 114, 182, 0.4);
+.faceRing {
+  box-shadow: 0 0 0 4px #f6efe8;
 }
 .emptyCircle {
-  border: 2px dashed rgba(255, 255, 255, 0.6);
-  background: rgba(20, 16, 26, 0.45);
+  background: #2a1120;
   color: #f9a8d4;
+  box-shadow: 0 0 0 4px #f6efe8;
 }
-.waitCircle {
-  border: 2px dashed rgba(253, 230, 138, 0.7);
-  background: rgba(20, 16, 26, 0.5);
-  color: #fde68a;
+@media (max-width: 760px) {
+  .hero {
+    min-height: 560px;
+  }
+}
+@media (max-width: 520px) {
+  .hero {
+    background-image: var(--cover-phone);
+    background-position: center;
+  }
 }
 
 /* ── Watching together: the live bar, the picker, the bell ─────────────── */
@@ -251,11 +290,9 @@
   flex-shrink: 0;
 }
 .popover {
-  border-radius: 22px;
-  background: #151219;
-  box-shadow:
-    0 30px 80px rgba(0, 0, 0, 0.6),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border-radius: 26px;
+  background: #17131b;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   padding: 8px;
   display: flex;
   flex-direction: column;
@@ -274,7 +311,7 @@
   border: 0;
   background: transparent;
   color: #f6f4f2;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   text-align: start;
@@ -286,13 +323,12 @@
   outline: none;
 }
 .menuChip {
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
+  width: 26px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: #f9a8d4;
   flex-shrink: 0;
 }
 .sheet {
@@ -300,10 +336,8 @@
   inset-inline: 0;
   bottom: 0;
   border-radius: 28px 28px 0 0;
-  background: #151219;
-  box-shadow:
-    0 -20px 60px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: #17131b;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
   padding: 10px 12px calc(28px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
@@ -324,7 +358,7 @@
   width: 100%;
 }
 .noteNew {
-  background: rgba(244, 114, 182, 0.07);
+  background: #2b1a26;
 }
 button.note {
   cursor: pointer;
@@ -338,18 +372,18 @@ button.note:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 14px;
-  font-size: 12px;
+  height: auto;
+  padding: 0;
+  font-size: 15px;
   font-weight: 600;
+  color: #cfc6d2;
 }
 
 /* ── Cards ──────────────────────────────────────────────────────────── */
 
 .card {
-  border-radius: 28px;
-  background: #120f16;
+  border-radius: 26px;
+  background: #18141c;
   position: relative;
   overflow: hidden;
 }
@@ -376,13 +410,13 @@ button.note:hover {
   filter: saturate(0.75);
 }
 .h2 {
-  font-family: var(--os-serif), Georgia, serif;
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 @media (max-width: 639px) {
   .h2 {
-    font-size: 20px;
+    font-size: 22px;
   }
 }
 
@@ -392,7 +426,6 @@ button.note:hover {
   position: relative;
   display: flex;
   min-height: 220px;
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
 }
 .ticketMain {
   position: relative;
@@ -515,14 +548,14 @@ button.note:hover {
   }
 }
 .stubButton {
-  min-height: 44px;
+  min-height: 50px;
   line-height: 1.2;
-  border-radius: 22px;
+  border-radius: 15px;
   border: 0;
   background: #2a1424;
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   padding: 0 14px;
 }
@@ -554,14 +587,12 @@ button.note:hover {
   background: #fbf6ee;
   color: #1f1420;
   overflow: hidden;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
   display: flex;
   flex-direction: column;
 }
 .calGhost .calPage {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14);
-  color: #cfc8d4;
+  background: #26202c;
+  color: #f6f4f2;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -573,13 +604,10 @@ button.note:hover {
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.32em;
-  padding-inline-start: 0.32em;
+  font-size: 15px;
+  font-weight: 700;
 }
 .calDay {
-  font-family: var(--os-serif), Georgia, serif;
   font-weight: 700;
   line-height: 1;
   text-align: center;
@@ -589,10 +617,9 @@ button.note:hover {
 }
 .calWeekday {
   text-align: center;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  color: #9a8a8f;
+  font-size: 14px;
+  font-weight: 600;
+  color: #7d6c73;
   margin-top: 4px;
 }
 .calWhat {
@@ -606,10 +633,9 @@ button.note:hover {
   text-align: center;
 }
 .calLeft {
-  font-size: 12px;
+  font-size: 14.5px;
   font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 10px;
+  color: #a3475f;
 }
 .calRing {
   position: absolute;
@@ -617,8 +643,7 @@ button.note:hover {
   width: 8px;
   height: 20px;
   border-radius: 4px;
-  background: linear-gradient(180deg, #e7e5e4, #78716c);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+  background: #cbbfb4;
   z-index: 2;
 }
 
@@ -627,10 +652,9 @@ button.note:hover {
 .tile {
   flex: 0 0 170px;
   aspect-ratio: 2 / 3;
-  border-radius: 20px;
+  border-radius: 22px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 .tileText {
   position: absolute;
@@ -640,7 +664,7 @@ button.note:hover {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.55));
+  background: linear-gradient(180deg, transparent, rgba(20, 8, 16, 0.5));
 }
 /* An Up next tile's buttons: shown on hover, or when a tap on a phone focuses the tile. */
 .tileOver {
@@ -677,25 +701,24 @@ button.note:hover {
 .addTile {
   flex: 0 0 170px;
   aspect-ratio: 2 / 3;
-  border-radius: 20px;
-  border: 2px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 22px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: #cfc8d4;
-  font-size: 14px;
+  color: #f6f4f2;
+  font-size: 16px;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.02);
+  background: #18141c;
   text-align: center;
 }
 .plusCircle {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: rgba(244, 114, 182, 0.16);
+  background: #2f1626;
   color: #f9a8d4;
   display: flex;
   align-items: center;
@@ -707,16 +730,15 @@ button.note:hover {
   background: #f7f1e8;
   padding: 10px 10px 0;
   border-radius: 4px;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
   color: #2a2230;
   position: relative;
 }
 .polaroidGhost {
-  background: rgba(247, 241, 232, 0.06);
+  background: #18141c;
   box-shadow: none;
-  border: 2px dashed rgba(244, 114, 182, 0.4);
   color: #f9a8d4;
 }
 
@@ -764,14 +786,18 @@ button.note:hover {
   box-sizing: border-box;
   padding: 24px;
   border-radius: 28px;
-  background: #15111a;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 30px 80px rgba(0, 0, 0, 0.6);
+  background: #17131b;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
   gap: 16px;
   color: #f6f4f2;
+}
+.window > b:first-child,
+.window h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 .contextLine {
   display: flex;
@@ -804,9 +830,8 @@ button.note:hover {
   align-items: center;
   gap: 8px;
   padding: 6px 6px 6px 16px;
-  border-radius: 24px;
-  background: #1a1620;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background: #241e29;
   min-width: 0;
 }
 [dir="rtl"] .urlBox {
@@ -818,20 +843,20 @@ button.note:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13.5px;
+  font-size: 15px;
   color: #d6cfda;
   direction: ltr;
   unicode-bidi: isolate;
 }
 .smallBtn {
   font: inherit;
-  height: 36px;
+  height: 42px;
   padding: 0 16px;
-  border-radius: 18px;
+  border-radius: 14px;
   border: 0;
-  background: #fff;
-  color: #1d1220;
-  font-size: 13px;
+  background: #3a323f;
+  color: #f6f4f2;
+  font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -846,8 +871,8 @@ button.note:hover {
   gap: 8px;
   padding: 14px 16px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.035);
-  font-size: 13.5px;
+  background: #1f1a24;
+  font-size: 15px;
   color: #d6cfda;
 }
 .shareYes {
@@ -873,10 +898,7 @@ button.note:hover {
   justify-content: center;
   padding: 32px 16px;
   box-sizing: border-box;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(244, 114, 182, 0.16), transparent 55%),
-    radial-gradient(circle at 50% 100%, rgba(129, 140, 248, 0.12), transparent 50%),
-    #09090c;
+  background: #09090c;
   color: #f6f4f2;
 }
 
@@ -898,25 +920,24 @@ button.note:hover {
 
 .w2 {
   --wl-line: rgba(255, 255, 255, 0.08);
-  --wl-dim: #9a929e;
+  --wl-dim: #aaa2ae;
   --wl-txt: #f3eee9;
-  --wl-cream: #f3e9dc;
+  --wl-cream: #f9a8d4;
   color: var(--wl-txt);
   font-family: var(--parkinsans);
 }
 .wlWin {
   position: relative;
-  border-radius: 22px;
-  background: #141117;
-  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7), inset 0 0 0 1px var(--wl-line);
+  border-radius: 28px;
+  background: #17131b;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
 }
 .wlH1 {
-  font-family: var(--os-serif), Georgia, serif;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 .wlHd {
@@ -928,9 +949,9 @@ button.note:hover {
 .wlX {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, 0.06);
+  background: #2a262e;
   color: var(--wl-txt);
   display: flex;
   align-items: center;
@@ -940,13 +961,13 @@ button.note:hover {
 }
 .wlBtn {
   font: inherit;
-  height: 44px;
+  height: 50px;
   padding: 0 18px;
-  border-radius: 12px;
-  border: 1px solid var(--wl-line);
-  background: transparent;
+  border-radius: 16px;
+  border: 0;
+  background: #241e29;
   color: var(--wl-txt);
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -959,9 +980,9 @@ button.note:hover {
   cursor: default;
 }
 .wlSolid {
-  background: var(--wl-cream);
-  color: #1b1418;
-  border-color: var(--wl-cream);
+  background: linear-gradient(90deg, #e11d48, #db2777 50%, #c026d3);
+  color: #fff;
+  font-weight: 700;
 }
 .wlSm {
   height: 36px;
@@ -1044,7 +1065,6 @@ button.note:hover {
   flex-shrink: 0;
 }
 .wlIni {
-  font-family: var(--os-serif), Georgia, serif;
   font-size: 26px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.88);
@@ -1063,7 +1083,6 @@ button.note:hover {
   color: #fff;
 }
 .wlTt {
-  font-family: var(--os-serif), Georgia, serif;
   font-size: 21px;
   font-weight: 600;
   line-height: 1.2;
@@ -1156,9 +1175,8 @@ button.note:hover {
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 1px var(--wl-line);
-  background: transparent;
+  border-radius: 16px;
+  background: #241e29;
   text-align: start;
   width: 100%;
   font: inherit;
@@ -1169,17 +1187,16 @@ button.note:hover {
 }
 .wlOpt b {
   display: block;
-  font-size: 15px;
+  font-size: 16px;
 }
 .wlOptSub {
   display: block;
-  font-size: 12px;
+  font-size: 14.5px;
   color: var(--wl-dim);
   margin-top: 2px;
 }
 .wlOpt[aria-checked="true"] {
-  box-shadow: inset 0 0 0 2px var(--wl-cream);
-  background: rgba(243, 233, 220, 0.04);
+  background: #4a1831;
 }
 .wlOpt:disabled {
   opacity: 0.45;
@@ -1189,7 +1206,7 @@ button.note:hover {
   width: 40px;
   height: 40px;
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.05);
+  background: #322a38;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1210,12 +1227,11 @@ button.note:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 48px;
+  height: 50px;
   padding: 0 14px;
-  border-radius: 12px;
-  background: #0f0d12;
-  box-shadow: inset 0 0 0 1px var(--wl-line);
-  font-size: 15px;
+  border-radius: 16px;
+  background: #241e29;
+  font-size: 16px;
   color: var(--wl-txt);
   box-sizing: border-box;
   min-width: 0;
@@ -1235,30 +1251,28 @@ button.note:hover {
   font: inherit;
 }
 .wlStep {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--wl-dim);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .wlSm2 {
-  font-size: 12px;
+  font-size: 14.5px;
   color: var(--wl-dim);
 }
 .wlErr {
-  font-size: 13px;
+  font-size: 14.5px;
   color: #f0a3b8;
 }
 .wlTip {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  font-size: 13px;
+  font-size: 14.5px;
   color: #d8cfd3;
   line-height: 1.45;
   padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(243, 233, 220, 0.05);
+  background: #241e29;
 }
 .wlMnu {
   position: absolute;
@@ -1266,8 +1280,8 @@ button.note:hover {
   top: 64px;
   width: 250px;
   border-radius: 14px;
-  background: #1d1921;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--wl-line);
+  background: #241e29;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -1278,13 +1292,13 @@ button.note:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 40px;
+  height: 44px;
   padding: 0 12px;
   border: 0;
   border-radius: 9px;
   background: transparent;
   color: var(--wl-txt);
-  font-size: 14px;
+  font-size: 15px;
   text-align: start;
   cursor: pointer;
 }
@@ -1296,12 +1310,12 @@ button.note:hover {
 .wlNew {
   display: inline-flex;
   align-items: center;
-  height: 20px;
+  height: 24px;
   padding: 0 7px;
   border-radius: 6px;
-  background: rgba(224, 69, 123, 0.16);
-  color: #f3a6c1;
-  font-size: 11px;
+  background: #4a1831;
+  color: #fbcfe8;
+  font-size: 13px;
   font-weight: 700;
   margin-inline-start: 8px;
   vertical-align: 4px;
@@ -1340,16 +1354,19 @@ button.note:hover {
 
 /* Up next arrows (desktop). */
 .arw {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
   border: 0;
-  background: #1d1922;
+  background: #1f1b24;
   color: #f6f4f2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+}
+.card .arw {
+  background: #2a2430;
 }
 .arw:disabled {
   opacity: 0.35;
@@ -1372,16 +1389,16 @@ button.note:hover {
 
 /* ── List window · poster shelf (canvas page f12, board WL2-A-Shelf) ───────── */
 .shWin {
-  border-radius: 30px;
-  background: #141017;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  border-radius: 28px;
+  background: #17131b;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
 }
 .shX {
   width: 44px;
   height: 44px;
   border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, 0.06);
+  background: #2a262e;
   color: #cfc8d4;
   display: flex;
   align-items: center;
@@ -1391,10 +1408,8 @@ button.note:hover {
 }
 .shChips {
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 23px;
-  background: rgba(255, 255, 255, 0.04);
+  gap: 8px;
+  padding: 0;
   overflow-x: auto;
   scrollbar-width: none;
   max-width: 100%;
@@ -1404,13 +1419,13 @@ button.note:hover {
 }
 .shChip {
   font: inherit;
-  height: 38px;
+  height: 44px;
   padding: 0 16px;
-  border-radius: 19px;
+  border-radius: 15px;
   border: 0;
-  background: transparent;
-  color: #a39da7;
-  font-size: 14px;
+  background: #241e29;
+  color: #f6f4f2;
+  font-size: 15px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -1421,23 +1436,23 @@ button.note:hover {
 }
 .shChip b {
   font-weight: 600;
-  color: #7d7682;
+  color: #aaa2ae;
 }
 .shChip[aria-selected="true"] {
-  background: #f6efe6;
-  color: #1d1220;
+  background: #4a1831;
+  color: #fff;
 }
 .shChip[aria-selected="true"] b {
-  color: #8a7a72;
+  color: #f0b9d2;
 }
 .shGhost,
 .shCream {
   font: inherit;
-  height: 42px;
+  height: 50px;
   padding: 0 18px;
-  border-radius: 21px;
+  border-radius: 16px;
   border: 0;
-  font-size: 14px;
+  font-size: 16px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1445,13 +1460,16 @@ button.note:hover {
   white-space: nowrap;
 }
 .shGhost {
-  background: rgba(244, 114, 182, 0.12);
-  color: #f9a8d4;
+  background: #241e29;
+  color: #f6f4f2;
   font-weight: 600;
 }
+.shGhost svg {
+  color: #f9a8d4;
+}
 .shCream {
-  background: #f6efe6;
-  color: #1d1220;
+  background: linear-gradient(90deg, #e11d48, #db2777 50%, #c026d3);
+  color: #fff;
   font-weight: 700;
 }
 .shGrid {
@@ -1466,14 +1484,13 @@ button.note:hover {
 .shPoster {
   position: relative;
   aspect-ratio: 2 / 3;
-  border-radius: 18px;
+  border-radius: 20px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   padding: 16px;
   box-sizing: border-box;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
   background-size: cover;
   background-position: center;
 }
@@ -1484,10 +1501,7 @@ button.note:hover {
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 30%, rgba(0, 0, 0, 0.72));
 }
 .shNeeds {
-  background: #1b1720;
-  box-shadow: none;
-  outline: 1.5px dashed rgba(255, 255, 255, 0.2);
-  outline-offset: -1.5px;
+  background: #241e29;
 }
 .shMarked {
   outline: 2px solid #f472b6;
@@ -1495,10 +1509,9 @@ button.note:hover {
 }
 .shNm {
   position: relative;
-  font-family: var(--os-serif), Georgia, serif;
   font-size: 22px;
   line-height: 1.08;
-  font-weight: 600;
+  font-weight: 700;
   color: #fff;
   display: -webkit-box;
   -webkit-line-clamp: 4;
@@ -1514,11 +1527,9 @@ button.note:hover {
   max-width: calc(100% - 64px);
   padding: 0 10px;
   border-radius: 14px;
-  background: rgba(10, 8, 12, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(14, 9, 14, 0.72);
   color: #fff;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -1553,13 +1564,13 @@ button.note:hover {
 }
 .shPlay {
   font: inherit;
-  height: 40px;
+  height: 44px;
   padding: 0 16px;
-  border-radius: 20px;
+  border-radius: 14px;
   border: 0;
   background: #fff;
   color: #1d1220;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -1572,7 +1583,7 @@ button.note:hover {
   height: 40px;
   border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, 0.18);
+  background: #4a404e;
   color: #fff;
   display: flex;
   align-items: center;
@@ -1584,16 +1595,16 @@ button.note:hover {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 13px;
-  color: #a39da7;
+  font-size: 14.5px;
+  color: #b3abb7;
   min-width: 0;
 }
 .shAdd {
   font: inherit;
   aspect-ratio: 2 / 3;
-  border-radius: 18px;
+  border-radius: 20px;
   border: 0;
-  background: rgba(255, 255, 255, 0.03);
+  background: #1f1a24;
   color: #cfc8d4;
   display: flex;
   flex-direction: column;
@@ -1601,14 +1612,14 @@ button.note:hover {
   justify-content: center;
   gap: 12px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 600;
 }
 .shPlus {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: rgba(244, 114, 182, 0.14);
+  background: #2f1626;
   color: #f9a8d4;
   display: flex;
   align-items: center;
@@ -1622,7 +1633,7 @@ button.note:hover {
   background: transparent;
   padding: 0;
   cursor: pointer;
-  border-radius: 18px;
+  border-radius: 20px;
 }
 .shRound {
   position: absolute;
@@ -1659,17 +1670,15 @@ button.note:hover {
     padding-inline-end: 40px;
   }
   .shChip {
-    height: 34px;
-    padding: 0 13px;
-    font-size: 13px;
+    padding: 0 14px;
   }
 }
 
 /* ── Dates + visit (canvas page "13 Dates + visit") ─────────────────── */
 
-/* A page you can tap: the closest one (or the one a bell note points at) has the gold ring. */
-.calGold .calPage {
-  box-shadow: 0 0 0 3px #fde68a, 0 8px 16px rgba(0, 0, 0, 0.35);
+/* A page you can tap: the one a bell note points at has a pink ring. */
+.calMarked .calPage {
+  box-shadow: 0 0 0 3px #f9a8d4;
 }
 .calQ .calPage {
   background: #f4ede3;
@@ -1718,8 +1727,8 @@ button.note:hover {
 .dtWin {
   position: relative;
   border-radius: 28px;
-  background: #141017;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  background: #17131b;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1731,7 +1740,7 @@ button.note:hover {
   height: 40px;
   border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, 0.06);
+  background: #2a262e;
   color: #cfc8d4;
   display: flex;
   align-items: center;
@@ -1741,13 +1750,13 @@ button.note:hover {
 }
 .dtChip {
   font: inherit;
-  height: 40px;
+  height: 44px;
   padding: 0 14px;
-  border-radius: 20px;
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: #ede7f0;
-  font-size: 14px;
+  border-radius: 15px;
+  border: 0;
+  background: #241e29;
+  color: #f6f4f2;
+  font-size: 15px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -1757,8 +1766,7 @@ button.note:hover {
   flex-shrink: 0;
 }
 .dtChip[aria-pressed="true"] {
-  border-color: #f9a8d4;
-  background: rgba(244, 114, 182, 0.14);
+  background: #4a1831;
   color: #fff;
 }
 .dtChip:disabled {
@@ -1766,13 +1774,12 @@ button.note:hover {
   cursor: default;
 }
 .dtChipBack {
-  border-style: dashed;
-  color: #a39da7;
+  color: #b3abb7;
 }
 .dtLbl {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
-  color: #a39da7;
+  color: #b3abb7;
 }
 .dtSel {
   position: relative;
@@ -1782,15 +1789,14 @@ button.note:hover {
 .dtInput {
   font: inherit;
   width: 100%;
-  height: 48px;
+  height: 50px;
   padding: 0 14px;
   border-radius: 16px;
   border: 0;
-  background: #1d1922;
+  background: #241e29;
   color: #f6f4f2;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   box-sizing: border-box;
   outline: none;
 }
@@ -1817,12 +1823,12 @@ button.note:hover {
   color: #cfc8d4;
 }
 .dtEmo {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, 0.05);
-  font-size: 19px;
+  background: #241e29;
+  font-size: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1831,14 +1837,13 @@ button.note:hover {
   flex-shrink: 0;
 }
 .dtEmo[aria-pressed="true"] {
-  background: rgba(244, 114, 182, 0.2);
-  box-shadow: 0 0 0 2px #f9a8d4;
+  background: #4a1831;
 }
 .dtTgl {
   width: 44px;
   height: 26px;
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.16);
+  background: #4a424f;
   position: relative;
   flex-shrink: 0;
   border: 0;
@@ -1867,11 +1872,11 @@ button.note:hover {
 .dtDanger,
 .dtRed {
   font: inherit;
-  height: 50px;
+  height: 52px;
   padding: 0 20px;
-  border-radius: 25px;
+  border-radius: 16px;
   border: 0;
-  font-size: 15px;
+  font-size: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1880,17 +1885,17 @@ button.note:hover {
   white-space: nowrap;
 }
 .dtCream {
-  background: #f6efe6;
-  color: #1d1220;
+  background: linear-gradient(90deg, #e11d48, #db2777 50%, #c026d3);
+  color: #fff;
   font-weight: 700;
 }
 .dtGhost {
-  background: rgba(255, 255, 255, 0.06);
+  background: #2a2430;
   color: #f6f4f2;
   font-weight: 600;
 }
 .dtDanger {
-  background: rgba(244, 63, 94, 0.14);
+  background: #3a1722;
   color: #fda4af;
   font-weight: 700;
 }
@@ -1917,14 +1922,14 @@ button.note:hover {
   outline: none;
 }
 .calBtn:focus-visible .calPage {
-  box-shadow: 0 0 0 3px #f9a8d4, 0 12px 26px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 3px #f9a8d4;
 }
 
 /* ── Add a memory ── */
 .amWin {
-  border-radius: 30px;
-  background: #151219;
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border-radius: 28px;
+  background: #17131b;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   padding: 18px;
   display: grid;
   grid-template-columns: 370px minmax(0, 1fr);
@@ -1937,7 +1942,7 @@ button.note:hover {
 }
 .amSheet {
   border-radius: 28px 28px 0 0;
-  background: #151219;
+  background: #17131b;
   box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
   display: flex;
   flex-direction: column;
@@ -1947,7 +1952,7 @@ button.note:hover {
 }
 .amStage {
   border-radius: 22px;
-  background: radial-gradient(90% 70% at 50% 40%, rgba(251, 207, 232, 0.1), transparent 70%), #100d13;
+  background: #1f1a24;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1957,8 +1962,8 @@ button.note:hover {
   overflow: hidden;
 }
 .amLive {
-  font-size: 12px;
-  color: #8f8994;
+  font-size: 14.5px;
+  color: #b3abb7;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1968,7 +1973,6 @@ button.note:hover {
   height: 7px;
   border-radius: 50%;
   background: #f472b6;
-  box-shadow: 0 0 10px #f472b6;
 }
 .amTape {
   position: absolute;
@@ -1988,14 +1992,12 @@ button.note:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 24px;
+  height: 26px;
   padding: 0 9px;
   border-radius: 12px;
-  background: rgba(12, 8, 14, 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(14, 9, 14, 0.72);
   color: #fff;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
   max-width: calc(100% - 16px);
@@ -2003,17 +2005,17 @@ button.note:hover {
 /* Small polaroids: the words alone, so "Añadido por Maya" fits. */
 @media (max-width: 639px) {
   .amTag {
-    height: 22px;
-    padding: 0 7px;
-    font-size: 10px;
+    height: 24px;
+    padding: 0 8px;
+    font-size: 12.5px;
   }
   .amTag svg {
     display: none;
   }
 }
 .amLab {
-  font-size: 13px;
-  color: #a39da7;
+  font-size: 14.5px;
+  color: #b3abb7;
   font-weight: 600;
 }
 .amTsel {
@@ -2025,11 +2027,11 @@ button.note:hover {
   align-items: center;
   gap: 6px;
   padding: 14px 8px 12px;
-  border-radius: 18px;
-  border: 1.5px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
-  color: #ede7f0;
-  font-size: 14px;
+  border-radius: 16px;
+  border: 0;
+  background: #241e29;
+  color: #f6f4f2;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   text-align: center;
@@ -2039,13 +2041,12 @@ button.note:hover {
   line-height: 1;
 }
 .amTsel small {
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 500;
-  color: #8f8994;
+  color: #b3abb7;
 }
 .amTselOn {
-  border-color: #f9a8d4;
-  background: rgba(244, 114, 182, 0.12);
+  background: #4a1831;
 }
 .amFld {
   font: inherit;
@@ -2058,15 +2059,14 @@ button.note:hover {
   padding: 0 16px;
   border: 0;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  font-size: 15px;
+  background: #241e29;
+  font-size: 16px;
   color: #f6f4f2;
   box-sizing: border-box;
   outline: none;
 }
 .amFld::placeholder {
-  color: #6f6875;
+  color: #8f8696;
 }
 .amFld:focus,
 .amFld:focus-within {
@@ -2077,10 +2077,10 @@ button.note:hover {
   flex: 1;
   height: 50px;
   border-radius: 16px;
-  border: 1.5px dashed rgba(244, 114, 182, 0.4);
-  background: rgba(244, 114, 182, 0.05);
-  color: #f9a8d4;
-  font-size: 14px;
+  border: 0;
+  background: #4a1831;
+  color: #fbcfe8;
+  font-size: 15px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -2089,9 +2089,7 @@ button.note:hover {
   cursor: pointer;
 }
 .amPhOptSolid {
-  border-style: solid;
-  border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.03);
+  background: #241e29;
   color: #ede7f0;
 }
 .amSw {
@@ -2104,7 +2102,6 @@ button.note:hover {
   background-color: #2a1424;
   background-size: cover;
   background-position: center;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   position: relative;
   cursor: pointer;
 }
@@ -2129,13 +2126,13 @@ button.note:hover {
 }
 .amChip {
   font: inherit;
-  height: 36px;
+  height: 44px;
   padding: 0 16px;
-  border-radius: 20px;
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: #ede7f0;
-  font-size: 13px;
+  border-radius: 15px;
+  border: 0;
+  background: #241e29;
+  color: #f6f4f2;
+  font-size: 15px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -2144,8 +2141,7 @@ button.note:hover {
   white-space: nowrap;
 }
 .amChipOn {
-  border-color: #f9a8d4;
-  background: rgba(244, 114, 182, 0.14);
+  background: #4a1831;
   color: #fff;
 }
 .amTip {
@@ -2154,9 +2150,9 @@ button.note:hover {
   align-items: flex-start;
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(253, 230, 138, 0.07);
-  font-size: 13px;
-  color: #e9dcc0;
+  background: #241e29;
+  font-size: 14.5px;
+  color: #e2d8e0;
   line-height: 1.4;
 }
 .amToast {
@@ -2173,10 +2169,10 @@ button.note:hover {
   max-width: calc(100vw - 24px);
   box-sizing: border-box;
   padding: 0 10px 0 18px;
-  border-radius: 27px;
+  border-radius: 18px;
   background: #f6f4f2;
   color: #1d1220;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
   font-family: var(--parkinsans);
@@ -2186,12 +2182,12 @@ button.note:hover {
   font: inherit;
   height: 36px;
   padding: 0 14px;
-  border-radius: 18px;
+  border-radius: 12px;
   border: 0;
   background: #1d1220;
   color: #fff;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14.5px;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -2234,12 +2230,12 @@ button.note:hover {
   position: absolute;
   inset-inline-end: 8px;
   bottom: 8px;
-  height: 22px;
+  height: 24px;
   padding: 0 8px;
   border-radius: 11px;
-  background: rgba(12, 8, 14, 0.55);
+  background: rgba(14, 9, 14, 0.72);
   color: #fff;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   display: flex;
   align-items: center;

@@ -3,9 +3,9 @@ import type { CatalogEntry } from "@movmash/arcade-client";
 /**
  * What a card needs to draw a game's cover, whichever shape the manifest is in.
  *
- * arcade publishes three pre-sized WebPs per game — 1200, 800 and 400 wide — and the
+ * arcade publishes three pre-sized WebPs per game — 2048, 800 and 400 wide — and the
  * point of returning a `srcSet` is that the browser picks one. A phone showing a card
- * at 160px must not download the 1200px file; that is most of the weight of a gallery.
+ * at 160px must not download the biggest file; that is most of the weight of a gallery.
  *
  * Two shapes are handled because the manifest changed:
  *   ≤ arcade 0.1.7  `cover` was one URL string
@@ -48,7 +48,7 @@ export function coverOf(presentation: CatalogEntry["presentation"]): GameCover |
   const candidates = [
     cover.sm ? `${cover.sm} 400w` : null,
     cover.md ? `${cover.md} 800w` : null,
-    `${cover.src} 1200w`,
+    `${cover.src} ${cover.width ?? 1200}w`,
   ].filter((entry): entry is string => entry !== null);
 
   return {

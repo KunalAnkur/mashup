@@ -127,7 +127,7 @@ export default function AddMemoryWindow({
       open={open}
       onClose={onClose}
       ariaLabel={t("addMemory")}
-      overlayClassName="!bg-[rgba(6,4,9,.74)] !backdrop-blur-[5px] max-sm:!items-end max-sm:!p-0"
+      overlayClassName="!bg-[rgba(9,8,12,.72)] !backdrop-blur-none max-sm:!items-end max-sm:!p-0"
       panelClassName={`${ourSpaceFontVars} sm:max-w-[900px] max-sm:!max-w-none`}
     >
       {open ? <AddMemoryForm onClose={onClose} onSaved={onSaved} partnerName={partnerName} totalSeconds={totalSeconds} /> : null}
@@ -234,7 +234,7 @@ function AddMemoryForm({
           >
             {title.trim() || kindWords[kind].label}
           </div>
-          <div className="mt-[3px] text-[11px] text-[#7a6f80]">
+          <div className="mt-[3px] text-[14.5px] text-[#7a6f80]">
             {memoryDay(day, locale)} · {t("addedByYouLine")}
           </div>
         </div>
@@ -319,7 +319,7 @@ function AddMemoryForm({
       <label className={`${s.amFld} cursor-pointer`}>
         <Ic className="text-[#f9a8d4]">{CALENDAR}</Ic>
         {memoryDay(day, locale)}
-        <span className="ms-auto text-[13px] text-[#8f8994]">{t("change")}</span>
+        <span className="ms-auto text-[14.5px] text-[#8f8994]">{t("change")}</span>
         <input
           ref={dateRef}
           type="date"
@@ -361,9 +361,9 @@ function AddMemoryForm({
           <div dir="auto" className="truncate text-[14px] font-bold">
             {photo.file.name}
           </div>
-          <div className="text-[12px] text-[#8f8994]">{photo.busy ? t("uploading") : t("yourPhoto")}</div>
+          <div className="text-[14.5px] text-[#8f8994]">{photo.busy ? t("uploading") : t("yourPhoto")}</div>
         </div>
-        <button type="button" className={`${s.pill} !h-10`} onClick={() => fileRef.current?.click()}>
+        <button type="button" className={s.pill} onClick={() => fileRef.current?.click()}>
           {t("changePhoto")}
         </button>
       </div>
@@ -401,7 +401,7 @@ function AddMemoryForm({
   );
 
   const saveButton = (
-    <button type="submit" className={`${s.cta} !h-[54px] w-full !text-base`} disabled={blocked}>
+    <button type="submit" className={`${s.cta} w-full`} disabled={blocked}>
       {isLoading ? <span className={s.spinner} /> : <Ic>{CHECK}</Ic>}
       {t("save")}
     </button>
@@ -418,11 +418,11 @@ function AddMemoryForm({
         {fileInputs}
         <span className="mx-auto mb-1 mt-2.5 h-[5px] w-10 shrink-0 rounded-[3px] bg-white/20" aria-hidden="true" />
         <div className="flex items-center justify-between px-[18px] pt-1.5">
-          <h2 className={`${s.serif} m-0 text-2xl font-bold`}>{t("addMemory")}</h2>
+          <h2 className="m-0 text-[26px] font-bold">{t("addMemory")}</h2>
           <button
             type="button"
             aria-label={t("close")}
-            className="flex h-9 w-9 items-center justify-center rounded-full border-0 bg-white/[0.06] text-[#b7b2ba]"
+            className="flex h-9 w-9 items-center justify-center rounded-full border-0 bg-[#2a262e] text-[#b7b2ba]"
             onClick={onClose}
           >
             <Ic size={15}>{CLOSE}</Ic>
@@ -476,11 +476,11 @@ function AddMemoryForm({
       </div>
       <div className="flex flex-col gap-[18px]" style={{ padding: "14px 10px 10px 0" }}>
         <div className="flex items-center justify-between">
-          <h2 className={`${s.serif} m-0 text-[28px] font-bold`}>{t("addMemory")}</h2>
+          <h2 className="m-0 text-[28px] font-bold">{t("addMemory")}</h2>
           <button
             type="button"
             aria-label={t("close")}
-            className="flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-full border-0 bg-white/[0.06] text-[#b7b2ba]"
+            className="flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-full border-0 bg-[#2a262e] text-[#b7b2ba]"
             onClick={onClose}
           >
             <Ic size={16}>{CLOSE}</Ic>
@@ -496,7 +496,7 @@ function AddMemoryForm({
         {picturePicker}
         <div className="mt-auto flex flex-col gap-2.5">
           {saveButton}
-          <div className="text-center text-[12px] text-[#8f8994]">{t("footer", { name })}</div>
+          <div className="text-center text-[14.5px] text-[#8f8994]">{t("footer", { name })}</div>
         </div>
       </div>
     </form>

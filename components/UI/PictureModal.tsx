@@ -29,6 +29,8 @@ interface PictureModalProps {
   children?: ReactNode;
   /** The buttons at the bottom, the main one first. */
   actions?: ReactNode;
+  /** "top" windows centre their words; a form reads better from the side. */
+  align?: "center" | "start";
   /** Off when the window's own buttons are the way out. */
   showClose?: boolean;
   closeDisabled?: boolean;
@@ -52,6 +54,7 @@ export function PictureModal({
   text,
   children,
   actions,
+  align = "center",
   showClose = true,
   closeDisabled = false,
   closeOnBackdropClick = true,
@@ -88,7 +91,7 @@ export function PictureModal({
           <span className={`${pictureModalFadeClass} ${look === "side" ? "md:hidden" : ""}`} aria-hidden="true" />
         </div>
       )}
-      <div className={pictureModalBodyClass[look]}>
+      <div className={`${pictureModalBodyClass[look]} ${align === "start" ? "!text-start" : ""}`}>
         <h2 className={`${pictureModalTitleClass} ${look === "plain" && showClose ? "pe-11" : ""}`}>{title}</h2>
         {text && <p className="mt-2 text-balance text-[15px] leading-snug text-dashTextDim">{text}</p>}
         {children}

@@ -59,7 +59,7 @@ export default function MemoriesWindow({
       open={open}
       onClose={onClose}
       ariaLabel={t("memoriesTitle")}
-      overlayClassName="!items-start !bg-[rgba(6,5,8,.72)] !backdrop-blur-[3px] sm:!pt-[70px] max-sm:!items-end max-sm:!p-0"
+      overlayClassName="!items-start !bg-[rgba(9,8,12,.72)] !backdrop-blur-none sm:!pt-[70px] max-sm:!items-end max-sm:!p-0"
       panelClassName={`${ourSpaceFontVars} ${s.w2} sm:max-w-[1040px] max-sm:!max-w-none`}
     >
       {open ? (
@@ -255,7 +255,7 @@ function MemoriesList({
     <div className={`${s.wlWin} ${s.shWin} ${sheet(phone, true)} sm:max-h-[min(860px,calc(100dvh-100px))]`}>
       {phone ? <div className={`${s.wlGrab} mb-1.5 mt-2.5`} /> : null}
       <div className="flex items-start justify-between gap-5 px-10 pb-[26px] pt-9 max-sm:!gap-3 max-sm:!px-4 max-sm:!pb-4 max-sm:!pt-2">
-        <h2 className={`${s.wlH1} m-0 min-w-0 self-center text-[36px] leading-[1.1] max-sm:!text-[26px]`}>{tEx("memoriesTitle")}</h2>
+        <h2 className={`${s.wlH1} m-0 min-w-0 self-center text-[28px] leading-[1.1] max-sm:!text-[26px]`}>{tEx("memoriesTitle")}</h2>
         <button type="button" className={`${s.shX} max-sm:!h-10 max-sm:!w-10`} aria-label={t("close")} onClick={onClose}>
           <Ic size={20}>{CLOSE}</Ic>
         </button>
@@ -269,7 +269,7 @@ function MemoriesList({
               type="button"
               role="tab"
               aria-selected={filter === f}
-              className={`${s.shChip} max-sm:!h-[34px] max-sm:!px-[13px] max-sm:!text-[13px]`}
+              className={`${s.shChip} max-sm:!h-[34px] max-sm:!px-[13px] max-sm:!text-[14.5px]`}
               onClick={() => choose(f)}
             >
               {labels[f]} {counts ? <b>{counts[f]}</b> : null}
@@ -288,7 +288,7 @@ function MemoriesList({
         {items === null && isError && !isFetching ? (
           <div className="flex flex-col items-center gap-3 py-14 text-center text-sm text-[var(--wl-dim)]">
             {tErr("generic")}
-            <button type="button" className={`${s.shGhost} !h-9 !text-[13px]`} onClick={() => refetch()}>
+            <button type="button" className={s.shGhost} onClick={() => refetch()}>
               {tSpace("tryAgain")}
             </button>
           </div>
@@ -324,7 +324,7 @@ function MemoriesList({
             {pageFailed ? (
               <div className="flex flex-col items-center gap-3 py-4 text-center text-sm text-[var(--wl-dim)]">
                 {tErr("generic")}
-                <button type="button" className={`${s.shGhost} !h-9 !text-[13px]`} onClick={() => loadMore()}>
+                <button type="button" className={s.shGhost} onClick={() => loadMore()}>
                   {tSpace("tryAgain")}
                 </button>
               </div>

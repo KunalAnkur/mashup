@@ -57,6 +57,12 @@ All work is on branch `our-space` in **costume, guardian and communication**. **
 - New picture for an existing avatar = new file name: the files are cached for a year.
 - Checked: guardian 422 tests; in the browser both pages in en/tr/es/ar on phone and desktop, a failed save, a slow double tap, another device, an older guardian, guests, and a build with uploads on. Not checked: two real accounts, a real phone, the avatar inside a live room.
 
+**Covers: pick the painting at the top (Ankur, 2026-12-28)**
+- 14 paintings, one per couple, both see the same. Gear on the page → "Change cover": `components/OurSpace/OurSpaceCoverPicker.tsx`. Default (nothing picked, not linked): `homes`, two homes on one planet.
+- guardian: column `couples.cover_key` (**needs its migration before the deploy**, see below), saved with `PATCH /our-space/cover` (`cover_key`, null = default). The names are in `utils/cover.ts` and in costume's `COVERS` (`constants/assets.ts`): change both together.
+- Files: `asset.movmash.com/our-space/covers/{key}.webp` (2560 wide), `{key}-phone.webp` (1170 × 1680, own framing), `{key}-small.webp` (the window). Cached for a year: a new painting needs a new key.
+- With an older guardian the menu shows only "Unlink". No own photos, as with the avatars.
+
 **Full test and fixes (Ankur, 2026-12-24)**
 - Photo bucket: uploads were allowed from movmash.com but not from `app.movmash.com`, where the app runs. Added to `infrastructure/our-space-media` (`upload_origins`) and applied the same day; the bucket now accepts it.
 - Partner unlinks while the page is open: the page now follows `GET /status` even when the bell's count does not change (the "accepted" note was still open).
@@ -297,6 +303,7 @@ room's own game picker already did (not committed).
 8. `migrations/create-our-space-questions.ts`
 9. `migrations/create-our-space-moments.ts` (Name it + Save moment: `together_sessions.title`, table `saved_moments`)
 10. `migrations/add-user-avatar-key.ts` (`users.avatar_key`; every sign-in reads it, so sign-in breaks without it)
+11. `migrations/add-couple-cover-key.ts` (`couples.cover_key`, 2026-12-28; Our space breaks without it)
 
 **Upload the art:** the 6 webp files in `Movmash/our-space-art/` (now also `cinema.webp` and `couch.webp`) go to `asset.movmash.com/our-space/` (`NEXT_PUBLIC_OUR_SPACE_ART_BASE`).
 

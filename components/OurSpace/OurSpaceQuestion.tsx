@@ -85,14 +85,14 @@ export function QuestionPaper({ text, className = "", size = "sm" }: { text: str
   return (
     <span
       className={`relative flex flex-col justify-between overflow-hidden rounded-[2px] p-3 text-[#fbeaff] sm:p-3.5 ${className}`}
-      style={{ background: "radial-gradient(circle at 80% 10%, rgba(192,38,211,.35), transparent 60%), #2a1830" }}
+      style={{ background: "linear-gradient(165deg,#8a3a6b,#4b2145)" }}
     >
       <span className="opacity-70">
         <Ic size={size === "lg" ? 20 : 16}>{CHAT}</Ic>
       </span>
       <span
         dir="auto"
-        className={`${s.serif} line-clamp-4 break-words font-semibold leading-tight ${size === "lg" ? "text-[22px]" : "text-[14px] sm:text-[17px]"}`}
+        className={`line-clamp-4 break-words font-semibold leading-tight ${size === "lg" ? "text-[22px]" : "text-[14px] sm:text-[17px]"}`}
       >
         {text}
       </span>
@@ -118,7 +118,7 @@ function Row({ avatar, name, tag, children }: { avatar: ReactNode; name: string;
     <div className="grid grid-cols-[40px_minmax(0,1fr)] items-start gap-3">
       {avatar}
       <div className="min-w-0">
-        <div className="mb-1.5 flex items-center gap-2 text-[13px] font-bold text-[#ede7f0]">
+        <div className="mb-1.5 flex items-center gap-2 text-[14.5px] font-bold text-[#ede7f0]">
           <span dir="auto">{name}</span>
           {tag}
         </div>
@@ -201,13 +201,13 @@ export function QuestionCard({
   if (questions.length && canAsk) {
     right = (
       // Phone: only the plus, like the other headings, so the title keeps its line.
-      <button type="button" aria-label={t("askNew")} className={`${s.pill} !h-9 shrink-0 !text-[13px] max-sm:!px-2.5`} onClick={() => onAsk()}>
+      <button type="button" aria-label={t("askNew")} className={`${s.pill} shrink-0 max-sm:!px-[13px]`} onClick={() => onAsk()}>
         <LuPlus size={15} aria-hidden="true" />
         <span className="max-sm:hidden">{t("askNew")}</span>
       </button>
     );
   } else if (nextAsk && !canAsk) {
-    right = <span className="whitespace-nowrap text-[13px] text-[#a39da7]">{t("nextIn", { time: duration(t, nextAsk.getTime() - now.getTime()) })}</span>;
+    right = <span className="whitespace-nowrap text-[14.5px] text-[#a39da7]">{t("nextIn", { time: duration(t, nextAsk.getTime() - now.getTime()) })}</span>;
   }
 
   let body: ReactNode;
@@ -224,7 +224,7 @@ export function QuestionCard({
     const shown = list.length ? Array.from({ length: Math.min(3, list.length) }, (_, i) => list[(offset + i) % list.length]) : [];
     body = (
       <>
-        <div className={`${s.serif} relative text-[22px] font-semibold leading-tight sm:text-[28px]`}>{t("empty")}</div>
+        <div className="relative text-[22px] font-semibold leading-tight sm:text-[28px]">{t("empty")}</div>
         <div className="relative -mx-3 flex min-h-[150px] flex-col">
           {shown.map((idea) => (
             <button
@@ -240,7 +240,7 @@ export function QuestionCard({
             </button>
           ))}
         </div>
-        <div className="relative flex items-center justify-between gap-3 border-0 border-t border-solid border-white/[0.07] pt-4">
+        <div className="relative flex items-center justify-between gap-3">
           <button
             type="button"
             className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#a39da7] hover:text-[#cfc8d4]"
@@ -250,7 +250,7 @@ export function QuestionCard({
             <Ic size={15}>{SHUFFLE}</Ic>
             {t("otherIdeas")}
           </button>
-          <button type="button" className={`${s.pill} !h-9 !text-[13px]`} onClick={() => onAsk()}>
+          <button type="button" className={s.pill} onClick={() => onAsk()}>
             <Ic size={15}>{PEN}</Ic>
             {t("writeOwn")}
           </button>
@@ -263,17 +263,12 @@ export function QuestionCard({
 
   return (
     <section data-question-card aria-label={t("title")} className={`${s.card} flex scroll-mt-24 flex-col gap-5 px-5 py-5 sm:px-7 sm:py-6`}>
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(circle at 100% 0%, rgba(192,38,211,.18), rgba(192,38,211,0) 55%)" }}
-        aria-hidden="true"
-      />
       <div className="relative flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <span className="flex items-center gap-2.5 whitespace-nowrap">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-fuchsia-600/20 text-fuchsia-300">
-            <Ic size={18}>{CHAT}</Ic>
+          <span className="flex text-[#f9a8d4]">
+            <Ic size={22}>{CHAT}</Ic>
           </span>
-          <b className="text-[15px]">{t("title")}</b>
+          <b className="text-[17px]">{t("title")}</b>
         </span>
         {right}
       </div>
@@ -418,7 +413,7 @@ function QuestionBlock({
   };
 
   const answeredTag = (
-    <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#86efac]">
+    <span className="inline-flex items-center gap-1 text-[14.5px] font-semibold text-[#86efac]">
       <Ic size={14}>{CHECK}</Ic>
       {t("answered")}
     </span>
@@ -434,7 +429,7 @@ function QuestionBlock({
     <Row
       avatar={myAvatar}
       name={t("you")}
-      tag={q.theirs.answered ? <span className="text-[12px] font-semibold text-[#fbbf24]">{t("yourTurn")}</span> : null}
+      tag={q.theirs.answered ? <span className="text-[14.5px] font-semibold text-[#fbbf24]">{t("yourTurn")}</span> : null}
     >
       <form
         className="flex gap-2.5"
@@ -444,7 +439,7 @@ function QuestionBlock({
         }}
       >
         <input
-          className="h-12 min-w-0 flex-1 rounded-3xl border-0 bg-[#1a1620] px-[18px] text-[15px] text-[#f6f4f2] shadow-[inset_0_0_0_1px_rgba(255,255,255,.1)] outline-none placeholder:text-[#8a8290] focus-visible:shadow-[inset_0_0_0_1.5px_rgba(244,114,182,.55)]"
+          className="h-12 min-w-0 flex-1 rounded-[16px] border-0 bg-[#26202c] px-[18px] text-[15px] text-[#f6f4f2] outline-none placeholder:text-[#8a8290] focus-visible:shadow-[inset_0_0_0_1.5px_rgba(244,114,182,.55)]"
           value={answer}
           maxLength={500}
           dir="auto"
@@ -483,7 +478,7 @@ function QuestionBlock({
           <span className="min-w-0 flex-1 select-none text-[15px] text-transparent [text-shadow:0_0_9px_rgba(255,255,255,.75)]" aria-hidden="true">
             xxxxxx xxxx xxxxxxx xx xxxxx
           </span>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] text-[#f0abfc]">
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[14.5px] text-[#f0abfc]">
             <Ic size={14}>{LOCK}</Ic>
             {t("answerToSee")}
           </span>
@@ -497,11 +492,11 @@ function QuestionBlock({
   return (
     <div className="relative flex flex-col gap-4">
       <div>
-        <div className="mb-1.5 text-[13px] text-[#a39da7]">
+        <div className="mb-1.5 text-[14.5px] text-[#a39da7]">
           {iAsked ? t("youAsked") : t("theyAsked", { name })}
           {done ? null : <> · {timeLeft(t, new Date(q.expires_at).getTime() - now.getTime())}</>}
         </div>
-        <div dir="auto" className={`${s.serif} break-words text-[22px] font-semibold leading-tight sm:text-[30px]`}>
+        <div dir="auto" className="break-words text-[22px] font-semibold leading-tight sm:text-[30px]">
           {textOf(q.text, q.suggestion_key)}
         </div>
       </div>
@@ -597,7 +592,7 @@ export function AskQuestionWindow({
       open={open}
       onClose={() => !asking && onClose()}
       ariaLabel={t("askTitle", { name })}
-      overlayClassName="!bg-[rgba(6,5,8,.72)] !backdrop-blur-[3px] max-sm:!items-end max-sm:!p-0"
+      overlayClassName="!bg-[rgba(9,8,12,.72)] !backdrop-blur-none max-sm:!items-end max-sm:!p-0"
       panelClassName={`${ourSpaceFontVars} sm:max-w-[560px] max-sm:!max-w-none`}
     >
       <form
@@ -609,13 +604,13 @@ export function AskQuestionWindow({
       >
         {phone ? <span className={s.dtGrab} aria-hidden="true" /> : null}
         <div className="flex items-center justify-between gap-3">
-          <h2 className={`${s.serif} m-0 text-[26px] font-bold max-sm:!text-[23px]`}>{t("askTitle", { name })}</h2>
+          <h2 className="m-0 text-[26px] font-bold max-sm:!text-[23px]">{t("askTitle", { name })}</h2>
           <button type="button" className={s.dtX} aria-label={t("close")} onClick={onClose}>
             <Ic size={18}>{CLOSE}</Ic>
           </button>
         </div>
         <textarea
-          className="min-h-[112px] w-full resize-none rounded-[20px] border-0 bg-[#1a1620] px-[18px] py-4 text-[17px] leading-snug text-[#f6f4f2] shadow-[inset_0_0_0_1px_rgba(255,255,255,.1)] outline-none placeholder:text-[#8a8290] focus-visible:shadow-[inset_0_0_0_1.5px_rgba(244,114,182,.55)] max-sm:min-h-[96px] max-sm:text-[16px]"
+          className="min-h-[112px] w-full resize-none rounded-[16px] border-0 bg-[#241e29] px-[18px] py-4 text-[17px] leading-snug text-[#f6f4f2] outline-none placeholder:text-[#8a8290] focus-visible:shadow-[inset_0_0_0_1.5px_rgba(244,114,182,.55)] max-sm:min-h-[96px] max-sm:text-[16px]"
           value={text}
           maxLength={200}
           dir="auto"
@@ -639,7 +634,7 @@ export function AskQuestionWindow({
               <span className={s.dtLbl}>{t("orPick")}</span>
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#a39da7] hover:text-[#cfc8d4]"
+                className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#a39da7] hover:text-[#cfc8d4]"
                 onClick={() => setOffset((o) => o + 5)}
                 disabled={list.length <= 5}
               >

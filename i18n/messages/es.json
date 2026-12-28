@@ -1,7 +1,6 @@
 {
   "home": {
     "brand": "Movmash",
-    "actionsTitle": "Acciones",
     "discover": {
       "new": "Nuevo",
       "newGame": "Juego nuevo",
@@ -14,32 +13,45 @@
         "watch": "Ver juntos",
         "link": "Abrir"
       },
-      "previous": "Anterior",
       "next": "Siguiente"
     },
     "screenShare": "Compartir Pantalla",
     "fileShare": "Compartir Archivo",
     "addUrl": "Agregar URL",
     "youtube": "YouTube",
-    "joinCardTitle": "Unirse a una sala",
-    "joinCardHint": "¿Tienes un código de tu persona? Escríbelo aquí.",
     "roomIdPlaceholder": "ID de Sala",
     "join": "Unirse",
     "joining": "Uniéndose...",
     "starting": "Abriendo sala...",
     "login": "Iniciar Sesión",
     "errors": {
-      "roomNotFound": "Sala no encontrada. Por favor, verifica el ID de la sala.",
+      "roomNotFound": "No hay ninguna sala con este código. Revísalo e inténtalo de nuevo.",
       "networkError": "Error de red. Por favor, inténtalo de nuevo.",
       "joinFailed": "Error al unirse a la sala. Por favor, inténtalo de nuevo."
     },
     "heroTitleLine1": "Mira junto a ellos.",
     "heroTitleAccent": "Desde cualquier lugar.",
     "heroDescription": "Sincronización en tiempo real. Salas privadas. Para corazones a distancia.",
-    "popularGames": "Juegos Populares",
     "viewAll": "Ver todo",
     "seeAll": "Ver todo",
-    "forYouTwo": "Para Ustedes Dos"
+    "forYouTwo": "Para Ustedes Dos",
+    "startTitle": "O pon lo tuyo",
+    "startScreen": "Compartir mi pantalla",
+    "startLink": "Pegar un enlace",
+    "startFile": "Abrir un archivo",
+    "joinWithCode": "Unirse con un código",
+    "joinTitle": "Únete a su sala",
+    "joinHint": "Escribe el código que te envió.",
+    "joinPlaceholder": "Código de la sala",
+    "joinButton": "Unirse a la sala",
+    "playGame": "Jueguen juntos",
+    "allGames": "Todos los juegos",
+    "twoTitle": "Un pequeño hogar para dos",
+    "twoText": "Su racha, recuerdos y noches de película. Es gratis.",
+    "twoCta": "Invita a tu persona",
+    "greetMorning": "Buenos días, {name}",
+    "greetAfternoon": "Buenas tardes, {name}",
+    "greetEvening": "Buenas noches, {name}"
   },
   "youtube": {
     "title": "Explorar YouTube",
@@ -69,13 +81,13 @@
     "profile": "Perfil",
     "about": "Acerca de",
     "cozyTitle": "La distancia es más corta con Movmash",
-    "cozyDescription": "Salas privadas. Sincronización en tiempo real. Hecho para corazones que ven juntos.",
     "joinWithCode": "Unirse con un Código",
     "purchaseHistory": "Historial de Compras",
-    "helpSupport": "Ayuda y Soporte",
-    "aboutMovmash": "Acerca de Movmash",
+    "helpSupport": "Ayuda",
     "ourSpace": "Nuestro espacio",
-    "explore": "Explorar"
+    "explore": "Explorar",
+    "upgradeOffer": "Mejorar · {percent}% menos",
+    "seeProfile": "Ver tu perfil"
   },
   "language": {
     "select": "Seleccionar Idioma",
@@ -205,7 +217,6 @@
       "title": "Configuración",
       "profileSettings": "Configuración de Perfil",
       "language": "Idioma",
-      "profilePicture": "Foto de perfil",
       "changePicture": "Toca para elegir un avatar",
       "name": "Nombre",
       "username": "Nombre de Usuario",
@@ -238,7 +249,11 @@
       "usernameTooShort": "El nombre de usuario debe tener al menos 3 caracteres",
       "usernameTooLong": "El nombre de usuario puede tener 30 caracteres como máximo",
       "usernameNoSpaces": "El nombre de usuario no puede contener espacios",
-      "tab": "Ajustes"
+      "tab": "Ajustes",
+      "yourDetails": "Tus datos",
+      "yourPlan": "Tu plan",
+      "freePlan": "Plan gratuito",
+      "managePlan": "Gestionar plan"
     },
     "leaveParty": "¿Dejar la Fiesta?",
     "stay": "Quedarse",
@@ -974,7 +989,9 @@
     },
     "roomPickerTitle": "Elige un juego",
     "roomPickerSubtitle": "Todos en la sala juegan juntos. Tu lista se conserva.",
-    "roomPickerAction": "Jugar un juego"
+    "roomPickerAction": "Jugar un juego",
+    "pickTitle": "Elige un juego",
+    "play": "Jugar"
   },
   "nesSetup": {
     "title": "Juega a NES en compañía",
@@ -1008,11 +1025,14 @@
     "signInHint": "{percent}% de descuento en Couple Anual con el código {code}",
     "daysLeft": "Quedan {days} días",
     "lastDay": "Último día",
-    "cta": "Aprovechar"
+    "cta": "Aprovechar",
+    "unitDays": "d",
+    "unitHours": "h",
+    "unitMinutes": "min",
+    "unitSeconds": "s"
   },
   "ourSpace": {
     "title": "Nuestro espacio",
-    "tagline": "Un pequeño hogar para ti y tu persona",
     "yourPerson": "Tu persona",
     "linkCta": "Conéctate con tu persona",
     "example": "Ejemplo",
@@ -1031,7 +1051,9 @@
       "changePhoto": "Cambiar tu foto",
       "settings": "Ajustes de Nuestro espacio",
       "sent": "Invitación enviada",
-      "linkReady": "Enlace listo"
+      "linkReady": "Enlace listo",
+      "homeForTwo": "Un pequeño hogar para dos",
+      "linkToStart": "Conéctate con tu persona para empezar"
     },
     "notices": {
       "acceptedTitle": "{name} aceptó tu invitación",
@@ -1046,12 +1068,12 @@
       "visitDays": "días",
       "visitUntil": "para volver a estar juntos",
       "addVisit": "Añade tu próxima visita",
-      "ticketAdmit": "ENTRADA PARA DOS · NOCHE DE CINE",
+      "ticketAdmit": "Noche de cine para dos",
       "ticketFilm": "La costa tranquila",
-      "ticketDate": "FECHA",
-      "ticketYou": "TÚ",
-      "ticketThem": "TU PERSONA",
-      "ticketPick": "ELIGE UNA NOCHE",
+      "ticketDate": "Fecha",
+      "ticketYou": "Tú",
+      "ticketThem": "Tu persona",
+      "ticketPick": "Elige una noche",
       "ticketBothTimes": "En la hora de cada uno",
       "ticketPlan": "Planear una noche de cine",
       "questionTitle": "Pregunta del día",
@@ -1361,7 +1383,7 @@
       "alreadyOnList": "Ese enlace ya está en vuestra lista.",
       "alreadyWatched": "Ya lo habéis visto. Devolvedlo a la lista desde «Visto».",
       "notEnough": "Elige por nosotros necesita dos títulos listos para ver.",
-      "newTag": "NUEVO",
+      "newTag": "Nuevo",
       "makeMovieNight": "Hacerla noche de cine"
     },
     "dates": {
@@ -1400,7 +1422,7 @@
         "many": "en {count} días",
         "other": "en {count} días"
       },
-      "todayBand": "HOY",
+      "todayBand": "Hoy",
       "visitDays": {
         "one": "día",
         "many": "días",
@@ -1541,11 +1563,11 @@
       "callOffTitle": "¿Cancelar la noche de cine?",
       "callOffBody": "“{title}” del {day} se cancela para ti y {name}. {name} recibe un aviso. Puedes planear otra cuando quieras.",
       "keep": "Mantener",
-      "admitTonight": "ENTRADA PARA DOS · ESTA NOCHE",
-      "admitNow": "ENTRADA PARA DOS · AHORA",
+      "admitTonight": "Noche de cine para dos · Hoy",
+      "admitNow": "Noche de cine para dos · Ahora",
       "today": "Hoy",
-      "startsIn": "EMPIEZA EN",
-      "itsTime": "ES LA HORA",
+      "startsIn": "Empieza en",
+      "itsTime": "Es la hora",
       "inRoom": "{name} está en la sala",
       "joinName": "Unirme a {name}",
       "freeLine": "Esta película dura {length}. Las salas gratis se detienen a los {limit} al día.",
@@ -1665,6 +1687,15 @@
       "rename": "Cambiar nombre",
       "backToOurSpace": "Volver a Our space",
       "stay": "Quedarse en la sala"
+    },
+    "cover": {
+      "change": "Cambiar portada",
+      "title": "Elige tu portada",
+      "hint": "La ven los dos.",
+      "option": "Portada {n}",
+      "close": "Cerrar",
+      "saved": "Portada actualizada",
+      "failed": "No se pudo guardar tu portada. Inténtalo de nuevo."
     }
   },
   "avatarPicker": {

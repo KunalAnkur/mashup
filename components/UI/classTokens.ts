@@ -545,7 +545,8 @@ export const dashTextMuteClass = "text-dashTextMute";
 export const dashNavItemActiveClass =
   "text-dashText bg-[linear-gradient(100deg,rgba(225,29,72,0.28),rgba(219,39,119,0.24),rgba(192,38,211,0.22))]";
 
-export const dashNavItemHoverClass = "text-dashTextDim hover:bg-white/[0.045] hover:text-dashText";
+export const dashNavItemHoverClass =
+  "text-[#ddd5de] hover:bg-white/[0.06] hover:text-white";
 
 export const dashJoinFieldWrapClass =
   "flex flex-1 items-center rounded-dashSm bg-dashSurfaceAlt transition-colors duration-200 focus-within:outline focus-within:outline-2 focus-within:outline-pink-600/55";
@@ -563,7 +564,7 @@ export const dashJoinInputFieldClass =
 // own right edge) is unaffected; only the one edge that a scrollbar can actually sit on
 // moved from ancestor padding to the scrolling element's own box.
 export const dashShellGridClass =
-  "grid grid-cols-[clamp(226px,14vw,320px)_minmax(0,1fr)] gap-[clamp(24px,1.6vw,34px)] items-stretch py-4 pl-4 max-[1080px]:grid-cols-[200px_minmax(0,1fr)] max-[760px]:grid-cols-1 max-[760px]:gap-5 max-[760px]:pl-4 max-[760px]:pt-[72px] max-[760px]:pb-[88px]";
+  "grid grid-cols-[clamp(244px,14vw,320px)_minmax(0,1fr)] gap-[clamp(24px,1.6vw,34px)] items-stretch py-4 pl-4 max-[1080px]:grid-cols-[224px_minmax(0,1fr)] max-[760px]:grid-cols-1 max-[760px]:gap-5 max-[760px]:pl-4 max-[760px]:pt-[72px] max-[760px]:pb-[88px]";
 
 // One plain hairline on the right edge. It replaces a pair of absolutely positioned
 // overlays — a fading gradient plus a glow — that had to be inset from the top and
@@ -598,21 +599,20 @@ export const dashNavClass = "flex w-full flex-col gap-0.5 shrink-0";
 // so its padding is what the eye reads as the row's height, and at 10px the highlight sat
 // noticeably taller than the label needed.
 export const dashNavItemBaseClass =
-  "flex w-full items-center gap-2.5 rounded-dashSm px-2.5 py-2 text-[13.5px] font-medium transition-colors duration-150";
+  "flex w-full items-center gap-3 rounded-dashSm px-2.5 py-[9px] text-start text-[15px] font-medium leading-snug transition-colors duration-150 [&>svg]:shrink-0";
 
-export const dashNavItemBadgeClass =
-  "ml-auto rounded-full bg-secondary px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-white";
-
-export const dashNavChevClass = "ml-auto shrink-0 text-dashTextMute transition-transform duration-200";
+export const dashNavChevClass = "ms-auto shrink-0 text-dashTextMute transition-transform duration-200";
 
 export const dashSubmenuOuterClass = "grid transition-[grid-template-rows] duration-200 ease-out";
 
-export const dashSubmenuListClass = "flex flex-col gap-px overflow-hidden py-1 pr-1 pl-[30px]";
+export const dashSubmenuListClass =
+  "flex flex-col gap-px overflow-hidden py-1 pe-1 ps-[32px]";
 
 export const dashSubmenuItemClass =
-  "flex w-full items-center gap-2.5 rounded-lg px-2 py-[7px] text-left text-[13px] transition-colors duration-150 hover:bg-white/[0.045] hover:text-dashText";
+  "flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-[14px] leading-snug transition-colors duration-150 hover:bg-white/[0.06] hover:text-white [&>svg]:shrink-0";
 
-export const dashSubmenuItemDefaultClass = "text-dashTextMute";
+export const dashSubmenuItemDefaultClass =
+  "text-[#bdb3bf]";
 
 export const dashSubmenuItemActiveClass =
   "text-dashText bg-[linear-gradient(100deg,rgba(225,29,72,0.28),rgba(219,39,119,0.24),rgba(192,38,211,0.22))]";
@@ -620,40 +620,24 @@ export const dashSubmenuItemActiveClass =
 // No background/border at all — just the image and its caption, no card underneath them.
 // w-full: required by dashRailScrollClass's wrap layout, which hides this card when it
 // doesn't fit (see there).
-export const dashCozyCardClass = "mt-auto flex w-full shrink-0 flex-col overflow-hidden rounded-2xl";
-
-// Art on top, copy underneath, rather than copy laid over the art: the title runs to
-// three lines in a narrow sidebar, and over an illustration with two faces in the
-// middle of it there is no scrim dark enough to make that both legible and not a mess.
-//
-// The gradient stays as the backdrop the illustration loads over — a 1.7MB PNG on the
-// far side of a CDN is not instant, and an empty box in the sidebar reads as broken.
-export const dashCozyArtClass =
-  "relative h-[132px] overflow-hidden bg-[radial-gradient(160px_120px_at_80%_8%,rgba(192,38,211,0.5),transparent_70%),radial-gradient(190px_130px_at_10%_55%,rgba(225,29,72,0.4),transparent_70%),linear-gradient(135deg,#2a1229_0%,#1a0d1e_45%,#120a14_100%)]";
+export const dashCozyCardClass =
+  "mt-auto block w-full shrink-0 overflow-hidden rounded-[18px] bg-[#141117] transition-colors duration-200 hover:bg-[#1d1821]";
 
 // Anchored above centre. The artwork is portrait and its lower third is bare rooftop,
 // so centring this band would push the two figures half out of frame.
-export const dashCozyImgClass = "absolute inset-0 h-full w-full object-cover object-[center_38%]";
-
-// A short fade at the foot of the art, tinted a touch rose rather than flat black/gray,
-// so it settles into the copy below instead of ending on a hard line.
-export const dashCozyScrimClass =
-  "pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-[linear-gradient(to_bottom,transparent_0%,rgba(35,12,22,0.92)_100%)]";
+export const dashCozyImgClass =
+  "block h-[104px] w-full object-cover object-[50%_72%]";
 
 // Picks up right where dashCozyScrimClass leaves off (same tone) and fades it out over
 // the copy block, so the caption reads as the image's own bottom edge continuing rather
 // than as a separate box sitting under it.
 export const dashCozyCopyClass =
-  "bg-[linear-gradient(180deg,rgba(35,12,22,0.55)_0%,transparent_65%)] px-3.5 pb-3.5 pt-3";
+  "block px-3.5 pb-3.5 pt-3 text-[14.5px] font-semibold leading-[1.3] text-dashText";
 
-export const dashCozyTitleClass = "m-0 text-[14px] font-bold leading-[1.35] text-white";
+export const dashCozyLinkClass =
+  "mt-2 flex items-center gap-1.5 text-[14px] text-pink-300";
 
-export const dashCozyDescriptionClass = "mt-1.5 text-[11.5px] leading-[1.5] text-white/70";
-
-export const dashAccountZoneClass = "flex shrink-0 flex-col gap-2.5";
-
-export const dashUpgradeButtonClass =
-  "flex items-center justify-center gap-1.5 rounded-dashSm bg-[linear-gradient(100deg,rgba(225,29,72,0.28),rgba(219,39,119,0.24),rgba(192,38,211,0.22))] px-3 py-1.5 text-[12.5px] font-semibold text-white transition-colors duration-150 hover:bg-[linear-gradient(100deg,rgba(225,29,72,0.4),rgba(219,39,119,0.34),rgba(192,38,211,0.32))]";
+export const dashAccountZoneClass = "flex shrink-0 flex-col gap-2.5 pt-2.5";
 
 // py-1.5 (not the more common py-2) keeps this row's height close to
 // dashLoginTriggerClass's, so the account-zone slot doesn't visibly jump in height when
@@ -667,38 +651,30 @@ export const dashProfileTriggerClass =
 // chevron) and looks oversized for a plain icon + "Login" label. The two sit stacked in
 // the account zone, so this padding has to move whenever the upgrade button's does.
 export const dashLoginTriggerClass =
-  "flex w-full items-center justify-center gap-1.5 rounded-dashSm bg-white/[0.045] px-3 py-1.5 text-[12.5px] font-semibold text-dashText transition-colors duration-150 hover:bg-white/[0.075]";
+  "flex w-full items-center justify-center gap-1.5 rounded-dashMd bg-white/[0.07] px-3 py-1.5 text-[15px] font-semibold text-dashText transition-colors duration-150 hover:bg-white/[0.11] min-h-[46px]";
 
 export const dashAvatarChipClass =
-  "flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-secondary text-[12.5px] font-bold text-white";
+  "flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-secondary text-[12.5px] font-bold text-white";
 
 // Smaller chip used only by the sidebar's account-zone trigger row (see
 // dashProfileTriggerClass above) so that row's height stays close to the logged-out
 // Login button's — SidebarProfileMenu's popover header keeps the full-size chip.
 export const dashAvatarChipCompactClass =
-  "flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[8px] bg-secondary text-[10px] font-bold text-white";
+  "flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-white";
 
-export const dashProfileMetaClass = "flex min-w-0 flex-col leading-tight";
+export const dashProfileNameClass = "truncate text-[15.5px] font-bold text-dashText";
 
-export const dashProfileNameClass = "truncate text-[13.5px] font-semibold text-dashText";
-
-export const dashProfileHandleClass = "truncate text-[11.5px] text-dashTextMute";
+export const dashProfileHandleClass = "text-[13px] font-medium leading-snug text-dashTextMute";
 
 export const dashPopoverPanelClass =
-  "absolute inset-x-0 bottom-[calc(100%+10px)] z-[60] flex flex-col gap-px rounded-dashSm border border-dashBorder bg-dashSurface p-1.5";
+  "absolute inset-x-0 bottom-[calc(100%+10px)] z-[60] flex max-h-[calc(100dvh-110px)] flex-col overflow-y-auto rounded-[22px] bg-[#1d1822] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.6)]";
 
 export const dashPopoverRowClass =
-  "flex w-full items-center gap-3 rounded-xl px-2 py-[7px] text-left text-[13px] font-medium text-dashText transition-colors duration-150 hover:bg-white/[0.045]";
+  "flex min-h-11 w-full shrink-0 items-center gap-3 rounded-[14px] px-3 py-1.5 text-start text-[14.5px] font-semibold leading-tight text-dashText transition-colors duration-150 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 [&>svg]:shrink-0 [&>svg]:text-pink-300";
 
-export const dashPopoverRowIconClass =
-  "flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] bg-dashSurfaceAlt text-pink-600";
+export const dashPopoverUpgradeRowClass = "mb-1 bg-[#381326] hover:!bg-[#471830]";
 
-export const dashPopoverRowIconUpgradeClass =
-  "flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] bg-secondary text-white";
-
-export const dashPopoverDividerClass = "mx-1 my-1 h-px bg-dashBorder";
-
-export const dashPopoverDangerRowClass = `${dashPopoverRowClass} text-rose-600`;
+export const dashPopoverDangerRowClass = `${dashPopoverRowClass} !text-rose-300 [&>svg]:!text-rose-300`;
 
 export const dashPopoverBackdropClass = "fixed inset-0 z-[55]";
 
@@ -707,7 +683,12 @@ export const dashPopoverBackdropClass = "fixed inset-0 z-[55]";
 // ---------------------------------------------------------------------------
 
 export const dashMobileTopbarClass =
-  "fixed inset-x-0 top-0 z-40 hidden h-[58px] items-center border-b border-dashBorder bg-primaryDark px-3.5 max-[760px]:flex";
+  "fixed inset-x-0 top-[var(--promo-bar,0px)] z-40 hidden h-[58px] items-center justify-between px-3.5 transition-colors duration-200 max-[760px]:flex";
+export const dashMobileTopbarSolidClass = "border-b border-dashBorder bg-primaryDark";
+/** Over a picture: no bar, only the logo and the button. */
+export const dashMobileTopbarClearClass = "border-b border-transparent bg-transparent";
+export const dashMobileTopbarLoginClass =
+  "flex min-h-10 items-center rounded-[13px] bg-[#1f1b24] px-4 text-sm font-semibold text-dashText";
 
 // z above the profile sheet (z-[42]), so the Watch circle that rises over the bar isn't cut off by it.
 export const dashMobileBottombarClass =
@@ -729,7 +710,7 @@ export const dashMobileWatchCircleClass =
   "flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full text-white transition-transform active:scale-95";
 
 export const dashMobileProfileSheetClass =
-  "fixed inset-x-0 top-[58px] bottom-[70px] z-[42] overflow-y-auto bg-primaryDark px-4 py-6";
+  "fixed inset-x-0 top-[calc(58px+var(--promo-bar,0px))] bottom-[70px] z-[42] overflow-y-auto bg-primaryDark px-4 py-6";
 
 // Forces the shared LoginDropdown panel (normally a blurred dark-glass gradient, tuned for
 // the top-bar header) onto the flat dash-surface language used everywhere else in the
@@ -751,65 +732,6 @@ export const dashLoginPopoverOverrideClass =
 // third of the space.
 // ---------------------------------------------------------------------------
 
-/** The literal colour behind the carousel. Gradient stops need a value, not a var. */
-export const dashSurfaceHex = "#100e13";
-
-export const dashDiscoverFrameClass =
-  "group/hero relative overflow-hidden rounded-dashLg border border-dashBorder bg-dashSurface";
-
-export const dashDiscoverSlideClass =
-  "relative h-[clamp(340px,40vh,440px)] min-w-0 flex-[0_0_100%] overflow-hidden max-[760px]:h-[clamp(300px,72vw,380px)]";
-
-/**
- * The same image, blown up and blurred behind itself.
- *
- * It is what lets one treatment hold a night-time film still and a product shot on a
- * white background: the band is always filled, always in the picture's own colours, and
- * never ends on a hard pale edge. `overflow-hidden` on the slide is load-bearing — the
- * scale spills past the frame otherwise, and the spill is outside every mask.
- */
-export const dashDiscoverBackdropClass =
-  "absolute inset-0 h-full w-full scale-125 object-cover blur-2xl brightness-[0.32] saturate-[1.7]";
-
-/** Pulls each picture towards the room it hangs in, so none arrives lit differently. */
-export const dashDiscoverArtClass =
-  "absolute inset-0 h-full w-full brightness-[0.92] contrast-[1.06] transition-transform duration-[7000ms] ease-out";
-
-/** Framed art sits upper-right; centred, the title lands across the middle of it. */
-export const dashDiscoverArtFramedClass =
-  "object-contain object-[72%_34%] p-8 max-[760px]:object-[50%_26%] max-[760px]:p-6";
-
-export const dashDiscoverCopyClass =
-  "absolute inset-x-0 bottom-0 flex flex-col items-start gap-3 p-7 pb-8 max-[760px]:p-5 max-[760px]:pb-7 min-[761px]:max-w-[62%]";
-
-export const dashDiscoverEyebrowClass =
-  "flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-white/75 drop-shadow-[0_1px_10px_rgba(0,0,0,0.85)]";
-
-export const dashDiscoverTitleClass =
-  "m-0 text-[clamp(26px,3.4vw,42px)] font-extrabold leading-[1.06] tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.55)]";
-
-// Clamped: a description that wraps to three lines starts competing with the picture
-// for the band, which is the thing this layout exists to stop.
-export const dashDiscoverDescClass =
-  "-mt-0.5 line-clamp-2 max-w-[44ch] text-[13px] leading-[1.5] text-white/70 drop-shadow-[0_1px_12px_rgba(0,0,0,0.8)]";
-
-export const dashDiscoverCtaClass =
-  "inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-2.5 text-[13.5px] font-bold text-white transition-[filter] duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70";
-
-export const dashDiscoverMetaClass = "text-[12px] font-medium text-white/55";
-
-// `end`, not `right`: the copy sits at the start of the slide, so in Arabic it is on the right
-// and these have to be on the left, or the dots land on the button.
-export const dashDiscoverDotsClass =
-  "absolute bottom-8 end-7 flex items-center gap-1.5 max-[760px]:bottom-7 max-[760px]:end-5";
-
-export const dashDiscoverArrowsClass =
-  "absolute end-6 top-6 flex gap-2 opacity-0 transition-opacity duration-200 group-hover/hero:opacity-100 max-[760px]:hidden";
-
-/** Turned round in Arabic, where "next" is to the left. */
-export const dashDiscoverArrowClass =
-  "flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70 rtl:rotate-180";
-
 // ---------------------------------------------------------------------------
 // Home dashboard layout — the two-column split (main content + right rail)
 // that sits inside DashboardShell's single main column. Kept local to the home
@@ -823,14 +745,6 @@ export const dashDiscoverArrowClass =
 // own so its scrollbar sits flush against the real window edge.
 export const dashHomeGridClass =
   "grid flex-1 grid-cols-[minmax(0,1fr)_clamp(272px,16vw,380px)] items-stretch gap-[clamp(24px,1.6vw,34px)] pr-4 max-[1080px]:grid-cols-1";
-
-export const dashHomeMainColClass = "flex min-w-0 flex-col gap-[18px]";
-
-// Hidden below 1080px rather than stacked. Its only occupant is JoinRoomCard, and at that
-// width joining moves into the Actions row as a tile (dashJoinTileClass) — stacking the
-// column as well would show the same thing twice. The 1080px boundary is shared with
-// dashJoinMobileCellClass, which hides the tile on the other side of it.
-export const dashHomeRailColClass = "flex flex-col gap-4 max-[1080px]:hidden";
 
 // Shared top-left-aligned content wrapper for dashboard subpages (/sync, /stream,
 // /stream/screen, /games) — deliberately does NOT center content vertically/horizontally,
@@ -857,258 +771,9 @@ export const dashSectionHeadTitleClass = "m-0 text-base font-bold text-dashText"
 export const dashSectionHeadLinkClass =
   "bg-secondary bg-clip-text text-[12.5px] font-semibold text-transparent transition-[filter] duration-150 hover:brightness-125";
 
-// Actions — a row of cards carrying a coloured icon and a title, nothing else.
-//
-// They used to carry a line of description too, and everything awkward about this row
-// came from it: the tile had to stack the icon above the text in the middle of the width
-// range, the title had to truncate so the description kept its second line, and the
-// arrow had to hide below 1700px to buy the copy 22px. One line of content removes all
-// three rules — the tile is a single row at every width now.
-export const dashActionsGridClass =
-  "grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 min-[900px]:grid-cols-3 min-[1240px]:grid-cols-4";
-
-/**
- * Each tile carries its action's colour in a `--tile-rgb` custom property, set inline from
- * ACTION_THEMES in SourceSelection. That is what lets one shared class string tint a
- * border, a glow, an icon shadow and an arrow per action without four hardcoded variants
- * of every rule.
- *
- * Roomier than it was (px-3.5/gap-2.5, was px-3/gap-2): the tight chrome existed to buy
- * headroom for "Join with a Code" at five across, and that tile has since moved to the
- * home rail. Four across, there is width to spare.
- *
- * At rest the tiles stay quiet — a hairline border and the flat surface, so the coloured
- * icons still do the scanning work. The colour only arrives on hover, on the one tile
- * being considered, rather than four tinted slabs competing at once.
- */
-export const dashActionTileClass =
-  "group relative isolate flex items-center gap-2.5 overflow-hidden rounded-dashMd border border-white/[0.055] bg-dashSurface px-3.5 py-3 text-left " +
-  "transition-[transform,border-color,box-shadow,background-color] duration-200 " +
-  "hover:-translate-y-px hover:border-[rgb(var(--tile-rgb)/0.42)] hover:bg-white/[0.035] " +
-  "hover:shadow-[0_10px_26px_-10px_rgb(var(--tile-rgb)/0.5)] " +
-  "active:translate-y-0 active:duration-75";
-
-// The wash behind the icon, in the action's hue. Sized and placed to bloom out of the icon
-// rather than to light the whole tile, which at this size reads as a colour fill and
-// fights the label for contrast.
-export const dashActionTileGlowClass =
-  "pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 " +
-  "bg-[radial-gradient(130px_64px_at_14%_50%,rgb(var(--tile-rgb)/0.20),transparent_72%)] " +
-  "group-hover:opacity-100";
-
-/**
- * A solid colour, not a tint.
- *
- * Each action gets its own, so the row is scannable by colour before a word of it is
- * read — which is the whole reason this shape beats four identical grey tiles.
- *
- * The drop shadow is the icon's own colour rather than black, so the chip reads as lit
- * instead of cut out, and it deepens on hover along with everything else.
- */
-export const dashActionIconClass =
-  "relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-white " +
-  "shadow-[0_4px_14px_-2px_rgb(var(--tile-rgb)/0.55)] transition-shadow duration-200 " +
-  "group-hover:shadow-[0_6px_18px_-2px_rgb(var(--tile-rgb)/0.75)]";
-
-// Two lines, not `truncate`: in Portuguese "share screen" and "share file" start with the same
-// long word, so cut to one line both tiles read "Comparti…". Two lines at this size are no
-// taller than the h-8 icon, so a wrapped title does not make its tile taller than the others.
-export const dashActionLabelClass =
-  "relative z-10 line-clamp-2 min-w-0 flex-1 text-[12.5px] font-bold leading-tight text-dashText";
-
-// Fills the space to the right of the label — which four across is considerable — and says
-// the tile goes somewhere, which all four of them do. Dim and still at rest so the row is
-// not four arrows demanding attention; it colours and steps outward on hover. It steps aside
-// where the row has just gone four across, the narrowest the tiles get, so long words fit.
-export const dashActionArrowClass =
-  "relative z-10 shrink-0 text-[14px] text-white/20 min-[1240px]:max-[1399px]:hidden rtl:-scale-x-100 " +
-  "transition-[color,transform] duration-200 " +
-  "group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-[rgb(var(--tile-rgb))]";
-
-/**
- * Join-by-code as a cell in the Actions row rather than a bar of its own.
- *
- * This is the narrow-screen shape. Above 1080px the home rail has room for the illustrated
- * JoinRoomCard, with its field always open; below that there is no rail, and a card with
- * artwork would be a banner sitting in the middle of a list of one-tap shortcuts. So the
- * tile comes back: idle it looks exactly like its neighbours, and it swaps to the field
- * when pressed — which is also the honest interaction, since nobody types a room code by
- * accident.
- *
- * Borrows dashActionTileClass wholesale so the two can never drift apart visually. That
- * brings the --tile-rgb hover treatment with it; SourceSelection sets the property on this
- * tile too, in the same green the icon uses.
- */
-export const dashJoinTileClass = `${dashActionTileClass} w-full`;
-
-// Matches the tile's px-3.5 py-3 and the h-8 icon inside it, so the cell does not change
-// height when it swaps from the idle button to this form.
-export const dashJoinOpenClass =
-  "flex w-full items-center gap-2 rounded-dashMd border border-pink-600/40 bg-dashSurface px-3.5 py-3";
-
-// The join cell only exists while there is no rail to hold JoinRoomCard. Same 1080px
-// boundary as dashHomeGridClass — above it the card is the one and only join surface.
-export const dashJoinMobileCellClass = "min-[1081px]:hidden";
-
-
-export const dashJoinSubmitIconClass =
-  "flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] bg-secondary text-white transition-opacity duration-150 disabled:cursor-not-allowed disabled:opacity-40";
-
-// Fixed height shared by the input wrap and the submit button below, so the two are
-// guaranteed the same height regardless of each element's own line-height/font
-// (padding alone doesn't guarantee that — an <input>'s intrinsic line box and a
-// <button>'s text don't necessarily render the same height at equal padding).
-const dashJoinTileControlHeightClass = "h-7";
-
-// The visible input surface: a wrapper div carries the background, because Input's
-// variant="raw" always adds its own bg-transparent — putting a background straight on
-// the <input> would fight that class for the same CSS property with no reliable winner
-// (see feedback_portaled_modal_dismiss_bug for the same class of bug elsewhere).
-export const dashJoinTileInputWrapClass =
-  `flex min-w-0 flex-1 items-center ${dashJoinTileControlHeightClass} rounded-[9px] bg-dashSurfaceAlt px-2.5`;
-
-export const dashJoinTileInputClass =
-  "w-full text-[12px] tracking-[0.03em] text-dashText tabular-nums placeholder:text-dashTextMute placeholder:tracking-normal";
-
 // Popular Games preview grid on the dashboard home — four across, two on a phone.
 export const dashGamesGridClass =
   "grid grid-cols-2 gap-3.5 min-[901px]:grid-cols-4";
-
-/**
- * The /games catalogue grid. auto-fit with a capped track grids a full catalogue evenly
- * without having to count items, and `justify-start` keeps the first card on the same
- * left edge every other dashboard route starts from.
- *
- * The cap is the size of the card itself. 320px (the original) made three games fill a
- * laptop's whole content column; 200px was legible but read as a thumbnail strip. 260px
- * on a laptop (13"–15", a ~1230px content column) fits four across at a size where the
- * cover art and the badges over it are both properly readable, and the 1700px step lets
- * a real desktop monitor take it to 300px.
- */
-export const dashGamesCatalogGridClass =
-  "grid justify-start gap-4 [grid-template-columns:repeat(auto-fit,minmax(160px,1fr))] min-[560px]:[grid-template-columns:repeat(auto-fit,minmax(215px,260px))] min-[1700px]:[grid-template-columns:repeat(auto-fit,minmax(240px,300px))]";
-
-// A lighter hairline than the shared dashBorder (8%): these cards sit in an open grid
-// with nothing between them, so the outline is only there to close the shape — at 8% it
-// drew a box around every card and the page read as a table.
-// flex h-full flex-col: the grid already stretches every card in a row to the tallest
-// one, but a plain block card spends that extra height as dead space under the button.
-// As a column the meta block can claim it instead, which is what puts every card's CTA
-// on one line regardless of how long its description runs.
-export const dashGameCardClass =
-  "group flex h-full flex-col overflow-hidden rounded-dashMd border border-white/[0.045] bg-dashSurface text-left transition-[opacity,border-color] duration-200 hover:border-white/10 disabled:cursor-not-allowed disabled:opacity-60";
-
-export const dashGameCardCoverClass =
-  "relative flex w-full items-center justify-center overflow-hidden bg-dashSurfaceAlt";
-
-// A ratio rather than a fixed height, so covers keep their shape as the grid tracks
-// resize. Rows still line up: every track in a row is the same width, so a shared
-// ratio makes every cover the same height too.
-//
-// One ratio for both surfaces on purpose: the catalogue used to run 4/3 because its
-// cards were much wider than the home strip's, and now that they are the same width a
-// second ratio would only make the same game look like two different objects.
-export const dashGameCardCoverRatioClass = "aspect-[16/10]";
-
-// Scaling on hover is the only motion here, and it is on the image rather than the
-// card so a grid of them never shifts its neighbours.
-export const dashGameCardCoverImgClass =
-  "h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]";
-
-export const dashGameCardMetaClass = "flex flex-1 flex-col px-4 pb-4 pt-3.5";
-
-export const dashGameCardNameClass = "truncate text-[14px] font-bold text-dashText";
-
-export const dashGameCardSubClass = "mt-1 text-[11.5px] text-dashTextMute";
-
-/**
- * Two lines, always — the block is the card's only variable-height part.
- *
- * min-h reserves the second line even for a one-line description, so a short game and a
- * long one put their button at the same y. `leading-[1.5]` is a ratio, so 12px text is
- * exactly 18px a line in any rendering font and 36px is exactly two of them.
- *
- * flex-1 on top of that: when a row's tallest card sets the height, this is the box that
- * absorbs the surplus, keeping the button pinned to the bottom rather than floating with
- * dead space beneath it.
- */
-export const dashGameCardDescClass =
-  "mt-1.5 min-h-[36px] flex-1 line-clamp-2 text-[12px] leading-[1.5] text-dashTextMute";
-
-/**
- * The card's facts, over the head of the cover rather than in a row under the copy.
- *
- * They were two full-width pills ("2 players", "Turn-based") stacked between the
- * description and the CTA, which is most of a card's height spent on two words each. As
- * an overlay they cost the card nothing, and the copy below is just title, line, button.
- *
- * One spanning row rather than a pill absolutely positioned in each corner: the info
- * group and the premium pill share the top of the cover, and two independent absolutes
- * would sit on top of each other on a card too narrow for the pair.
- *
- * inset-x-4 is the same 16px the meta block below uses, so the pills, the title and the
- * description all hang off one left margin down the whole card.
- */
-export const dashGameCardOverlayRowClass =
-  "absolute inset-x-4 top-3 flex items-start justify-between gap-2";
-
-export const dashGameCardOverlayBadgeGroupClass =
-  "flex min-w-0 flex-wrap items-center gap-1.5";
-
-// No outline, and a light wash rather than a dark scrim — the blur is what carries
-// legibility over bright artwork, so the tint itself can stay barely there.
-export const dashGameCardBadgeClass =
-  "inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-1.5 text-[10px] font-medium leading-none text-white backdrop-blur-md";
-
-// Same pill, pushed to the far end of the row above by its justify-between.
-export const dashGameCardPremiumBadgeClass =
-  "inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-1.5 text-[10px] font-medium leading-none text-amber-200 backdrop-blur-md";
-
-// A span, not a button: the whole card is the button, and nesting one inside another
-// is invalid HTML that browsers resolve by dropping the outer click target.
-//
-// dashSm (10px) rather than a pill: it sits inside a dashMd (14px) card, and a nested
-// corner has to be tighter than the one containing it or the two fight each other.
-export const dashGameCardCtaClass =
-  "mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-dashSm bg-secondary px-3 py-2.5 text-[12px] font-bold text-white";
-
-// Right rail panel (For You Two — the only rail panel; Virtual Gifts was removed, no
-// real feature backs it).
-// Home rail's join-by-code card, built like the sidebar's cozy card (dashCozyCardClass
-// above): art bleeding to the card's edges, copy underneath it rather than over it, and no
-// panel background — the artwork IS the surface. Its own tokens rather than reuse, because
-// the two differ in the ways that matter: this art is landscape and fully in frame, the
-// tint below follows its indigo/violet rather than the sidebar's rose, and this card ends
-// in a form row instead of a caption.
-export const dashJoinCardClass = "flex shrink-0 flex-col overflow-hidden rounded-2xl";
-
-// aspect-[3/2] matches the source file exactly, so the whole illustration is shown and
-// object-cover never actually crops — the couple and the code board stay centred at every
-// rail width. The gradient is what the art loads over: the file sits behind a CDN, and an
-// empty box at the top of the rail reads as broken.
-export const dashJoinCardArtClass =
-  "relative aspect-[3/2] overflow-hidden bg-[radial-gradient(170px_120px_at_50%_20%,rgba(139,92,246,0.45),transparent_70%),radial-gradient(190px_130px_at_15%_70%,rgba(219,39,119,0.3),transparent_70%),linear-gradient(135deg,#221443_0%,#180e2b_45%,#110a1c_100%)]";
-
-export const dashJoinCardImgClass = "absolute inset-0 h-full w-full object-cover";
-
-// Same trick as dashCozyScrimClass, tuned to this art's indigo instead of the sidebar's
-// rose: a short fade at the foot of the picture so it settles into the copy rather than
-// ending on a hard line.
-export const dashJoinCardScrimClass =
-  "pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-[linear-gradient(to_bottom,transparent_0%,rgba(18,11,32,0.92)_100%)]";
-
-// Picks up the scrim's tone and fades it out over the copy, so the block below reads as
-// the image's own bottom edge continuing instead of a separate box under it.
-export const dashJoinCardCopyClass =
-  "bg-[linear-gradient(180deg,rgba(18,11,32,0.55)_0%,transparent_65%)] px-3.5 pb-3.5 pt-3";
-
-export const dashJoinCardTitleClass = "m-0 text-[14px] font-bold leading-[1.35] text-white";
-
-export const dashJoinCardDescriptionClass = "mt-1.5 text-[11.5px] leading-[1.5] text-white/70";
-
-// The field and its submit button, sharing one row the full width of the card — the CTA
-// slot, where the sidebar's version of this card has its Upgrade button.
-export const dashJoinCardFormClass = "mt-3 flex items-center gap-2";
 
 /**
  * The same content choices as the side panel's toolbar, sized for the room's empty state.
@@ -1387,31 +1052,50 @@ export const dashProductLinkClass =
 // small for a page-level "Profile picture" row. Sized one notch down from the mockup's
 // literal 56px per owner feedback ("bi tık küçült").
 export const dashAvatarChipLargeClass =
-  "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-base font-bold text-white";
+  "flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary text-base font-bold text-white";
 
-export const dashSettingsSectionLabelClass =
-  "text-[11.5px] font-bold uppercase tracking-[0.05em] text-dashTextMute";
+// ---------------------------------------------------------------------------
+// Profile page: picture and name, then details on one side, plan and links on the other.
+// ---------------------------------------------------------------------------
 
-export const dashSettingsFieldLabelClass = "text-[12.5px] font-semibold text-dashTextDim";
+export const profilePageClass =
+  "mx-auto w-full max-w-[1084px] pb-10 pt-2 min-[761px]:px-6 min-[761px]:pt-9";
+export const profileHeadClass = "flex items-center gap-5 min-[761px]:gap-[26px]";
+export const profileAvatarClass =
+  "flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-secondary text-[32px] font-bold text-white min-[761px]:h-[124px] min-[761px]:w-[124px] min-[761px]:text-[40px]";
+export const profileCameraClass =
+  "absolute bottom-0 end-0 flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[#f6f4f2] text-[#1a1216] transition-transform duration-200 group-hover:scale-105";
+export const profileNameClass =
+  "truncate pb-1 text-[29px] font-bold leading-tight text-dashText min-[761px]:text-[36px]";
+export const profileHandleClass = "truncate text-[16px] text-dashTextDim min-[761px]:text-[17.5px]";
 
-// Background lives on this wrapper, not the <input> itself — same reasoning as
-// dashJoinTileInputWrapClass (Input's variant="raw" always adds its
-// own bg-transparent, which would fight a bg-* class on the input for the same property).
-export const dashSettingsFieldWrapClass =
-  "flex h-10 w-full items-center rounded-[9px] bg-dashSurfaceAlt px-3 focus-within:outline focus-within:outline-2 focus-within:outline-pink-600/55";
+export const profileColumnsClass =
+  "mt-7 grid grid-cols-1 gap-[34px] min-[961px]:mt-12 min-[961px]:grid-cols-2 min-[961px]:gap-x-16";
+export const profileHeadingClass =
+  "mb-4 text-[21px] font-bold leading-tight text-dashText min-[761px]:mb-5 min-[761px]:text-[23px]";
 
-export const dashSettingsFieldInputClass =
-  "w-full min-w-0 bg-transparent text-[13.5px] text-dashText placeholder:text-dashTextMute";
+export const profileFieldLabelClass = "mb-2 ms-1 block text-[14.5px] font-medium text-dashTextDim";
+// The background is on this wrapper, not on the <input>: Input's variant="raw" always adds its
+// own bg-transparent, which would fight a bg-* class on the input.
+export const profileFieldClass =
+  "flex h-[58px] w-full items-center gap-3 rounded-[18px] bg-[#18141c] px-5 text-[17px] font-semibold text-dashText transition-shadow focus-within:ring-2 focus-within:ring-pink-500/70";
+export const profileFieldInputClass =
+  "h-full w-full min-w-0 bg-transparent text-[17px] font-semibold text-dashText placeholder:font-medium placeholder:text-dashTextMute";
+export const profileSaveButtonClass =
+  "mt-[18px] inline-flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-[17px] bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 px-7 py-2 text-[16.5px] font-semibold text-white transition duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default disabled:bg-[#1f1b24] disabled:bg-none disabled:text-[#8f8794] disabled:hover:brightness-100 min-[761px]:mt-6 min-[761px]:w-auto";
 
-export const dashSettingsFieldStaticClass =
-  "flex h-10 w-full items-center rounded-[9px] bg-dashSurfaceAlt px-3 text-[13.5px] text-dashTextMute";
+export const profilePlanCardClass = "rounded-[26px] bg-[#2a0f1c] p-[22px] min-[761px]:p-7";
+const profilePlanButtonBaseClass =
+  "flex min-h-[54px] w-full items-center justify-center rounded-[17px] px-5 py-2 text-center text-[16.5px] font-semibold leading-tight transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
+export const profileUpgradeButtonClass = `${profilePlanButtonBaseClass} bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 text-white hover:brightness-110`;
+export const profileManageButtonClass = `${profilePlanButtonBaseClass} bg-[#f6f4f2] text-[#1a1216] hover:bg-white`;
 
-export const dashSettingsSaveButtonClass = dashPrimaryButtonClass;
+export const profileRowClass =
+  "flex min-h-[62px] w-full items-center gap-[15px] rounded-[18px] bg-[#18141c] px-5 py-2 text-start text-[16px] font-semibold leading-tight text-dashText transition-colors duration-150 hover:bg-[#211b26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 [&>svg]:shrink-0";
 
-// Language row reuses the sidebar popover's own row shape for visual consistency; active
-// state reuses the same brand-gradient wash as active nav items (dashNavItemActiveClass).
-export const dashLanguageRowActiveClass =
-  "text-dashText bg-[linear-gradient(100deg,rgba(225,29,72,0.28),rgba(219,39,119,0.24),rgba(192,38,211,0.22))]";
+export const languageOptionClass =
+  "flex min-h-[54px] w-full items-center gap-3.5 rounded-[15px] px-4 py-2 text-start text-[16px] font-semibold text-dashText transition-colors duration-150 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-default";
+export const languageOptionActiveClass = "bg-[#381326] hover:!bg-[#381326]";
 
 // ---------------------------------------------------------------------------
 // YouTube browse page. The card follows YouTube's own arrangement — 16:9 thumbnail,
@@ -1538,46 +1222,6 @@ export const ytQueueClearClass =
 // wider grid was tried first and it left the two rows with different right edges, so a
 // guide no longer looked like it belonged to the game above it.
 
-// Mirrors dashGameCardClass so a guide and a game read as the same kind of object, minus
-// the disabled states — a link is never busy.
-export const dashGuideCardClass =
-  "group flex h-full flex-col overflow-hidden rounded-dashMd border border-white/[0.045] bg-dashSurface text-left transition-[border-color] duration-200 hover:border-white/10";
-
-export const dashGuideCardCoverClass =
-  "relative w-full overflow-hidden bg-dashSurfaceAlt aspect-[16/9]";
-
-// Same hover as the game covers: the image scales, the card does not, so a row of them
-// never shifts its neighbours.
-export const dashGuideCardCoverImgClass =
-  "h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]";
-
-export const dashGuideCardMetaClass = "flex flex-1 flex-col px-4 pb-4 pt-3.5";
-
-/**
- * Two lines, then ellipsis. Titles here are real article headlines and run much longer
- * than a game name, so truncating to one line lost the half of the title that said what
- * the guide was about.
- */
-export const dashGuideCardTitleClass =
-  "line-clamp-2 text-[14px] font-bold leading-[1.35] text-dashText";
-
-/**
- * Reserves both lines even for a short excerpt, so a two-line card and a one-line card
- * are the same height and the grid rows stay level. `leading-[1.5]` is a ratio, so
- * 11.5px text is exactly two lines of it.
- */
-export const dashGuideCardExcerptClass =
-  "mt-1.5 line-clamp-2 min-h-[2lh] text-[11.5px] leading-[1.5] text-dashTextMute";
-
-/**
- * The /games page column: the catalogue, then the guides.
- *
- * A gap rather than a margin on the second block, per the layout rules — and wider than
- * the home column's 18px because these are two different kinds of thing (press this to
- * play vs. read this about playing), not two rows of the same list.
- */
-export const dashGamesPageColClass = "flex flex-col gap-8";
-
 /* ── Promo banner (components/Promo/PromoBanner.tsx) ─────────────────────────────────────
  * One live discount, three surfaces. None of them can be dismissed (owner's call): the
  * campaign itself ends on its date. The full-strength brand gradient is reserved for the
@@ -1586,15 +1230,23 @@ export const dashGamesPageColClass = "flex flex-col gap-8";
 
 /** Home top: a full-width strip in the brand gradient (no hover — it is not a button). */
 export const promoBarClass =
-  "flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 px-4 py-3.5 text-white sm:px-5";
+  "group relative z-[45] flex h-[54px] shrink-0 items-center justify-center gap-6 overflow-hidden bg-[radial-gradient(60%_220%_at_50%_0%,#8d1748,#4a0d2b_60%,#2b0a1c)] px-4 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80 max-[760px]:h-[60px] max-[760px]:justify-between max-[760px]:gap-3";
 
-/** White button on the gradient strip. */
+/** The words and the clock: side by side, or one above the other on phones. */
+export const promoBarCopyClass =
+  "relative flex min-w-0 items-center gap-6 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-0.5";
+export const promoBarOfferClass = "min-w-0 max-w-full truncate text-[16px] font-bold max-[760px]:text-[14px] max-[380px]:text-[13px]";
+/** Numbers of one width, so nothing moves as the seconds pass. */
+export const promoClockClass = "flex shrink-0 items-center gap-1.5 tabular-nums max-[760px]:gap-2";
+export const promoClockUnitClass =
+  "flex min-w-[46px] items-baseline justify-center gap-0.5 rounded-lg bg-[#1c0612]/60 px-2 py-1 text-[16px] font-bold leading-6 text-[#ffd9a8] max-[760px]:min-w-0 max-[760px]:rounded-none max-[760px]:bg-transparent max-[760px]:p-0 max-[760px]:text-[13.5px] max-[760px]:leading-5";
+export const promoClockLabelClass = "text-[11.5px] font-semibold text-[#ffd9a8]/75";
+/** The string of lights in the bar's corners. Wide screens only: elsewhere the words need the room. */
+export const promoLightsClass = "pointer-events-none absolute top-0 h-full w-[260px] max-[1080px]:hidden";
+
+/** White button on the discount bar. */
 export const promoBarCtaClass =
-  "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-bold text-pink-700 transition-opacity hover:opacity-90 max-sm:w-full";
-
-/** The code, set apart like a coupon. */
-export const promoCodeChipClass =
-  "rounded-md bg-white/15 px-1.5 py-0.5 font-mono text-[12px] font-bold tracking-wide";
+  "relative inline-flex min-h-9 shrink-0 items-center rounded-full bg-[#fff4ec] px-5 text-[14px] font-bold text-[#7a1140] transition-colors duration-200 group-hover:bg-white max-[760px]:px-4 max-[760px]:text-[13px] max-[380px]:px-3";
 
 /** Guest sign-in modal: one tinted line above the Google button. */
 export const promoInlineClass =
@@ -1801,3 +1453,116 @@ export const pictureModalFieldClass =
 
 export const planOptionClass =
   "flex cursor-pointer items-center gap-3 rounded-2xl bg-white/[0.055] px-4 py-3 text-start transition-colors hover:bg-white/[0.08] has-[:checked]:bg-pink-500/[0.16] has-[:checked]:shadow-[inset_0_0_0_2px_#ec4899] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white/60";
+
+/* ── Home and Games: one picture on top, the page below it ───────────────────────────────
+ * Both run edge to edge, so DashboardShell gives them no padding of its own. */
+
+/** `--promo-bar` tells the phone's fixed top bar how far down the discount bar pushes it. */
+export const dashShellFrameClass =
+  "relative flex h-[100dvh] flex-col overflow-hidden text-white has-[[data-promo-bar]]:[--promo-bar:60px]";
+
+export const dashShellFullBleedClass =
+  "grid grid-cols-[calc(clamp(244px,14vw,320px)+16px)_minmax(0,1fr)] items-stretch max-[1080px]:grid-cols-[240px_minmax(0,1fr)] max-[760px]:grid-cols-1 max-[760px]:pb-[70px] [&>aside]:my-4 [&>aside]:ms-4 [&>aside]:border-r-0";
+
+const heroPageInsetClass =
+  "mx-auto w-full max-w-[1560px] px-10 max-[1080px]:px-6 max-[760px]:px-4";
+
+/** Our space: everything under the picture. */
+export const ourSpaceBodyClass = `${heroPageInsetClass} flex flex-col gap-[46px] pb-14 pt-3.5 max-[760px]:gap-[34px] max-[760px]:pb-[34px] max-[760px]:pt-2.5`;
+
+export const heroPageBodyClass = `${heroPageInsetClass} flex flex-col gap-[54px] pb-12 pt-3 max-[760px]:gap-9 max-[760px]:pb-8`;
+
+export const heroFrameClass =
+  "relative h-[clamp(430px,72dvh,740px)] w-full shrink-0 max-[760px]:h-[clamp(500px,74dvh,600px)]";
+
+export const heroSlideClass = "relative flex h-full min-w-0 flex-[0_0_100%] flex-col justify-end";
+
+export const heroPictureClass = "absolute inset-x-0 top-0 h-full overflow-hidden max-[760px]:h-[82%]";
+
+export const heroArtClass = "absolute inset-0 h-full w-full";
+
+/** Ends in the page's own colour, so the picture has no bottom edge. */
+export const heroScrimClass =
+  "pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_38%,rgba(9,9,12,0.74)_70%,#09090c_97%)] max-[760px]:bg-[linear-gradient(180deg,rgba(9,9,12,0.5),transparent_24%,transparent_44%,#09090c_98%)]";
+
+export const heroCopyClass = `relative ${heroPageInsetClass} flex items-end justify-between gap-10 pb-[68px] max-[900px]:flex-col max-[900px]:items-stretch max-[900px]:gap-4 max-[760px]:pb-[50px]`;
+
+export const heroNoteClass = "mb-2.5 text-lg font-semibold text-[#f3ebf1] max-[760px]:mb-2 max-[760px]:text-base";
+
+export const heroKickerClass =
+  "flex min-w-0 items-center gap-2 text-base font-semibold text-pink-300 max-[760px]:text-[14.5px]";
+
+// The bottom padding keeps the clamp from cutting the tails of g and y.
+export const heroTitleClass = "mt-2 line-clamp-2 text-balance pb-1 font-bold leading-[1.13] text-dashText";
+export const heroTitleShortClass = "text-[clamp(32px,3.2vw,46px)] max-[760px]:text-[28px]";
+export const heroTitleLongClass = "text-[clamp(27px,2.5vw,36px)] max-[760px]:text-[24px]";
+
+export const heroCtaClass =
+  "inline-flex min-h-16 max-w-full shrink-0 items-center justify-center gap-2.5 rounded-[20px] bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 px-9 py-2 text-[19px] font-semibold leading-tight text-white transition-[filter] duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:cursor-progress max-[900px]:w-full max-[760px]:min-h-[60px] max-[760px]:rounded-[19px] max-[760px]:text-lg";
+
+export const heroDotsClass = `absolute inset-x-0 bottom-6 ${heroPageInsetClass} flex gap-[7px] max-[760px]:bottom-3 max-[760px]:justify-center`;
+
+/** 24 px tall to press, 5 px tall to look at. */
+export const heroDotClass =
+  "flex h-6 w-[26px] items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 max-[760px]:w-[18px] [&>span]:block [&>span]:h-[5px] [&>span]:w-full [&>span]:rounded-full [&>span]:transition-colors [&>span]:duration-300";
+
+export const heroSectionHeadClass = "mb-4 flex min-h-[46px] items-center justify-between gap-4 max-[760px]:mb-3 max-[760px]:min-h-0";
+export const heroSectionTitleClass = "m-0 text-[23px] font-bold leading-tight text-dashText max-[760px]:text-[21px]";
+export const heroSectionLinkClass =
+  "flex min-h-11 shrink-0 items-center gap-1 text-[15px] font-semibold text-pink-300 transition-colors hover:text-pink-200";
+
+/** Two in a row on phones, then as many columns as there are ways to start. */
+export const startGridClass =
+  "grid grid-cols-2 gap-2.5 min-[761px]:grid-flow-col min-[761px]:auto-cols-fr min-[761px]:grid-cols-none min-[761px]:gap-3.5 min-[761px]:max-[1080px]:grid-flow-row min-[761px]:max-[1080px]:grid-cols-2";
+
+export const startTileClass =
+  "flex min-h-[76px] min-w-0 items-center gap-3.5 rounded-[22px] bg-[#18141c] px-[22px] py-2 text-start text-[17px] font-semibold leading-tight text-dashText transition-colors duration-200 hover:bg-[#241d2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400/70 max-[760px]:min-h-[62px] max-[760px]:gap-3 max-[760px]:rounded-[19px] max-[760px]:px-4 max-[760px]:text-[15.5px]";
+
+/** Phones only; alone in its row it takes the whole row. */
+export const startJoinTileClass = "min-[761px]:hidden odd:col-span-2 odd:justify-center";
+
+export const startJoinButtonClass =
+  "flex min-h-[46px] shrink-0 items-center gap-2.5 rounded-2xl bg-[#1f1b24] px-5 text-base font-semibold text-dashText transition-colors duration-200 hover:bg-[#2b2532] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400/70 max-[760px]:hidden";
+
+export const joinDialogInputClass =
+  "h-[60px] w-full rounded-[18px] !bg-[#2a2331] px-5 text-[19px] font-semibold text-dashText outline outline-2 -outline-offset-2 transition-[outline-color] duration-200 placeholder:font-medium placeholder:tracking-normal placeholder:text-[#a59ba8]";
+
+export const joinDialogErrorClass = "mt-3 flex items-start gap-2 text-[15px] font-medium leading-snug text-[#ffb3bd]";
+
+/** Grey until the whole code is typed, then the brand colours. */
+export const joinDialogSubmitClass =
+  "mt-3 flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-[19px] bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 px-4 text-lg font-semibold text-white transition duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default disabled:hover:brightness-100 disabled:[&:not([aria-busy=true])]:bg-none disabled:[&:not([aria-busy=true])]:bg-[#2a2331] disabled:[&:not([aria-busy=true])]:text-[#a59ba8] aria-[busy=true]:opacity-80";
+
+export const twoHomesCardClass =
+  "group relative flex min-h-[260px] items-center overflow-hidden rounded-[28px] bg-[#210b15] text-dashText focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400/70 max-[760px]:min-h-[250px] max-[760px]:items-end max-[760px]:rounded-3xl";
+export const twoHomesArtClass =
+  "absolute inset-y-0 end-0 h-full w-[66%] object-cover object-[50%_60%] [mask-image:linear-gradient(90deg,transparent,#000_30%)] rtl:[mask-image:linear-gradient(270deg,transparent,#000_30%)] max-[760px]:inset-x-0 max-[760px]:bottom-auto max-[760px]:h-[160px] max-[760px]:w-full max-[760px]:[mask-image:linear-gradient(180deg,#000_62%,transparent)]";
+export const twoHomesCopyClass =
+  "relative flex max-w-[420px] flex-col items-start px-9 py-9 max-[760px]:w-full max-[760px]:max-w-none max-[760px]:p-[18px]";
+export const twoHomesButtonClass =
+  "mt-[22px] flex min-h-[50px] items-center justify-center gap-2.5 rounded-2xl bg-dashText px-6 py-2 text-base font-semibold leading-tight text-[#1a1216] transition-opacity group-hover:opacity-90 max-[760px]:mt-3.5 max-[760px]:w-full";
+
+/** The home strip: four across, or a row to swipe on phones. */
+export const gameStripGridClass =
+  "grid gap-[18px] min-[761px]:grid-cols-4 max-[760px]:-mx-4 max-[760px]:auto-cols-[170px] max-[760px]:grid-flow-col max-[760px]:snap-x max-[760px]:scroll-px-4 max-[760px]:gap-3 max-[760px]:overflow-x-auto max-[760px]:px-4 max-[760px]:scrollbar-hide";
+export const gameCatalogGridClass =
+  "grid grid-cols-2 gap-x-6 gap-y-[34px] min-[1700px]:grid-cols-3 max-[760px]:gap-x-3 max-[760px]:gap-y-[22px]";
+
+export const gameTileClass =
+  "group block min-w-0 snap-start text-start text-dashText focus-visible:outline-none disabled:cursor-progress";
+export const gameTileCoverClass =
+  "relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-[22px] bg-dashSurfaceAlt group-focus-visible:ring-2 group-focus-visible:ring-pink-400/70";
+export const gameTileImgClass =
+  "absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]";
+export const gameTilePremiumClass =
+  "absolute end-3 top-3 flex items-center gap-1.5 rounded-full bg-[#15101a]/90 px-3 py-1.5 text-xs font-semibold text-pink-200";
+export const gameTilePlayClass =
+  "flex min-h-[46px] shrink-0 items-center gap-2 rounded-[15px] bg-[#1f1b24] px-5 text-[15.5px] font-semibold transition-colors duration-200 group-hover:bg-[#2b2532] max-[760px]:hidden";
+
+export const guideGridClass = "grid grid-cols-3 gap-[22px] max-[760px]:grid-cols-1 max-[760px]:gap-4";
+export const guideCardClass =
+  "group block min-w-0 text-start focus-visible:outline-none max-[760px]:flex max-[760px]:items-center max-[760px]:gap-3.5";
+export const guideCoverClass =
+  "relative block aspect-[16/9] w-full overflow-hidden rounded-[22px] bg-dashSurfaceAlt group-focus-visible:ring-2 group-focus-visible:ring-pink-400/70 max-[760px]:aspect-auto max-[760px]:h-[84px] max-[760px]:w-[124px] max-[760px]:shrink-0 max-[760px]:rounded-[18px]";
+export const guideTitleClass =
+  "m-0 line-clamp-2 text-[16.5px] font-semibold leading-[1.38] text-dashText min-[761px]:mt-3 max-[760px]:line-clamp-3 max-[760px]:text-[15.5px]";
