@@ -101,7 +101,7 @@ export function HeroCarousel({ slides, openingId = null, openingLabel, onPress, 
 
   return (
     <section className={heroFrameClass}>
-      <div className="h-full overflow-hidden" ref={emblaRef}>
+      <div className="absolute inset-0 overflow-hidden" ref={emblaRef}>
         <div className="flex h-full">
           {slides.map((slide, index) => {
             const art = [slide.art, slide.artFallback].find((src) => src && !broken.has(src));

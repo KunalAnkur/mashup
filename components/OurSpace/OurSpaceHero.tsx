@@ -33,17 +33,17 @@ function Clock({ timeZone, country, now }: { timeZone: string | null; country?: 
   const place = countryName(country, locale);
   return (
     <span className="flex max-w-full flex-wrap items-baseline justify-center gap-x-2 text-center leading-snug">
-      <b className="whitespace-nowrap text-[18px] sm:text-[20px]">{clockIn(timeZone, locale, now)}</b>
-      {place ? <span className="min-w-0 break-words text-[15px] text-[#e2d8e0] sm:text-[16px]">{place}</span> : null}
+      <b className="whitespace-nowrap text-[18px] sm:text-[clamp(17px,1.9dvh,20px)]">{clockIn(timeZone, locale, now)}</b>
+      {place ? <span className="min-w-0 break-words text-[15px] text-[#e2d8e0] sm:text-[clamp(15px,1.6dvh,16px)]">{place}</span> : null}
     </span>
   );
 }
 
-/** Both faces: 136px, 84px on a phone, and the initial shown without a photo to match. */
+/** Both faces are `--face` wide (set on .hero, it follows the window), the initial without a photo too. */
 const FACE = 136;
-const PHONE_FACE = "max-sm:!h-[84px] max-sm:!w-[84px] max-sm:[&>span]:!text-[34px]";
-const CIRCLE = "flex h-[136px] w-[136px] items-center justify-center rounded-full max-sm:h-[84px] max-sm:w-[84px]";
-const PERSON = "flex min-w-0 flex-col items-center gap-[13px]";
+const FACE_SIZE = "!h-[var(--face)] !w-[var(--face)] [&>span]:!text-[calc(var(--face)*.4)]";
+const CIRCLE = "flex h-[var(--face)] w-[var(--face)] items-center justify-center rounded-full";
+const PERSON = "flex min-w-0 flex-col items-center gap-[clamp(9px,1.2dvh,13px)]";
 
 /** Your picture in the linked hero, with a badge that opens the avatar window. */
 function MyPhoto({ me }: { me: OurSpaceMember }) {
@@ -52,7 +52,7 @@ function MyPhoto({ me }: { me: OurSpaceMember }) {
   return (
     <div className="relative">
       <span className={`block rounded-full ${s.faceRing}`}>
-        <OurSpaceAvatar name={me.name} photoUrl={me.photo_url} size={FACE} className={PHONE_FACE} />
+        <OurSpaceAvatar name={me.name} photoUrl={me.photo_url} size={FACE} className={FACE_SIZE} />
       </span>
       <button
         type="button"
@@ -245,7 +245,7 @@ export default function OurSpaceHero(props: HeroProps) {
       <div className={s.heroShade} aria-hidden="true" />
 
       {/* On phones the see-through top bar lies over the picture's first 60px. */}
-      <div className="relative flex min-h-[46px] justify-end gap-2.5 px-10 pt-6 max-[1080px]:px-6 max-[760px]:px-4 max-[760px]:pt-[74px]">
+      <div className="relative z-20 flex min-h-[46px] justify-end gap-2.5 px-10 pt-6 min-[761px]:absolute min-[761px]:end-0 min-[761px]:top-0 max-[1080px]:px-6 max-[760px]:px-4 max-[760px]:pt-[74px]">
         {props.mode === "linked" ? (
           <>
             {props.bell}
@@ -254,7 +254,7 @@ export default function OurSpaceHero(props: HeroProps) {
         ) : null}
       </div>
 
-      <div className="relative mt-auto flex flex-col items-center px-4 pb-[30px] pt-10 text-center max-sm:pb-[22px]">
+      <div className="relative mt-auto flex flex-col items-center px-4 pb-[clamp(16px,2.4dvh,30px)] pt-[clamp(22px,3dvh,40px)] text-center max-[760px]:pt-10 max-sm:pb-[22px]">
         {/* Two columns as wide as the wider clock, so the heart stays in the middle of the page. */}
         <div className="grid w-fit max-w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-11 [text-shadow:0_1px_12px_rgba(0,0,0,.75)] max-sm:gap-x-4">
           <div className={PERSON}>
@@ -262,13 +262,13 @@ export default function OurSpaceHero(props: HeroProps) {
               <MyPhoto me={props.me} />
             ) : (
               <span className={`block rounded-full ${s.faceRing}`}>
-                <OurSpaceAvatar name={props.myName} photoUrl={props.myPhoto} size={FACE} className={PHONE_FACE} />
+                <OurSpaceAvatar name={props.myName} photoUrl={props.myPhoto} size={FACE} className={FACE_SIZE} />
               </span>
             )}
             <Clock timeZone={myTimeZone} country={props.mode === "linked" ? props.me.country : props.myCountry} now={now} />
           </div>
 
-          <span className="flex h-[136px] items-center max-sm:h-[84px]" aria-hidden="true">
+          <span className="flex h-[var(--face)] items-center" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="#fb7185">
               <path d={HEART_PATH} />
             </svg>
@@ -278,7 +278,7 @@ export default function OurSpaceHero(props: HeroProps) {
             {props.mode === "linked" ? (
               <>
                 <span className={`relative block rounded-full ${s.faceRing}`}>
-                  <OurSpaceAvatar name={props.partner.name} photoUrl={props.partner.photo_url} size={FACE} className={PHONE_FACE} />
+                  <OurSpaceAvatar name={props.partner.name} photoUrl={props.partner.photo_url} size={FACE} className={FACE_SIZE} />
                   {props.partnerLive ? (
                     <span
                       className={`${s.liveDot} absolute bottom-1.5 end-1.5 h-5 w-5 shadow-[0_0_0_3px_#09090c] max-sm:bottom-0.5 max-sm:end-0.5 max-sm:h-4 max-sm:w-4`}
@@ -311,13 +311,13 @@ export default function OurSpaceHero(props: HeroProps) {
         </div>
 
         <h1
-          className="m-0 mt-[26px] max-w-full break-words text-[44px] font-bold leading-[1.12] tracking-[-0.015em] [text-shadow:0_1px_14px_rgba(0,0,0,.6)] max-sm:mt-[22px] max-sm:text-[31px]"
+          className="m-0 mt-[clamp(12px,1.8dvh,26px)] max-w-full break-words text-[clamp(30px,3.6dvh,44px)] font-bold leading-[1.12] tracking-[-0.015em] [text-shadow:0_1px_14px_rgba(0,0,0,.6)] max-sm:mt-[22px] max-sm:text-[31px]"
         >
           {title}
         </h1>
-        <p className="m-0 mt-1.5 text-[19px] text-[#eadfe6] [text-shadow:0_1px_14px_rgba(0,0,0,.6)] max-sm:text-[16.5px]">{line}</p>
+        <p className="m-0 mt-[clamp(2px,.5dvh,6px)] text-[clamp(16px,1.8dvh,19px)] text-[#eadfe6] [text-shadow:0_1px_14px_rgba(0,0,0,.6)] max-sm:text-[16.5px]">{line}</p>
 
-        <div className="mt-6 flex w-full flex-col items-center gap-2.5 max-sm:mt-5">
+        <div className="mt-[clamp(12px,1.7dvh,24px)] flex w-full flex-col items-center gap-[clamp(6px,.9dvh,10px)] max-sm:mt-5 max-sm:gap-2.5">
           {props.mode === "linked" ? props.action : null}
           {props.mode === "empty" ? (
             <button type="button" className={`${s.cta} max-sm:w-full`} onClick={props.onLink}>
