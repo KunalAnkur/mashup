@@ -6,7 +6,7 @@ import { getCatalog } from "@movmash/arcade-client";
 import { useI18n, useTranslations } from "@/i18n/I18nProvider";
 // AFFILIATE GIFT (disabled)
 // import { useGetProductsQuery } from "@/lib/store/api/productApi";
-import { coverOf } from "@/components/Games/cover";
+import { clipOf, coverOf } from "@/components/Games/cover";
 import { isListedGame } from "@/components/Games/hiddenGames";
 import type { DiscoverSlide } from "@/lib/discover";
 
@@ -52,6 +52,9 @@ export function useResolvedSlides(slides: DiscoverSlide[]): DiscoverSlide[] {
             media: {
               ...slide.media,
               src: slide.media.src ?? cover?.src,
+              // The game's own clip belongs to the game's own cover: an author who uploads
+              // another picture is not surprised by a video over it.
+              video: slide.media.video ?? (slide.media.src ? undefined : clipOf(entry.presentation)),
               fallbackSrc: cover?.src,
               width: slide.media.width ?? cover?.width,
               height: slide.media.height ?? cover?.height,

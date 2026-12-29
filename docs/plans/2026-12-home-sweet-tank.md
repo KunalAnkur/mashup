@@ -1,9 +1,9 @@
 # Home Sweet Tank (co-op toy tank game): finish it, then bring people to it
 
-Status: phase 1 is on the dev site as 0.3.0-dev.3. Phase 2 built and tested locally on 2026-12-29, uncommitted: arcade 0.3.0-dev.4,
-costume `/play/home-sweet-tank`, spotlight `/games/home-sweet-tank` · Owner: Ankur · Branch: arcade `garden-guard`, costume `dev`,
-spotlight `main` (uncommitted until launch: a push there is live) · Updated: 2026-12-29 · Next: Ankur publishes 0.3.0-dev.4 and tries
-the play page on dev, then phase 3 (PostHog)
+Status: 0.3.0-dev.4 (game and play page) is on the dev site since 2026-12-29. Built the same day, uncommitted: cover, banner clip,
+video in the heroes, game listed on the live site, arcade 0.3.0 · Owner: Ankur · Branch: arcade `garden-guard`, costume `dev`, spotlight
+`main` (uncommitted until launch: a push there is live) · Updated: 2026-12-29 · Next: upload the art (needs Ankur's OK), publish 0.3.0,
+last test on dev, go live, spotlight last, then PostHog, and only then clips and Reddit (order chosen by Ankur)
 
 The name "Home Sweet Tank" was confirmed by Ankur on 2026-12-29 ("Toy Battle" is a board game by Repos Production). A web
 search found no game with our name; that is not a trademark check. The id was renamed from `garden-guard` to `home-sweet-tank`
@@ -66,6 +66,19 @@ stars), invite made, partner joined, signed up after playing. All with source (U
 One dashboard: visitors by source → played → safe level 1 → invited → partner joined → came back within 7 days → paid.
 
 ## Phase 4: gameplay in the home banner
+
+**Built 2026-12-29.** The clip belongs to the game: `arcade/games/home-sweet-tank/presentation/source/{cover.png,preview.mp4}`, published
+by `build-presentation.mjs`. Every slide of a game with a clip plays it, on Home and on Games. A slide in Sanity can also have its own
+clip (new field "Video", after `npx sanity deploy` in spotlight).
+
+- `components/Hero/HeroVideo.tsx`: loads after the page, only for the slide in front; not on a slow line, with data saver or with less
+  motion. The slide stays until the clip has run once (at most 20 s). The cover stays underneath if the clip cannot play.
+- `heroClipScrimClass`: the shade is behind the words only, so the action is visible on a short, wide hero.
+- The clip (12.4 s, 1600x900, 2.6 MB) is the real game with automatic players, filmed with `movmash-video/tank-game/trailer`.
+- Home needs one slide in Sanity: source "New game drop", game id `home-sweet-tank`, title, priority 5. Until the live app lists the
+  game, the slide is left out by itself.
+- Not tested: real phones, and the files from the CDN.
+
 
 A slide may have a video (Sanity field on `discoverSlide`, and in costume's hero). Muted, short, looped; the still
 picture comes first and stays for reduced motion, data saver and slow lines. Sanity Studio needs a redeploy.

@@ -1503,6 +1503,14 @@ export const heroArtClass = "absolute inset-0 h-full w-full min-[761px]:object-[
 export const heroScrimClass =
   "pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,#09090c_3%,rgba(9,9,12,0.74)_max(30%,165px),transparent_max(62%,310px))] max-[760px]:bg-[linear-gradient(180deg,rgba(9,9,12,0.5),transparent_24%,transparent_44%,#09090c_98%)]";
 
+/**
+ * For a slide with a clip. On a wide, short hero the usual shade hides what is moving, so here it
+ * sits behind the words, at the start of the line, and only a thin edge runs along the bottom.
+ * Phones have the words under the picture and keep the usual one.
+ */
+export const heroClipScrimClass =
+  "pointer-events-none absolute inset-0 min-[761px]:bg-[radial-gradient(62%_125%_at_0%_100%,rgba(9,9,12,0.9),rgba(9,9,12,0.62)_45%,transparent),linear-gradient(0deg,#09090c_2%,rgba(9,9,12,0.5)_20%,transparent_42%)] rtl:min-[761px]:bg-[radial-gradient(62%_125%_at_100%_100%,rgba(9,9,12,0.9),rgba(9,9,12,0.62)_45%,transparent),linear-gradient(0deg,#09090c_2%,rgba(9,9,12,0.5)_20%,transparent_42%)] max-[760px]:bg-[linear-gradient(180deg,rgba(9,9,12,0.5),transparent_24%,transparent_44%,#09090c_98%)]";
+
 export const heroCopyClass = `relative ${heroPageInsetClass} flex items-end justify-between gap-10 pb-[68px] max-[900px]:flex-col max-[900px]:items-stretch max-[900px]:gap-4 max-[760px]:pb-[50px]`;
 
 export const heroNoteClass = "mb-2.5 text-lg font-semibold text-[#f3ebf1] max-[760px]:mb-2 max-[760px]:text-base";

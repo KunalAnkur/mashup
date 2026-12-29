@@ -8,7 +8,7 @@
 const HIDDEN_GAME_IDS: ReadonlySet<string> = new Set(["nes"]);
 
 /** Try-outs: listed on the dev site and on localhost, never on the live site. */
-const TRY_OUT_GAME_IDS: ReadonlySet<string> = new Set(["home-sweet-tank"]);
+const TRY_OUT_GAME_IDS: ReadonlySet<string> = new Set([]);
 
 /** Anything not known to be a test backend counts as live, so a mistake hides the game. */
 const onTestBackend = /^https?:\/\/(dev-guardian\.movmash\.com|localhost)([:/]|$)/.test(
