@@ -217,7 +217,8 @@ const mapReferrerToSignupSource = (referrer: string): SignupSource | null => {
   if (referrer.includes("reddit.com")) return "reddit";
   if (referrer.includes("tiktok.com")) return "tiktok";
   if (referrer.includes("instagram.com")) return "instagram";
-  if (referrer.includes("twitter.com") || referrer.includes("x.com")) return "twitter";
+  // t.co is what X puts around every link. Whole names only: "reddit.com" has "t.co" in it, "netflix.com" has "x.com".
+  if (/(^|[/.])(twitter\.com|x\.com|t\.co)([/:?]|$)/.test(referrer)) return "twitter";
   if (referrer.includes("facebook.com") || referrer.includes("fb.com")) return "facebook";
   if (referrer.includes("youtube.com") || referrer.includes("youtu.be")) return "youtube";
   if (referrer.includes("linkedin.com")) return "linkedin";
