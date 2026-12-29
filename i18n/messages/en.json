@@ -85,7 +85,6 @@
     "purchaseHistory": "Purchase history",
     "helpSupport": "Help",
     "ourSpace": "Our space",
-    "explore": "Explore",
     "upgradeOffer": "Upgrade · {percent}% off",
     "seeProfile": "See your profile"
   },
@@ -1672,7 +1671,7 @@
         "other": "{count} days in a row"
       },
       "rename": "Rename",
-      "backToOurSpace": "Back to Our space",
+      "leave": "Leave the room",
       "stay": "Stay in the room"
     },
     "cover": {

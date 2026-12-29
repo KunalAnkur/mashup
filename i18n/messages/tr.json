@@ -85,7 +85,6 @@
     "purchaseHistory": "Satın Alma Geçmişi",
     "helpSupport": "Yardım",
     "ourSpace": "Bizim alanımız",
-    "explore": "Keşfet",
     "upgradeOffer": "Yükselt · %{percent} indirim",
     "seeProfile": "Profilini gör"
   },
@@ -1672,7 +1671,7 @@
         "other": "{count} gündür üst üste"
       },
       "rename": "Yeniden adlandır",
-      "backToOurSpace": "Our space'e dön",
+      "leave": "Odadan ayrıl",
       "stay": "Odada kal"
     },
     "cover": {

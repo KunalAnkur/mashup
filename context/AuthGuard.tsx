@@ -128,7 +128,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             response.data.room_id,
             firstItem.type,
             firstItem.source,
-            "home"
+            window.location.pathname.startsWith("/play/") ? "play" : "home",
+            firstItem.type === "activity" ? firstItem.link : undefined,
           );
         }
         

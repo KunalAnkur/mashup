@@ -72,6 +72,8 @@ export type AttributionSnapshot = {
   utm_campaign?: string;
   utm_content?: string;
   utm_term?: string;
+  /** The first page they opened here, without its query. */
+  landing_path?: string;
 };
 
 const ATTRIBUTION_STORAGE_KEY = "movmash:first_touch_attribution:v1";
@@ -126,6 +128,7 @@ export const registerGlobalProperties = () => {
         app: "movmash",
         platform: "web",
         env: process.env.NODE_ENV,
+        ...firstTouchProperties(),
       });
       logEvent("Global properties registered");
     }
@@ -221,7 +224,8 @@ const mapReferrerToSignupSource = (referrer: string): SignupSource | null => {
   if (referrer.includes("discord.com") || referrer.includes("discord.gg")) return "discord";
   if (referrer.includes("producthunt.com")) return "producthunt";
   if (referrer.includes("news.ycombinator.com")) return "hackernews";
-  if (referrer.includes("google.com")) return "google_organic";
+  // Also google.co.in, google.com.tr and the rest, as an address or as a bare host name.
+  if (/(^|[/.])google\.[a-z]{2,3}(\.[a-z]{2})?([/:?]|$)/.test(referrer)) return "google_organic";
 
   return null;
 };
@@ -260,8 +264,14 @@ export const persistFirstTouchAttribution = (): AttributionSnapshot | null => {
   const utmTerm = params.get("utm_term") || undefined;
   const referrer = document.referrer || "";
   const internalReferrer = isInternalReferrer(referrer);
-  const referringDomain = getHostnameFromUrl(referrer);
-  const detectedSource = mapUtmSourceToSignupSource(utmSource) || mapReferrerToSignupSource(referrer);
+  // movmash.com adds `via` to its links into the app: the site people came to it from, which
+  // the browser forgets on the way here (spotlight, AppLinkTracking).
+  const via = params.get("via")?.toLowerCase().slice(0, 100) || "";
+  const referringDomain = via || getHostnameFromUrl(referrer);
+  const detectedSource =
+    mapUtmSourceToSignupSource(utmSource) ||
+    mapReferrerToSignupSource(via) ||
+    mapReferrerToSignupSource(referrer);
 
   const candidateSnapshot: AttributionSnapshot = {
     detected_source: detectedSource,
@@ -275,6 +285,7 @@ export const persistFirstTouchAttribution = (): AttributionSnapshot | null => {
     utm_campaign: utmCampaign,
     utm_content: utmContent,
     utm_term: utmTerm,
+    landing_path: window.location.pathname,
   };
 
   const existing = readStoredAttribution();
@@ -291,6 +302,23 @@ export const persistFirstTouchAttribution = (): AttributionSnapshot | null => {
   }
 
   return candidateSnapshot;
+};
+
+/** Where this person first came from, in the names every event carries. */
+export const firstTouchProperties = (): Record<string, string> => {
+  const first = persistFirstTouchAttribution();
+  if (!first) return {};
+  const all = {
+    // Something for everybody, so that a list by source has no unexplained gap.
+    first_touch_source: first.detected_source || first.utm_source || first.referring_domain || "direct",
+    first_touch_referring_domain: first.referring_domain,
+    first_touch_utm_source: first.utm_source,
+    first_touch_utm_medium: first.utm_medium,
+    first_touch_utm_campaign: first.utm_campaign,
+    first_touch_utm_content: first.utm_content,
+    first_touch_landing_path: first.landing_path,
+  };
+  return Object.fromEntries(Object.entries(all).filter((entry): entry is [string, string] => Boolean(entry[1])));
 };
 
 /**
@@ -450,9 +478,11 @@ export const trackRoomCreated = (
   roomId: string,
   roomType: RoomType,
   source: VideoSource,
-  entryPoint: string = "home"
+  entryPoint: string = "home",
+  gameId?: string,
 ) => {
   safeCapture("room_created", {
+    game_id: gameId,
     room_id: roomId,
     room_type: roomType,
     source,
@@ -512,6 +542,8 @@ const gameProps = ({ gameId, roomId, isHost }: GameContextProps) => ({
   game_id: gameId,
   room_id: roomId,
   role: isHost ? "host" : ("guest" as UserRole),
+  // Alone on the public page (/play), or in a room.
+  mode: roomId ? "room" : "alone",
 });
 
 /**
@@ -524,6 +556,17 @@ const gameProps = ({ gameId, roomId, isHost }: GameContextProps) => ({
 export const trackGameOpened = (context: GameContextProps) => {
   safeCapture("game_opened", gameProps(context));
   logEvent("game_opened", gameProps(context));
+};
+
+/**
+ * The host is no longer alone in a room with a game: the invitation worked.
+ *
+ * Told by the host, not the partner, because the partner is somebody else to PostHog and a
+ * funnel follows one person.
+ */
+export const trackGamePartnerJoined = (context: GameContextProps) => {
+  safeCapture("game_partner_joined", gameProps(context));
+  logEvent("game_partner_joined", gameProps(context));
 };
 
 /** The session went active — people are actually playing. */
@@ -945,8 +988,8 @@ type OurSpaceEventProps = {
   our_space_moment_undone: Record<string, never>;
   /** "Name it" in a room (or the pencil in the closing window). */
   our_space_night_named: { from_list: boolean };
-  /** The closing window on Leave: back to Our space, or stayed in the room. */
-  our_space_night_closed: { choice: "our_space" | "stay" };
+  /** The closing window on Leave: left (called "our_space" until 2026-12-30), or stayed in the room. */
+  our_space_night_closed: { choice: "leave" | "stay" };
   our_space_unlinked: Record<string, never>;
   our_space_cover_changed: { cover: string };
   our_space_memory_added: { kind: string; has_photo: boolean };

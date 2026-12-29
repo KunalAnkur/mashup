@@ -85,7 +85,6 @@
     "purchaseHistory": "Historique des achats",
     "helpSupport": "Aide",
     "ourSpace": "Notre cocon",
-    "explore": "Explorer",
     "upgradeOffer": "Améliorer · -{percent} %",
     "seeProfile": "Voir votre profil"
   },
@@ -1679,7 +1678,7 @@
         "other": "{count} jours d’affilée"
       },
       "rename": "Renommer",
-      "backToOurSpace": "Retour à Notre cocon",
+      "leave": "Quitter le salon",
       "stay": "Rester dans le salon"
     },
     "cover": {

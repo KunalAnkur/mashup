@@ -6,7 +6,7 @@ import { useEffect, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
-import { persistFirstTouchAttribution } from "@/lib/analytics";
+import { firstTouchProperties, persistFirstTouchAttribution, registerGlobalProperties } from "@/lib/analytics";
 
 // ============ INITIALIZE POSTHOG ============
 
@@ -37,14 +37,10 @@ if (typeof window !== "undefined") {
       // these handlers; those boundaries report them through lib/analytics/errorReporting.ts.
       capture_exceptions: true,
       before_send: dropOpaqueScriptErrors,
-      loaded: (ph) => {
-        // Register global properties on every event
-        ph.register({
-          app: "movmash",
-          platform: "web",
-          env: process.env.NODE_ENV,
-        });
-        
+      loaded: () => {
+        // On every event: which app this is, and where the person first came from
+        registerGlobalProperties();
+
         if (process.env.NODE_ENV === "development") {
           console.log("✅ PostHog initialized with global properties");
         }
@@ -112,13 +108,17 @@ function PostHogUserIdentify() {
       ph.identify(user.id, {
         email: user.email,
         name: user.name,
-      });
+        // Kept from the first time only, so a payment months later still knows its source.
+      }, firstTouchProperties());
       
       if (process.env.NODE_ENV === "development") {
         console.log("📊 [Analytics] User identified:", user.id);
       }
-    } else if (!user && ph) {
+    } else if (!user && ph?.get_property("$user_state") === "identified") {
+      // Only after somebody signed out. A visitor without an account must stay the same person
+      // from one visit to the next, or nobody ever seems to come back.
       ph.reset();
+      registerGlobalProperties();
     }
   }, [user, ph]);
 

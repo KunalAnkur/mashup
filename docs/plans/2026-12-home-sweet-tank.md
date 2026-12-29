@@ -1,9 +1,8 @@
 # Home Sweet Tank (co-op toy tank game): finish it, then bring people to it
 
-Status: 0.3.0-dev.4 (game and play page) is on the dev site since 2026-12-29. Built the same day, uncommitted: cover, banner clip,
-video in the heroes, game listed on the live site, arcade 0.3.0 · Owner: Ankur · Branch: arcade `garden-guard`, costume `dev`, spotlight
-`main` (uncommitted until launch: a push there is live) · Updated: 2026-12-29 · Next: upload the art (needs Ankur's OK), publish 0.3.0,
-last test on dev, go live, spotlight last, then PostHog, and only then clips and Reddit (order chosen by Ankur)
+Status: live since 2026-12-30 (arcade 0.3.2, communication, costume, Sanity slide, spotlight page). Phase 3 (PostHog) built the same
+day, uncommitted: arcade 0.3.3, costume, spotlight · Owner: Ankur · Updated: 2026-12-30 · Next: publish phase 3, check that the
+numbers arrive, build the dashboard, and only then clips and Reddit
 
 The name "Home Sweet Tank" was confirmed by Ankur on 2026-12-29 ("Toy Battle" is a board game by Repos Production). A web
 search found no game with our name; that is not a trademark check. The id was renamed from `garden-guard` to `home-sweet-tank`
@@ -61,9 +60,25 @@ because its button leads to the live play page. "Four games live now" on `/games
 
 ## Phase 3: numbers in PostHog
 
-`game_opened`, `game_started` and `game_ended` exist with `game_id`. Add: page seen, solo start, level safe (number,
-stars), invite made, partner joined, signed up after playing. All with source (UTM and referrer).
-One dashboard: visitors by source → played → safe level 1 → invited → partner joined → came back within 7 days → paid.
+**Built 2026-12-30.** Every event carries the first source: `first_touch_source`, `_referring_domain`, `_utm_*`, `_landing_path`.
+
+| Step | Event |
+|---|---|
+| Opened the game | `game_opened`, `mode` = alone or room |
+| Really plays | `game_event`, `action` = `level_started` (`level`, `alone`) |
+| Safe or lost | `game_event`, `action` = `level_won` (`stars`) or `level_lost` |
+| Pressed Invite | `cta_clicked`, `cta` = `play_invite` |
+| Signed in | `user_logged_in` |
+| Room open | `room_created`, `game_id`, `entry_point` = play |
+| Partner is there | `game_partner_joined`, told by the host |
+| Paid | `checkout_completed` |
+
+- movmash.com hands its own source to the app: `utm_*` as they came, the site before ours as `via` (`spotlight/src/lib/entry-source.ts`).
+- A visitor without an account used to get a new PostHog id on every page load (`reset()` ran each time), so before this
+  nobody without an account could be seen coming back. Numbers of signed-out visitors from before are too high.
+- The dev site reports to PostHog too: filter `$host` = `app.movmash.com`.
+- Dashboard still to make: visitors by source → played → won level 1 → invited → partner joined → back within 7 days → paid.
+- Not tested: `room_created` and `game_partner_joined` in a real room.
 
 ## Phase 4: gameplay in the home banner
 

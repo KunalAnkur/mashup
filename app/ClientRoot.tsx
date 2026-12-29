@@ -22,7 +22,6 @@ import { setFocused } from "@/lib/store/slices/roomSlice";
 import WelcomeMarketingModal, { MARKETING_POPUP_SNOOZE_KEY } from "@/components/Modals/WelcomeMarketingModal";
 import { RootState } from "@/lib/store";
 import OurSpaceTimezoneSync from "@/components/OurSpace/OurSpaceTimezoneSync";
-import OurSpaceLanding from "@/components/OurSpace/OurSpaceLanding";
 
 // Mounted inside Provider+PersistGate so it can read Redux state
 function MarketingModalTrigger() {
@@ -124,7 +123,6 @@ export default function ClientRoot({ children }: { children: ReactNode }) {
                         </AuthGuard>
                         <MarketingModalTrigger />
                         <OurSpaceTimezoneSync />
-                        <OurSpaceLanding />
                     </GoogleAuthProvider>
                     <BodyToaster />
                 </PostHogProvider>

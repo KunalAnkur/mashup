@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { exitRoom } from "@/lib/store/slices/roomSlice";
-import type { RootState } from "@/lib/store";
-import { useGetOurSpaceStatusQuery, type RoomNight } from "@/lib/store/api/ourSpaceApi";
+import type { RoomNight } from "@/lib/store/api/ourSpaceApi";
 import { roomWindowArt } from "@/constants/assets";
-import { ourSpaceEnabled } from "@/constants/common";
 import { useRoomContext } from "@/context/RoomContext";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { trackOurSpace } from "@/lib/analytics";
@@ -26,18 +24,12 @@ export function useRoomHeaderActions() {
   const { leaveRoom } = useRoomContext();
   const router = useRouter();
   const dispatch = useDispatch();
-  const auth = useSelector((state: RootState) => state.auth);
   const tToast = useTranslations("toast");
   const tPanel = useTranslations("panel");
 
   const { copied, copyLink } = useCopyRoomLink();
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
 
-  // Linked couples leave the room for Our space; everyone else for Explore.
-  const { data: ourSpace } = useGetOurSpaceStatusQuery(undefined, {
-    skip: !ourSpaceEnabled || !auth.isAuthenticated || Boolean(auth.user?.isGuestUser),
-  });
-  const leaveTo = ourSpace?.linked ? "/our-space" : "/";
   // A linked couple after 10 minutes together gets "That was 1h 12m together" instead of
   // "Leave Party?". The night is kept from the moment Leave was pressed, and follows a rename.
   const couple = useRoomCouple();
@@ -67,7 +59,7 @@ export function useRoomHeaderActions() {
       dispatch(exitRoom());
     }
     setShowLeaveConfirm(false);
-    router.push(leaveTo);
+    router.push("/");
   };
 
   const leaveDialog = leaveNight ? (
@@ -77,7 +69,7 @@ export function useRoomHeaderActions() {
       streak={couple.view?.streak.current ?? 0}
       onStay={stay}
       onLeave={() => {
-        trackOurSpace("our_space_night_closed", { choice: "our_space" });
+        trackOurSpace("our_space_night_closed", { choice: "leave" });
         leave();
       }}
     />
