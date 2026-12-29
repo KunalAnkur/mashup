@@ -85,7 +85,6 @@
     "purchaseHistory": "Riwayat pembelian",
     "helpSupport": "Bantuan",
     "ourSpace": "Ruang kita",
-    "explore": "Jelajahi",
     "upgradeOffer": "Upgrade · diskon {percent}%",
     "seeProfile": "Lihat profilmu"
   },
@@ -1653,7 +1652,7 @@
         "other": "{count} hari beruntun"
       },
       "rename": "Ganti nama",
-      "backToOurSpace": "Kembali ke Ruang kita",
+      "leave": "Keluar dari room",
       "stay": "Tetap di room"
     },
     "cover": {

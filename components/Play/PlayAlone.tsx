@@ -9,7 +9,7 @@ import { ActivitySurface, createPracticeTransport, getCatalogEntry, useActivityS
 import type { RootState } from "@/lib/store";
 import { useI18n, useTranslations } from "@/i18n/I18nProvider";
 import { trackCTAClicked } from "@/lib/analytics";
-import { trackGameOpened } from "@/lib/analytics/events";
+import { trackGameEvent, trackGameOpened } from "@/lib/analytics/events";
 import { activityDesignTokens } from "@/components/Activity/activityTokens";
 import { useActivityPreferences } from "@/components/Activity/useActivityPreferences";
 import { useOpenActivityRoom } from "@/components/Activity/useOpenActivityRoom";
@@ -41,6 +41,14 @@ export default function PlayAlone({ gameId }: { gameId: string }) {
   const session = useActivitySession({ transport });
   const preferences = useActivityPreferences(gameId);
   const openRoom = useOpenActivityRoom();
+
+  const analytics = useMemo(
+    () => ({
+      track: (action: string, properties?: Record<string, string | number | boolean | null>) =>
+        trackGameEvent({ gameId, roomId: null, isHost: true }, action, properties),
+    }),
+    [gameId],
+  );
 
   const [asking, setAsking] = useState(false);
   const [opening, setOpening] = useState(false);
@@ -104,6 +112,7 @@ export default function PlayAlone({ gameId }: { gameId: string }) {
           <ActivitySurface
             session={session}
             preferences={preferences}
+            analytics={analytics}
             me={me}
             practice
             tokens={activityDesignTokens}

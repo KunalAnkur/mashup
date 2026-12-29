@@ -11,6 +11,7 @@ import { pictureModalTextButtonClass } from "@/components/UI/classTokens";
 import { roomWindowArt } from "@/constants/assets";
 import PromoBanner from "@/components/Promo/PromoBanner";
 import { useTranslations } from "@/i18n/I18nProvider";
+import { trackLogin } from "@/lib/analytics";
 import { useAuthProviderMutation } from "@/lib/store/api/authApi";
 import { setGoogleUser, setUser } from "@/lib/store/slices/authSlice";
 import { showError, showSuccess } from "@/utils/toast";
@@ -69,6 +70,7 @@ export default function GuestSignInModal({
         }),
       );
 
+      trackLogin("google");
       showSuccess(tAuth("connected"));
       onClose();
       await onAuthenticated?.(response.data.token);

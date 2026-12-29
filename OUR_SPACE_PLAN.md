@@ -39,8 +39,12 @@ All work is on branch `our-space` in **costume, guardian and communication**. **
 
 ### Changes made while building (these replace the older text below)
 
+**Home stays Home for linked people (Ankur, 2026-12-30)**
+- Opening or refreshing "/" no longer sends linked people to Our space; they go there themselves. The landing rule (`OurSpaceLanding`) is gone.
+- Home keeps its name and first place in the sidebar and phone tabs; "Explore" is gone. Leaving a room leads to Home too, and the button after a night together says "Leave the room".
+
 **Phone bottom bar like the design (Ankur, 2026-12-24)**
-- Linked: Our space · Games · **Watch** · Explore · Profile. Not linked: Home · Our space (pink dot) · Games · Profile, no Watch button (Home already shows the ways to watch).
+- Linked: Home · Our space · **Watch** · Games · Profile. Not linked: Home · Our space (pink dot) · Games · Profile, no Watch button (Home already shows the ways to watch).
 - Watch opens the same sheet as "Watch together" in Our space. Partner in a room: red, LIVE, a tap joins them. Only you in a room: "Your room", a tap goes back to it.
 - It asks `/our-space/live` every 30 s on the other pages (Our space itself asks every 10 s), only at 760 px or narrower and only while the tab is in view.
 - `components/OurSpace/OurSpaceWatchTab.tsx`, loaded only for linked people; the bar is `components/Sidebar/MobileDashboardBars.tsx`. The bar is 70 px high: `dashShellGridClass` and the profile sheet keep that space free.
@@ -87,7 +91,7 @@ All work is on branch `our-space` in **costume, guardian and communication**. **
   - **Save moment:** a star button next to volume. It saves the film's name and the minute, never a picture. A note on the film for 6 s: "★ Saved 18:05 · Theo sees it too · Undo". When the player can't know the minute (screen share, a file streamed from the other computer) it asks "Which minute of the film?", guessing from tonight's time; Skip saves it without a minute. On a narrow bar (panel open, 768–1023 px) the button is the star alone.
   - **Chat:** a grey line for each moment saved during this visit, for both ("You saved 18:05 · in Memories" / "Theo saved…"); an undone moment's line goes away. The lines keep their place when the room switches between phone and desktop layouts.
   - **Tonight's time:** "♡ 1h 12m together tonight" under the streak in the desktop panel, a chip on the phone.
-  - **Leave:** after 10 min together (and a memory exists) Leave opens "That was 1h 12m together" with the polaroid, a pencil to rename, the streak, "♡ Back to Our space" and "Stay in the room", in place of "Leave Party?". Shorter nights and everyone else get "Leave Party?" as before. Like that window, Esc does not close it.
+  - **Leave:** after 10 min together (and a memory exists) Leave opens "That was 1h 12m together" with the polaroid, a pencil to rename, the streak, "Leave the room" and "Stay in the room", in place of "Leave Party?". Shorter nights and everyone else get "Leave Party?" as before. Like that window, Esc does not close it.
   - **Our space:** the memory window lists the saved minutes ("Saved moments · 0:05 · 2:19 · no minute ×2").
 - **guardian:** migration `create-our-space-moments.ts` (`together_sessions.title`, table `saved_moments`). `GET /room-together` now also returns `night` {seconds, title, auto_title, source_type, memory_id, moments}. New: `PATCH /room-together/night` (name), `POST /room-together/moments`, `DELETE /room-together/moments/:id` (only the one who saved it; a memory that existed only because of moments goes with the last one before 10 min). A save makes tonight's memory at once; max 100 moments a night. Memories carry `moments`. Tests: `test/our-space/room-moments.test.ts` (16); all 391 passing.
 - **costume:** `components/OurSpace/RoomNight.tsx` (chip, button, minute ask, note on the film, chat line, leave window), `Player`/`ControlBar`/`PlayerControls` take an `extraControl`, wired in the three players, `PlayerOverlay`, `Panel`, `ChatTab`, `RoomStreakBar`, `OurSpaceMemoryView`. Room polls every 15 s while together (was 30). PostHog: `our_space_moment_saved`, `our_space_moment_undone`, `our_space_night_named`, `our_space_night_closed`.
@@ -191,7 +195,7 @@ room's own game picker already did (not committed).
 - A room whose **host has left counts as over**: it is not reported, and everyone in it is cleared. Joining it would only show "Session ended".
 
 **Leaving a room**
-- Linked people go to **Our space**; everyone else goes to Explore (`components/Panel/Panel.tsx`).
+- Everyone goes to **Home** (changed 2026-12-30; `components/Room/useRoomHeaderActions.tsx`).
 - The old "Failed to join room" pop-up after Leave is fixed: the room no longer re-joins on its way out (`context/RoomContext.tsx`).
 
 **Linked page**
@@ -335,7 +339,7 @@ room's own game picker already did (not committed).
 
 | Area | Rule |
 |---|---|
-| Who | Our space is **free for everyone**. Linked couples land on Our space; everyone else lands on Home. |
+| Who | Our space is **free for everyone**. Everyone lands on Home (changed 2026-12-30). |
 | Money | Unchanged: the 45-min free limit belongs to the **room host**. No cheap one-night pass. |
 | Linking | Invite by email (one-time link, max **3 email invites/day**, never reveal whether an email has an account) or copy/share the link. Link works **once**, expires in **7 days**. Accept needs Google sign-in. **One partner at a time.** |
 | Unlink | Either partner, instantly. Data is **hidden, not deleted**. The **same two accounts** relinking get everything back. A new partner starts empty. |
@@ -608,8 +612,7 @@ Each phase ships **backend + frontend together**, with all 4 languages, RTL and 
   - invite window (email + copy/share)
   - accept page (Google sign-in, list of what's shared)
   - unlink in settings
-  - sidebar (linked: Our space first, Home → "Explore"); phone tabs
-  - landing rule: linked users open Our space
+  - sidebar and phone tabs (Home first, for everyone)
   - own profile photo upload
 - **Done when:** two accounts link, both see the empty space with photos and both clocks, and unlink → relink restores it.
 - *Needs final designs for:* the linking screens.

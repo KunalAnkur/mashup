@@ -8,8 +8,8 @@ import { useGetOurSpaceStatusQuery } from "@/lib/store/api/ourSpaceApi";
 
 /**
  * Where Our space sits in the sidebar and the phone tabs. Shown to everyone while it is switched
- * on (signed-out visitors are sent to sign in, guests get the sign-in prompt there); linked
- * people get it first, with Home renamed "Explore".
+ * on (signed-out visitors are sent to sign in, guests get the sign-in prompt there), always
+ * after Home. `linked` adds the Watch button on phones and takes the pink dot away.
  */
 export function useOurSpaceNav() {
   const pathname = usePathname();

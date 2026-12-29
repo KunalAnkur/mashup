@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
-import { LuHouse, LuGamepad2, LuUserRound, LuLogIn, LuHeart, LuCompass } from "react-icons/lu";
+import { LuHouse, LuGamepad2, LuUserRound, LuLogIn, LuHeart } from "react-icons/lu";
 import { RootState } from "@/lib/store";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { trackCTAClicked } from "@/lib/analytics";
@@ -102,8 +102,8 @@ const MobileDashboardBars = ({ seeThrough = false }: { seeThrough?: boolean }) =
   );
   const homeTab = tab(
     isHome,
-    ourSpace.linked ? <LuCompass size={22} /> : <LuHouse size={22} />,
-    ourSpace.linked ? t("explore") : t("home"),
+    <LuHouse size={22} />,
+    t("home"),
     () => goTab("/", "create_room"),
   );
   const gamesTab = tab(isGames && !profileSheetOpen, <LuGamepad2 size={22} />, t("games"), () => goTab("/games", "games"));
@@ -139,12 +139,12 @@ const MobileDashboardBars = ({ seeThrough = false }: { seeThrough?: boolean }) =
         {ourSpace.linked ? (
           <>
             <div className={dashMobileTabHalfClass}>
+              {homeTab}
               {ourSpaceTab}
-              {gamesTab}
             </div>
             <OurSpaceWatchTab onTap={() => setLoginSheetOpen(false)} />
             <div className={dashMobileTabHalfClass}>
-              {homeTab}
+              {gamesTab}
               {profileTab}
             </div>
           </>

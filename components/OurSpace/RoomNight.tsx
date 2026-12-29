@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom";
 import { useSelector } from "react-redux";
 import { isMobile } from "react-device-detect";
-import { LuFile, LuHeart, LuMonitor, LuPencil, LuStar } from "react-icons/lu";
+import { LuFile, LuMonitor, LuPencil, LuStar } from "react-icons/lu";
 import { useRoomContext } from "@/context/RoomContext";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import type { RootState } from "@/lib/store";
@@ -693,8 +693,7 @@ export function CoupleLeaveWindow({
       actions={
         <>
           <button type="button" onClick={onLeave} className={pictureModalPrimaryButtonClass}>
-            <LuHeart size={17} aria-hidden="true" />
-            {t("backToOurSpace")}
+            {t("leave")}
           </button>
           <button type="button" onClick={onStay} className={pictureModalTextButtonClass}>
             {t("stay")}

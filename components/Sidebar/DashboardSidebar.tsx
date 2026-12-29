@@ -113,17 +113,15 @@ const DashboardSidebar = () => {
 
       <div className={dashRailScrollClass}>
         <nav className={dashNavClass}>
-          {/* Linked: Our space comes first and Home becomes "Explore" (OUR_SPACE_PLAN.md, Phase 1). */}
-          {ourSpace.linked ? <OurSpaceNavItem active={ourSpace.active} label={t("ourSpace")} /> : null}
           <button
             type="button"
             onClick={() => router.push("/")}
             className={`${dashNavItemBaseClass} ${isHome ? dashNavItemActiveClass : dashNavItemHoverClass}`}
           >
             <LuHouse size={20} className={isHome ? "text-pink-600" : undefined} />
-            {ourSpace.linked ? t("explore") : t("home")}
+            {t("home")}
           </button>
-          {ourSpace.shown && !ourSpace.linked ? <OurSpaceNavItem active={ourSpace.active} label={t("ourSpace")} /> : null}
+          {ourSpace.shown ? <OurSpaceNavItem active={ourSpace.active} label={t("ourSpace")} /> : null}
 
           <button
             type="button"

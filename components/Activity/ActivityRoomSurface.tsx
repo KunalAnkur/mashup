@@ -10,6 +10,7 @@ import {
   trackGameEnded,
   trackGameEvent,
   trackGameOpened,
+  trackGamePartnerJoined,
   trackGameStarted,
 } from "@/lib/analytics/events";
 import { ImSpinner2 } from "react-icons/im";
@@ -260,6 +261,16 @@ export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElemen
     trackGameStarted({ gameId, roomId: roomState.roomId ?? null, isHost });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameId, session.status, roomState.roomId]);
+
+  // Once for each room and game, however often the partner's connection drops.
+  const partnerSeenRef = useRef("");
+  const hasPartner = isJoined && isHost && participants.length > 1;
+  useEffect(() => {
+    const here = `${roomState.roomId} ${gameId}`;
+    if (!gameId || !hasPartner || partnerSeenRef.current === here) return;
+    partnerSeenRef.current = here;
+    trackGamePartnerJoined({ gameId, roomId: roomState.roomId ?? null, isHost: true });
+  }, [gameId, hasPartner, roomState.roomId]);
 
   /**
    * One ending per session, whether the game finished or the person simply left.

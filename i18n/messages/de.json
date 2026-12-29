@@ -85,7 +85,6 @@
     "purchaseHistory": "Kaufverlauf",
     "helpSupport": "Hilfe",
     "ourSpace": "Unser Nest",
-    "explore": "Entdecken",
     "upgradeOffer": "Upgrade · {percent} % Rabatt",
     "seeProfile": "Dein Profil ansehen"
   },
@@ -1666,7 +1665,7 @@
         "other": "{count} Tage in Folge"
       },
       "rename": "Umbenennen",
-      "backToOurSpace": "Zurück zu Unser Nest",
+      "leave": "Raum verlassen",
       "stay": "Im Raum bleiben"
     },
     "cover": {

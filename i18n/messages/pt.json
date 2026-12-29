@@ -85,7 +85,6 @@
     "purchaseHistory": "Histórico de compras",
     "helpSupport": "Ajuda",
     "ourSpace": "Nosso cantinho",
-    "explore": "Explorar",
     "upgradeOffer": "Upgrade · {percent}% off",
     "seeProfile": "Ver seu perfil"
   },
@@ -1679,7 +1678,7 @@
         "other": "{count} dias seguidos"
       },
       "rename": "Renomear",
-      "backToOurSpace": "Voltar ao Nosso cantinho",
+      "leave": "Sair da sala",
       "stay": "Ficar na sala"
     },
     "cover": {
