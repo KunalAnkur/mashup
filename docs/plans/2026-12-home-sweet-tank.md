@@ -1,8 +1,8 @@
 # Home Sweet Tank (co-op toy tank game): finish it, then bring people to it
 
-Status: live since 2026-12-30 (arcade 0.3.2, communication, costume, Sanity slide, spotlight page). Phase 3 (PostHog) built the same
-day, uncommitted: arcade 0.3.3, costume, spotlight · Owner: Ankur · Updated: 2026-12-30 · Next: publish phase 3, check that the
-numbers arrive, build the dashboard, and only then clips and Reddit
+Status: live since 2026-12-30, with phase 3 (PostHog numbers, arcade 0.3.3) and the PostHog dashboard "Home Sweet Tank" (8 charts,
+live app only) · Owner: Ankur · Updated: 2026-12-30 · Next: publish the source fix (links on X count as `twitter`), then phase 4,
+clips and Reddit posts
 
 The name "Home Sweet Tank" was confirmed by Ankur on 2026-12-29 ("Toy Battle" is a board game by Repos Production). A web
 search found no game with our name; that is not a trademark check. The id was renamed from `garden-guard` to `home-sweet-tank`
