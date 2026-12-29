@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useGoogleOneTapLogin } from "@react-oauth/google";
+import { usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import { useAuthProviderMutation } from "@/lib/store/api/authApi";
@@ -12,6 +13,8 @@ import { useTranslations } from "@/i18n/I18nProvider";
 const GoogleOneTap = () => {
   const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+  // A stranger came to try a game: no sign-in window over it.
+  const tryingGame = Boolean(usePathname()?.startsWith("/play/"));
   const [authProvider] = useAuthProviderMutation();
   const tToast = useTranslations("toast");
 
@@ -77,7 +80,7 @@ const GoogleOneTap = () => {
   useGoogleOneTapLogin({
     onSuccess: handleOneTapSuccess,
     onError: handleOneTapError,
-    disabled: isAuthenticated,
+    disabled: isAuthenticated || tryingGame,
     auto_select: false,
     cancel_on_tap_outside: false,
   });

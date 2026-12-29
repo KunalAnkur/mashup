@@ -991,7 +991,13 @@
     "roomPickerSubtitle": "Todos en la sala juegan juntos. Tu lista se conserva.",
     "roomPickerAction": "Jugar un juego",
     "pickTitle": "Elige un juego",
-    "play": "Jugar"
+    "play": "Jugar",
+    "tryOut": {
+      "invite": "Invita a tu pareja",
+      "opening": "Abriendo tu sala…",
+      "inviteTitle": "Jueguen juntos a {game}",
+      "inviteText": "Inicia sesión y abriremos una sala para los dos. Tu pareja solo necesita el enlace: sin cuenta ni descargas."
+    }
   },
   "nesSetup": {
     "title": "Juega a NES en compañía",

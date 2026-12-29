@@ -30,6 +30,7 @@ import { isDesktopRoom, useIsDesktopRoom } from "@/components/Room/useIsDesktopR
 import { useSidewaysPhone, useSpaceOverKeyboard } from "@/components/Room/usePhoneScreen";
 import RoomCameras from "@/components/VideoCall/RoomCameras";
 import { useCallTiles } from "@/components/VideoCall/useCallTiles";
+import { useRoomMinutes } from "@/hooks/useRoomMinutes";
 import { usePlaylistActions } from "@/hooks/usePlaylistActions";
 import { setPanelCollapsed } from "@/lib/store/slices/roomSlice";
 import { useTranslations } from "@/i18n/I18nProvider";
@@ -149,6 +150,7 @@ const Page = () => {
    * why this is one flag rather than a second kind of room.
    */
   const isActivityRoom = roomState.playlist.some((item) => item.type === "activity");
+  const { isPlaybackBlocked } = useRoomMinutes();
 
   // `playerActive` is only ever set by the stream player's empty state, which never
   // mounts here — so an activity room would inherit whatever the last media room left
@@ -303,7 +305,7 @@ const Page = () => {
 
       {/* Daily watch-limit block — non-dismissable, unlike the modal above */}
       <PlaybackBlockedModal
-        isOpen={roomState.settings.isPlaybackBlocked}
+        isOpen={isPlaybackBlocked}
         variant={isActivityRoom ? "play" : "watch"}
       />
 

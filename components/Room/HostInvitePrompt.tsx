@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ModalOnRoomCreate from "@/components/Modals/ModalOnRoomCreate";
+import { useRoomMinutes } from "@/hooks/useRoomMinutes";
 import { useRoomContext } from "@/context/RoomContext";
 import { trackInvitePromptShown } from "@/lib/analytics";
 import type { RootState } from "@/lib/store";
@@ -31,12 +32,12 @@ export default function HostInvitePrompt() {
   // The room's other modals outrank this one. An upgrade prompt or the daily-limit block
   // is about whether the room can play at all, and stacking an invite on top of either
   // would hide it. Waiting costs nothing: the prompt opens once they are out of the way.
+  const { isPlaybackBlocked } = useRoomMinutes();
   const isAnotherModalOpen = useSelector(
     (state: RootState) =>
-      state.room.settings.isPlaybackBlocked ||
       state.room.settings.upgradeSubscriptionModal ||
       state.room.settings.contentModal,
-  );
+  ) || isPlaybackBlocked;
 
   useEffect(() => {
     if (!isHost || !isJoined || !roomId || !isAlone || isAnotherModalOpen) return;

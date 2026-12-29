@@ -990,7 +990,13 @@
     "roomPickerSubtitle": "Odadaki herkes birlikte oynar. Oynatma listen korunur.",
     "roomPickerAction": "Oyun oyna",
     "pickTitle": "Bir oyun seç",
-    "play": "Oyna"
+    "play": "Oyna",
+    "tryOut": {
+      "invite": "Partnerini davet et",
+      "opening": "Odan açılıyor…",
+      "inviteTitle": "{game} oyununu birlikte oynayın",
+      "inviteText": "Giriş yap, ikiniz için bir oda açalım. Partnerine sadece bağlantı yeter: hesap da indirme de gerekmez."
+    }
   },
   "nesSetup": {
     "title": "Birlikte NES oyna",

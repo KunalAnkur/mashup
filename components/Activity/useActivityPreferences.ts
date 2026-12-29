@@ -105,11 +105,25 @@ export function useActivityPreferences(gameId: string | null): PreferencesPort |
     if (isSuccess && data?.prefs && Object.keys(data.prefs).length > 0) {
       setValue(data.prefs);
       writeLocal(key, data.prefs);
+    } else if (isSuccess && gameId && Object.keys(readLocal(key)).length === 0) {
+      // Their first time with this game on this account. What they did before signing in
+      // (/play/<game>) becomes theirs, once: the next person here starts from nothing.
+      const before = readLocal(storageKey(gameId, ""));
+      if (Object.keys(before).length > 0) {
+        setValue(before);
+        writeLocal(key, before);
+        void saveRemote({ gameId, prefs: before });
+        try {
+          localStorage.removeItem(storageKey(gameId, ""));
+        } catch {
+          /* storage disabled: there was nothing to take over either */
+        }
+      }
     }
     // An error still counts as resolved: the local copy stands, and the game is told
     // its settings are loaded because there is nothing further coming.
     setMerged(true);
-  }, [merged, key, signedIn, isSuccess, isError, data]);
+  }, [merged, key, gameId, signedIn, isSuccess, isError, data, saveRemote]);
 
   // Held so the debounced push sees the latest write rather than the one that armed it.
   const pendingRef = useRef<Preferences | null>(null);

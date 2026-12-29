@@ -990,7 +990,13 @@
     "roomPickerSubtitle": "Everyone in the room plays together. Your playlist is kept.",
     "roomPickerAction": "Play a game",
     "pickTitle": "Pick a game",
-    "play": "Play"
+    "play": "Play",
+    "tryOut": {
+      "invite": "Invite your partner",
+      "opening": "Opening your room…",
+      "inviteTitle": "Play {game} together",
+      "inviteText": "Sign in and we'll open a room for you two. Your partner only needs the link: no account and no download."
+    }
   },
   "nesSetup": {
     "title": "Play NES together",

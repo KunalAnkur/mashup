@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useSelector } from "react-redux";
 import { ActivitySurface, getCatalogEntry, useActivitySession } from "@movmash/arcade-client";
+import { gameIdOf } from "@/lib/activity/gameId";
 import { takeHandoff } from "@/lib/activity/handoff";
 import {
   trackGameEnded,
@@ -18,6 +19,7 @@ import { RootState } from "@/lib/store";
 import { useSocket } from "@/context/SocketContext";
 import { useRoomContext } from "@/context/RoomContext";
 import { useI18n, useTranslations } from "@/i18n/I18nProvider";
+import { useRoomMinutes } from "@/hooks/useRoomMinutes";
 import { usePlaylistActions } from "@/hooks/usePlaylistActions";
 import { roomBarPillButtonClass, roomEmptyPrimaryButtonClass } from "@/components/UI/classTokens";
 import { coverOf } from "@/components/Games/cover";
@@ -57,7 +59,7 @@ export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElemen
   const session = useActivitySession({ transport });
   const { removeActivity } = usePlaylistActions();
   const isHost = roomState.host;
-  const isPlaybackBlocked = roomState.settings.isPlaybackBlocked;
+  const { isPlaybackBlocked } = useRoomMinutes();
 
   const me = useMemo(
     () => ({
@@ -72,12 +74,7 @@ export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElemen
    * `/games` carries it; the platform stores it as an opaque string and never
    * interprets it beyond passing it back to arcade.
    */
-  const gameId = useMemo(() => {
-    const entry =
-      roomState.playlist.find((item) => item.type === "activity" && item.selected) ??
-      roomState.playlist.find((item) => item.type === "activity");
-    return entry?.link ?? null;
-  }, [roomState.playlist]);
+  const gameId = useMemo(() => gameIdOf(roomState.playlist), [roomState.playlist]);
 
   /**
    * Null for every game that did not ask for it, which is all of them but one. Built
@@ -424,8 +421,8 @@ export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElemen
         Rendered here as well as in the video player because a game room has no video
         player — the same room-wide `FORCE_PAUSE_PLAYBACK` sets the flag either way,
         and without this the game simply stops with nothing on screen to explain it.
-        The meter only ran because the manifest asked for `meter-time`, so a room
-        playing tic-tac-toe never reaches this.
+        Only for a game whose manifest asked for `meter-time`: useRoomMinutes keeps it
+        away from the others, also when the minutes were spent on a film before.
       */}
       {isPlaybackBlocked ? <PlaybackBlockedOverlay variant="play" /> : null}
 

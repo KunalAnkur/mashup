@@ -256,6 +256,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         // failure this comment already warned about.
         Boolean(pathname?.startsWith("/games")) ||
         pathname === "/youtube" ||
+        // A game somebody tried alone: "Invite your partner" (components/Play/PlayAlone.tsx).
+        Boolean(pathname?.startsWith("/play/")) ||
         // Our space: "Watch now" on a watchlist title.
         pathname === "/our-space";
 

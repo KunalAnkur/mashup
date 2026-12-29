@@ -29,6 +29,8 @@ type GuestSignInModalProps = {
   description: string;
   /** What happens after signing in, when it isn't obvious. */
   nextStepText?: string;
+  /** Leave the current offer out: for somebody who has only just arrived. */
+  hideOffer?: boolean;
 };
 
 export default function GuestSignInModal({
@@ -38,6 +40,7 @@ export default function GuestSignInModal({
   title,
   description,
   nextStepText,
+  hideOffer = false,
 }: GuestSignInModalProps) {
   const dispatch = useDispatch();
   const tCommon = useTranslations("common");
@@ -112,7 +115,7 @@ export default function GuestSignInModal({
       }
     >
       {nextStepText && <p className="mt-2 text-balance text-[13px] leading-snug text-dashTextDim">{nextStepText}</p>}
-      <PromoBanner variant="inline" className="mt-4 text-start" />
+      {!hideOffer && <PromoBanner variant="inline" className="mt-4 text-start" />}
     </PictureModal>
   );
 }

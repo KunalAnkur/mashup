@@ -1,8 +1,9 @@
 # Home Sweet Tank (co-op toy tank game): finish it, then bring people to it
 
-Status: phase 1 built; 0.3.0-dev.2 is on the dev site and was played there on a phone and a tablet; 0.3.0-dev.3 prepared (no page selection
-under the thumbs, levels locked again), uncommitted · Owner: Ankur · Branch: arcade `garden-guard`, costume `dev` ·
-Updated: 2026-12-29 · Next: Ankur publishes 0.3.0-dev.3 and checks it on the tablet, then phase 2
+Status: phase 1 is on the dev site as 0.3.0-dev.3. Phase 2 built and tested locally on 2026-12-29, uncommitted: arcade 0.3.0-dev.4,
+costume `/play/home-sweet-tank`, spotlight `/games/home-sweet-tank` · Owner: Ankur · Branch: arcade `garden-guard`, costume `dev`,
+spotlight `main` (uncommitted until launch: a push there is live) · Updated: 2026-12-29 · Next: Ankur publishes 0.3.0-dev.4 and tries
+the play page on dev, then phase 3 (PostHog)
 
 The name "Home Sweet Tank" was confirmed by Ankur on 2026-12-29 ("Toy Battle" is a board game by Repos Production). A web
 search found no game with our name; that is not a trademark check. The id was renamed from `garden-guard` to `home-sweet-tank`
@@ -42,6 +43,21 @@ Still open: one new ordinary enemy per room (ant, snail, frog, moth). The arcade
 2. "Play now" opens the game alone at once, without an account. A match for one runs fully in the browser.
 3. "Invite your partner": the host signs in (guests cannot host, on purpose), the partner joins by link as a guest.
 4. Solo progress moves into the account when the person signs in.
+
+**Built 2026-12-29.**
+
+- arcade: `packages/client/src/practice.ts` runs a game's own rules in the browser behind the normal transport. Games that may be
+  tried alone are listed in `registry.ts` (`practice`). `sdk.practice` tells the game: no "waiting for your partner", and a click
+  outside the game pauses the match.
+- costume: `app/play/[game]`, `components/Play/PlayAlone.tsx`. "Invite your partner" uses `useOpenActivityRoom`; `/play/` is a room
+  handoff route in `AuthGuard`. `useActivityPreferences` hands the progress of the signed-out visitor to an account that has none.
+  On the live site the page is a 404 until `hiddenGames.ts` lists the game.
+- spotlight: page in eight languages (`src/content/home-sweet-tank`), clip and pictures recorded from the real game with automatic
+  players, a card on `/games`.
+- Not tested: a real Google sign-in from the play page, a real partner joining from it, real phones.
+
+**Launch order:** arcade version → communication → costume with the game out of `TRY_OUT_GAME_IDS`, live → only then spotlight,
+because its button leads to the live play page. "Four games live now" on `/games` counts the older games only.
 
 ## Phase 3: numbers in PostHog
 

@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { LuClock } from "react-icons/lu";
 import { RootState } from "@/lib/store";
 import { markWatchLimitNudgeShown } from "@/lib/store/slices/roomSlice";
+import { useRoomMinutes } from "@/hooks/useRoomMinutes";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { trackWatchLimitNudgeShown } from "@/lib/analytics";
 import { showActionToast } from "@/utils/toast";
@@ -22,9 +23,10 @@ const URGENT_THRESHOLD_MINUTES = 5;
 const NUDGE_THRESHOLD_MINUTES = 10;
 
 // Only renders once the backend has reported a capped daily usage — unlimited plans
-// never receive a `usageUpdated` event, so this naturally stays hidden for them.
+// never receive a `usageUpdated` event, so this naturally stays hidden for them. A room
+// with a game that spends no minutes stays without it too (see useRoomMinutes).
 export default function WatchLimitIndicator() {
-  const dailyUsage = useSelector((state: RootState) => state.room.dailyUsage);
+  const { dailyUsage } = useRoomMinutes();
   // The allowance is the host's, so only they can act on it — a viewer upgrading their own
   // account would not give this room any more minutes.
   const isHost = useSelector((state: RootState) => state.room.host);
