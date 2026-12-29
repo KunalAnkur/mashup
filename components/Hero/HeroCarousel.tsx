@@ -4,10 +4,12 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ImSpinner2 } from "react-icons/im";
 
+import { HeroVideo } from "@/components/Hero/HeroVideo";
 import { isRtlLocale } from "@/i18n/config";
 import { useLocale } from "@/i18n/I18nProvider";
 import {
   heroArtClass,
+  heroClipScrimClass,
   heroCopyClass,
   heroCtaClass,
   heroDotClass,
@@ -38,6 +40,8 @@ export interface HeroSlide {
   art?: string;
   /** Shown when `art` does not load. */
   artFallback?: string;
+  /** A silent clip over `art` while this slide is in front. */
+  video?: string;
   /** Framed inside the picture area instead of filling it. */
   framed?: boolean;
   /** Tints the picture area when there is no picture. */
@@ -69,6 +73,8 @@ export function HeroCarousel({ slides, openingId = null, openingLabel, onPress, 
   });
   const [selected, setSelected] = useState(0);
   const [paused, setPaused] = useState(false);
+  /** How long the clip of a slide runs, once it is really playing. */
+  const [clips, setClips] = useState<Readonly<Record<string, number>>>({});
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
@@ -83,19 +89,27 @@ export function HeroCarousel({ slides, openingId = null, openingLabel, onPress, 
     };
   }, [embla]);
 
+  // A clip is shown once to its end; everything else gets the usual time.
+  const stay = clips[slides[selected]?.id ?? ""] ?? AUTOPLAY_MS;
+
   useEffect(() => {
     if (!embla || paused || openingId || slides.length < 2) return;
     // Less motion asked for: it stays still and the dots still work.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setTimeout(() => embla.scrollNext(), AUTOPLAY_MS);
+    const timer = setTimeout(() => embla.scrollNext(), stay);
     return () => clearTimeout(timer);
-  }, [embla, paused, openingId, selected, slides.length]);
+  }, [embla, paused, openingId, selected, slides.length, stay]);
 
   useEffect(() => {
     onView?.(selected);
   }, [onView, selected]);
 
   const markBroken = useCallback((src: string) => setBroken((was) => new Set(was).add(src)), []);
+
+  const onClip = useCallback(
+    (id: string, ms: number) => setClips((was) => (was[id] === ms ? was : { ...was, [id]: ms })),
+    [],
+  );
 
   if (slides.length === 0) return null;
 
@@ -125,7 +139,10 @@ export function HeroCarousel({ slides, openingId = null, openingLabel, onPress, 
                       className={`${heroArtClass} ${slide.framed ? "object-contain p-8" : "object-cover"}`}
                     />
                   ) : null}
-                  <span className={heroScrimClass} aria-hidden="true" />
+                  {slide.video ? (
+                    <HeroVideo id={slide.id} src={slide.video} active={selected === index} onPlaying={onClip} />
+                  ) : null}
+                  <span className={slide.video ? heroClipScrimClass : heroScrimClass} aria-hidden="true" />
                 </div>
 
                 {/* Only the words and the button hold it still: the picture is the size of the

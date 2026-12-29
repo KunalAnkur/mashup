@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { LuClock, LuSparkles } from "react-icons/lu";
 import { RootState } from "@/lib/store";
+import { useRoomMinutes } from "@/hooks/useRoomMinutes";
 import { useTranslations } from "@/i18n/I18nProvider";
 import UpgradeSubscriptionModal from "@/components/Modals/UpgradeSubscriptionModal";
 
@@ -19,7 +20,7 @@ const URGENT_THRESHOLD_MINUTES = 5;
  * control (locked), on every breakpoint.
  */
 export default function PanelMobilePlanBar() {
-  const dailyUsage = useSelector((state: RootState) => state.room.dailyUsage);
+  const { dailyUsage } = useRoomMinutes();
   const isHost = useSelector((state: RootState) => state.room.host);
   const tPanel = useTranslations("panel");
   const [modalOpen, setModalOpen] = useState(false);

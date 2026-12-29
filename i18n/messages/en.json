@@ -990,7 +990,13 @@
     "roomPickerSubtitle": "Everyone in the room plays together. Your playlist is kept.",
     "roomPickerAction": "Play a game",
     "pickTitle": "Pick a game",
-    "play": "Play"
+    "play": "Play",
+    "tryOut": {
+      "invite": "Invite your partner",
+      "opening": "Opening your room…",
+      "inviteTitle": "Play {game} together",
+      "inviteText": "Sign in and we'll open a room for you two. Your partner only needs the link: no account and no download."
+    }
   },
   "nesSetup": {
     "title": "Play NES together",
@@ -1604,19 +1610,13 @@
       "errAskedToday": "You've already asked today's question."
     },
     "roomLink": {
-      "askTitle": "Watching with {name}? 💞",
-      "askBody": "Link up and tonight counts: a streak, your memories and a shared list.",
-      "link": "Link with {name}",
+      "askTitle": "Link up with {name}?",
       "notNow": "Not now",
-      "sentTitle": "Request sent",
-      "sentBody": "{name} sees it in the chat now. Nothing changes until {name} says yes.",
+      "sentTitle": "Waiting for {name}",
       "cancel": "Cancel",
-      "askedTitle": "{name} wants to link with you 💞",
-      "askedBody": "You'd share nights together, a streak and a list. Not your chats or your plan.",
+      "askedTitle": "{name} wants to link",
       "accept": "Accept",
-      "linkedTitle": "You're linked",
-      "linkedBody": "Tonight is your first night together. Our space is waiting when you leave the room.",
-      "acceptedLine": "accepted · You're linked",
+      "linkedTitle": "You and {name} are linked",
       "chip": "Link",
       "chipSent": "Sent",
       "chipLabel": "Link with {name}",

@@ -59,3 +59,8 @@ export function coverOf(presentation: CatalogEntry["presentation"]): GameCover |
     ...(cover.height ? { height: cover.height } : {}),
   };
 }
+
+/** The silent clip of the game being played, for the heroes. Most games have none. */
+export function clipOf(presentation: CatalogEntry["presentation"]): string | undefined {
+  return presentation?.preview?.mp4;
+}

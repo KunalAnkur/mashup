@@ -85,6 +85,8 @@ export interface DiscoverMedia {
   src?: string;
   /** Used when `src` does not load. */
   fallbackSrc?: string;
+  /** A silent clip that plays over `src` while the slide is in front. The picture stays its poster. */
+  video?: string;
   width?: number;
   height?: number;
   /** Whether the art fills the band or is framed inside it. See `fitOf`. */

@@ -991,7 +991,13 @@
     "roomPickerSubtitle": "Todos en la sala juegan juntos. Tu lista se conserva.",
     "roomPickerAction": "Jugar un juego",
     "pickTitle": "Elige un juego",
-    "play": "Jugar"
+    "play": "Jugar",
+    "tryOut": {
+      "invite": "Invita a tu pareja",
+      "opening": "Abriendo tu sala…",
+      "inviteTitle": "Jueguen juntos a {game}",
+      "inviteText": "Inicia sesión y abriremos una sala para los dos. Tu pareja solo necesita el enlace: sin cuenta ni descargas."
+    }
   },
   "nesSetup": {
     "title": "Juega a NES en compañía",
@@ -1615,19 +1621,13 @@
       "errAskedToday": "Ya hiciste la pregunta de hoy."
     },
     "roomLink": {
-      "askTitle": "¿Viendo con {name}? 💞",
-      "askBody": "Conéctense y esta noche cuenta: una racha, sus recuerdos y una lista compartida.",
-      "link": "Conectar con {name}",
+      "askTitle": "¿Conectar con {name}?",
       "notNow": "Ahora no",
-      "sentTitle": "Solicitud enviada",
-      "sentBody": "{name} la ve ahora en el chat. Nada cambia hasta que diga que sí.",
+      "sentTitle": "Esperando a {name}",
       "cancel": "Cancelar",
-      "askedTitle": "{name} quiere conectar contigo 💞",
-      "askedBody": "Compartirían noches juntos, una racha y una lista. No sus chats ni su plan.",
+      "askedTitle": "{name} quiere conectar",
       "accept": "Aceptar",
-      "linkedTitle": "Ya están conectados",
-      "linkedBody": "Esta noche es su primera noche juntos. Nuestro espacio los espera al salir de la sala.",
-      "acceptedLine": "aceptó · Ya están conectados",
+      "linkedTitle": "Tú y {name} se conectaron",
       "chip": "Conectar",
       "chipSent": "Enviada",
       "chipLabel": "Conectar con {name}",

@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useRouter } from "next/navigation";
 import { getCatalogEntry } from "@movmash/arcade-client";
 
-import { RootState } from "@/lib/store";
+import { store } from "@/lib/store";
 import { useI18n } from "@/i18n/I18nProvider";
 import { setPlaylist, setRefers } from "@/lib/store/slices/roomSlice";
 import type { Playlist } from "@/types/storeTypes";
@@ -26,7 +26,6 @@ import type { Playlist } from "@/types/storeTypes";
 export function useOpenActivityRoom() {
   const dispatch = useDispatch();
   const router = useRouter();
-  const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
   const { locale } = useI18n();
 
   return useCallback(
@@ -47,11 +46,12 @@ export function useOpenActivityRoom() {
       dispatch(setPlaylist([entry]));
       dispatch(setRefers({ refer: true }));
 
-      if (!isAuthenticated) {
+      // From the store, not from a render: this may run right after somebody signed in.
+      if (!store.getState().auth.isAuthenticated) {
         router.push("/login");
       }
       // Authenticated: AuthGuard creates the room and navigates.
     },
-    [dispatch, router, isAuthenticated, locale],
+    [dispatch, router, locale],
   );
 }

@@ -12,7 +12,7 @@ import posthog from "posthog-js";
 // ============ TYPES ============
 
 type PageName = "landing" | "home" | "room" | "stream" | "sync" | "login" | "signup";
-type CTAName = "create_room" | "join_room" | "stream" | "sync" | "games" | "games_start" | "games_setup" | "login" | "signup" | "copy_link";
+type CTAName = "create_room" | "join_room" | "stream" | "sync" | "games" | "play_invite" | "games_start" | "games_setup" | "login" | "signup" | "copy_link";
 type RoomType = "stream" | "sync" | "activity";
 type VideoSource = "file" | "url" | "screen" | "game";
 type UserRole = "host" | "guest";

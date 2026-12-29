@@ -86,6 +86,7 @@ interface SanitySlide {
   imageUrl?: string;
   imageWidth?: number;
   imageHeight?: number;
+  videoUrl?: string;
   fit?: "cover" | "contain";
   accent?: string;
   priority?: number;
@@ -115,6 +116,7 @@ const QUERY = `*[_type == "discoverSlide" && defined(source)]{
   "imageUrl": image.asset->url,
   "imageWidth": image.asset->metadata.dimensions.width,
   "imageHeight": image.asset->metadata.dimensions.height,
+  "videoUrl": video.asset->url,
   fit, accent, priority, boostUntil, publishedAt
 }`;
 
@@ -311,6 +313,7 @@ function mediaOf(raw: SanitySlide): DiscoverSlide["media"] {
     // Sanity's CDN resizes on request, which is the reason no build step exists for
     // this art the way it does for game covers.
     ...(src ? { src: `${src}?w=1600&fm=webp&fit=crop&auto=format` } : {}),
+    ...(raw.videoUrl ? { video: raw.videoUrl } : {}),
     ...(raw.imageUrl && raw.imageWidth ? { width: raw.imageWidth } : {}),
     ...(raw.imageUrl && raw.imageHeight ? { height: raw.imageHeight } : {}),
     ...(raw.fit ? { fit: raw.fit } : {}),

@@ -11,7 +11,7 @@ import {
   heroSectionTitleClass,
 } from "@/components/UI/classTokens";
 import { useTranslations } from "@/i18n/I18nProvider";
-import { coverOf } from "./cover";
+import { clipOf, coverOf } from "./cover";
 
 /**
  * The games page: the hero, one slide per game, and the catalogue under it.
@@ -36,6 +36,7 @@ export function GamesHero() {
           cta: entry.requiresUpgrade ? t("premiumHint") : t("start"),
           ctaIcon: <LuPlay className="fill-current" aria-hidden="true" />,
           art: coverOf(entry.presentation)?.src,
+          video: clipOf(entry.presentation),
           accent: entry.presentation?.accent,
         };
       })}

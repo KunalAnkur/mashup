@@ -56,6 +56,7 @@ export function DiscoverCarousel({ slides }: { slides: DiscoverSlide[] }) {
             ),
           art: slide.media.src,
           artFallback: slide.media.fallbackSrc,
+          video: slide.media.video,
           framed: fitOf(slide) === "contain",
           accent: slide.accent,
         };
