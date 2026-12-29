@@ -1,7 +1,8 @@
 # Home Sweet Tank (co-op toy tank game): finish it, then bring people to it
 
-Status: phase 1 built and tested; dev version 0.3.0-dev.2 prepared, uncommitted · Owner: Ankur · Branch: arcade `garden-guard`, costume `dev` ·
-Updated: 2026-12-29 · Next: Ankur publishes 0.3.0-dev.2 and plays it on the dev site from two homes and a phone, then phase 2
+Status: phase 1 built; 0.3.0-dev.2 is on the dev site and was played there on a phone and a tablet; 0.3.0-dev.3 prepared (no page selection
+under the thumbs, levels locked again), uncommitted · Owner: Ankur · Branch: arcade `garden-guard`, costume `dev` ·
+Updated: 2026-12-29 · Next: Ankur publishes 0.3.0-dev.3 and checks it on the tablet, then phase 2
 
 The name "Home Sweet Tank" was confirmed by Ankur on 2026-12-29 ("Toy Battle" is a board game by Repos Production). A web
 search found no game with our name; that is not a trademark check. The id was renamed from `garden-guard` to `home-sweet-tank`
