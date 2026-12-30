@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 
+import { PAGE_PHONE_QUERY, PAGE_WIDE_QUERY } from "./constants/pageLayout";
 import { ROOM_PHONE_QUERY, ROOM_WIDE_QUERY } from "./constants/roomLayout";
 
 export default {
@@ -54,6 +55,10 @@ export default {
     plugin(({ addVariant }) => {
       addVariant("max-room", `@media ${ROOM_PHONE_QUERY}`);
       addVariant("room", `@media ${ROOM_WIDE_QUERY}`);
+      // The same for the pages around the room: `phone:` has the bars, `wide:` has the side menu. For what
+      // depends on those; plain sizes stay on `max-[760px]:`, which also wins over `phone:` on a real phone.
+      addVariant("phone", `@media ${PAGE_PHONE_QUERY}`);
+      addVariant("wide", `@media ${PAGE_WIDE_QUERY}`);
     }),
   ],
 } satisfies Config;

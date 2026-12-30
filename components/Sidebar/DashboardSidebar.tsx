@@ -28,7 +28,7 @@ import { useActivePromo } from "@/lib/promo/useActivePromo";
 import { trackCTAClicked } from "@/lib/analytics";
 import { useOurSpaceNav } from "@/components/OurSpace/useOurSpaceNav";
 import Logo from "../UI/Logo";
-import LoginDropdown from "../Header/LoginDropdown";
+import LoginWindow from "../Auth/LoginWindow";
 import SidebarProfileMenu from "./SidebarProfileMenu";
 import SidebarAvatarChip from "./SidebarAvatarChip";
 import { useDropdownDismiss } from "../UI/useDropdownDismiss";
@@ -56,7 +56,6 @@ import {
   dashLoginTriggerClass,
   dashPopoverPanelClass,
   dashPopoverBackdropClass,
-  dashLoginPopoverOverrideClass,
 } from "../UI/classTokens";
 
 const DashboardSidebar = () => {
@@ -72,19 +71,11 @@ const DashboardSidebar = () => {
   const [profileOpen, setProfileOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
-  const loginRef = useRef<HTMLDivElement>(null);
 
   useDropdownDismiss({
     isOpen: profileOpen,
     onClose: () => setProfileOpen(false),
     refs: [profileRef],
-    closeOnEscape: true,
-    pointerEvent: "pointerdown",
-  });
-  useDropdownDismiss({
-    isOpen: loginOpen,
-    onClose: () => setLoginOpen(false),
-    refs: [loginRef],
     closeOnEscape: true,
     pointerEvent: "pointerdown",
   });
@@ -242,23 +233,18 @@ const DashboardSidebar = () => {
             )}
           </div>
         ) : (
-          <div className="relative" ref={loginRef}>
+          <>
             <button
               type="button"
-              onClick={() => setLoginOpen((v) => !v)}
+              aria-haspopup="dialog"
+              onClick={() => setLoginOpen(true)}
               className={dashLoginTriggerClass}
             >
               <LuLogIn size={14} />
               {tHome("login")}
             </button>
-            {loginOpen && (
-              <LoginDropdown
-                onClose={() => setLoginOpen(false)}
-                panelClassName={`!bottom-[calc(100%+10px)] !top-auto !left-0 !right-0 !w-full ${dashLoginPopoverOverrideClass}`}
-                compact
-              />
-            )}
-          </div>
+            <LoginWindow open={loginOpen} onClose={() => setLoginOpen(false)} />
+          </>
         )}
       </div>
     </aside>

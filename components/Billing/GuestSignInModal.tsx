@@ -7,7 +7,7 @@ import GoogleButton, {
   type GoogleAuthUserInfo,
 } from "@/components/GoogleAuth/GoogleButton";
 import { PictureModal } from "@/components/UI/PictureModal";
-import { pictureModalTextButtonClass } from "@/components/UI/classTokens";
+import { googleSignInButtonClass, pictureModalTextButtonClass } from "@/components/UI/classTokens";
 import { roomWindowArt } from "@/constants/assets";
 import PromoBanner from "@/components/Promo/PromoBanner";
 import { useTranslations } from "@/i18n/I18nProvider";
@@ -103,7 +103,7 @@ export default function GuestSignInModal({
             }}
             disabled={isAuthenticating}
             icon={isAuthenticating ? <ImSpinner2 className="animate-spin" size={18} /> : undefined}
-            className="!min-h-[54px] !rounded-[15px] !bg-[#f7f4f6] !text-base !font-semibold !text-[#1b171e] hover:!bg-white disabled:cursor-not-allowed disabled:opacity-50 md:!min-h-12 md:!text-[15px]"
+            className={googleSignInButtonClass}
           />
           <button
             type="button"

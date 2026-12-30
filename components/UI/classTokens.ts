@@ -37,9 +37,6 @@ export const zincGlassLgPanelSurfaceClass =
 export const zincGlassInteractiveHoverSurfaceClass =
   "bg-gradient-to-br from-zinc-800/15 via-zinc-700/15 to-zinc-800/15 backdrop-blur-xl border border-zinc-600/15 hover:border-purple-500/30 hover:bg-gradient-to-br hover:from-purple-600/10 hover:via-pink-600/10 hover:to-fuchsia-600/10";
 
-export const zincGlassStrongBorderedSurfaceClass =
-  "bg-gradient-to-br from-zinc-800/15 via-zinc-700/15 to-zinc-800/15 backdrop-blur-2xl border border-zinc-600/15";
-
 export const zincGlassSoftInsetSurfaceClass =
   "bg-gradient-to-br from-zinc-800/15 to-zinc-700/15 backdrop-blur-sm border border-zinc-600/20";
 
@@ -79,13 +76,6 @@ export const appDropdownContentClass = "flex flex-col gap-0.5 p-2";
 export const appDropdownRowClass =
   "flex items-center gap-2.5 rounded-xl px-2.5 py-2";
 
-// Compact row/chip/label variants — opt-in via DropdownActionRow's `compact` prop, used
-// by the sidebar's LoginDropdown instances only. Kept as fully separate class strings
-// (never appended alongside the default ones) so there's no same-property Tailwind
-// cascade conflict — see feedback_portaled_modal_dismiss_bug for why that matters.
-export const appDropdownRowCompactClass =
-  "flex items-center gap-2 rounded-lg px-2 py-1.5";
-
 export const appDropdownDividerClass = "h-px w-full bg-white/8";
 
 export const appSeparatorLineClass = "h-px flex-1 bg-white/10";
@@ -99,30 +89,15 @@ export const appDropdownLabelClass = "min-w-0 text-[11px] md:text-xs";
 
 export const appDropdownActionLabelClass = `${appDropdownLabelClass} font-medium`;
 
-export const appDropdownActionLabelCompactClass = "min-w-0 text-[12px] font-medium";
-
 export const appDropdownQuietActionButtonClass = `${appDropdownRowClass} w-full text-left text-white/80 transition-all duration-200 ${appHoverRevealClass}`;
-
-export const appDropdownQuietActionButtonCompactClass = `${appDropdownRowCompactClass} w-full text-left text-white/80 transition-all duration-200 ${appHoverRevealClass}`;
 
 export const appDropdownDangerActionButtonClass = `${appDropdownRowClass} w-full text-left text-white/80 transition-all duration-200 hover:bg-rose-500/10 hover:text-white`;
 
 export const appDropdownIconChipBaseClass =
   "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg leading-none";
 
-export const appDropdownIconChipCompactBaseClass =
-  "flex h-6 w-6 shrink-0 items-center justify-center rounded-md leading-none";
-
-export const appDropdownGoogleIconChipClass = appWhiteEmphasisSurfaceClass;
-
-export const appDropdownGuestIconChipClass =
-  "bg-gradient-to-br from-purple-500/20 via-pink-500/20 to-fuchsia-500/20 text-pink-100";
-
 export const appDropdownLogoutIconChipClass =
   "bg-gradient-to-br from-[#571b24] via-[#7a1f34] to-[#5d1b34] text-rose-200";
-
-export const appDropdownDisabledRowClass =
-  "disabled:cursor-not-allowed disabled:opacity-50";
 
 export const appHomeInputSurfaceClass = `${zincGlassMutedBlurredSurfaceClass} transition-[background-color] duration-200 focus-within:from-zinc-700/15 focus-within:via-zinc-600/15 focus-within:to-zinc-700/15`;
 
@@ -253,11 +228,15 @@ export const pricingPaidBadgeSurfaceClass = "bg-rose-500/10 text-rose-100";
 export const pricingSavingsBadgeClass =
   "inline-flex items-center rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold leading-4 text-emerald-300";
 
-// One answer in the cancel flow's "why are you leaving?" list, and the chosen one.
+// One answer in the cancel flow's "why are you leaving?" list, and its round button.
 export const cancelReasonOptionClass =
-  "flex w-full items-center gap-3 rounded-xl bg-white/[0.04] px-3.5 py-2.5 text-left text-[13px] text-white/80 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.07]";
-export const cancelReasonOptionActiveClass =
-  "flex w-full items-center gap-3 rounded-xl bg-pink-500/10 px-3.5 py-2.5 text-left text-[13px] font-medium text-white ring-1 ring-pink-400/50";
+  "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl py-1.5 text-start text-[15px] leading-snug text-dashText";
+export const cancelReasonRadioClass =
+  "h-[21px] w-[21px] shrink-0 cursor-pointer appearance-none rounded-full border-2 border-white/45 transition-colors checked:border-[6px] checked:border-pink-500 checked:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
+export const cancelPauseOptionClass =
+  "min-h-11 flex-1 rounded-[13px] px-2 py-1.5 text-sm font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
+export const cancelPauseOptionActiveClass = "bg-[#f7f4f6] text-[#1b171e]";
+export const cancelPauseOptionDefaultClass = "bg-white/[0.09] text-dashText hover:bg-white/[0.14]";
 
 export const appStreamScreenShareButtonClass =
   "flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl bg-[radial-gradient(circle_at_top,rgba(96,165,250,0.12),transparent_46%),radial-gradient(circle_at_bottom_left,rgba(168,85,247,0.10),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(244,63,94,0.10),transparent_40%),linear-gradient(180deg,rgba(255,255,255,0.036),rgba(255,255,255,0.026))] p-4 transition-[filter,background] duration-200 hover:brightness-105 sm:p-6";
@@ -362,7 +341,7 @@ export const appTransactionRowClass =
 // table that needs the full width anyway.
 // ---------------------------------------------------------------------------
 
-// No top padding of its own — main's own min-[761px]:pt-3 (DashboardShell.tsx) already
+// No top padding of its own — main's own wide:pt-3 (DashboardShell.tsx) already
 // lines every dashboard page's content up with the sidebar logo's top edge, same as
 // dashPageContentWrapClass on Screen Share/File Share/Add URL/Games. Adding padding here
 // on top of that pushed this page's title well below theirs.
@@ -564,13 +543,13 @@ export const dashJoinInputFieldClass =
 // own right edge) is unaffected; only the one edge that a scrollbar can actually sit on
 // moved from ancestor padding to the scrolling element's own box.
 export const dashShellGridClass =
-  "grid grid-cols-[clamp(244px,14vw,320px)_minmax(0,1fr)] gap-[clamp(24px,1.6vw,34px)] items-stretch py-4 pl-4 max-[1080px]:grid-cols-[224px_minmax(0,1fr)] max-[760px]:grid-cols-1 max-[760px]:gap-5 max-[760px]:pl-4 max-[760px]:pt-[72px] max-[760px]:pb-[88px]";
+  "grid grid-cols-[clamp(244px,14vw,320px)_minmax(0,1fr)] gap-[clamp(24px,1.6vw,34px)] items-stretch py-4 pl-4 wide:max-[1080px]:grid-cols-[224px_minmax(0,1fr)] phone:grid-cols-1 phone:gap-5 phone:pb-[88px] phone:pt-[72px]";
 
 // One plain hairline on the right edge. It replaces a pair of absolutely positioned
 // overlays — a fading gradient plus a glow — that had to be inset from the top and
 // bottom to hide their own ends, and so never reached the full height of the rail.
 export const dashRailLeftClass =
-  "relative flex flex-col overflow-hidden border-r border-dashBorder pt-2 pr-4 pl-1 max-[760px]:hidden";
+  "relative flex flex-col overflow-hidden border-r border-dashBorder pt-2 pr-4 pl-1 phone:hidden";
 
 export const dashLogoRowClass = "flex items-center gap-2.5 px-1.5 pt-1 pb-4 shrink-0";
 
@@ -683,7 +662,7 @@ export const dashPopoverBackdropClass = "fixed inset-0 z-[55]";
 // ---------------------------------------------------------------------------
 
 export const dashMobileTopbarClass =
-  "fixed inset-x-0 top-[var(--promo-bar,0px)] z-40 hidden h-[58px] items-center justify-between px-3.5 transition-colors duration-200 max-[760px]:flex";
+  "fixed inset-x-0 top-[var(--promo-bar,0px)] z-40 hidden h-[58px] items-center justify-between px-6 transition-colors duration-200 phone:flex max-[760px]:px-3.5";
 export const dashMobileTopbarSolidClass = "border-b border-dashBorder bg-primaryDark";
 /** Over a picture: no bar, only the logo and the button. */
 export const dashMobileTopbarClearClass = "border-b border-transparent bg-transparent";
@@ -692,11 +671,11 @@ export const dashMobileTopbarLoginClass =
 
 // z above the profile sheet (z-[42]), so the Watch circle that rises over the bar isn't cut off by it.
 export const dashMobileBottombarClass =
-  "fixed inset-x-0 bottom-0 z-[43] hidden h-[70px] items-stretch border-t border-white/[0.08] bg-[#0d0c11] px-1 max-[760px]:flex";
+  "fixed inset-x-0 bottom-0 z-[43] hidden h-[70px] items-stretch border-t border-white/[0.08] bg-[#0d0c11] px-1 phone:flex";
 
 // Widths follow the words ("Nuestro espacio"), so no label breaks on a 360 px phone.
 export const dashMobileTabItemClass =
-  "flex min-w-0 flex-auto flex-col items-center justify-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#8f8994]";
+  "flex min-w-0 flex-auto flex-col items-center justify-center gap-1 whitespace-nowrap text-[13px] font-medium text-[#8f8994] max-[760px]:text-[11px]";
 
 export const dashMobileTabItemActiveClass = "!text-white [&_svg]:text-pink-400";
 
@@ -704,20 +683,10 @@ export const dashMobileTabItemActiveClass = "!text-white [&_svg]:text-pink-400";
 export const dashMobileTabHalfClass = "flex min-w-0 flex-1 basis-0 items-stretch";
 
 export const dashMobileWatchTabClass =
-  "flex w-[62px] shrink-0 flex-col items-center justify-end gap-1.5 pb-[15px] text-[11px] font-bold text-white";
+  "flex w-[62px] shrink-0 flex-col items-center justify-end gap-1.5 pb-[15px] text-[13px] font-bold text-white max-[760px]:text-[11px]";
 
 export const dashMobileWatchCircleClass =
   "flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full text-white transition-transform active:scale-95";
-
-export const dashMobileProfileSheetClass =
-  "fixed inset-x-0 top-[calc(58px+var(--promo-bar,0px))] bottom-[70px] z-[42] overflow-y-auto bg-primaryDark px-4 py-6";
-
-// Forces the shared LoginDropdown panel (normally a blurred dark-glass gradient, tuned for
-// the top-bar header) onto the flat dash-surface language used everywhere else in the
-// sidebar/mobile shell. `!` is required — the base panel sets its look via bg-[...]/rounded-2xl/
-// backdrop-blur, which plain utility ordering can't reliably beat.
-export const dashLoginPopoverOverrideClass =
-  "!bg-none !bg-dashSurface !backdrop-blur-none !rounded-dashSm !border !border-dashBorder";
 
 // ---------------------------------------------------------------------------
 // Home hero banner (demo-video placeholder area, movmash_mockup_local.html .hero).
@@ -1224,13 +1193,13 @@ export const ytQueueClearClass =
 
 /* ── Promo banner (components/Promo/PromoBanner.tsx) ─────────────────────────────────────
  * One live discount, three surfaces. None of them can be dismissed (owner's call): the
- * campaign itself ends on its date. The full-strength brand gradient is reserved for the
- * home strip; the modal line and the room pill are tinted so they sit inside their surface
- * without competing with its own primary action. */
+ * campaign itself ends on its date. The home bar and the room strip share one look (wine red,
+ * a string of lights, cream button); the modal line is only tinted so it does not compete
+ * with the modal's own button. */
 
 /** Home top: a full-width strip in the brand gradient (no hover — it is not a button). */
 export const promoBarClass =
-  "group relative z-[45] flex h-[54px] shrink-0 items-center justify-center gap-6 overflow-hidden bg-[radial-gradient(60%_220%_at_50%_0%,#8d1748,#4a0d2b_60%,#2b0a1c)] px-4 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80 max-[760px]:h-[60px] max-[760px]:justify-between max-[760px]:gap-3";
+  "group relative z-[45] flex h-[54px] shrink-0 items-center justify-center gap-6 overflow-hidden bg-[radial-gradient(60%_220%_at_50%_0%,#8d1748,#4a0d2b_60%,#2b0a1c)] px-4 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80 phone:h-[60px] max-[760px]:justify-between max-[760px]:gap-3";
 
 /** The words and the clock: side by side, or one above the other on phones. */
 export const promoBarCopyClass =
@@ -1252,12 +1221,13 @@ export const promoBarCtaClass =
 export const promoInlineClass =
   "flex items-start gap-2.5 rounded-2xl bg-pink-500/10 p-3 text-xs leading-5 text-pink-100 ring-1 ring-pink-400/20";
 
-/** Room panel: a ~30px pill under the tabs, same footprint as PanelMobilePlanBar. */
-export const promoPillClass =
-  "flex w-full items-center gap-2 rounded-full bg-pink-500/10 px-3 py-1.5 ring-1 ring-pink-400/25 transition-colors md:ring-0 hover:bg-pink-500/15";
-
-export const promoPillCtaClass =
-  "shrink-0 rounded-full bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 px-2 py-0.5 text-[10px] font-semibold text-white";
+/** Room panel: a small strip under the tabs, the home bar's look. The top padding is the lights' room. */
+export const promoRoomClass =
+  "group relative flex min-h-14 w-full items-center gap-3 overflow-hidden rounded-[14px] bg-[radial-gradient(80%_200%_at_50%_0%,#7c1540,#450c28_65%,#2f0b1e)] pb-[7px] pe-2.5 ps-3.5 pt-[15px] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80";
+export const promoRoomOfferClass = "block break-words text-[14px] font-semibold leading-[18px]";
+export const promoRoomTimeClass = "block text-[12.5px] font-medium leading-4 text-[#ffd9a8]";
+export const promoRoomCtaClass =
+  "inline-flex min-h-8 max-w-[50%] shrink-0 items-center rounded-full bg-[#fff4ec] px-3.5 py-1.5 text-center text-[13px] font-bold leading-4 text-[#7a1140] transition-colors duration-200 group-hover:bg-white";
 
 // ---------------------------------------------------------------------------
 // The room on a computer (the `room:` variant, tailwind.config.ts; an upright tablet is a phone here): the film's colours behind the page, a top bar over a
@@ -1448,6 +1418,9 @@ export const pictureModalSecondaryButtonClass = `${pictureModalButtonBaseClass} 
 export const pictureModalTextButtonClass =
   "min-h-11 w-full rounded-[15px] px-4 text-[15px] font-semibold text-dashText/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 disabled:opacity-50";
 
+export const googleSignInButtonClass =
+  "!min-h-[54px] justify-center !rounded-[15px] !bg-[#f7f4f6] !text-base !font-semibold !text-[#1b171e] hover:!bg-white disabled:cursor-not-allowed disabled:opacity-50 md:!min-h-12 md:!text-[15px]";
+
 export const pictureModalFieldClass =
   "w-full rounded-[15px] border-0 bg-white/[0.075] px-4 py-3.5 text-base text-dashText outline-none transition-colors placeholder:text-dashTextDim focus:bg-white/[0.1] focus:outline-none focus:ring-2 focus:ring-pink-500/60 md:text-[15px]";
 
@@ -1462,7 +1435,7 @@ export const dashShellFrameClass =
   "relative flex h-[100dvh] flex-col overflow-hidden text-white has-[[data-promo-bar]]:[--promo-bar:60px]";
 
 export const dashShellFullBleedClass =
-  "grid grid-cols-[calc(clamp(244px,14vw,320px)+16px)_minmax(0,1fr)] items-stretch max-[1080px]:grid-cols-[240px_minmax(0,1fr)] max-[760px]:grid-cols-1 max-[760px]:pb-[70px] [&>aside]:my-4 [&>aside]:ms-4 [&>aside]:border-r-0";
+  "grid grid-cols-[calc(clamp(244px,14vw,320px)+16px)_minmax(0,1fr)] items-stretch wide:max-[1080px]:grid-cols-[240px_minmax(0,1fr)] phone:grid-cols-1 phone:pb-[70px] [&>aside]:my-4 [&>aside]:ms-4 [&>aside]:border-r-0";
 
 const heroPageInsetClass =
   "mx-auto w-full max-w-[1560px] px-10 max-[1080px]:px-6 max-[760px]:px-4";
@@ -1479,7 +1452,7 @@ export const heroPageBodyClass = `${heroPageInsetClass} flex flex-col gap-[54px]
  * homeFirstScreenClass.
  */
 export const heroFrameClass =
-  "relative w-full shrink-0 [--page:min(100vw_-_clamp(244px,14vw,320px)_-_96px,1480px)] [--card:calc((var(--page)_-_24px)_*_9_/_32)] min-[1700px]:[--card:calc((var(--page)_-_48px)_*_3_/_16)] h-[clamp(320px,100dvh_-_var(--promo-bar,0px)_-_var(--card)_-_166px,740px)] max-[760px]:h-[clamp(500px,74dvh,600px)]";
+  "relative w-full shrink-0 [--page:min(100vw_-_clamp(244px,14vw,320px)_-_96px,1480px)] phone:[--page:calc(100vw_-_48px)] phone:[--tabs:70px] [--card:calc((var(--page)_-_24px)_*_9_/_32)] min-[1700px]:[--card:calc((var(--page)_-_48px)_*_3_/_16)] h-[clamp(320px,100dvh_-_var(--promo-bar,0px)_-_var(--tabs,0px)_-_var(--card)_-_166px,740px)] max-[760px]:h-[clamp(500px,74dvh,600px)]";
 
 /**
  * Home, from 761 px up: the hero takes what the two rows under it leave of the window, so the
@@ -1545,10 +1518,10 @@ export const startTileClass =
   "flex min-h-[76px] min-w-0 items-center gap-3.5 rounded-[22px] bg-[#18141c] px-[22px] py-2 text-start text-[17px] font-semibold leading-tight text-dashText transition-colors duration-200 hover:bg-[#241d2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400/70 max-[760px]:min-h-[62px] max-[760px]:gap-3 max-[760px]:rounded-[19px] max-[760px]:px-4 max-[760px]:text-[15.5px]";
 
 /** Phones only; alone in its row it takes the whole row. */
-export const startJoinTileClass = "min-[761px]:hidden odd:col-span-2 odd:justify-center";
+export const startJoinTileClass = "wide:hidden odd:col-span-2 odd:justify-center";
 
 export const startJoinButtonClass =
-  "flex min-h-[46px] shrink-0 items-center gap-2.5 rounded-2xl bg-[#1f1b24] px-5 text-base font-semibold text-dashText transition-colors duration-200 hover:bg-[#2b2532] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400/70 max-[760px]:hidden";
+  "flex min-h-[46px] shrink-0 items-center gap-2.5 rounded-2xl bg-[#1f1b24] px-5 text-base font-semibold text-dashText transition-colors duration-200 hover:bg-[#2b2532] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400/70 phone:hidden";
 
 export const joinDialogInputClass =
   "h-[60px] w-full rounded-[18px] !bg-[#2a2331] px-5 text-[19px] font-semibold text-dashText outline outline-2 -outline-offset-2 transition-[outline-color] duration-200 placeholder:font-medium placeholder:tracking-normal placeholder:text-[#a59ba8]";
@@ -1593,3 +1566,27 @@ export const guideCoverClass =
   "relative block aspect-[16/9] w-full overflow-hidden rounded-[22px] bg-dashSurfaceAlt group-focus-visible:ring-2 group-focus-visible:ring-pink-400/70 max-[760px]:aspect-auto max-[760px]:h-[84px] max-[760px]:w-[124px] max-[760px]:shrink-0 max-[760px]:rounded-[18px]";
 export const guideTitleClass =
   "m-0 line-clamp-2 text-[16.5px] font-semibold leading-[1.38] text-dashText min-[761px]:mt-3 max-[760px]:line-clamp-3 max-[760px]:text-[15.5px]";
+
+// ---------------------------------------------------------------------------
+// The login page: a painted town behind a window (computer) or a sheet at the bottom (phone).
+// ---------------------------------------------------------------------------
+
+export const loginPageClass =
+  "fixed inset-0 flex items-center justify-center bg-[#1c1230] bg-cover bg-[position:20%_50%] p-4 text-dashText max-md:items-end max-md:p-0";
+export const loginPageBrandClass =
+  "absolute start-8 top-7 flex items-center gap-3 max-md:start-[18px] max-md:top-[18px]";
+export const loginPageCloseClass =
+  "absolute end-8 top-7 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#2a1a28] text-lg text-dashText transition-colors duration-200 hover:bg-[#3d2839] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 max-md:end-4 max-md:top-4";
+export const loginPageCardClass =
+  "relative max-h-full w-full max-w-[440px] overflow-y-auto overscroll-contain rounded-[28px] bg-[#141117] text-center shadow-[0_30px_80px_rgba(0,0,0,0.5)] [scrollbar-width:none] max-md:max-h-[calc(100dvh-72px)] max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-[26px]";
+// Gives way first on a short screen, like the pictures in the small windows.
+export const loginPagePictureClass =
+  "relative h-[clamp(96px,calc(100dvh-560px),242px)] max-md:h-[clamp(84px,calc(100dvh-600px),220px)] [@media(max-height:520px)]:!h-14";
+export const loginPageCardBodyClass =
+  "relative px-8 pb-7 pt-1.5 max-md:px-5 max-md:pb-[max(24px,env(safe-area-inset-bottom))]";
+export const loginPageAvatarClass =
+  "mx-auto -mt-11 mb-3 h-[76px] w-[76px] rounded-full bg-[#2a2230] ring-[5px] ring-[#141117] [&>span]:!h-full [&>span]:!w-full [&>span]:!text-[28px]";
+export const loginPageOptInClass =
+  "mb-3 mt-4 flex cursor-pointer items-center gap-3 py-1 text-start text-[13.5px] leading-snug text-dashText";
+export const loginPageCheckboxClass =
+  "peer h-[22px] w-[22px] cursor-pointer appearance-none rounded-[7px] border-2 border-white/45 transition-colors checked:border-pink-500 checked:bg-pink-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";

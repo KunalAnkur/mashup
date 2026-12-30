@@ -67,6 +67,7 @@ because its button leads to the live play page. "Four games live now" on `/games
 | Opened the game | `game_opened`, `mode` = alone or room |
 | Really plays | `game_event`, `action` = `level_started` (`level`, `alone`) |
 | Safe or lost | `game_event`, `action` = `level_won` (`stars`) or `level_lost` |
+| How smooth it was | `game_event`, `action` = `connection`, once per level and player, only with two players: `verdict` (smooth, ok, bad), `ping_ms`, `direct`, `jumps_per_min`, `freezes_per_min`, `frozen_percent`, `ended` (won, lost, left). From arcade 0.3.5 |
 | Pressed Invite | `cta_clicked`, `cta` = `play_invite` |
 | Signed in | `user_logged_in` |
 | Room open | `room_created`, `game_id`, `entry_point` = play |

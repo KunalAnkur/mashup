@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@movmash/arcade-client':
-        specifier: 0.3.3
-        version: 0.3.3(react@19.1.0)
+        specifier: 0.3.6
+        version: 0.3.6(react@19.1.0)
       '@next/third-parties':
         specifier: ^16.0.8
         version: 16.1.1(next@16.0.8(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react@19.1.0)
@@ -89,6 +89,9 @@ importers:
       screenfull:
         specifier: ^6.0.2
         version: 6.0.2
+      sharp:
+        specifier: 0.34.5
+        version: 0.34.5
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.1
@@ -129,9 +132,6 @@ packages:
 
   '@emnapi/core@1.4.3':
     resolution: {integrity: sha512-4m62DuCE07lw01soJwPiBGC0nAww0Q+RY70VZ+n49yDIO13yyinhbWCeNnaob0lakDtWQzSdtNWzJeOJt2ma+g==}
-
-  '@emnapi/runtime@1.4.3':
-    resolution: {integrity: sha512-pBPWdu6MLKROBX05wSNKcNb++m5Er+KQ9QkB+WVM+pW2Kx9hoSrVTnu3BdkI5eBLZoKu/J6mW/B6i6bJB2ytXQ==}
 
   '@emnapi/runtime@1.7.1':
     resolution: {integrity: sha512-PVtJr5CmLwYAU9PZDMITZoR5iAOShYREoR45EyyLrbntV50mdePTgUn4AmOw90Ifcj+x2kRjdzr1HP3RrNiHGA==}
@@ -350,8 +350,8 @@ packages:
   '@movmash/activity-sdk@0.1.2':
     resolution: {integrity: sha512-4h24r/cWX0/MpFXqO50kI5Ns2ciqV6engMSu1XEuo8R8ALVmaPbs7m50alUVWlt3HOCVL9H4Y6f5gRn4iK3wAw==, tarball: https://npm.pkg.github.com/download/@movmash/activity-sdk/0.1.2/ba1fb8700bd560cf41a8663a2c808dee260f980a}
 
-  '@movmash/arcade-client@0.3.3':
-    resolution: {integrity: sha512-8tWOdBbAkCojQo1DO3wXCZd7Ly0uExAfmDup8JQP9SrzrMCwXpgsB6FV72gsVCKB+Uu1CH79pGEynapXsO3Esw==, tarball: https://npm.pkg.github.com/download/@movmash/arcade-client/0.3.3/aef9c5634b4199c56fa1715172e7abd2cd15dfe5}
+  '@movmash/arcade-client@0.3.6':
+    resolution: {integrity: sha512-N9A0ZjdpwyGi2llYIioS/JyZA7iE2m5cZ3cDGdpEo/Gf+I1Aoaft0YOxb6ebPwgAh/a1RhbXGXXjsV6UPHQ3kA==, tarball: https://npm.pkg.github.com/download/@movmash/arcade-client/0.3.6/632be65d176364eb8b1aed8da383c7663a6fe866}
     peerDependencies:
       react: '>=18'
 
@@ -2232,11 +2232,6 @@ packages:
     resolution: {integrity: sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==}
     hasBin: true
 
-  semver@7.7.2:
-    resolution: {integrity: sha512-RF0Fw+rO5AMf9MAyaRXI4AV0Ulj5lMHqVxxdSgiVbixSCXoEmmX/jk0CuJw4+3SqroYO9VoUh+HcuJivvtJemA==}
-    engines: {node: '>=10'}
-    hasBin: true
-
   semver@7.7.3:
     resolution: {integrity: sha512-SdsKMrI9TdgjdweUSR9MweHA4EJ8YxHn8DFaDisvhVlUOe4BF1tLD7GAj0lIqWVl+dPb/rExr0Btby5loQm20Q==}
     engines: {node: '>=10'}
@@ -2572,11 +2567,6 @@ snapshots:
       tslib: 2.8.1
     optional: true
 
-  '@emnapi/runtime@1.4.3':
-    dependencies:
-      tslib: 2.8.1
-    optional: true
-
   '@emnapi/runtime@1.7.1':
     dependencies:
       tslib: 2.8.1
@@ -2652,8 +2642,7 @@ snapshots:
 
   '@humanwhocodes/object-schema@2.0.3': {}
 
-  '@img/colour@1.0.0':
-    optional: true
+  '@img/colour@1.0.0': {}
 
   '@img/sharp-darwin-arm64@0.34.5':
     optionalDependencies:
@@ -2777,7 +2766,7 @@ snapshots:
 
   '@movmash/activity-sdk@0.1.2': {}
 
-  '@movmash/arcade-client@0.3.3(react@19.1.0)':
+  '@movmash/arcade-client@0.3.6(react@19.1.0)':
     dependencies:
       '@movmash/activity-sdk': 0.1.2
       '@movmash/game-connect4': 1.0.0
@@ -2805,7 +2794,7 @@ snapshots:
   '@napi-rs/wasm-runtime@0.2.10':
     dependencies:
       '@emnapi/core': 1.4.3
-      '@emnapi/runtime': 1.4.3
+      '@emnapi/runtime': 1.7.1
       '@tybys/wasm-util': 0.9.0
     optional: true
 
@@ -3108,7 +3097,7 @@ snapshots:
       fast-glob: 3.3.3
       is-glob: 4.0.3
       minimatch: 9.0.5
-      semver: 7.7.2
+      semver: 7.7.3
       ts-api-utils: 2.1.0(typescript@5.8.3)
       typescript: 5.8.3
     transitivePeerDependencies:
@@ -4146,7 +4135,7 @@ snapshots:
 
   is-bun-module@2.0.0:
     dependencies:
-      semver: 7.7.2
+      semver: 7.7.3
 
   is-callable@1.2.7: {}
 
@@ -4778,10 +4767,7 @@ snapshots:
 
   semver@6.3.1: {}
 
-  semver@7.7.2: {}
-
-  semver@7.7.3:
-    optional: true
+  semver@7.7.3: {}
 
   set-function-length@1.2.2:
     dependencies:
@@ -4835,7 +4821,6 @@ snapshots:
       '@img/sharp-win32-arm64': 0.34.5
       '@img/sharp-win32-ia32': 0.34.5
       '@img/sharp-win32-x64': 0.34.5
-    optional: true
 
   shebang-command@2.0.0:
     dependencies:

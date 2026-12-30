@@ -1,104 +1,116 @@
 "use client";
 
-import { useDispatch } from "react-redux";
-import { LuGift, LuCheck } from "react-icons/lu";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "@/lib/store";
 import { setMarketingOptIn } from "@/lib/store/slices/authSlice";
 import { useUpdateMarketingPreferenceMutation } from "@/lib/store/api/userApi";
 import { useTranslations } from "@/i18n/I18nProvider";
-import {
-  Modal,
-  ModalHeader,
-  modalAccentIconWrapClass,
-  modalAccentTitleClass,
-  modalBrandActionButtonClass,
-  modalConfirmActionsClass,
-  modalConfirmContentBodyClass,
-  modalConfirmHeaderClass,
-  modalConfirmSurfaceClass,
-  modalDiscardActionButtonClass,
-  modalSubtleCloseButtonClass,
-} from "@/components/UI";
+import { homeArt } from "@/constants/assets";
+import { PictureModal } from "@/components/UI/PictureModal";
+import { pictureModalPrimaryButtonClass, pictureModalTextButtonClass } from "@/components/UI/classTokens";
 
-// Set by the login page when the opt-in box was left empty, so this popup waits for a later visit.
+// Set by the login page when the opt-in box was left empty, so this window waits for a later visit.
 export const MARKETING_POPUP_SNOOZE_KEY = "movmash_marketing_popup_snoozed";
 
-interface WelcomeMarketingModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+const ASK_AGAIN_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
+const notNowKey = (userId: string) => `movmash_marketing_not_now:${userId}`;
 
-const WelcomeMarketingModal = ({ isOpen, onClose }: WelcomeMarketingModalProps) => {
+/** When they first said "Not now" on this device, or null. */
+const firstNotNow = (userId: string): number | null => {
+  try {
+    return Number(localStorage.getItem(notNowKey(userId))) || null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * "Shall we write to you?" for accounts that were never asked. Only on Home, so it never lands on
+ * a film. "Not now" waits 30 days and asks once more; the second one is saved as a no.
+ */
+const WelcomeMarketingModal = () => {
   const dispatch = useDispatch();
   const t = useTranslations("marketing");
+  const onHome = usePathname() === "/";
+  const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
   const [updateMarketing, { isLoading }] = useUpdateMarketingPreferenceMutation();
+  const [open, setOpen] = useState(false);
 
-  const handle = async (optIn: boolean) => {
+  const userId = user?.id;
+  const neverAnswered = isAuthenticated && !!user && !user.isGuestUser && user.marketingEmailsOptIn === null;
+
+  useEffect(() => {
+    if (!onHome || !neverAnswered || !userId) return;
+    try {
+      if (sessionStorage.getItem(MARKETING_POPUP_SNOOZE_KEY) === "1") return;
+    } catch {}
+    const saidNotNow = firstNotNow(userId);
+    if (saidNotNow && Date.now() - saidNotNow < ASK_AGAIN_AFTER_MS) return;
+    // Small delay so the page is there first. Never on top of another window.
+    const timer = setTimeout(() => {
+      if (!document.querySelector('[role="dialog"]')) setOpen(true);
+    }, 800);
+    return () => {
+      clearTimeout(timer);
+      setOpen(false);
+    };
+  }, [onHome, neverAnswered, userId]);
+
+  const answer = async (optIn: boolean) => {
+    if (!optIn && userId && !firstNotNow(userId)) {
+      setOpen(false);
+      try {
+        localStorage.setItem(notNowKey(userId), String(Date.now()));
+        return;
+      } catch {
+        // Nowhere to remember it: save the no, rather than ask on every visit.
+      }
+    }
     try {
       await updateMarketing({ opt_in: optIn }).unwrap();
       dispatch(setMarketingOptIn(optIn));
     } catch {
-      // Silently fail — preference can be missed without breaking the app
+      // Silently fail: they are asked again another day.
     } finally {
-      onClose();
+      setOpen(false);
     }
   };
 
   return (
-    <Modal
-      open={isOpen}
-      onClose={() => handle(false)}
+    <PictureModal
+      open={open}
+      onClose={() => answer(false)}
+      look="top"
+      art={homeArt.mailbox}
+      artClassName="object-[50%_46%]"
+      title={t("title")}
+      text={t("text")}
+      closeDisabled={isLoading}
       closeOnBackdropClick={!isLoading}
       closeOnEscape={!isLoading}
-      overlayClassName="z-[99999]"
-      panelClassName={modalConfirmSurfaceClass}
-    >
-      <div className="w-full">
-        <ModalHeader
-          className={modalConfirmHeaderClass}
-          icon={
-            <div className={modalAccentIconWrapClass}>
-              <LuGift size={18} />
-            </div>
-          }
-          title={t("title")}
-          titleClassName={`${modalAccentTitleClass} text-base md:text-lg`}
-          onClose={() => handle(false)}
-          closeButtonClassName={modalSubtleCloseButtonClass}
-        />
-        <div className={modalConfirmContentBodyClass}>
-          <ul className="mb-4 flex flex-col gap-2">
-            {(["perkDiscounts", "perkGames", "perkIdeas"] as const).map((key) => (
-              <li
-                key={key}
-                className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5 text-sm leading-snug text-white/90"
-              >
-                {t(key)}
-              </li>
-            ))}
-          </ul>
-          <div className={modalConfirmActionsClass}>
-            <button
-              type="button"
-              onClick={() => handle(false)}
-              disabled={isLoading}
-              className={modalDiscardActionButtonClass}
-            >
-              {t("noThanks")}
-            </button>
-            <button
-              type="button"
-              onClick={() => handle(true)}
-              disabled={isLoading}
-              className={`${modalBrandActionButtonClass} flex items-center justify-center gap-1.5`}
-            >
-              <LuCheck size={14} />
-              <span>{isLoading ? t("saving") : t("yesNotifyMe")}</span>
-            </button>
-          </div>
-          <p className="mt-3 text-center text-[11px] text-white/45">{t("footnote")}</p>
-        </div>
-      </div>
-    </Modal>
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={() => answer(true)}
+            disabled={isLoading}
+            className={pictureModalPrimaryButtonClass}
+          >
+            {isLoading ? t("saving") : t("yesNotifyMe")}
+          </button>
+          <button
+            type="button"
+            onClick={() => answer(false)}
+            disabled={isLoading}
+            className={pictureModalTextButtonClass}
+          >
+            {t("noThanks")}
+          </button>
+        </>
+      }
+    />
   );
 };
 

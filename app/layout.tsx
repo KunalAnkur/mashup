@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     description: constants.seo.BRAND_DESCRIPTION,
     images: [
       {
-        url: `${baseUrl}/assets/logo-square.png`,
+        url: constants.assets.linkPreviewArt.home,
         width: 1200,
         height: 630,
         alt: "Movmash - Watch Together, Anywhere",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     title: "Movmash - Watch Together, Anywhere",
     description: constants.seo.BRAND_DESCRIPTION,
     creator: "@movmash",
-    images: [`${baseUrl}/assets/logo-square.png`],
+    images: [constants.assets.linkPreviewArt.home],
   },
   robots: {
     index: true,

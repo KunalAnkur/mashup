@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: `${baseUrl}/assets/logo-square.png`,
+        url: constants.assets.linkPreviewArt.home,
         width: 1200,
         height: 630,
         alt: "Watch a Link Together - Movmash",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Watch a Link Together - Movmash",
     description: "Watch videos together from YouTube, Vimeo, Twitch, and more.",
-    images: [`${baseUrl}/assets/logo-square.png`],
+    images: [constants.assets.linkPreviewArt.home],
   },
   alternates: {
     canonical: `${baseUrl}/sync`,

@@ -2,26 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LuCalendarClock, LuCrown, LuGift, LuMessageCircle } from "react-icons/lu";
+import { PictureModal } from "@/components/UI/PictureModal";
 import {
-  Modal,
-  ModalHeader,
-  modalAccentIconWrapClass,
-  modalAccentTitleClass,
-  modalBalancedContentClass,
-  modalBrandActionButtonClass,
-  modalConfirmActionButtonClass,
-  modalDiscardActionButtonClass,
-  modalSegmentedControlButtonActiveClass,
-  modalSegmentedControlButtonClass,
-  modalSegmentedControlClass,
-  modalSubtleCloseButtonClass,
-  modalTextAreaClass,
-} from "@/components/UI";
-import {
-  cancelReasonOptionActiveClass,
+  cancelPauseOptionActiveClass,
+  cancelPauseOptionClass,
+  cancelPauseOptionDefaultClass,
   cancelReasonOptionClass,
+  cancelReasonRadioClass,
+  pictureModalFieldClass,
+  pictureModalPrimaryButtonClass,
+  pictureModalSecondaryButtonClass,
+  pictureModalTextButtonClass,
 } from "@/components/UI/classTokens";
+import { roomWindowArt } from "@/constants/assets";
 import { useTranslations } from "@/i18n/I18nProvider";
 import {
   useApplyRetentionOfferMutation,
@@ -192,178 +185,154 @@ export default function CancelPlanFlow({
     }
   };
 
-  const header = (icon: React.ReactNode, title: string) => (
-    <ModalHeader
-      className="mb-1 px-0 pt-0 pb-0"
-      icon={<div className={modalAccentIconWrapClass}>{icon}</div>}
-      title={title}
-      titleClassName={`${modalAccentTitleClass} text-base md:text-lg`}
-      onClose={close}
-      closeButtonClassName={modalSubtleCloseButtonClass}
-    />
+  const frame = {
+    open,
+    onClose: close,
+    closeDisabled: isBusy,
+    closeOnBackdropClick: !isBusy,
+    closeOnEscape: !isBusy,
+  };
+  const keepButton = (
+    <button type="button" onClick={close} disabled={isBusy} className={pictureModalTextButtonClass}>
+      {t("cancelModal.keepPlan")}
+    </button>
   );
 
-  return (
-    <Modal
-      open={open}
-      onClose={close}
-      closeOnBackdropClick={!isBusy}
-      closeOnEscape={!isBusy}
-      overlayClassName="z-[99999]"
-      panelClassName="max-w-md overflow-hidden rounded-2xl bg-[linear-gradient(180deg,rgba(30,30,40,0.98),rgba(18,18,24,0.98))] ring-1 ring-white/10 shadow-2xl backdrop-blur-2xl"
-    >
-      <div className="w-full">
-        {step === "reason" && (
+  if (step === "offer" && offer) {
+    const isPause = offer === "pause";
+    const message = t(isPause ? "cancelFlow.pauseMessage" : "cancelFlow.freeMonthMessage", { plan: planName });
+    return (
+      <PictureModal
+        {...frame}
+        look="top"
+        art={isPause ? roomWindowArt.hourglass : roomWindowArt.invite}
+        title={isPause ? t("cancelFlow.pauseTitle") : t("cancelFlow.freeMonthTitle", { plan: planName })}
+        text={
+          movedBillingDate ? `${message} ${t("cancelFlow.nextPaymentOn", { date: movedBillingDate })}` : message
+        }
+        actions={
           <>
-            {header(<LuMessageCircle size={18} />, t("cancelFlow.reasonTitle"))}
-            <div className={modalBalancedContentClass}>
-            <p className="mb-4 text-xs leading-relaxed text-white/60 md:text-sm">
-              {t("cancelFlow.reasonSubtitle")}
-            </p>
-
-            <div role="radiogroup" className="space-y-2">
-              {REASONS.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="radio"
-                  aria-checked={reason === key}
-                  onClick={() => setReason(key)}
-                  className={reason === key ? cancelReasonOptionActiveClass : cancelReasonOptionClass}
-                >
-                  <span
-                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ring-1 ${
-                      reason === key ? "ring-pink-400" : "ring-white/25"
-                    }`}
-                  >
-                    {reason === key && <span className="h-2 w-2 rounded-full bg-pink-400" />}
-                  </span>
-                  <span>{t(`cancelFlow.reasons.${key}`)}</span>
-                </button>
-              ))}
-            </div>
-
-            {reason && NOTE_REASONS.has(reason) && (
-              <textarea
-                value={note}
-                onChange={(event) => setNote(event.target.value.slice(0, 500))}
-                placeholder={t("cancelFlow.notePlaceholder")}
-                className={`${modalTextAreaClass} mt-3 min-h-[84px] text-[13px]`}
-              />
-            )}
-
-            <div className="mt-5 flex gap-2 md:gap-3">
-              <button type="button" onClick={close} className={modalDiscardActionButtonClass}>
-                {t("cancelModal.keepPlan")}
-              </button>
-              <button
-                type="button"
-                onClick={continueFromReason}
-                disabled={!reason}
-                className={`${modalBrandActionButtonClass} font-semibold disabled:cursor-not-allowed disabled:opacity-40`}
-              >
-                {t("cancelFlow.continue")}
-              </button>
-            </div>
-            </div>
-          </>
-        )}
-
-        {step === "offer" && offer && (
-          <>
-            {offer === "pause"
-              ? header(<LuCalendarClock size={18} />, t("cancelFlow.pauseTitle"))
-              : header(<LuGift size={18} />, t("cancelFlow.freeMonthTitle", { plan: planName }))}
-            <div className={modalBalancedContentClass}>
-            <p className="text-xs leading-relaxed text-white/70 md:text-sm">
-              {offer === "pause"
-                ? t("cancelFlow.pauseMessage", { plan: planName })
-                : t("cancelFlow.freeMonthMessage", { plan: planName })}
-            </p>
-
-            {offer === "pause" && (
-              <div className={`${modalSegmentedControlClass} mt-4`}>
-                {PAUSE_MONTHS.map((months) => (
-                  <button
-                    key={months}
-                    type="button"
-                    onClick={() => setPauseMonths(months)}
-                    className={`${modalSegmentedControlButtonClass} normal-case ${
-                      pauseMonths === months ? modalSegmentedControlButtonActiveClass : ""
-                    }`}
-                  >
-                    {t(`cancelFlow.monthOptions.${months}`)}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {movedBillingDate && (
-              <p className="mt-3 rounded-xl bg-white/[0.04] px-3 py-2.5 text-xs leading-relaxed text-white/75">
-                {t("cancelFlow.nextPaymentOn", { date: movedBillingDate })}
-              </p>
-            )}
-
             <button
               type="button"
               onClick={handleAcceptOffer}
               disabled={isBusy}
-              className={`${modalBrandActionButtonClass} mt-4 w-full py-3 font-semibold disabled:opacity-50`}
+              className={pictureModalPrimaryButtonClass}
             >
               {isApplyingOffer
                 ? t("cancelFlow.applying")
-                : offer === "pause"
+                : isPause
                   ? t("cancelFlow.pauseCta", { duration: t(`cancelFlow.monthOptions.${pauseMonths}`) })
                   : t("cancelFlow.freeMonthCta")}
             </button>
-
-            {offer === "free_month" && subscription?.plan?.billing_cycle === "monthly" && (
-              <p className="mt-3 text-center text-xs text-white/50">
-                {t("cancelFlow.yearlyHint")}{" "}
-                <Link href="/pricing" className="font-medium text-pink-300 hover:text-pink-200">
-                  {t("cancelFlow.yearlyLink")}
-                </Link>
-              </p>
-            )}
-
             <button
               type="button"
               onClick={() => setStep("confirm")}
               disabled={isBusy}
-              className="mt-2 w-full rounded-xl py-2 text-xs font-medium text-white/45 transition-colors hover:text-white/75"
+              className={pictureModalTextButtonClass}
             >
               {t("cancelFlow.cancelAnyway")}
             </button>
-            </div>
           </>
-        )}
-
-        {step === "confirm" && (
-          <>
-            {header(<LuCrown size={18} />, t("cancelModal.title", { plan: planName }))}
-            <div className={modalBalancedContentClass}>
-            <p className="text-xs leading-relaxed text-white/70 md:text-sm">
-              {isOnHold
-                ? t("cancelModal.onHoldMessage", { plan: planName })
-                : t("cancelModal.message", { plan: planName })}
-            </p>
-            <div className="mt-5 flex gap-2 md:gap-3">
-              <button type="button" onClick={close} className={modalDiscardActionButtonClass}>
-                {t("cancelModal.keepPlan")}
-              </button>
+        }
+      >
+        {isPause ? (
+          <div className="mt-4 flex gap-2">
+            {PAUSE_MONTHS.map((months) => (
               <button
+                key={months}
                 type="button"
-                onClick={handleCancel}
-                disabled={isBusy}
-                className={`${modalConfirmActionButtonClass} disabled:opacity-50`}
+                aria-pressed={pauseMonths === months}
+                onClick={() => setPauseMonths(months)}
+                className={`${cancelPauseOptionClass} ${
+                  pauseMonths === months ? cancelPauseOptionActiveClass : cancelPauseOptionDefaultClass
+                }`}
               >
-                {isCancelling ? t("cancelModal.cancelling") : t("cancelPlan")}
+                {t(`cancelFlow.monthOptions.${months}`)}
               </button>
-            </div>
-            </div>
+            ))}
+          </div>
+        ) : subscription?.plan?.billing_cycle === "monthly" ? (
+          <p className="mt-3 text-[13px] leading-snug text-dashTextDim">
+            {t("cancelFlow.yearlyHint")}{" "}
+            <Link href="/pricing" className="font-semibold text-pink-300 hover:text-pink-200">
+              {t("cancelFlow.yearlyLink")}
+            </Link>
+          </p>
+        ) : null}
+      </PictureModal>
+    );
+  }
+
+  if (step === "confirm") {
+    return (
+      <PictureModal
+        {...frame}
+        look="top"
+        art={roomWindowArt.curtain}
+        title={t("cancelModal.title", { plan: planName })}
+        text={t(isOnHold ? "cancelModal.onHoldMessage" : "cancelModal.message", { plan: planName })}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={handleCancel}
+              disabled={isBusy}
+              className={pictureModalSecondaryButtonClass}
+            >
+              {isCancelling ? t("cancelModal.cancelling") : t("cancelPlan")}
+            </button>
+            {keepButton}
           </>
-        )}
-      </div>
-    </Modal>
+        }
+      />
+    );
+  }
+
+  return (
+    <PictureModal
+      {...frame}
+      look="plain"
+      title={t("cancelFlow.reasonTitle")}
+      text={t("cancelFlow.reasonSubtitle")}
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={continueFromReason}
+            disabled={!reason}
+            className={pictureModalSecondaryButtonClass}
+          >
+            {t("cancelFlow.continue")}
+          </button>
+          {keepButton}
+        </>
+      }
+    >
+      <fieldset className="mt-3">
+        <legend className="sr-only">{t("cancelFlow.reasonSubtitle")}</legend>
+        {REASONS.map((key) => (
+          <label key={key} className={cancelReasonOptionClass}>
+            <input
+              type="radio"
+              name="cancel-reason"
+              checked={reason === key}
+              onChange={() => setReason(key)}
+              className={cancelReasonRadioClass}
+            />
+            {t(`cancelFlow.reasons.${key}`)}
+          </label>
+        ))}
+      </fieldset>
+      {reason && NOTE_REASONS.has(reason) ? (
+        <textarea
+          value={note}
+          onChange={(event) => setNote(event.target.value.slice(0, 500))}
+          placeholder={t("cancelFlow.notePlaceholder")}
+          aria-label={t("cancelFlow.notePlaceholder")}
+          rows={3}
+          className={`${pictureModalFieldClass} mt-2 resize-none`}
+        />
+      ) : null}
+    </PictureModal>
   );
 }

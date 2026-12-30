@@ -33,7 +33,7 @@ const SidebarAvatarChip = ({ name, photoUrl, compact = false, large = false, pro
     // corners in their square source file) get forced into a true circle + overflow-hidden
     // — our normal rounded-square chip shape would let the brand-gradient bg peek through
     // those transparent corners. `!` is required to beat the shared token's own
-    // rounded-[Npx]/bg-secondary, same reasoning as dashLoginPopoverOverrideClass.
+    // rounded-[Npx]/bg-secondary.
     <span className={showPhoto ? `${shapeClass} !rounded-full !bg-none overflow-hidden` : shapeClass}>
       {showPhoto ? (
         <img

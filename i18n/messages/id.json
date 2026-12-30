@@ -94,8 +94,8 @@
   },
   "common": {
     "logout": "Keluar",
-    "confirmLogout": "Konfirmasi keluar",
-    "confirmLogoutMessage": "Yakin mau keluar dari akun? Kamu akan diarahkan ke beranda.",
+    "confirmLogout": "Keluar dari akun?",
+    "confirmLogoutMessage": "Kamu bisa kembali kapan saja.",
     "cancel": "Batal",
     "loggingOut": "Sedang keluar...",
     "upgrade": "Upgrade",
@@ -128,7 +128,8 @@
     "upgradePlan": "Upgrade paket",
     "user": "Pengguna",
     "guest": "Tamu",
-    "back": "Kembali"
+    "back": "Kembali",
+    "stay": "Tetap di sini"
   },
   "panel": {
     "playlist": {
@@ -695,15 +696,17 @@
       "checkoutNextStep": "Kamu masuk dengan Google di dalam Movmash, lalu langsung ke pembayaran."
     },
     "login": {
-      "welcomeBack": "Selamat datang lagi!",
-      "chooseHowToContinue": "Pilih cara untuk melanjutkan",
-      "signInToContinue": "Masuk untuk melanjutkan",
+      "title": "Ayo masuk",
+      "text": "Masuk dan mulai nonton bareng.",
+      "hostWaiting": "{name} menunggumu",
+      "roomWaiting": "Room kamu sudah menunggu",
+      "inviteText": "Masuk dengan akun, atau gabung sebagai tamu.",
       "agreementPrefix": "Dengan melanjutkan, kamu menyetujui",
       "termsOfService": "Ketentuan Layanan",
       "and": "dan",
       "privacyPolicy": "Kebijakan Privasi",
       "agreementSuffix": " Movmash.",
-      "marketingOptIn": "💌 Kirimi aku diskon hari spesial dan ide untuk pasangan LDR lewat email"
+      "marketingOptIn": "Kirimi aku diskon hari spesial dan ide untuk pasangan LDR lewat email"
     },
     "signup": {
       "username": "Username",
@@ -752,11 +755,8 @@
     "windowTitle": "Ceritakan pendapatmu"
   },
   "marketing": {
-    "title": "Jangan lewatkan diskonnya 💌",
-    "perkDiscounts": "🎁 Diskon khusus Tahun Baru dan Hari Valentine",
-    "perkGames": "🎮 Jadi yang pertama tahu game baru",
-    "perkIdeas": "💑 Ide nonton bareng untuk pasangan LDR",
-    "footnote": "Beberapa email per bulan · Bisa berhenti kapan saja",
+    "title": "Boleh kami kirimi kamu email?",
+    "text": "Diskon hari spesial, game baru, dan ide kencan. Beberapa email per bulan, bisa berhenti kapan saja.",
     "noThanks": "Nanti saja",
     "yesNotifyMe": "Ya, kirimi aku",
     "saving": "Menyimpan…",
@@ -845,7 +845,7 @@
       "title": "Batalkan {plan}?",
       "message": "Paket {plan} kamu tetap aktif sampai periode tagihan ini berakhir.",
       "onHoldMessage": "Kami akan berhenti menagih kartumu dan menutup paket {plan} kamu. Akunmu tetap di Free.",
-      "keepPlan": "Pertahankan paket",
+      "keepPlan": "Tetap di paketku",
       "cancelling": "Membatalkan..."
     },
     "toast": {
@@ -903,7 +903,7 @@
     },
     "cancelFlow": {
       "reasonTitle": "Sebelum kamu pergi",
-      "reasonSubtitle": "Apa alasan utama kamu membatalkan? Jawabanmu membantu kami memperbaiki Movmash.",
+      "reasonSubtitle": "Apa alasan utamanya?",
       "reasons": {
         "together": "Kami sudah tinggal di tempat yang sama",
         "not_using": "Kami jarang memakainya",
@@ -915,17 +915,17 @@
       "notePlaceholder": "Ceritakan sedikit lagi (opsional)",
       "continue": "Lanjut",
       "pauseTitle": "Mau istirahat dulu saja?",
-      "pauseMessage": "Pertahankan paket {plan} dan lewati pembayaran untuk sementara. Semuanya tetap aktif, dan kamu tidak ditagih sampai masa istirahat selesai.",
+      "pauseMessage": "Paketmu tetap ada, pembayarannya libur dulu.",
       "monthOptions": {
         "1": "1 bulan",
         "2": "2 bulan",
         "3": "3 bulan"
       },
-      "pauseCta": "Jeda pembayaran selama {duration}",
+      "pauseCta": "Jeda {duration}",
       "freeMonthTitle": "Bulan depan kami yang traktir",
       "freeMonthMessage": "Tetap di {plan} dan kami lewati pembayaranmu berikutnya. Selain itu tidak ada yang berubah.",
       "freeMonthCta": "Ambil sebulan gratis",
-      "nextPaymentOn": "Pembayaranmu berikutnya pada {date}.",
+      "nextPaymentOn": "Pembayaran berikutnya {date}.",
       "yearlyHint": "Mau bayar lebih murah tiap bulan?",
       "yearlyLink": "Ganti ke tahunan dan hemat sekitar setengahnya",
       "cancelAnyway": "Tidak, batalkan paketku",
@@ -939,13 +939,12 @@
     }
   },
   "planChange": {
+    "title": "Ganti ke {plan}?",
     "loadingPreview": "Mengecek harga...",
-    "upgradeTitle": "Ganti ke {plan}?",
-    "downgradeTitle": "Pindah ke {plan}?",
-    "upgradeMessage": "Kamu akan ditagih {amount} hari ini, dan sisa hari di paketmu sekarang tidak ikut dipindahkan. Diperpanjang {date}.",
+    "upgradeMessage": "Kamu membayar {amount} hari ini. Sisa hari di paket lamamu tidak ikut dipindahkan. Diperpanjang pada {date}.",
     "downgradeMessage": "Kamu akan pindah ke {plan} pada {date}. Sampai saat itu, paketmu sekarang tetap berlaku.",
-    "keepCurrentPlan": "Tetap di paket ini",
-    "confirmChange": "Ya, ganti",
+    "keepCurrentPlan": "Tetap di paketku",
+    "confirmChange": "Ganti paket",
     "confirming": "Mengganti...",
     "upgradeStarted": "Paketmu sudah diganti.",
     "downgradeStarted": "Perubahan paketmu sudah dijadwalkan.",

@@ -94,8 +94,8 @@
   },
   "common": {
     "logout": "Log out",
-    "confirmLogout": "Confirm Logout",
-    "confirmLogoutMessage": "Are you sure you want to logout? You will be redirected to the home page.",
+    "confirmLogout": "Log out?",
+    "confirmLogoutMessage": "You can come back anytime.",
     "cancel": "Cancel",
     "loggingOut": "Logging out...",
     "upgrade": "Upgrade",
@@ -128,7 +128,8 @@
     "upgradePlan": "Upgrade plan",
     "user": "User",
     "guest": "Guest",
-    "back": "Go back"
+    "back": "Go back",
+    "stay": "Stay"
   },
   "panel": {
     "playlist": {
@@ -696,15 +697,17 @@
       "checkoutNextStep": "We'll sign you in with Google inside Movmash, then continue directly into checkout."
     },
     "login": {
-      "welcomeBack": "Welcome back!",
-      "chooseHowToContinue": "Choose how you'd like to continue",
-      "signInToContinue": "Sign in to continue",
+      "title": "Come on in",
+      "text": "Sign in and start watching together.",
+      "hostWaiting": "{name} is waiting for you",
+      "roomWaiting": "Your room is waiting",
+      "inviteText": "Sign in, or just join as a guest.",
       "agreementPrefix": "By continuing, you agree to Movmash's",
       "termsOfService": "Terms of Service",
       "and": "and",
       "privacyPolicy": "Privacy Policy",
       "agreementSuffix": ".",
-      "marketingOptIn": "💌 Email me special-occasion discounts and ideas for long-distance couples"
+      "marketingOptIn": "Email me special-occasion discounts and ideas for long-distance couples"
     },
     "signup": {
       "username": "Username",
@@ -753,11 +756,8 @@
     "windowTitle": "Tell us what you think"
   },
   "marketing": {
-    "title": "Don't miss the discounts 💌",
-    "perkDiscounts": "🎁 Exclusive discounts for New Year's and Valentine's Day",
-    "perkGames": "🎮 Be the first to hear about new games",
-    "perkIdeas": "💑 Watch-together ideas for long-distance couples",
-    "footnote": "A few emails a month · Unsubscribe anytime",
+    "title": "Shall we write to you?",
+    "text": "Discounts on special days, new games and date ideas. A few emails a month, stop anytime.",
     "noThanks": "Not now",
     "yesNotifyMe": "Yes, send them",
     "saving": "Saving…",
@@ -846,7 +846,7 @@
       "title": "Cancel {plan}?",
       "message": "Your {plan} plan will stay active until the current billing period ends.",
       "onHoldMessage": "We'll stop trying to charge your card and close your {plan} plan. Your account stays on Free.",
-      "keepPlan": "Keep plan",
+      "keepPlan": "Keep my plan",
       "cancelling": "Cancelling..."
     },
     "toast": {
@@ -904,7 +904,7 @@
     },
     "cancelFlow": {
       "reasonTitle": "Before you go",
-      "reasonSubtitle": "What's the main reason you're cancelling? It helps us make Movmash better.",
+      "reasonSubtitle": "What's the main reason?",
       "reasons": {
         "together": "We're in the same place now",
         "not_using": "We don't use it enough",
@@ -916,17 +916,17 @@
       "notePlaceholder": "Tell us a little more (optional)",
       "continue": "Continue",
       "pauseTitle": "Take a break instead?",
-      "pauseMessage": "Keep your {plan} plan and skip payments for a while. Everything stays on, and you won't be charged until the break ends.",
+      "pauseMessage": "Keep your plan and skip payments for a while.",
       "monthOptions": {
         "1": "1 month",
         "2": "2 months",
         "3": "3 months"
       },
-      "pauseCta": "Pause payments for {duration}",
+      "pauseCta": "Pause for {duration}",
       "freeMonthTitle": "Have your next month on us",
       "freeMonthMessage": "Stay on {plan} and we'll skip your next payment. Nothing else changes.",
       "freeMonthCta": "Get a free month",
-      "nextPaymentOn": "Your next payment will be on {date}.",
+      "nextPaymentOn": "Next payment on {date}.",
       "yearlyHint": "Want to pay less every month?",
       "yearlyLink": "Switch to yearly and save about half",
       "cancelAnyway": "No thanks, cancel my plan",
@@ -940,13 +940,12 @@
     }
   },
   "planChange": {
+    "title": "Switch to {plan}?",
     "loadingPreview": "Checking pricing...",
-    "upgradeTitle": "Switch to {plan}?",
-    "downgradeTitle": "Move to {plan}?",
-    "upgradeMessage": "You'll be charged {amount} today and your remaining days on your current plan won't carry over. Renews {date}.",
+    "upgradeMessage": "You pay {amount} today. The days left on your old plan don't carry over. Renews on {date}.",
     "downgradeMessage": "You'll move to {plan} on {date}. You'll keep your current plan until then.",
-    "keepCurrentPlan": "Keep current plan",
-    "confirmChange": "Confirm switch",
+    "keepCurrentPlan": "Keep my plan",
+    "confirmChange": "Switch plan",
     "confirming": "Switching...",
     "upgradeStarted": "Your plan has been switched.",
     "downgradeStarted": "Your plan change is scheduled.",

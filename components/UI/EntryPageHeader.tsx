@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useState } from "react";
 import { useSelector } from "react-redux";
-import { LuArrowLeft, LuChevronDown, LuLogIn } from "react-icons/lu";
+import { LuArrowLeft, LuLogIn } from "react-icons/lu";
 import { RootState } from "@/lib/store";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { LanguageSelector } from "@/components/LanguageSelector";
-import LoginDropdown from "@/components/Header/LoginDropdown";
+import LoginWindow from "@/components/Auth/LoginWindow";
 import {
   appEntryPageBrandClass,
   appEntryPageBrandTextClass,
@@ -26,7 +26,6 @@ import {
 } from "@/components/UI/classTokens";
 import AvatarDropdown from "./AvatarDropdown";
 import Logo from "./Logo";
-import { useDropdownDismiss } from "./useDropdownDismiss";
 
 type EntryPageHeaderProps = {
   title?: string;
@@ -39,47 +38,6 @@ type EntryPageHeaderProps = {
 
 const entryHeaderAvatarSize = 28;
 
-type LoginDropdownTriggerProps = {
-  dropdownRef: React.RefObject<HTMLDivElement>;
-  isOpen: boolean;
-  label: string;
-  menuId: string;
-  onClose: () => void;
-  onToggle: () => void;
-};
-
-const LoginDropdownTrigger = ({
-  dropdownRef,
-  isOpen,
-  label,
-  menuId,
-  onClose,
-  onToggle,
-}: LoginDropdownTriggerProps) => (
-  <div className="relative" ref={dropdownRef}>
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-expanded={isOpen}
-      aria-haspopup="menu"
-      aria-controls={menuId}
-      className={appEntryPageLoginTriggerClass}
-    >
-      <span className="flex h-5 w-5 items-center justify-center text-white/80">
-        <LuLogIn size={13} />
-      </span>
-      <span className="hidden sm:inline">{label}</span>
-      <LuChevronDown
-        size={14}
-        className={`hidden sm:block transition-transform duration-200 ${isOpen ? "rotate-180 text-white" : "text-white/55"}`}
-      />
-    </button>
-    {isOpen && (
-      <LoginDropdown id={menuId} ariaLabel={label} onClose={onClose} />
-    )}
-  </div>
-);
-
 const EntryPageHeader = ({
   title,
   onBack,
@@ -89,9 +47,7 @@ const EntryPageHeader = ({
   showBackButton = Boolean(onBack),
 }: EntryPageHeaderProps) => {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
-  const [showLoginDropdown, setShowLoginDropdown] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const loginDropdownMenuId = useId();
+  const [loginOpen, setLoginOpen] = useState(false);
   const t = useTranslations("home");
   const tCommon = useTranslations("common");
   const shellClass = fixed
@@ -99,20 +55,6 @@ const EntryPageHeader = ({
     : appEntryPageHeaderFlowShellClass;
   const hasCenteredTitle = Boolean(title);
   const isSubpage = hasCenteredTitle || Boolean(onBack);
-
-  useDropdownDismiss({
-    isOpen: showLoginDropdown,
-    onClose: () => setShowLoginDropdown(false),
-    refs: [dropdownRef],
-    closeOnEscape: false,
-    pointerEvent: "mousedown",
-  });
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      setShowLoginDropdown(false);
-    }
-  }, [isAuthenticated]);
 
   const shouldShowBackButton = Boolean(onBack) && showBackButton;
 
@@ -162,14 +104,21 @@ const EntryPageHeader = ({
           <AvatarDropdown size={entryHeaderAvatarSize} />
         </div>
       ) : (
-        <LoginDropdownTrigger
-          dropdownRef={dropdownRef}
-          isOpen={showLoginDropdown}
-          label={t("login")}
-          menuId={loginDropdownMenuId}
-          onClose={() => setShowLoginDropdown(false)}
-          onToggle={() => setShowLoginDropdown((prev) => !prev)}
-        />
+        <>
+          <button
+            type="button"
+            onClick={() => setLoginOpen(true)}
+            aria-haspopup="dialog"
+            aria-label={t("login")}
+            className={appEntryPageLoginTriggerClass}
+          >
+            <span className="flex h-5 w-5 items-center justify-center text-white/80">
+              <LuLogIn size={13} />
+            </span>
+            <span className="hidden sm:inline">{t("login")}</span>
+          </button>
+          <LoginWindow open={loginOpen} onClose={() => setLoginOpen(false)} />
+        </>
       )}
     </div>
   );

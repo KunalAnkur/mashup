@@ -85,15 +85,29 @@ const linkShareArt = {
 };
 
 /**
- * Home: the way into Our space, the window for joining with a code, the side menu's card.
+ * Home: the way into Our space, the window for joining with a code, the side menu's card (also the
+ * login window's picture), the login page, the email window.
  * Browsers keep the files for a year: a changed picture needs a new name.
  */
 const homeArt = {
   twoHomes: "https://asset.movmash.com/home/two-homes.webp",
   join: "https://asset.movmash.com/home/join.webp",
   sidebar: "https://asset.movmash.com/home/together.webp",
+  /** Behind the login page. */
+  town: "https://asset.movmash.com/home/town.webp",
+  mailbox: "https://asset.movmash.com/home/mailbox.webp",
 };
 
+/**
+ * What chat apps show when a link is shared, 1200×630. JPEG: some of them can't read WebP. A room's
+ * picture carries the host's name, so it is drawn: app/room/[roomId]/picture/route.tsx.
+ * Chat apps keep these for long: a changed picture needs a new name.
+ */
+const linkPreviewArt = {
+  home: "https://asset.movmash.com/link-previews/home.jpg",
+  games: "https://asset.movmash.com/link-previews/games.jpg",
+  ourSpace: "https://asset.movmash.com/link-previews/our-space.jpg",
+};
 
 /** The room with nothing to show (computers). See-through, on the dark page. */
 const roomArt = {
@@ -133,6 +147,7 @@ export {
   linkShareArt,
   roomArt,
   homeArt,
+  linkPreviewArt,
   roomWindowArt,
   avatarUrl,
   ourSpacePhotoUploads,

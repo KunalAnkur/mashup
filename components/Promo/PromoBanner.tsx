@@ -12,8 +12,10 @@ import {
   promoBarOfferClass,
   promoInlineClass,
   promoLightsClass,
-  promoPillClass,
-  promoPillCtaClass,
+  promoRoomClass,
+  promoRoomCtaClass,
+  promoRoomOfferClass,
+  promoRoomTimeClass,
 } from "@/components/UI/classTokens";
 
 const THEME_EMOJI: Record<PromoTheme, string> = {
@@ -25,9 +27,9 @@ type PromoBannerProps = {
   /**
    * - `bar`: one line across the very top of Home and Games; all of it is the link.
    * - `inline`: inside the guest sign-in modal, text only (the modal's own button is the action).
-   * - `pill`: room panel, one line; opens pricing in a new tab so the movie keeps playing.
+   * - `room`: room panel, a small strip; opens pricing in a new tab so the movie keeps playing.
    */
-  variant: "bar" | "inline" | "pill";
+  variant: "bar" | "inline" | "room";
   className?: string;
 };
 
@@ -61,22 +63,21 @@ export default function PromoBanner({ variant, className = "" }: PromoBannerProp
     );
   }
 
-  if (variant === "pill") {
+  if (variant === "room") {
     return (
       <section className={`shrink-0 px-2 pb-2 ${className}`}>
         <a
           href={getPromoHref(promo, "room")}
           target="_blank"
           rel="noopener"
-          className={promoPillClass}
+          className={promoRoomClass}
         >
-          <span aria-hidden className="text-[13px] leading-none">
-            {emoji}
+          <RoomLights />
+          <span className="min-w-0 flex-1">
+            <span className={promoRoomOfferClass}>{offer}</span>
+            <span className={promoRoomTimeClass}>{timeLeft}</span>
           </span>
-          <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-pink-100">
-            {offer} · {promo.code} · {timeLeft}
-          </span>
-          <span className={promoPillCtaClass}>{t("cta")}</span>
+          <span className={promoRoomCtaClass}>{t("cta")}</span>
         </a>
       </section>
     );
@@ -120,5 +121,35 @@ function Lights({ className }: { className: string }) {
         </g>
       ))}
     </svg>
+  );
+}
+
+/** The same lights along the top edge of the room strip: how far across (%), how far down (px). */
+const ROOM_BULBS = [
+  [5, 4.5],
+  [18, 8],
+  [31, 8],
+  [44, 4.5],
+  [57, 4.5],
+  [70, 8],
+  [83, 8],
+  [95, 4],
+] as const;
+
+/** The wire stretches with the panel; the bulbs are placed on it one by one, so they stay round. */
+function RoomLights() {
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-6 opacity-80">
+      <svg viewBox="0 0 340 24" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        <path d="M-6 0 Q84 14 173 0 Q262 14 352 0" fill="none" stroke="#d9849f" strokeOpacity="0.5" />
+      </svg>
+      {ROOM_BULBS.map(([left, top]) => (
+        <span
+          key={left}
+          className="absolute h-[3px] w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ffe3b3] shadow-[0_0_0_2.5px_rgba(255,182,92,0.25)]"
+          style={{ left: `${left}%`, top }}
+        />
+      ))}
+    </span>
   );
 }

@@ -23,6 +23,7 @@ import { useI18n, useTranslations } from "@/i18n/I18nProvider";
 import { useRoomMinutes } from "@/hooks/useRoomMinutes";
 import { usePlaylistActions } from "@/hooks/usePlaylistActions";
 import { roomBarPillButtonClass, roomEmptyPrimaryButtonClass } from "@/components/UI/classTokens";
+import { isInvisibleUsername } from "@/utils/invisible";
 import { coverOf } from "@/components/Games/cover";
 import { PhoneGameBar, PhoneGameMessages } from "@/components/Room/PhoneGameBar";
 import { RoomEmptyWave } from "@/components/Room/RoomEmptyScreen";
@@ -69,6 +70,8 @@ export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElemen
     }),
     [authUser],
   );
+  // The server never gives them a seat, in any game.
+  const onlyWatches = isInvisibleUsername(me.username);
 
   /**
    * Which game this room was opened for. The synthetic playlist entry created at
@@ -121,12 +124,15 @@ export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElemen
     // clear it so the surface shows "waiting" rather than an error nobody caused.
     session.clearError();
 
+    // Someone who only watches waits here until a player opens the game.
+    if (onlyWatches) return;
+
     // Anyone may open one, not only the host. The server turns a start into a join
     // when the room is already playing, so this cannot produce two sessions — and a
     // player who left a finished game and came back gets a fresh board immediately
     // instead of waiting on a host who is sitting on a final score.
     await session.start(gameId);
-  }, [gameId, session]);
+  }, [gameId, session, onlyWatches]);
 
   useEffect(() => {
     if (!isJoined || !transport || session.sessionId) return;
@@ -456,6 +462,7 @@ export function ActivityRoomSurface({ exitSlot = null }: { exitSlot?: HTMLElemen
         handoff={handoffPort}
         analytics={analyticsPort}
         me={me}
+        isSpectator={onlyWatches}
         tokens={activityDesignTokens}
         locale={locale}
         fallback={

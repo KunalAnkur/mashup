@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: `${baseUrl}/assets/logo-square.png`,
+        url: constants.assets.linkPreviewArt.home,
         width: 1200,
         height: 630,
         alt: "Movmash - Start Your Watch Party",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Movmash - Start Your Watch Party",
     description: "Start your watch party! Choose from YouTube, Vimeo, Twitch, screen sharing, or upload your own videos.",
-    images: [`${baseUrl}/assets/logo-square.png`],
+    images: [constants.assets.linkPreviewArt.home],
   },
   alternates: {
     canonical: baseUrl,
