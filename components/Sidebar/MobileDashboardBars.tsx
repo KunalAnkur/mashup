@@ -1,19 +1,18 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
-import { LuHouse, LuGamepad2, LuUserRound, LuLogIn, LuHeart } from "react-icons/lu";
+import { LuHouse, LuGamepad2, LuUserRound, LuHeart } from "react-icons/lu";
 import { RootState } from "@/lib/store";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { trackCTAClicked } from "@/lib/analytics";
 import { useOurSpaceNav } from "@/components/OurSpace/useOurSpaceNav";
 import Logo from "../UI/Logo";
-import LoginDropdown from "../Header/LoginDropdown";
+import LoginWindow from "../Auth/LoginWindow";
 import SidebarAvatarChip from "./SidebarAvatarChip";
-import { useDropdownDismiss } from "../UI/useDropdownDismiss";
 import {
   dashMobileTopbarClass,
   dashMobileTopbarClearClass,
@@ -23,10 +22,7 @@ import {
   dashMobileTabItemClass,
   dashMobileTabItemActiveClass,
   dashMobileTabHalfClass,
-  dashMobileProfileSheetClass,
   dashLogoWordClass,
-  dashLoginPopoverOverrideClass,
-  dashLoginTriggerClass,
 } from "../UI/classTokens";
 
 // Loaded only for linked people: it brings Our space's code with it. Its place is held meanwhile.
@@ -42,32 +38,19 @@ const MobileDashboardBars = ({ seeThrough = false }: { seeThrough?: boolean }) =
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
   const t = useTranslations("sidebar");
   const tHome = useTranslations("home");
-  // Signed in, Profile is a page. Signed out, it is this sheet with the login in it, so people
-  // stay on the page they were on.
-  const [loginSheetOpen, setLoginSheetOpen] = useState(false);
-  const profileSheetOpen = loginSheetOpen && !isAuthenticated;
+  // Signed in, Profile is a page. Signed out, it opens the login window over the page they are on.
   const [loginOpen, setLoginOpen] = useState(false);
-  const loginRef = useRef<HTMLDivElement>(null);
 
-  useDropdownDismiss({
-    isOpen: loginOpen,
-    onClose: () => setLoginOpen(false),
-    refs: [loginRef],
-    closeOnEscape: true,
-    pointerEvent: "pointerdown",
-  });
-
-  const isHome = pathname === "/" && !profileSheetOpen;
+  const isHome = pathname === "/";
   const isGames = pathname?.startsWith("/games");
   const ourSpace = useOurSpaceNav();
 
   const openProfile = () => {
     if (isAuthenticated) router.push("/profile");
-    else setLoginSheetOpen(true);
+    else setLoginOpen(true);
   };
 
   const goTab = (path: string, cta: Parameters<typeof trackCTAClicked>[0]) => {
-    setLoginSheetOpen(false);
     trackCTAClicked(cta);
     router.push(path);
   };
@@ -84,21 +67,17 @@ const MobileDashboardBars = ({ seeThrough = false }: { seeThrough?: boolean }) =
     </button>
   );
 
-  const onOurSpace = ourSpace.active && !profileSheetOpen;
   const ourSpaceTab = tab(
-    onOurSpace,
+    ourSpace.active,
     <span className="relative">
       <LuHeart size={22} />
       {/* Not linked yet: a small dot points to it. */}
-      {!ourSpace.linked && !onOurSpace ? (
+      {!ourSpace.linked && !ourSpace.active ? (
         <span aria-hidden="true" className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-pink-400 shadow-[0_0_0_2px_#0d0c11]" />
       ) : null}
     </span>,
     t("ourSpace"),
-    () => {
-      setLoginSheetOpen(false);
-      router.push("/our-space");
-    },
+    () => router.push("/our-space"),
   );
   const homeTab = tab(
     isHome,
@@ -106,9 +85,9 @@ const MobileDashboardBars = ({ seeThrough = false }: { seeThrough?: boolean }) =
     t("home"),
     () => goTab("/", "create_room"),
   );
-  const gamesTab = tab(isGames && !profileSheetOpen, <LuGamepad2 size={22} />, t("games"), () => goTab("/games", "games"));
+  const gamesTab = tab(isGames, <LuGamepad2 size={22} />, t("games"), () => goTab("/games", "games"));
   const profileTab = tab(
-    profileSheetOpen || pathname === "/profile",
+    pathname === "/profile",
     <LuUserRound size={22} />,
     t("profile"),
     openProfile,
@@ -116,7 +95,7 @@ const MobileDashboardBars = ({ seeThrough = false }: { seeThrough?: boolean }) =
 
   return (
     <>
-      <div className={`${dashMobileTopbarClass} ${seeThrough && !profileSheetOpen ? dashMobileTopbarClearClass : dashMobileTopbarSolidClass}`}>
+      <div className={`${dashMobileTopbarClass} ${seeThrough ? dashMobileTopbarClearClass : dashMobileTopbarSolidClass}`}>
         <Link href="/" className="flex items-center gap-2">
           <Logo height={24} width={24} custom />
           <span className={dashLogoWordClass}>{tHome("brand")}</span>
@@ -142,7 +121,7 @@ const MobileDashboardBars = ({ seeThrough = false }: { seeThrough?: boolean }) =
               {homeTab}
               {ourSpaceTab}
             </div>
-            <OurSpaceWatchTab onTap={() => setLoginSheetOpen(false)} />
+            <OurSpaceWatchTab />
             <div className={dashMobileTabHalfClass}>
               {gamesTab}
               {profileTab}
@@ -158,27 +137,7 @@ const MobileDashboardBars = ({ seeThrough = false }: { seeThrough?: boolean }) =
         )}
       </nav>
 
-      {profileSheetOpen && (
-        <div className={dashMobileProfileSheetClass}>
-          <div className="relative" ref={loginRef}>
-            <button
-              type="button"
-              onClick={() => setLoginOpen((v) => !v)}
-              className={dashLoginTriggerClass}
-            >
-              <LuLogIn size={14} />
-              {tHome("login")}
-            </button>
-            {loginOpen && (
-              <LoginDropdown
-                onClose={() => setLoginOpen(false)}
-                panelClassName={`!left-0 !right-0 !w-full ${dashLoginPopoverOverrideClass}`}
-                compact
-              />
-            )}
-          </div>
-        </div>
-      )}
+      {isAuthenticated ? null : <LoginWindow open={loginOpen} onClose={() => setLoginOpen(false)} />}
     </>
   );
 };

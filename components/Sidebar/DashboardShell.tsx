@@ -41,9 +41,9 @@ const DashboardShell = ({ children, mainClassName }: DashboardShellProps) => {
     <MobileDashboardBars seeThrough={fullBleed && scrolledOn !== pathname} />
     <div className={`min-h-0 flex-1 grid-rows-[minmax(0,1fr)] ${fullBleed ? dashShellFullBleedClass : dashShellGridClass}`}>
       <DashboardSidebar />
-      {/* min-[761px]:pt-3 lines every page's content top up with the sidebar logo's
+      {/* wide:pt-3 lines every page's content top up with the sidebar logo's
           top edge (aside's own pt-2 + the logo row's pt-1 = 12px = pt-3), only where
-          the sidebar is actually visible (mirrors dashRailLeftClass's 760px cutoff) —
+          the sidebar is actually visible (as in dashRailLeftClass) —
           on mobile the fixed top bar already governs the offset, so this stays off there.
           No horizontal padding here on purpose: dashShellGridClass dropped its old
           right-side gutter so this element's own right border sits flush against the
@@ -53,7 +53,7 @@ const DashboardShell = ({ children, mainClassName }: DashboardShellProps) => {
           scrollbar renders at that flush edge rather than short of it. */}
       <main
         onScroll={fullBleed ? onScroll : undefined}
-        className={`flex min-h-0 min-w-0 flex-col overflow-y-auto ${fullBleed ? "overflow-x-hidden" : "min-[761px]:pt-3"} ${mainClassName || ""}`}
+        className={`flex min-h-0 min-w-0 flex-col overflow-y-auto ${fullBleed ? "overflow-x-hidden" : "wide:pt-3"} ${mainClassName || ""}`}
       >
         {children}
       </main>

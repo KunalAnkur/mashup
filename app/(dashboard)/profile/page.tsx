@@ -1,22 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useSelector } from "react-redux";
 import { LuCamera, LuChevronRight, LuCircleHelp, LuGlobe, LuInfo, LuLogOut, LuReceipt } from "react-icons/lu";
 import { RootState } from "@/lib/store";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { languageNames } from "@/i18n/config";
-import LoginDropdown from "@/components/Header/LoginDropdown";
+import LoginWindow from "@/components/Auth/LoginWindow";
 import DetailsForm from "@/components/Profile/DetailsForm";
 import LanguageDialog from "@/components/Profile/LanguageDialog";
 import PlanCard from "@/components/Profile/PlanCard";
 import LogoutConfirm from "@/components/Sidebar/LogoutConfirm";
 import SidebarAvatarChip from "@/components/Sidebar/SidebarAvatarChip";
 import AvatarPicker from "@/components/UI/AvatarPicker";
-import { useDropdownDismiss } from "@/components/UI/useDropdownDismiss";
 import {
-  dashLoginPopoverOverrideClass,
   dashPageContentWrapClass,
   profileCameraClass,
   profileColumnsClass,
@@ -41,8 +39,6 @@ const ProfilePage = () => {
   const locale = useLocale();
   const [open, setOpen] = useState<"avatar" | "language" | "logout" | "login" | null>(null);
   const close = () => setOpen(null);
-  const loginRef = useRef<HTMLDivElement>(null);
-  useDropdownDismiss({ isOpen: open === "login", onClose: close, refs: [loginRef] });
 
   const isGuest = !!user?.isGuestUser;
   const displayName = (isAuthenticated && (user?.name || user?.username)) || tCommon("guest");
@@ -88,23 +84,14 @@ const ProfilePage = () => {
             {isAuthenticated ? (
               <DetailsForm />
             ) : (
-              <div className="relative" ref={loginRef}>
-                <button
-                  type="button"
-                  aria-expanded={open === "login"}
-                  onClick={() => setOpen(open === "login" ? null : "login")}
-                  className={profileUpgradeButtonClass}
-                >
-                  {tHome("login")}
-                </button>
-                {open === "login" ? (
-                  <LoginDropdown
-                    onClose={close}
-                    panelClassName={`!left-0 !right-0 !w-full ${dashLoginPopoverOverrideClass}`}
-                    compact
-                  />
-                ) : null}
-              </div>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setOpen("login")}
+                className={profileUpgradeButtonClass}
+              >
+                {tHome("login")}
+              </button>
             )}
           </div>
 
@@ -139,12 +126,12 @@ const ProfilePage = () => {
                 <span className="min-w-0 flex-1">{tSidebar("helpSupport")}</span>
                 {chevron}
               </a>
-              {/* The sidebar has About; a phone has no sidebar. */}
+              {/* The sidebar has About; phones and upright tablets have no sidebar. */}
               <a
                 href="https://movmash.com/about"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${profileRowClass} min-[761px]:hidden`}
+                className={`${profileRowClass} wide:hidden`}
               >
                 <LuInfo aria-hidden="true" size={21} className={iconClass} />
                 <span className="min-w-0 flex-1">{tSidebar("about")}</span>
@@ -169,6 +156,7 @@ const ProfilePage = () => {
       <AvatarPicker open={open === "avatar"} onClose={close} />
       <LanguageDialog open={open === "language"} onClose={close} />
       <LogoutConfirm open={open === "logout"} onClose={close} />
+      <LoginWindow open={open === "login"} onClose={close} />
     </div>
   );
 };

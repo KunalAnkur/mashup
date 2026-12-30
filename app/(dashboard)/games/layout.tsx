@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: `${baseUrl}/assets/logo-square.png`,
+        url: constants.assets.linkPreviewArt.games,
         width: 1200,
         height: 630,
         alt: "Play Games Together - Movmash",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Play Games Together - Movmash",
     description: "Pick a game, share the link, and play together with friends.",
-    images: [`${baseUrl}/assets/logo-square.png`],
+    images: [constants.assets.linkPreviewArt.games],
   },
   alternates: {
     canonical: `${baseUrl}/games`,

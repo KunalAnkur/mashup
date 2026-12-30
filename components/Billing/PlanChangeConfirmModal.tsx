@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { LuCrown } from "react-icons/lu";
-import Modal, {
-  ModalConfirmContent,
-  modalConfirmSurfaceClass,
-} from "@/components/UI/Modal";
+import { PictureModal } from "@/components/UI/PictureModal";
+import { pictureModalPrimaryButtonClass, pictureModalTextButtonClass } from "@/components/UI/classTokens";
+import { roomWindowArt } from "@/constants/assets";
 import {
   useLazyPreviewChangePlanQuery,
   useChangePlanMutation,
@@ -60,58 +58,49 @@ export default function PlanChangeConfirmModal({
     }
   };
 
+  const date = formatPlanDate(preview?.nextBillingDate, locale) ?? "";
+  const failed = !isPreviewLoading && (!!previewError || !preview);
+
   return (
-    <Modal
+    <PictureModal
       open={open}
       onClose={onClose}
+      look="top"
+      art={roomWindowArt.together}
+      title={t("title", { plan: targetPlanName })}
+      text={
+        isPreviewLoading
+          ? t("loadingPreview")
+          : failed || !preview
+            ? t("changeFailedDefault")
+            : preview.direction === "upgrade"
+              ? t("upgradeMessage", {
+                  // Isolated, so Arabic keeps the $ in front of the number.
+                  amount: `\u2066${formatPlanPrice(preview.amountDueToday, preview.currency)}\u2069`,
+                  date,
+                })
+              : t("downgradeMessage", { plan: targetPlanName, date })
+      }
+      closeDisabled={isChanging}
       closeOnBackdropClick={!isChanging}
       closeOnEscape={!isChanging}
-      overlayClassName="z-[99999]"
-      panelClassName={modalConfirmSurfaceClass}
-    >
-      {isPreviewLoading ? (
-        <div className="px-4 py-8 text-center text-sm text-white/56 md:px-5">
-          {t("loadingPreview")}
-        </div>
-      ) : previewError || !preview ? (
-        <div className="px-4 py-8 text-center md:px-5">
-          <p className="text-sm text-white/72">
-            {t("changeFailedDefault")}
-          </p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="mt-4 text-sm font-semibold text-rose-300 hover:text-rose-200"
-          >
+      actions={
+        <>
+          {failed ? null : (
+            <button
+              type="button"
+              onClick={handleConfirm}
+              disabled={isChanging || isPreviewLoading}
+              className={pictureModalPrimaryButtonClass}
+            >
+              {isChanging ? t("confirming") : t("confirmChange")}
+            </button>
+          )}
+          <button type="button" onClick={onClose} disabled={isChanging} className={pictureModalTextButtonClass}>
             {t("keepCurrentPlan")}
           </button>
-        </div>
-      ) : (
-        <ModalConfirmContent
-          icon={<LuCrown size={18} className="text-current" />}
-          title={
-            preview.direction === "upgrade"
-              ? t("upgradeTitle", { plan: targetPlanName })
-              : t("downgradeTitle", { plan: targetPlanName })
-          }
-          message={
-            preview.direction === "upgrade"
-              ? t("upgradeMessage", {
-                  amount: formatPlanPrice(preview.amountDueToday, preview.currency),
-                  date: formatPlanDate(preview.nextBillingDate, locale) ?? "",
-                })
-              : t("downgradeMessage", {
-                  plan: targetPlanName,
-                  date: formatPlanDate(preview.nextBillingDate, locale) ?? "",
-                })
-          }
-          cancelLabel={t("keepCurrentPlan")}
-          confirmLabel={isChanging ? t("confirming") : t("confirmChange")}
-          onCancel={onClose}
-          onConfirm={handleConfirm}
-          confirmDisabled={isChanging}
-        />
-      )}
-    </Modal>
+        </>
+      }
+    />
   );
 }

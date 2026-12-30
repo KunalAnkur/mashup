@@ -372,7 +372,7 @@ const Panel = ({ place = "panel", typing = false, onOpenChat }: PanelProps) => {
         {/* ── The first line on a computer: tabs, mic and camera. The rest of the header is in RoomTopBar. ── */}
         {desktop && !typing && (isJoined ? <RoomTalk tabs={desktopTabs} /> : <div className="shrink-0 px-2 pb-3.5">{desktopTabs}</div>)}
 
-        {isJoined && !bar && !typing && <div className="max-room:landscape:hidden room:pb-1"><PromoBanner variant="pill" /></div>}
+        {isJoined && !bar && !typing && <div className="max-room:landscape:hidden room:pb-1"><PromoBanner variant="room" /></div>}
         {isJoined && !bar && !typing && <PanelMobilePlanBar />}
         {/* Not there at all on a computer, instead of hidden by CSS: a face tile plays that person's voice. */}
         {isJoined && !desktop && <PanelCallSection place={place} quiet={typing} onOpenChat={onOpenChat} />}

@@ -94,8 +94,8 @@
   },
   "common": {
     "logout": "Sair",
-    "confirmLogout": "Sair da conta",
-    "confirmLogoutMessage": "Quer mesmo sair da sua conta? Você voltará para a página inicial.",
+    "confirmLogout": "Sair da conta?",
+    "confirmLogoutMessage": "Você pode voltar quando quiser.",
     "cancel": "Cancelar",
     "loggingOut": "Saindo...",
     "upgrade": "Fazer upgrade",
@@ -128,7 +128,8 @@
     "upgradePlan": "Fazer upgrade do plano",
     "user": "Usuário",
     "guest": "Visitante",
-    "back": "Voltar"
+    "back": "Voltar",
+    "stay": "Ficar"
   },
   "panel": {
     "playlist": {
@@ -697,15 +698,17 @@
       "checkoutNextStep": "Você entra com o Google dentro do Movmash e segue direto para o pagamento."
     },
     "login": {
-      "welcomeBack": "Que bom ver você de novo!",
-      "chooseHowToContinue": "Escolha como quer continuar",
-      "signInToContinue": "Entre para continuar",
+      "title": "Pode entrar",
+      "text": "Entre e comecem a assistir juntos.",
+      "hostWaiting": "{name} está esperando você",
+      "roomWaiting": "Sua sala está esperando",
+      "inviteText": "Entre com sua conta ou participe como visitante.",
       "agreementPrefix": "Ao continuar, você concorda com os",
       "termsOfService": "Termos de Serviço",
       "and": "e a",
       "privacyPolicy": "Política de Privacidade",
       "agreementSuffix": " do Movmash.",
-      "marketingOptIn": "💌 Quero receber por e-mail descontos em datas especiais e ideias para casais à distância"
+      "marketingOptIn": "Quero receber por e-mail descontos em datas especiais e ideias para casais à distância"
     },
     "signup": {
       "username": "Nome de usuário",
@@ -754,11 +757,8 @@
     "windowTitle": "Conte o que você acha"
   },
   "marketing": {
-    "title": "Não perca os descontos 💌",
-    "perkDiscounts": "🎁 Descontos exclusivos no Ano-Novo e no Valentine's Day",
-    "perkGames": "🎮 Saiba dos jogos novos em primeira mão",
-    "perkIdeas": "💑 Ideias do que assistir juntos para casais à distância",
-    "footnote": "Poucos e-mails por mês · Cancele quando quiser",
+    "title": "Podemos escrever para você?",
+    "text": "Descontos em datas especiais, jogos novos e ideias para encontros. Poucos e‑mails por mês, cancele quando quiser.",
     "noThanks": "Agora não",
     "yesNotifyMe": "Sim, quero receber",
     "saving": "Salvando…",
@@ -847,7 +847,7 @@
       "title": "Cancelar o {plan}?",
       "message": "Seu plano {plan} continua ativo até o fim do período de cobrança atual.",
       "onHoldMessage": "Vamos parar de tentar cobrar seu cartão e encerrar seu plano {plan}. Sua conta continua no Free.",
-      "keepPlan": "Manter plano",
+      "keepPlan": "Manter meu plano",
       "cancelling": "Cancelando..."
     },
     "toast": {
@@ -905,7 +905,7 @@
     },
     "cancelFlow": {
       "reasonTitle": "Antes de ir",
-      "reasonSubtitle": "Qual é o principal motivo do cancelamento? Isso ajuda a gente a melhorar o Movmash.",
+      "reasonSubtitle": "Qual é o motivo principal?",
       "reasons": {
         "together": "Agora estamos no mesmo lugar",
         "not_using": "Não usamos o suficiente",
@@ -917,17 +917,17 @@
       "notePlaceholder": "Conte um pouco mais (opcional)",
       "continue": "Continuar",
       "pauseTitle": "Que tal só dar uma pausa?",
-      "pauseMessage": "Mantenha seu plano {plan} e fique um tempo sem pagar. Tudo continua ativo, e você só volta a pagar quando a pausa terminar.",
+      "pauseMessage": "Mantenha seu plano e pule os pagamentos por um tempo.",
       "monthOptions": {
         "1": "1 mês",
         "2": "2 meses",
         "3": "3 meses"
       },
-      "pauseCta": "Pausar pagamentos por {duration}",
+      "pauseCta": "Pausar por {duration}",
       "freeMonthTitle": "O próximo mês é por nossa conta",
       "freeMonthMessage": "Continue no {plan} e a gente pula seu próximo pagamento. Nada mais muda.",
       "freeMonthCta": "Ganhar um mês grátis",
-      "nextPaymentOn": "Seu próximo pagamento será em {date}.",
+      "nextPaymentOn": "Próximo pagamento em {date}.",
       "yearlyHint": "Quer pagar menos por mês?",
       "yearlyLink": "Mude para o anual e economize quase a metade",
       "cancelAnyway": "Não, quero cancelar meu plano",
@@ -941,13 +941,12 @@
     }
   },
   "planChange": {
+    "title": "Mudar para o {plan}?",
     "loadingPreview": "Conferindo preços...",
-    "upgradeTitle": "Mudar para o {plan}?",
-    "downgradeTitle": "Passar para o {plan}?",
-    "upgradeMessage": "Você pagará {amount} hoje, e os dias restantes do seu plano atual não serão transferidos. Renova em {date}.",
+    "upgradeMessage": "Você paga {amount} hoje. Os dias restantes do seu plano antigo não são transferidos. Renova em {date}.",
     "downgradeMessage": "Você passará para o {plan} em {date}. Até lá, mantém seu plano atual.",
-    "keepCurrentPlan": "Manter plano atual",
-    "confirmChange": "Confirmar mudança",
+    "keepCurrentPlan": "Manter meu plano",
+    "confirmChange": "Mudar de plano",
     "confirming": "Mudando...",
     "upgradeStarted": "Seu plano foi alterado.",
     "downgradeStarted": "Sua mudança de plano está agendada.",

@@ -244,8 +244,8 @@ export default function OurSpaceHero(props: HeroProps) {
     >
       <div className={s.heroShade} aria-hidden="true" />
 
-      {/* On phones the see-through top bar lies over the picture's first 60px. */}
-      <div className="relative z-20 flex min-h-[46px] justify-end gap-2.5 px-10 pt-6 min-[761px]:absolute min-[761px]:end-0 min-[761px]:top-0 max-[1080px]:px-6 max-[760px]:px-4 max-[760px]:pt-[74px]">
+      {/* On phones and upright tablets the see-through top bar lies over the picture's first 60px. */}
+      <div className="relative z-20 flex min-h-[46px] justify-end gap-2.5 px-10 pt-6 wide:absolute wide:end-0 wide:top-0 phone:pt-[74px] max-[1080px]:px-6 max-[760px]:px-4">
         {props.mode === "linked" ? (
           <>
             {props.bell}

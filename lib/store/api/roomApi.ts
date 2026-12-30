@@ -3,6 +3,8 @@ import { Playlist } from "@/types/storeTypes";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
+type PublicRoomHost = { username?: string; name?: string; picture?: string | null };
+
 export const roomApi = createApi({
   reducerPath: "roomApi",
   baseQuery: fetchBaseQuery({
@@ -42,6 +44,11 @@ export const roomApi = createApi({
         method: "GET",
         params,
       }),
+    }),
+    // GET /api/v1/room/public-room-info/:roomId — whose room it is; needs no sign-in
+    getPublicRoomInfo: builder.query<PublicRoomHost | undefined, string>({
+      query: (roomId) => `/public-room-info/${encodeURIComponent(roomId)}`,
+      transformResponse: (response: { data?: { host?: PublicRoomHost } }) => response?.data?.host,
     }),
     // GET /api/v1/room/:id
     getRoomById: builder.mutation<any, string>({
@@ -109,6 +116,7 @@ export const {
   useGetRoomsByQueryQuery,
   useGetRoomByIdMutation,
   useGetRoomByRoomIdMutation,
+  useGetPublicRoomInfoQuery,
   useUpdateRoomMutation,
   useInactiveRoomMutation,
   useDeleteRoomMutation,

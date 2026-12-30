@@ -7,14 +7,11 @@ import {
 } from "react";
 import {
   appDropdownActionLabelClass,
-  appDropdownActionLabelCompactClass,
   appDropdownContentClass,
   appDropdownDangerActionButtonClass,
   appDropdownDividerClass,
   appDropdownIconChipBaseClass,
-  appDropdownIconChipCompactBaseClass,
   appDropdownQuietActionButtonClass,
-  appDropdownQuietActionButtonCompactClass,
   appDropdownRowClass,
   appDropdownSurfaceClass,
 } from "./classTokens";
@@ -30,9 +27,7 @@ type DropdownRowProps = HTMLAttributes<HTMLDivElement>;
 
 type DropdownDividerProps = HTMLAttributes<HTMLDivElement>;
 
-type DropdownIconChipProps = HTMLAttributes<HTMLDivElement> & {
-  compact?: boolean;
-};
+type DropdownIconChipProps = HTMLAttributes<HTMLDivElement>;
 
 type DropdownActionRowProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -43,7 +38,6 @@ type DropdownActionRowProps = Omit<
   variant?: "quiet" | "danger";
   iconChipClassName?: string;
   labelClassName?: string;
-  compact?: boolean;
 };
 
 type DropdownHeaderRowProps = HTMLAttributes<HTMLDivElement> & {
@@ -90,14 +84,10 @@ export const DropdownDivider = ({
 export const DropdownIconChip = ({
   children,
   className,
-  compact = false,
   ...props
 }: DropdownIconChipProps) => (
   <div
-    className={joinClassNames(
-      compact ? appDropdownIconChipCompactBaseClass : appDropdownIconChipBaseClass,
-      className
-    )}
+    className={joinClassNames(appDropdownIconChipBaseClass, className)}
     {...props}
   >
     {children}
@@ -111,7 +101,6 @@ export const DropdownActionRow = ({
   className,
   iconChipClassName,
   labelClassName,
-  compact = false,
   type = "button",
   ...props
 }: DropdownActionRowProps) => (
@@ -120,22 +109,15 @@ export const DropdownActionRow = ({
     className={joinClassNames(
       variant === "danger"
         ? appDropdownDangerActionButtonClass
-        : compact
-          ? appDropdownQuietActionButtonCompactClass
-          : appDropdownQuietActionButtonClass,
+        : appDropdownQuietActionButtonClass,
       className
     )}
     {...props}
   >
-    <DropdownIconChip compact={compact} className={iconChipClassName}>
+    <DropdownIconChip className={iconChipClassName}>
       {icon}
     </DropdownIconChip>
-    <span
-      className={joinClassNames(
-        compact ? appDropdownActionLabelCompactClass : appDropdownActionLabelClass,
-        labelClassName
-      )}
-    >
+    <span className={joinClassNames(appDropdownActionLabelClass, labelClassName)}>
       {label}
     </span>
   </button>

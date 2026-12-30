@@ -94,8 +94,8 @@
   },
   "common": {
     "logout": "Çıkış Yap",
-    "confirmLogout": "Çıkışı Onayla",
-    "confirmLogoutMessage": "Çıkmak istediğinize emin misiniz? Ana sayfaya yönlendirileceksiniz.",
+    "confirmLogout": "Çıkış yapılsın mı?",
+    "confirmLogoutMessage": "İstediğin zaman geri gelebilirsin.",
     "cancel": "İptal",
     "loggingOut": "Çıkış yapılıyor...",
     "upgrade": "Yükselt",
@@ -128,7 +128,8 @@
     "upgradePlan": "Planı yükselt",
     "user": "Kullanıcı",
     "guest": "Misafir",
-    "back": "Geri dön"
+    "back": "Geri dön",
+    "stay": "Kal"
   },
   "panel": {
     "playlist": {
@@ -696,15 +697,17 @@
       "checkoutNextStep": "Seni Movmash içinde Google ile oturum açtıracağız, ardından doğrudan ödemeye geçeceğiz."
     },
     "login": {
-      "welcomeBack": "Tekrar hoş geldin!",
-      "chooseHowToContinue": "Nasıl devam etmek istediğini seç",
-      "signInToContinue": "Devam etmek için giriş yapın",
+      "title": "İçeri gel",
+      "text": "Giriş yap, birlikte izlemeye başlayın.",
+      "hostWaiting": "{name} seni bekliyor",
+      "roomWaiting": "Odan seni bekliyor",
+      "inviteText": "Giriş yap ya da misafir olarak katıl.",
       "agreementPrefix": "Devam ederek Movmash'in",
       "termsOfService": "Hizmet Şartları",
       "and": "ve",
       "privacyPolicy": "Gizlilik Politikası",
       "agreementSuffix": " kabul etmiş olursun.",
-      "marketingOptIn": "💌 Özel günlerde indirimler ve uzak mesafe çiftlere özel fikirler mailime gelsin"
+      "marketingOptIn": "Özel günlerde indirimler ve uzak mesafe çiftlere özel fikirler mailime gelsin"
     },
     "signup": {
       "username": "Kullanıcı adı",
@@ -753,11 +756,8 @@
     "windowTitle": "Ne düşündüğünü söyle"
   },
   "marketing": {
-    "title": "İndirimleri kaçırma 💌",
-    "perkDiscounts": "🎁 Yılbaşı ve Sevgililer Günü'ne özel indirimler",
-    "perkGames": "🎮 Yeni oyunlardan ilk sen haberdar ol",
-    "perkIdeas": "💑 Uzak mesafe çiftlere birlikte izleme fikirleri",
-    "footnote": "Ayda birkaç mail · İstediğin an çık",
+    "title": "Sana yazalım mı?",
+    "text": "Özel günlerde indirimler, yeni oyunlar ve buluşma fikirleri. Ayda birkaç mail, istediğin an çık.",
     "noThanks": "Şimdi değil",
     "yesNotifyMe": "Evet, gönder",
     "saving": "Kaydediliyor…",
@@ -846,7 +846,7 @@
       "title": "{plan} iptal edilsin mi?",
       "message": "{plan} planın, mevcut fatura döneminin sonuna kadar aktif kalacak.",
       "onHoldMessage": "Kartından ödeme almayı denemeyi bırakacağız ve {plan} planını kapatacağız. Hesabın Ücretsiz planda kalır.",
-      "keepPlan": "Planı koru",
+      "keepPlan": "Planımı koru",
       "cancelling": "İptal ediliyor..."
     },
     "toast": {
@@ -904,7 +904,7 @@
     },
     "cancelFlow": {
       "reasonTitle": "Gitmeden önce",
-      "reasonSubtitle": "İptal etmenin asıl nedeni nedir? Movmash'i geliştirmemize yardımcı olur.",
+      "reasonSubtitle": "Asıl nedeni ne?",
       "reasons": {
         "together": "Artık aynı yerdeyiz",
         "not_using": "Yeterince kullanmıyoruz",
@@ -916,17 +916,17 @@
       "notePlaceholder": "Biraz daha anlat (isteğe bağlı)",
       "continue": "Devam et",
       "pauseTitle": "Bunun yerine ara vermeye ne dersin?",
-      "pauseMessage": "{plan} planını koru ve bir süre ödeme yapma. Her şey açık kalır ve ara bitene kadar ücret alınmaz.",
+      "pauseMessage": "Planın kalsın, ödemelere bir süre ara ver.",
       "monthOptions": {
         "1": "1 ay",
         "2": "2 ay",
         "3": "3 ay"
       },
-      "pauseCta": "Ödemeleri {duration} duraklat",
+      "pauseCta": "{duration} ara ver",
       "freeMonthTitle": "Gelecek ay bizden",
       "freeMonthMessage": "{plan} planında kal, bir sonraki ödemeni atlayalım. Başka hiçbir şey değişmez.",
       "freeMonthCta": "Ücretsiz bir ay al",
-      "nextPaymentOn": "Bir sonraki ödemen {date} tarihinde olacak.",
+      "nextPaymentOn": "Sonraki ödeme: {date}.",
       "yearlyHint": "Her ay daha az mı ödemek istiyorsun?",
       "yearlyLink": "Yıllığa geç, yaklaşık yarı fiyatına öde",
       "cancelAnyway": "Hayır teşekkürler, planımı iptal et",
@@ -940,13 +940,12 @@
     }
   },
   "planChange": {
+    "title": "{plan} planına geçilsin mi?",
     "loadingPreview": "Fiyat kontrol ediliyor...",
-    "upgradeTitle": "{plan} planına geçilsin mi?",
-    "downgradeTitle": "{plan} planına geçilsin mi?",
-    "upgradeMessage": "Bugün {amount} ücret alınacak ve mevcut planındaki kalan günler taşınmayacak. Yenileme: {date}.",
+    "upgradeMessage": "Bugün {amount} ödersin. Eski planından kalan günler aktarılmaz. Yenileme: {date}.",
     "downgradeMessage": "{date} tarihinde {plan} planına geçeceksin. O zamana kadar mevcut planını korursun.",
-    "keepCurrentPlan": "Mevcut planı koru",
-    "confirmChange": "Geçişi onayla",
+    "keepCurrentPlan": "Planımı koru",
+    "confirmChange": "Plan değiştir",
     "confirming": "Geçiş yapılıyor...",
     "upgradeStarted": "Planın değiştirildi.",
     "downgradeStarted": "Plan değişikliğin planlandı.",

@@ -5,19 +5,13 @@ import { useRouter } from "next/navigation";
 import Avatar from "./Avatar";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store/index";
-import { logout } from "@/lib/store/slices/authSlice";
-import { useLogoutMutation } from "@/lib/store/api/authApi";
 import { useGetMySubscriptionQuery } from "@/lib/store/api/userApi";
 import { setSubscription } from "@/lib/store/slices/subscriptionSlice";
 import { useEffect } from "react";
 import { IoLogOutOutline } from "react-icons/io5";
 import { LuCrown, LuSparkles } from "react-icons/lu";
-import { showError } from "@/utils/toast";
 import { useTranslations } from "@/i18n/I18nProvider";
-import Modal, {
-  ModalConfirmContent,
-  modalConfirmSurfaceClass,
-} from "./Modal";
+import LogoutConfirm from "../Sidebar/LogoutConfirm";
 import {
   appDropdownLabelClass,
   appDropdownLogoutIconChipClass,
@@ -46,14 +40,12 @@ const AvatarDropdown = ({ size = 40, className = "", onOpenPlans }: AvatarDropdo
   const dropdownMenuId = useId();
   const dispatch = useDispatch();
   const router = useRouter();
-  const { user, isAuthenticated, token } = useSelector(
+  const { user, isAuthenticated } = useSelector(
     (state: RootState) => state.auth
   );
   const subscription = useSelector(
     (state: RootState) => state.subscription.subscription
   );
-  const [logoutApi, { isLoading: isLoggingOut }] = useLogoutMutation();
-  const tToast = useTranslations("toast");
   const tCommon = useTranslations("common");
   const showEmailField = !user?.isGuestUser;
 
@@ -105,25 +97,6 @@ const AvatarDropdown = ({ size = 40, className = "", onOpenPlans }: AvatarDropdo
     setIsOpen(false);
     if (onOpenPlans) onOpenPlans();
     else router.push("/subscription");
-  };
-
-  const handleLogoutConfirm = async () => {
-    try {
-      if (isAuthenticated && token) {
-        await logoutApi().unwrap();
-      }
-    } catch (error) {
-      console.error("Logout failed:", error);
-      showError(tToast("logoutFailed"), tToast("errorLoggingOut"));
-    } finally {
-      dispatch(logout());
-      setShowLogoutConfirm(false);
-      window.location.href = "/";
-    }
-  };
-
-  const handleLogoutCancel = () => {
-    setShowLogoutConfirm(false);
   };
 
   const toggleDropdown = () => {
@@ -239,26 +212,7 @@ const AvatarDropdown = ({ size = 40, className = "", onOpenPlans }: AvatarDropdo
         </DropdownPanel>
       )}
 
-      {/* Logout Confirmation Modal */}
-      <Modal
-        open={showLogoutConfirm}
-        onClose={handleLogoutCancel}
-        closeOnBackdropClick={false}
-        closeOnEscape={false}
-        overlayClassName="logout-modal z-[9999]"
-        panelClassName={modalConfirmSurfaceClass}
-      >
-        <ModalConfirmContent
-          icon={<IoLogOutOutline size={18} className="text-current" />}
-          title={tCommon("confirmLogout")}
-          message={tCommon("confirmLogoutMessage")}
-          cancelLabel={tCommon("cancel")}
-          confirmLabel={isLoggingOut ? tCommon("loggingOut") : tCommon("logout")}
-          onCancel={handleLogoutCancel}
-          onConfirm={handleLogoutConfirm}
-          confirmDisabled={isLoggingOut}
-        />
-      </Modal>
+      <LogoutConfirm open={showLogoutConfirm} onClose={() => setShowLogoutConfirm(false)} />
     </div>
   );
 };

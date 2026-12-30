@@ -14,7 +14,7 @@ import s from "./ourSpace.module.css";
  * The big Watch button in the middle of the phone tabs, for linked people only. It opens the same
  * "Watch together" sheet as Our space. With the partner in a room it turns red, says LIVE and joins them.
  */
-export default function OurSpaceWatchTab({ onTap }: { onTap: () => void }) {
+export default function OurSpaceWatchTab() {
   const t = useTranslations("ourSpace.together");
   const tNav = useTranslations("sidebar");
   const router = useRouter();
@@ -36,7 +36,6 @@ export default function OurSpaceWatchTab({ onTap }: { onTap: () => void }) {
   const action = live?.together ? t("backToTheRoom") : live?.partner ? t("join") : room ? null : t("watchTogether");
 
   const tap = () => {
-    onTap();
     if (!room) return setOpen(true);
     if (live?.partner && !live.together) trackOurSpace("our_space_partner_joined", { via: "tabbar" });
     router.push(roomPath(room.room_id));

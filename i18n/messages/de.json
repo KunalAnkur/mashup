@@ -94,8 +94,8 @@
   },
   "common": {
     "logout": "Abmelden",
-    "confirmLogout": "Abmelden bestätigen",
-    "confirmLogoutMessage": "Möchtest du dich wirklich abmelden? Du kommst dann zurück zur Startseite.",
+    "confirmLogout": "Abmelden?",
+    "confirmLogoutMessage": "Du kannst jederzeit wiederkommen.",
     "cancel": "Abbrechen",
     "loggingOut": "Abmeldung...",
     "upgrade": "Upgrade",
@@ -128,7 +128,8 @@
     "upgradePlan": "Tarif upgraden",
     "user": "Profil",
     "guest": "Gast",
-    "back": "Zurück"
+    "back": "Zurück",
+    "stay": "Bleiben"
   },
   "panel": {
     "playlist": {
@@ -696,15 +697,17 @@
       "checkoutNextStep": "Du meldest dich in Movmash mit Google an und kommst dann direkt zur Bezahlung."
     },
     "login": {
-      "welcomeBack": "Schön, dass du wieder da bist!",
-      "chooseHowToContinue": "Wie möchtest du weitermachen?",
-      "signInToContinue": "Melde dich an, um weiterzumachen",
+      "title": "Komm rein",
+      "text": "Melde dich an und schaut zusammen.",
+      "hostWaiting": "{name} wartet auf dich",
+      "roomWaiting": "Euer Raum wartet",
+      "inviteText": "Melde dich an oder komm einfach als Gast dazu.",
       "agreementPrefix": "Wenn du weitermachst, akzeptierst du die",
       "termsOfService": "Nutzungsbedingungen",
       "and": "und die",
       "privacyPolicy": "Datenschutzerklärung",
       "agreementSuffix": " von Movmash.",
-      "marketingOptIn": "💌 Schickt mir Rabatte zu besonderen Tagen und Ideen für Fernbeziehungen per E-Mail"
+      "marketingOptIn": "Schickt mir Rabatte zu besonderen Tagen und Ideen für Fernbeziehungen per E-Mail"
     },
     "signup": {
       "username": "Nutzername",
@@ -753,11 +756,8 @@
     "windowTitle": "Sag uns deine Meinung"
   },
   "marketing": {
-    "title": "Verpass keine Rabatte 💌",
-    "perkDiscounts": "🎁 Exklusive Rabatte zu Neujahr und zum Valentinstag",
-    "perkGames": "🎮 Erfahre als Erstes von neuen Spielen",
-    "perkIdeas": "💑 Ideen zum Zusammenschauen für Fernbeziehungen",
-    "footnote": "Ein paar E-Mails im Monat · Jederzeit abbestellbar",
+    "title": "Dürfen wir dir schreiben?",
+    "text": "Rabatte zu besonderen Tagen, neue Spiele und Date-Ideen. Ein paar E‑Mails im Monat, jederzeit abbestellbar.",
     "noThanks": "Später",
     "yesNotifyMe": "Ja, gern",
     "saving": "Wird gespeichert…",
@@ -904,7 +904,7 @@
     },
     "cancelFlow": {
       "reasonTitle": "Bevor du gehst",
-      "reasonSubtitle": "Was ist der Hauptgrund für deine Kündigung? Deine Antwort hilft uns, Movmash besser zu machen.",
+      "reasonSubtitle": "Was ist der Hauptgrund?",
       "reasons": {
         "together": "Wir wohnen jetzt am selben Ort",
         "not_using": "Wir nutzen es zu selten",
@@ -916,17 +916,17 @@
       "notePlaceholder": "Erzähl uns etwas mehr (optional)",
       "continue": "Weiter",
       "pauseTitle": "Lieber eine Pause?",
-      "pauseMessage": "Behalte deinen Tarif {plan} und setz die Zahlungen eine Weile aus. Alles bleibt aktiv, und bis zum Ende der Pause wird nichts abgebucht.",
+      "pauseMessage": "Behalte deinen Tarif und setz die Zahlungen eine Weile aus.",
       "monthOptions": {
         "1": "1 Monat",
         "2": "2 Monate",
         "3": "3 Monate"
       },
-      "pauseCta": "Zahlungen aussetzen: {duration}",
+      "pauseCta": "{duration} pausieren",
       "freeMonthTitle": "Der nächste Monat geht auf uns",
       "freeMonthMessage": "Bleib bei {plan} und wir lassen deine nächste Zahlung aus. Sonst ändert sich nichts.",
       "freeMonthCta": "Gratismonat holen",
-      "nextPaymentOn": "Deine nächste Zahlung ist am {date}.",
+      "nextPaymentOn": "Nächste Zahlung am {date}.",
       "yearlyHint": "Möchtest du pro Monat weniger zahlen?",
       "yearlyLink": "Wechsle zu jährlich und spar etwa die Hälfte",
       "cancelAnyway": "Nein danke, Tarif kündigen",
@@ -940,13 +940,12 @@
     }
   },
   "planChange": {
+    "title": "Zu {plan} wechseln?",
     "loadingPreview": "Preis wird geprüft...",
-    "upgradeTitle": "Zu {plan} wechseln?",
-    "downgradeTitle": "Zu {plan} wechseln?",
-    "upgradeMessage": "Heute werden {amount} abgebucht, und die restlichen Tage deines aktuellen Tarifs werden nicht übertragen. Verlängert sich am {date}.",
+    "upgradeMessage": "Du zahlst heute {amount}. Die restlichen Tage deines alten Tarifs werden nicht übertragen. Verlängert sich am {date}.",
     "downgradeMessage": "Du wechselst am {date} zu {plan}. Bis dahin behältst du deinen aktuellen Tarif.",
     "keepCurrentPlan": "Tarif behalten",
-    "confirmChange": "Wechsel bestätigen",
+    "confirmChange": "Tarif wechseln",
     "confirming": "Wird gewechselt...",
     "upgradeStarted": "Dein Tarif wurde gewechselt.",
     "downgradeStarted": "Dein Tarifwechsel ist geplant.",
